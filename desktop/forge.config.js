@@ -4,12 +4,20 @@ const { FuseV1Options, FuseVersion } = require('@electron/fuses');
 module.exports = {
   packagerConfig: {
     asar: true,
+    name: 'WebPlotDigitizer',
+    executableName: 'webplotdigitizer',
+    // extension added per platform: .icns (macOS), .ico (Windows)
+    icon: 'images/icon/wpd',
+    appBundleId: 'io.automeris.webplotdigitizer',
+    appCategoryType: 'public.app-category.education',
   },
   rebuildConfig: {},
   makers: [
     {
       name: '@electron-forge/maker-squirrel',
-      config: {},
+      config: {
+        setupIcon: 'images/icon/icon.ico',
+      },
     },
     {
       name: '@electron-forge/maker-zip',
@@ -17,11 +25,22 @@ module.exports = {
     },
     {
       name: '@electron-forge/maker-deb',
-      config: {},
+      config: {
+        options: {
+          icon: 'images/icon/icon.png',
+          homepage: 'https://automeris.io',
+        },
+      },
     },
     {
       name: '@electron-forge/maker-rpm',
-      config: {},
+      config: {
+        options: {
+          icon: 'images/icon/icon.png',
+          homepage: 'https://automeris.io',
+          license: 'AGPL-3.0-or-later',
+        },
+      },
     },
   ],
   plugins: [

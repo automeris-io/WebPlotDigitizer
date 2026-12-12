@@ -1014,7 +1014,10 @@ wpd.graphicsWidget = (function() {
             }
         }
         exportCtx.putImageData(exportData, 0, 0);
-        window.open(exportCanvas.toDataURL(), "_blank");
+        // browsers (and the desktop app) block opening data: URLs in a new tab, so download a PNG
+        exportCanvas.toBlob(function(blob) {
+            wpd.download.file(blob, 'wpd_image.png', 'image/png');
+        }, 'image/png');
     }
 
     // run an external operation on the image data. this would normally mean a reset.

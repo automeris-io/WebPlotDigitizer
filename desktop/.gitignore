@@ -3,6 +3,7 @@ javascript
 styles
 *.html
 wpd.min.js
+favicon.ico
 start.png
 node_modules
-
+out
