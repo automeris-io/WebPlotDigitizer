@@ -142,7 +142,7 @@
                     <input type="button" value="{{ _("Close") }}" onclick="wpd.popup.close('csvWindow');" />
                 </p>
                 <p align="center" class="footnote">{{ _("*Plotly is a secure data analysis and graphing site with data sharing and access controls.") }}</p>
-                <p align="center" class="footnote">{{ _("Visit <a href=\"http://plot.ly\" target=\"plotlyWebsite\">http://plot.ly</a> for details.") }}</p>
+                <p align="center" class="footnote">{{ _("Visit <a href=\"https://chart-studio.plotly.com\" target=\"plotlyWebsite\">https://chart-studio.plotly.com</a> for details.") }}</p>
             </td>
             <td valign="top" style="width:250px;">
                 <!-- data side controls -->
@@ -169,6 +169,13 @@
                         <option value="fixed">{{ _("Fixed") }}</option>
                         <option value="precision">{{ _("Precision") }}</option>
                         <option value="exponential">{{ _("Exponential") }}</option>
+                    </select>
+                </p>
+                <p>{{ _("Decimal Separator") }}:
+                    <select id="data-number-format-decimal-separator">
+                        <option value="auto">{{ _("Auto (browser language)") }}</option>
+                        <option value="point">{{ _("Point (1.5)") }}</option>
+                        <option value="comma">{{ _("Comma (1,5)") }}</option>
                     </select>
                 </p>
                 <p>{{ _("Column Separator") }}: <input type="text" value=", " size="2" id="data-number-format-separator" /></p>
@@ -321,9 +328,28 @@
 </div>
 
 <!-- Export all data dialog -->
-<div id="export-all-data-popup" class="popup" style="width:400px;">
+<div id="export-all-data-popup" class="popup" style="width:420px;">
     <div class="popupheading">{{ _("Export All Datasets") }}</div>
     <p>{{ _("Export data from all datasets") }}</p>
+    <br />
+    <p>{{ _("Number Formatting") }}:
+        {{ _("Digits") }} <input type="text" value="5" size="2" id="export-all-number-format-digits" />
+        <select id="export-all-number-format-style">
+            <option value="ignore">{{ _("Ignore") }}</option>
+            <option value="fixed">{{ _("Fixed") }}</option>
+            <option value="precision">{{ _("Precision") }}</option>
+            <option value="exponential">{{ _("Exponential") }}</option>
+        </select>
+    </p>
+    <p>{{ _("Decimal Separator") }}:
+        <select id="export-all-number-format-decimal-separator">
+            <option value="auto">{{ _("Auto (browser language)") }}</option>
+            <option value="point">{{ _("Point (1.5)") }}</option>
+            <option value="comma">{{ _("Comma (1,5)") }}</option>
+        </select>
+    </p>
+    <p>{{ _("Column Separator") }}: <input type="text" value=", " size="2" id="export-all-number-format-separator" /></p>
+    <p class="footnote">{{ _("Separators apply to CSV files. Settings are shared with View Data.") }}</p>
     <br />
     <p align="center">
         <select id="export-all-data-format">

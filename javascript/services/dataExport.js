@@ -20,52 +20,43 @@
 var wpd = wpd || {};
 
 wpd.dataExport = (function() {
+    const controlPrefix = 'export-all-number-format';
+
     function show() {
-        // open dialog box explaining data format
+        // same formatting settings as View Data, remembered between sessions
+        wpd.numberFormat.writeControls(controlPrefix, wpd.numberFormat.loadSettings());
+        wpd.popup.show('export-all-data-popup');
     }
 
-    function getValueAtPixel(ptIndex, axes, pixel) {
-        var val = axes.pixelToData(pixel.x, pixel.y);
-        if (axes instanceof wpd.XYAxes) {
-            for (var i = 0; i <= 1; i++) {
-                if (axes.isDate(i)) {
-                    var dformat = axes.getInitialDateFormat(i);
-                    val[i] = wpd.dateConverter.formatDateNumber(val[i], dformat);
-                }
-            }
-        } else if (axes instanceof wpd.CircularChartRecorderAxes) {
-            val[0] = wpd.dateConverter.formatDateNumber(val[0], axes.getTimeFormat());
-        } else if (axes instanceof wpd.BarAxes) {
-            // point metadata is stored as an object ({label: ...}); older
-            // in-memory data may still carry the legacy array form
-            let label = null;
-            if (pixel.metadata != null) {
-                label = Array.isArray(pixel.metadata) ? pixel.metadata[0] : pixel.metadata.label;
-            }
-            val = [(label != null && label !== '') ? label : "Bar" + ptIndex, val[0]];
-        }
-        return val;
+    function readFormatSettings() {
+        const settings = wpd.numberFormat.resolveConflicts(
+            wpd.numberFormat.readControls(controlPrefix));
+        wpd.numberFormat.saveSettings(settings);
+        return settings;
     }
 
+    // One table per dataset that has axes: {name, headers, rows}. Uses the
+    // same data provider as View Data, so point groups (Tuple/Group columns),
+    // metadata and overrides are included. Date columns are formatted using
+    // the axes' date format; numbers are left as numbers.
     function getDatasetTables() {
-        let plotData = wpd.appData.getPlotData();
-        let dsColl = plotData.getDatasets();
-        let tables = [];
+        const plotData = wpd.appData.getPlotData();
+        const dsColl = plotData.getDatasets();
+        const dataProvider = wpd.plotDataProvider;
+        const tables = [];
 
         for (let i = 0; i < dsColl.length; i++) {
-            let axes = plotData.getAxesForDataset(dsColl[i]);
-            if (axes == null)
+            if (plotData.getAxesForDataset(dsColl[i]) == null) {
                 continue;
-            let axLab = axes.getAxesLabels();
-            let pts = dsColl[i].getCount();
-            let rows = [];
-            for (let j = 0; j < pts; j++) {
-                let px = dsColl[i].getPixel(j);
-                rows.push(getValueAtPixel(j, axes, px));
             }
+            dataProvider.setDataSource(dsColl[i]);
+            const data = dataProvider.getData();
+            const rows = data.rawData.map(row => row.map((value, coli) =>
+                (data.fieldDateFormat[coli] != null && value != null) ?
+                wpd.dateConverter.formatDateNumber(value, data.fieldDateFormat[coli]) : value));
             tables.push({
                 name: dsColl[i].name,
-                headers: axLab,
+                headers: data.fields,
                 rows: rows
             });
         }
@@ -73,97 +64,72 @@ wpd.dataExport = (function() {
         return tables;
     }
 
+    // Tables rounded per the digits/style setting (numbers stay numbers),
+    // for the .mat/.xlsx/.py exporters.
+    function roundTables(tables, settings) {
+        const digits = parseInt(settings.digits, 10);
+        return tables.map(table => ({
+            name: table.name,
+            headers: table.headers,
+            rows: table.rows.map(row => row.map(value =>
+                wpd.numberFormat.roundNumber(value, settings.style, digits)))
+        }));
+    }
+
+    // Datasets side by side. The first header row repeats the dataset name
+    // over each of its columns (so e.g. pandas can read both rows as a
+    // MultiIndex), the second row has the column names.
+    function makeCSV(tables, settings) {
+        const nameRow = [];
+        const headerRow = [];
+        let rowCount = 0;
+        tables.forEach(table => {
+            table.headers.forEach(header => {
+                nameRow.push(table.name);
+                headerRow.push(header);
+            });
+            rowCount = Math.max(rowCount, table.rows.length);
+        });
+
+        const lines = [
+            wpd.numberFormat.formatRow(nameRow, settings),
+            wpd.numberFormat.formatRow(headerRow, settings)
+        ];
+        for (let rowi = 0; rowi < rowCount; rowi++) {
+            let values = [];
+            tables.forEach(table => {
+                const row = table.rows[rowi] || [];
+                for (let coli = 0; coli < table.headers.length; coli++) {
+                    values.push(row[coli]);
+                }
+            });
+            lines.push(wpd.numberFormat.formatRow(values, settings));
+        }
+        return lines.join('\n') + '\n';
+    }
+
     function download() {
-        let format = document.getElementById('export-all-data-format').value;
+        const format = document.getElementById('export-all-data-format').value;
+        const settings = readFormatSettings();
         wpd.popup.close('export-all-data-popup');
 
-        if (format === 'csv') {
-            generateCSV();
-            return;
-        }
-
-        let tables = getDatasetTables();
+        const tables = getDatasetTables();
         if (tables.length === 0) {
             wpd.messagePopup.show(wpd.gettext('no-datasets-to-export-error'),
                 wpd.gettext('no-datasets-to-export'));
             return;
         }
-        wpd.tableExport.download(format, tables, 'wpd_datasets');
+
+        if (format === 'csv') {
+            wpd.download.csv(makeCSV(tables, settings), "wpd_datasets.csv");
+            return;
+        }
+        wpd.tableExport.download(format, roundTables(tables, settings), 'wpd_datasets');
     }
 
     function generateCSV() {
-        wpd.popup.close('export-all-data-popup');
-        // generate file and trigger download
-
-        // loop over all datasets
-        let plotData = wpd.appData.getPlotData();
-        let dsColl = plotData.getDatasets();
-
-        if (dsColl == null || dsColl.length === 0) {
-            // axes is not aligned, show an error message?
-            wpd.messagePopup.show(wpd.gettext('no-datasets-to-export-error'),
-                wpd.gettext('no-datasets-to-export'));
-            return;
-        }
-
-        let maxDatapts = 0;
-        let header = [];
-        let varheader = [];
-        let valData = [];
-        let numCols = 0;
-
-        for (let i = 0; i < dsColl.length; i++) {
-            let axes = plotData.getAxesForDataset(dsColl[i]);
-            if (axes == null)
-                continue;
-            let axLab = axes.getAxesLabels();
-            let axdims = axLab.length;
-            numCols += axdims;
-            let pts = dsColl[i].getCount();
-            if (pts > maxDatapts) {
-                maxDatapts = pts;
-            }
-            header.push(dsColl[i].name);
-            for (let j = 0; j < axdims; j++) {
-                if (j !== 0) {
-                    header.push('');
-                }
-                varheader.push(axLab[j]);
-            }
-        }
-        for (let i = 0; i < maxDatapts; i++) {
-            var valRow = [];
-            for (let j = 0; j < numCols; j++) {
-                valRow.push('');
-            }
-            valData.push(valRow);
-        }
-
-        let colIdx = 0;
-        for (let i = 0; i < dsColl.length; i++) {
-            let axes = plotData.getAxesForDataset(dsColl[i]);
-            if (axes == null)
-                continue;
-            let axLab = axes.getAxesLabels();
-            let axdims = axLab.length;
-            let pts = dsColl[i].getCount();
-            for (let j = 0; j < pts; j++) {
-                let px = dsColl[i].getPixel(j);
-                let val = getValueAtPixel(j, axes, px);
-                for (let di = 0; di < axdims; di++) {
-                    valData[j][colIdx + di] = val[di];
-                }
-            }
-            colIdx += axdims;
-        }
-
-        let csvText = header.join(',') + '\n' + varheader.join(',') + '\n';
-        for (let i = 0; i < maxDatapts; i++) {
-            csvText += valData[i].join(',') + '\n';
-        }
-
-        // download
-        wpd.download.csv(csvText, "wpd_datasets.csv");
+        document.getElementById('export-all-data-format').value = 'csv';
+        download();
     }
 
     function exportToPlotly() {
@@ -212,6 +178,7 @@ wpd.dataExport = (function() {
     return {
         show: show,
         generateCSV: generateCSV,
+        makeCSV: makeCSV,
         exportToPlotly: exportToPlotly,
         download: download,
         getDatasetTables: getDatasetTables

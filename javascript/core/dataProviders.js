@@ -36,6 +36,16 @@ wpd.plotDataProvider = (function() {
         }
     }
 
+    // A bar's stored label, or null if it has none. Point metadata is an
+    // object ({label: ...}); older in-memory data may use the array form.
+    function barLabel(metadata) {
+        if (metadata == null) {
+            return null;
+        }
+        const label = Array.isArray(metadata) ? metadata[0] : metadata.label;
+        return (label != null && label !== '') ? label : null;
+    }
+
     function getBarAxesData(dataSeries, axes) {
         const fieldDateFormat = [],
             rawData = [],
@@ -71,18 +81,16 @@ wpd.plotDataProvider = (function() {
 
             let lab = "Bar" + rowi;
 
-            if (dataPt.metadata != null) {
-                lab = dataPt.metadata["label"];
+            const ownLabel = barLabel(dataPt.metadata);
+            if (ownLabel != null) {
+                lab = ownLabel;
             } else if (hasPointGroups) {
                 // for point groups, label each tuple as the bar in the primary group
                 // if there isn't a label stored in the metadata
                 if (tupleIdx > -1 && groupIdx > -1) {
                     const primaryPt = dataSeries.getPixel(dataSeries.getTuple(tupleIdx)[0]);
-                    if (primaryPt.metadata != null) {
-                        lab = primaryPt.metadata["label"];
-                    } else {
-                        lab = "Bar" + tupleIdx;
-                    }
+                    const primaryLabel = barLabel(primaryPt.metadata);
+                    lab = primaryLabel != null ? primaryLabel : "Bar" + tupleIdx;
                 }
             }
             rawData[rowi].push(lab);

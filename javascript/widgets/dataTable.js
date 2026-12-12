@@ -20,9 +20,9 @@
 var wpd = wpd || {};
 
 wpd.dataTable = (function() {
+    const controlPrefix = 'data-number-format';
     var dataProvider, dataCache, sortedData, tableText, selectedDataset, selectedMeasurement;
 
-    var decSeparator = 1.1.toLocaleString().replace(/\d/g, '');
 
     function showPlotData() {
         dataProvider = wpd.plotDataProvider;
@@ -59,16 +59,19 @@ wpd.dataTable = (function() {
     function show() {
         wpd.graphicsWidget.removeTool();
         wpd.popup.show('csvWindow');
-        initializeColSeparator();
+        // restore the formatting settings used last time (also used by Export All)
+        wpd.numberFormat.writeControls(controlPrefix, wpd.numberFormat.loadSettings());
         refresh();
     }
 
-    function initializeColSeparator() {
-        // avoid colSeparator === decSeparator
-        if (document.getElementById('data-number-format-separator').value.trim() === decSeparator) {
-            document.getElementById('data-number-format-separator').value =
-                decSeparator === "," ? "; " : ", ";
-        }
+    // read the formatting controls, fix a column separator that clashes with
+    // the decimal separator, and remember the settings for next time
+    function readFormatSettings() {
+        const settings = wpd.numberFormat.resolveConflicts(
+            wpd.numberFormat.readControls(controlPrefix));
+        wpd.numberFormat.writeControls(controlPrefix, settings);
+        wpd.numberFormat.saveSettings(settings);
+        return settings;
     }
 
     function refresh() {
@@ -275,59 +278,28 @@ wpd.dataTable = (function() {
             return;
         }
 
-        var $digitizedDataTable = document.getElementById('digitizedDataTable'),
-            numFormattingDigits =
-            parseInt(document.getElementById('data-number-format-digits').value, 10),
-            numFormattingStyle = document.getElementById('data-number-format-style').value,
-            colSeparator = document.getElementById('data-number-format-separator').value,
-            rowi,
-            coli, rowValues, dateFormattingStrings = [];
-
-        // "\t" in the column separator should translate to a tab:
-        colSeparator = colSeparator.replace(/[^\\]\\t/, "\t").replace(/^\\t/, "\t");
+        const $digitizedDataTable = document.getElementById('digitizedDataTable');
+        const settings = readFormatSettings();
+        const rows = formatDates(sortedData);
 
         tableText = '';
-        for (rowi = 0; rowi < sortedData.length; rowi++) {
-            rowValues = [];
-            for (coli = 0; coli < dataCache.fields.length; coli++) {
-                if (dataCache.fieldDateFormat[coli] != null) { // Date
-                    if (dateFormattingStrings[coli] === undefined) {
-                        dateFormattingStrings[coli] =
-                            document.getElementById('data-format-string-' + coli).value;
-                    }
-                    rowValues[coli] = wpd.dateConverter.formatDateNumber(
-                        sortedData[rowi][coli], dateFormattingStrings[coli]);
-                } else { // Non-date values
-                    if (typeof sortedData[rowi][coli] === 'string') {
-                        rowValues[coli] = sortedData[rowi][coli];
-                    } else {
-                        let columnValue = sortedData[rowi][coli];
-                        if (columnValue == null) {
-                            rowValues[coli] = null;
-                        } else {
-                            if (numFormattingStyle === 'fixed' && numFormattingDigits >= 0) {
-                                rowValues[coli] = columnValue.toFixed(numFormattingDigits);
-                            } else if (numFormattingStyle === 'precision' && numFormattingDigits >= 0) {
-                                rowValues[coli] = columnValue.toPrecision(numFormattingDigits);
-                            } else if (numFormattingStyle === 'exponential' &&
-                                numFormattingDigits >= 0) {
-                                rowValues[coli] = columnValue.toExponential(numFormattingDigits);
-                            } else {
-                                rowValues[coli] = columnValue;
-                            }
-                        }
-                    }
-                    if (rowValues[coli] === null) {
-                        rowValues[coli] = '';
-                    } else {
-                        rowValues[coli] = rowValues[coli].toString().replace('.', decSeparator);
-                    }
-                }
-            }
-            tableText += rowValues.join(colSeparator);
-            tableText += '\n';
+        for (let rowi = 0; rowi < rows.length; rowi++) {
+            tableText += wpd.numberFormat.formatRow(rows[rowi], settings) + '\n';
         }
         $digitizedDataTable.value = tableText;
+    }
+
+    // copy of the rows with date columns formatted per the date format boxes
+    function formatDates(data) {
+        const dateFormats = [];
+        for (let coli = 0; coli < dataCache.fields.length; coli++) {
+            if (dataCache.fieldDateFormat[coli] != null) {
+                dateFormats[coli] = document.getElementById('data-format-string-' + coli).value;
+            }
+        }
+        return data.map(row => row.map((value, coli) =>
+            dateFormats[coli] !== undefined ?
+            wpd.dateConverter.formatDateNumber(value, dateFormats[coli]) : value));
     }
 
     // Same row/column values as makeTable(), but kept as native numbers/strings
@@ -337,40 +309,10 @@ wpd.dataTable = (function() {
             return null;
         }
 
-        var numFormattingDigits =
-            parseInt(document.getElementById('data-number-format-digits').value, 10),
-            numFormattingStyle = document.getElementById('data-number-format-style').value,
-            rowi, coli, rowValues, dateFormattingStrings = [],
-            rows = [];
-
-        for (rowi = 0; rowi < sortedData.length; rowi++) {
-            rowValues = [];
-            for (coli = 0; coli < dataCache.fields.length; coli++) {
-                if (dataCache.fieldDateFormat[coli] != null) { // Date
-                    if (dateFormattingStrings[coli] === undefined) {
-                        dateFormattingStrings[coli] =
-                            document.getElementById('data-format-string-' + coli).value;
-                    }
-                    rowValues[coli] = wpd.dateConverter.formatDateNumber(
-                        sortedData[rowi][coli], dateFormattingStrings[coli]);
-                } else { // Non-date values
-                    let columnValue = sortedData[rowi][coli];
-                    if (typeof columnValue === 'string' || columnValue == null) {
-                        rowValues[coli] = columnValue;
-                    } else if (numFormattingStyle === 'fixed' && numFormattingDigits >= 0) {
-                        rowValues[coli] = parseFloat(columnValue.toFixed(numFormattingDigits));
-                    } else if (numFormattingStyle === 'precision' && numFormattingDigits >= 0) {
-                        rowValues[coli] = parseFloat(columnValue.toPrecision(numFormattingDigits));
-                    } else if (numFormattingStyle === 'exponential' && numFormattingDigits >= 0) {
-                        rowValues[coli] = parseFloat(columnValue.toExponential(
-                            numFormattingDigits));
-                    } else {
-                        rowValues[coli] = columnValue;
-                    }
-                }
-            }
-            rows.push(rowValues);
-        }
+        const settings = readFormatSettings();
+        const digits = parseInt(settings.digits, 10);
+        const rows = formatDates(sortedData).map(row => row.map(value =>
+            wpd.numberFormat.roundNumber(value, settings.style, digits)));
 
         var datasetName =
             selectedDataset != null ?
