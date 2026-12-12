@@ -20,6 +20,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          # images (start.png, images/*.png) are stored in Git LFS
+          lfs: true
 
       - uses: actions/setup-node@v7
         with:
