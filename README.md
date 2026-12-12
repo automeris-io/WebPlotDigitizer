@@ -1,5 +1,7 @@
 # WebPlotDigitizer
 
+[![Tests](https://github.com/automeris-io/WebPlotDigitizer/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/automeris-io/WebPlotDigitizer/actions/workflows/tests.yml?query=branch%3Amaster)
+
 A large quantity of useful data is locked away in images of data visualizations. WebPlotDigitizer is a computer vision assisted software that helps extract numerical data from images of a variety of data visualizations.
 
 WPD has been used by thousands in academia and industry since its creation in 2010 (Google Scholar Citations)
