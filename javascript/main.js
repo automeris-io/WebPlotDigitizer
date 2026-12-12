@@ -59,17 +59,15 @@ wpd.handleLaunchArgs = function() {
 
 document.addEventListener("DOMContentLoaded", wpd.initApp, true);
 
-// Get user confirmation before navigating away
-if (!wpd.browserInfo.isElectronBrowser()) {
-    window.onbeforeunload = function() {
-        return true;
-    };
-}
+// Get user confirmation before navigating away (the desktop app shows its own
+// prompt for this, see desktop/index.js)
+window.onbeforeunload = function() {
+    return true;
+};
 
 wpd.exit = function() {
-    if (!wpd.browserInfo.isElectronBrowser()) {
-        return;
+    // provided by the desktop app's preload script
+    if (window.wpdDesktop) {
+        window.wpdDesktop.exit();
     }
-    const ipc = require('electron').ipcRenderer;
-    ipc.send("app_exit");
 }

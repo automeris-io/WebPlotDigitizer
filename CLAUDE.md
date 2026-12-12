@@ -262,8 +262,9 @@ All are generated from Jinja2 templates with localization applied.
 ## Desktop App (Electron)
 
 Located in `desktop/` directory:
-- Uses Electron v31
-- Electron Forge for packaging
+- Uses Electron v45 (Node.js 22.13+ to build)
+- Electron Forge 8 for packaging
+- The page runs sandboxed with context isolation; `desktop/preload.js` exposes `window.wpdDesktop` (used by `wpd.exit()`)
 - Includes native installers for Linux (deb, rpm), Windows (Squirrel), and macOS (zip)
 - Re-uses the main WPD artifacts from parent build
 
