@@ -108,6 +108,13 @@ wpd.AveragingWindowWithStepSizeAlgo = class {
 
         dataSeries.clearAll();
 
+        // a step that is zero, negative or too small to reach X_max in a
+        // reasonable number of iterations would hang the browser
+        if (!(this._delx > 0) || !isFinite(this._delx) ||
+            (this._xmax - this._xmin) / this._delx > 1e6) {
+            return;
+        }
+
         for (xi = this._xmin; xi <= this._xmax; xi += this._delx) {
             step_pix = 1;
 

@@ -56,9 +56,15 @@ wpd.PolarAxes = (function() {
             }
 
             if (is_log_r) {
+                if (!(parseFloat(r1) > 0 && parseFloat(r2) > 0)) {
+                    // log scale needs positive radii
+                    return false;
+                }
                 isLog = true;
                 r1 = Math.log(r1) / Math.log(10);
                 r2 = Math.log(r2) / Math.log(10);
+            } else {
+                isLog = false;
             }
 
             // Distance between 1 and 0.

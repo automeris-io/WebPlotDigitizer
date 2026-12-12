@@ -61,7 +61,8 @@ wpd.download = (function() {
     }
 
     function stripIllegalCharacters(filename) {
-        return filename.replace(/[^a-zA-Z\d+\.\-_\s]/g, "_");
+        // keep letters and digits from any script (e.g. "grün", "数据")
+        return filename.replace(/[^\p{L}\p{N}+\.\-_\s]/gu, "_");
     }
 
     return {

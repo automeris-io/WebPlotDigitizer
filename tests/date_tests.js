@@ -130,3 +130,25 @@ QUnit.test("Parse simple dates", function(assert) {
     dateStr = wpd.dateConverter.formatDateNumber(val, "hh");
     assert.equal(dateStr, "12");
 });
+
+QUnit.test("Date parsing does not depend on today's date (#205)", function(assert) {
+    // on the 31st, setting the month separately used to roll Feb into Mar
+    const clock = sinon.useFakeTimers(Date.UTC(2020, 0, 31, 12, 0, 0));
+    try {
+        const feb = wpd.dateConverter.parse("1952/02/29 09:00:00");
+        assert.equal(wpd.dateConverter.formatDateNumber(feb, "yyyy/mm/dd hh:ii:ss"),
+            "1952/02/29 09:00:00", "Feb 29 on a leap year");
+        const apr = wpd.dateConverter.parse("2019/04/15");
+        assert.equal(wpd.dateConverter.formatDateNumber(apr, "yyyy/mm/dd"),
+            "2019/04/15", "30-day month");
+        assert.ok(feb < wpd.dateConverter.parse("1952/03/01 09:00:00"), "Feb 29 < Mar 1");
+    } finally {
+        clock.restore();
+    }
+});
+
+QUnit.test("Invalid day of month is rejected", function(assert) {
+    assert.equal(wpd.dateConverter.parse("2021/02/30"), null, "Feb 30");
+    assert.equal(wpd.dateConverter.parse("2021/04/31"), null, "Apr 31");
+    assert.notEqual(wpd.dateConverter.parse("2021/01/31"), null, "Jan 31 ok");
+});

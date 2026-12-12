@@ -50,7 +50,15 @@ wpd.BarAxes = (function() {
             p1 = parseFloat(cp1.dy);
             p2 = parseFloat(cp2.dy);
 
+            if (isNaN(p1) || isNaN(p2)) {
+                return false;
+            }
+
             if (isLog) {
+                if (!(p1 > 0 && p2 > 0)) {
+                    // log scale needs positive calibration values
+                    return false;
+                }
                 isLogScale = true;
                 p1 = Math.log(p1) / Math.log(10);
                 p2 = Math.log(p2) / Math.log(10);

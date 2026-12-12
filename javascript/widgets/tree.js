@@ -49,19 +49,19 @@ wpd.TreeWidget = class {
             this.itemCount++;
             if (typeof(item) === "string") {
                 let itemPath = basePath + "/" + item;
-                htmlStr += "<li title=\"" + item + "\">";
+                htmlStr += "<li title=\"" + wpd.utils.escapeHTML(item) + "\">";
                 htmlStr += "<span class=\"tree-item\" id=\"tree-item-id-" + this.itemCount + "\">";
                 let itemColor = this.itemColors[itemPath];
                 if (typeof(itemColor) !== 'undefined') {
                     htmlStr += "<div class=\"tree-item-icon\" style=\"background-color: " + itemColor.toRGBString() + ";\"></div>";
                 }
-                htmlStr += item + "</span>";
+                htmlStr += wpd.utils.escapeHTML(item) + "</span>";
                 this.idmap[this.itemCount] = itemPath;
             } else if (typeof(item) === "object") {
                 htmlStr += "<li>";
                 let labelKey = Object.keys(item)[0];
                 htmlStr += "<span class=\"tree-folder\" id=\"tree-item-id-" + this.itemCount +
-                    "\">" + labelKey + "</span>";
+                    "\">" + wpd.utils.escapeHTML(labelKey) + "</span>";
                 this.idmap[this.itemCount] = basePath + "/" + labelKey;
                 htmlStr += this._renderFolder(item[labelKey], basePath + "/" + labelKey, true);
             }
@@ -355,13 +355,13 @@ wpd.tree = (function() {
                     axesFileMap[axesNames[axIdx]] === currentFileIndex &&
                     axesPageMap[axesNames[axIdx]] === currentPage
                 ) {
-                    innerHTML += "<option value='" + axIdx + "'>" + axesNames[axIdx] + "</option>";
+                    innerHTML += "<option value='" + axIdx + "'>" + wpd.utils.escapeHTML(axesNames[axIdx]) + "</option>";
                 }
             }
         } else {
             for (let axIdx = 0; axIdx < axesNames.length; axIdx++) {
                 if (axesFileMap[axesNames[axIdx]] === currentFileIndex) {
-                    innerHTML += "<option value='" + axIdx + "'>" + axesNames[axIdx] + "</option>";
+                    innerHTML += "<option value='" + axIdx + "'>" + wpd.utils.escapeHTML(axesNames[axIdx]) + "</option>";
                 }
             }
         }
@@ -424,7 +424,7 @@ wpd.tree = (function() {
                         axesColl[axIdx] instanceof wpd.MapAxes
                     )
                 ) {
-                    innerHTML += "<option value='" + axIdx + "'>" + axesColl[axIdx].name + "</option>";
+                    innerHTML += "<option value='" + axIdx + "'>" + wpd.utils.escapeHTML(axesColl[axIdx].name) + "</option>";
                 }
             }
         } else {
@@ -438,7 +438,7 @@ wpd.tree = (function() {
                         axesColl[axIdx] instanceof wpd.MapAxes
                     )
                 ) {
-                    innerHTML += "<option value='" + axIdx + "'>" + axesColl[axIdx].name + "</option>";
+                    innerHTML += "<option value='" + axIdx + "'>" + wpd.utils.escapeHTML(axesColl[axIdx].name) + "</option>";
                 }
             }
         }

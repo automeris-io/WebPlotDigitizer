@@ -74,11 +74,23 @@ wpd.utils = (function() {
 
         let optionsHTML = '';
         for (let i = 0; i < labels.length; i++) {
-            optionsHTML += '<option value="' + values[i] + '"';
+            optionsHTML += '<option value="' + escapeHTML(values[i]) + '"';
             if (values[i] === selectedValue) optionsHTML += ' selected';
-            optionsHTML += '>' + labels[i] + '</option>';
+            optionsHTML += '>' + escapeHTML(labels[i]) + '</option>';
         }
         return optionsHTML;
+    }
+
+    // Escape text (e.g. a user-chosen dataset or axes name) before putting it
+    // into HTML, so characters like < " & display as typed instead of
+    // breaking the markup.
+    function escapeHTML(value) {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     function integerRange(count, start = 0) {
@@ -96,6 +108,7 @@ wpd.utils = (function() {
     return {
         addToCollection: addToCollection,
         createOptionsHTML: createOptionsHTML,
+        escapeHTML: escapeHTML,
         deleteFromCollection: deleteFromCollection,
         filterCollection: filterCollection,
         findKey: findKey,

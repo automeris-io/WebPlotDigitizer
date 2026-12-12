@@ -96,7 +96,8 @@ wpd.dataTable = (function() {
         if (showDatasets) {
             let datasetNames = wpd.appData.getPlotData().getDatasetNames();
             datasetNames.forEach((name) => {
-                datasetHTML += "<option value=\"" + name + "\">" + name + "</option>";
+                const escapedName = wpd.utils.escapeHTML(name);
+                datasetHTML += "<option value=\"" + escapedName + "\">" + escapedName + "</option>";
             });
             $datasetList.innerHTML = datasetHTML;
             $datasetList.value = selectedDataset.name;

@@ -36,18 +36,7 @@ wpd.measurementModes = {
                 const pageManager = wpd.appData.getPageManager();
                 if (pageManager.filterToCurrentPageMeasurements(distMeasures).length == 0) {
                     const distMeasure = new wpd.DistanceMeasurement();
-                    const pageAxes = pageManager.getCurrentPageAxes();
-                    if (pageAxes.length > 0) {
-                        for (let i = pageAxes.length - 1; i > -1; i--) {
-                            if (
-                                pageAxes[i] instanceof wpd.MapAxes ||
-                                pageAxes[i] instanceof wpd.ImageAxes
-                            ) {
-                                plotData.setAxesForMeasurement(distMeasure, pageAxes[i]);
-                                break;
-                            }
-                        }
-                    }
+                    wpd.measurementModes.assignDefaultAxes(distMeasure);
                     plotData.addMeasurement(distMeasure, true);
                     fileManager.addMeasurementsToCurrentFile([distMeasure]);
                     pageManager.addMeasurementsToCurrentPage([distMeasure]);
@@ -55,28 +44,11 @@ wpd.measurementModes = {
             } else {
                 if (distMeasures.length == 0) {
                     const distMeasure = new wpd.DistanceMeasurement();
+                    wpd.measurementModes.assignDefaultAxes(distMeasure);
                     plotData.addMeasurement(distMeasure);
                     fileManager.addMeasurementsToCurrentFile([distMeasure]);
                 }
             }
-        },
-        clear: function() {
-            const plotData = wpd.appData.getPlotData();
-            const fileManager = wpd.appData.getFileManager();
-            let distMeasures = fileManager.filterToCurrentFileMeasurements(
-                plotData.getMeasurementsByType(wpd.DistanceMeasurement)
-            );
-            if (wpd.appData.isMultipage()) {
-                const pageManager = wpd.appData.getPageManager();
-                distMeasures = pageManager.filterToCurrentPageMeasurements(distMeasures);
-                pageManager.deleteMeasurementsFromCurrentPage(distMeasures);
-            }
-            fileManager.deleteMeasurementsFromCurrentFile(distMeasures);
-            distMeasures.forEach(m => {
-                m.clearAll();
-            });
-            plotData.deleteMeasurement(distMeasures[0]);
-            wpd.tree.refresh();
         },
         getData: function() {
             const plotData = wpd.appData.getPlotData();
@@ -147,24 +119,6 @@ wpd.measurementModes = {
                 }
             }
         },
-        clear: function() {
-            const plotData = wpd.appData.getPlotData();
-            const fileManager = wpd.appData.getFileManager();
-            let angleMeasures = fileManager.filterToCurrentFileMeasurements(
-                plotData.getMeasurementsByType(wpd.AngleMeasurement)
-            );
-            fileManager.deleteMeasurementsFromCurrentFile(angleMeasures);
-            if (wpd.appData.isMultipage()) {
-                const pageManager = wpd.appData.getPageManager();
-                angleMeasures = pageManager.filterToCurrentPageMeasurements(angleMeasures);
-                pageManager.deleteMeasurementsFromCurrentPage(angleMeasures);
-            }
-            angleMeasures.forEach(m => {
-                m.clearAll();
-            });
-            plotData.deleteMeasurement(angleMeasures[0]);
-            wpd.tree.refresh();
-        },
         getData: function() {
             let plotData = wpd.appData.getPlotData();
             let angleMeasures = wpd.appData.getFileManager().filterToCurrentFileMeasurements(
@@ -194,6 +148,7 @@ wpd.measurementModes = {
                 areaMeasures = pageManager.filterToCurrentPageMeasurements(areaMeasures);
                 if (areaMeasures.length == 0) {
                     const areaMeasure = new wpd.AreaMeasurement();
+                    wpd.measurementModes.assignDefaultAxes(areaMeasure);
                     plotData.addMeasurement(areaMeasure, true);
                     fileManager.addMeasurementsToCurrentFile([areaMeasure]);
                     pageManager.addMeasurementsToCurrentPage([areaMeasure]);
@@ -201,28 +156,11 @@ wpd.measurementModes = {
             } else {
                 if (areaMeasures.length == 0) {
                     const areaMeasure = new wpd.AreaMeasurement();
+                    wpd.measurementModes.assignDefaultAxes(areaMeasure);
                     plotData.addMeasurement(areaMeasure);
                     fileManager.addMeasurementsToCurrentFile([areaMeasure]);
                 }
             }
-        },
-        clear: function() {
-            const plotData = wpd.appData.getPlotData();
-            const fileManager = wpd.appData.getFileManager();
-            let areaMeasures = fileManager.filterToCurrentFileMeasurements(
-                plotData.getMeasurementsByType(wpd.AreaMeasurement)
-            );
-            if (wpd.appData.isMultipage()) {
-                const pageManager = wpd.appData.getPageManager();
-                areaMeasures = pageManager.filterToCurrentPageMeasurements(areaMeasures);
-                pageManager.deleteMeasurementsFromCurrentPage(areaMeasures);
-            }
-            fileManager.deleteMeasurementsFromCurrentFile(areaMeasures);
-            areaMeasures.forEach(m => {
-                m.clearAll();
-            });
-            plotData.deleteMeasurement(areaMeasures[0]);
-            wpd.tree.refresh();
         },
         getData: function() {
             const plotData = wpd.appData.getPlotData();
@@ -267,6 +205,30 @@ wpd.measurementModes = {
     }
 };
 
+// New distance and area measurements use the most recent Map axes on the
+// current image/page (or Image axes if there's no Map axes), so results come
+// out in calibrated units rather than pixels without the user having to pick
+// the axes from the dropdown first.
+wpd.measurementModes.assignDefaultAxes = function(measurement) {
+    const plotData = wpd.appData.getPlotData();
+    let axesColl = wpd.appData.getFileManager().filterToCurrentFileAxes(plotData.getAxesColl());
+    if (wpd.appData.isMultipage()) {
+        axesColl = wpd.appData.getPageManager().filterToCurrentPageAxes(axesColl);
+    }
+    const pickLast = (cls) => {
+        for (let i = axesColl.length - 1; i > -1; i--) {
+            if (axesColl[i] instanceof cls) {
+                return axesColl[i];
+            }
+        }
+        return null;
+    };
+    const axes = pickLast(wpd.MapAxes) || pickLast(wpd.ImageAxes);
+    if (axes != null) {
+        plotData.setAxesForMeasurement(measurement, axes);
+    }
+};
+
 wpd.measurement = (function() {
     var activeMode;
 
@@ -299,11 +261,17 @@ wpd.measurement = (function() {
     }
 
     function clearAll() {
-        wpd.graphicsWidget.removeTool();
-        wpd.graphicsWidget.removeRepainter();
+        // Remove the points but keep the measurement itself (and the axes it
+        // uses) so the user can carry on measuring. This used to delete the
+        // measurement and close the sidebar, leaving no controls on screen.
+        const ms = activeMode.getData();
+        if (ms != null) {
+            ms.clearAll();
+        }
         wpd.graphicsWidget.resetData();
-        wpd.sidebar.clear();
-        activeMode.clear();
+        wpd.graphicsWidget.setRepainter(new wpd.MeasurementRepainter(activeMode));
+        wpd.graphicsWidget.setTool(new wpd.AddMeasurementTool(activeMode));
+        wpd.graphicsWidget.forceHandlerRepaint();
     }
 
     function changeAxes(axIdx) {

@@ -92,8 +92,19 @@ wpd.XYAxes = (function() {
                 }
                 initialFormattingY = ip.formatting;
 
+                // log scales need both calibration values to be non-zero
+                // and of the same sign, otherwise the result is NaN/Infinity
+                const isValidLogRange = (a, b) => (a > 0 && b > 0) || (a < 0 && b < 0);
+                if ((isLogX === true && !isValidLogRange(xmin, xmax)) ||
+                    (isLogY === true && !isValidLogRange(ymin, ymax))) {
+                    return false;
+                }
+
                 isLogScaleX = isLogX;
                 isLogScaleY = isLogY;
+                // reset in case this axes was previously calibrated with negative values
+                isLogScaleXNegative = false;
+                isLogScaleYNegative = false;
                 noRotation = noRotationCorrection;
 
                 // If x-axis is log scale
