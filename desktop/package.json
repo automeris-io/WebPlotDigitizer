@@ -30,5 +30,8 @@
     "electron-squirrel-startup": "^1.0.1",
     "pdfjs-dist": "^6.0.227",
     "tarballjs": "https://github.com/ankitrohatgi/tarballjs.git#v1.0"
+  },
+  "overrides": {
+    "node-gyp": "^13.2.0"
   }
 }
