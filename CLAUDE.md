@@ -210,6 +210,9 @@ npm run test                    # Full test suite
 http://localhost:9876/debug    # Interactive debugging (after starting Karma)
 ```
 
+### Continuous integration
+`.github/workflows/tests.yml` runs on pushes to `master` and on pull requests: `npm ci`, `npm run build` (with Jinja2 and Babel from pip), the Karma unit tests, then the Playwright e2e tests in Playwright's Chromium. On failure it uploads the Playwright report and traces as the `playwright-report` artifact.
+
 ### End-to-end UI tests (`tests/e2e/`)
 - **Framework**: Playwright (`playwright.config.js`), run with `npm run test:e2e`
 - Run against the **built** app (`index.html` + `wpd.min.js`) served by `http-server`; run `npm run build` first (a global setup warns if the build is older than `javascript/` or `templates/`)
