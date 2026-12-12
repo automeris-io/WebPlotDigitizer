@@ -46,6 +46,22 @@
     </div>
 </div>
 
+{% if app_mode != 'cloud' %}
+<div class="wpd-menu">
+    <div class="wpd-menu-header"><span title="{{ _('Language') }}"><i class="bi bi-translate"></i></span></div>
+    <div class="wpd-menu-dropdown">
+        <ul>
+            <li onclick="wpd.switchLanguage('en_US');">English</li>
+            <li onclick="wpd.switchLanguage('zh_CN');">简体中文</li>
+            <li onclick="wpd.switchLanguage('fr_FR');">Français</li>
+            <li onclick="wpd.switchLanguage('de_DE');">Deutsch</li>
+            <li onclick="wpd.switchLanguage('ru');">Русский</li>
+            <li onclick="wpd.switchLanguage('ja');">日本語</li>
+        </ul>
+    </div>
+</div>
+{% endif %}
+
 {% if app_mode == 'cloud' %}
 <div class="wpd-menu">
     <div class="wpd-menu-header">

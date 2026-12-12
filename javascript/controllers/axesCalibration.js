@@ -63,6 +63,7 @@ wpd.alignAxes = (function() {
 
         wpd.tree.selectPath("/" + wpd.gettext("axes"));
         calibrator.pickCorners();
+        fillAxesNameInput();
         if (axesTypeString === "circular-chart-recorder") {
             wpd.graphicsWidget.setRepainter(new wpd.CircularChartRecorderAlignmentRepainter(calibration));
         } else {
@@ -83,8 +84,59 @@ wpd.alignAxes = (function() {
         wpd.graphicsWidget.updateZoomToImagePosn(point.px, point.py);
     }
 
+    // Called after the "invalid calibration inputs" message is dismissed.
+    // The calibrators show their value sidebar from pickCorners() and no
+    // longer have a getCornerValues() step, so calling it used to throw.
     function getCornerValues() {
-        calibrator.getCornerValues();
+        if (typeof calibrator?.getCornerValues === "function") {
+            calibrator.getCornerValues();
+        }
+        fillAxesNameInput();
+    }
+
+    // the "Name" box in the calibration sidebar, e.g. #xy-axes-name
+    function getAxesNameInput() {
+        if (!calibrator?.calibrateButtonId) {
+            return null;
+        }
+        return document.getElementById(calibrator.calibrateButtonId.replace('-calibrate', '-name'));
+    }
+
+    // Pre-fill the name box once per calibration (getCornerValues also runs
+    // again after an invalid-input message, which shouldn't undo a typed name)
+    function fillAxesNameInput() {
+        const $name = getAxesNameInput();
+        if ($name == null || calibrator._nameFilled) {
+            return;
+        }
+        $name.value = calibrator._isEditing ? wpd.tree.getActiveAxes().name :
+            makeAxesName(calibrator.constructor.axesClass);
+        calibrator._nameFilled = true;
+    }
+
+    // Name for a new axes: the one typed in the calibration sidebar, unless
+    // it's blank or already taken, in which case a default name is generated.
+    function chooseAxesName(axType) {
+        const $name = getAxesNameInput();
+        const name = $name != null ? $name.value.trim() : '';
+        if (name !== '' && wpd.appData.getPlotData().getAxesNames().indexOf(name) < 0) {
+            return name;
+        }
+        return makeAxesName(axType);
+    }
+
+    // When re-calibrating existing axes, apply a changed name if it's free.
+    function applyEditedAxesName() {
+        const $name = getAxesNameInput();
+        const axes = wpd.tree.getActiveAxes();
+        if ($name == null || axes == null) {
+            return;
+        }
+        const name = $name.value.trim();
+        if (name !== '' && name !== axes.name &&
+            wpd.appData.getPlotData().getAxesNames().indexOf(name) < 0) {
+            axes.name = name;
+        }
     }
 
     function pickCorners() {
@@ -97,6 +149,9 @@ wpd.alignAxes = (function() {
         wpd.graphicsWidget.resetData();
         if (!calibrator.align()) {
             return;
+        }
+        if (calibrator._isEditing) {
+            applyEditedAxesName();
         }
         wpd.sidebar.clear();
         wpd.tree.refresh();
@@ -131,6 +186,7 @@ wpd.alignAxes = (function() {
         const axesTypeString = CalibratorClass.typeString;
         calibrator = new CalibratorClass(calibration, true);
         calibrator.pickCorners();
+        fillAxesNameInput();
         if (axesTypeString === "circular-chart-recorder") {
             wpd.graphicsWidget.setRepainter(new wpd.CircularChartRecorderAlignmentRepainter(calibration));
         } else {
@@ -311,6 +367,7 @@ wpd.alignAxes = (function() {
         deleteCalibration: deleteCalibration,
         showRenameAxes: showRenameAxes,
         makeAxesName: makeAxesName,
+        chooseAxesName: chooseAxesName,
         renameAxes: renameAxes,
         renameKeypress: renameKeypress,
         postProcessAxesAdd: postProcessAxesAdd

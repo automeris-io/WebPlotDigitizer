@@ -103,7 +103,7 @@ wpd.XYAxesCalibrator = class extends wpd.AxesCalibrator {
         }
 
         if (!this._isEditing) {
-            axes.name = wpd.alignAxes.makeAxesName(wpd.XYAxes);
+            axes.name = wpd.alignAxes.chooseAxesName(wpd.XYAxes);
             let plot = wpd.appData.getPlotData();
             plot.addAxes(axes, wpd.appData.isMultipage());
             wpd.alignAxes.postProcessAxesAdd(axes);
@@ -157,7 +157,7 @@ wpd.BarAxesCalibrator = class extends wpd.AxesCalibrator {
             return false;
         }
         if (!this._isEditing) {
-            axes.name = wpd.alignAxes.makeAxesName(wpd.BarAxes);
+            axes.name = wpd.alignAxes.chooseAxesName(wpd.BarAxes);
             let plot = wpd.appData.getPlotData();
             plot.addAxes(axes, wpd.appData.isMultipage());
             wpd.alignAxes.postProcessAxesAdd(axes);
@@ -221,7 +221,7 @@ wpd.PolarAxesCalibrator = class extends wpd.AxesCalibrator {
             return false;
         }
         if (!this._isEditing) {
-            axes.name = wpd.alignAxes.makeAxesName(wpd.PolarAxes);
+            axes.name = wpd.alignAxes.chooseAxesName(wpd.PolarAxes);
             let plot = wpd.appData.getPlotData();
             plot.addAxes(axes, wpd.appData.isMultipage());
             wpd.alignAxes.postProcessAxesAdd(axes);
@@ -266,7 +266,7 @@ wpd.TernaryAxesCalibrator = class extends wpd.AxesCalibrator {
 
         axes.calibrate(this._calibration, range100, ternaryNormal);
         if (!this._isEditing) {
-            axes.name = wpd.alignAxes.makeAxesName(wpd.TernaryAxes);
+            axes.name = wpd.alignAxes.chooseAxesName(wpd.TernaryAxes);
             let plot = wpd.appData.getPlotData();
             plot.addAxes(axes, wpd.appData.isMultipage());
             wpd.alignAxes.postProcessAxesAdd(axes);
@@ -312,7 +312,7 @@ wpd.MapAxesCalibrator = class extends wpd.AxesCalibrator {
 
         axes.calibrate(this._calibration, scaleLength, scaleUnits, originLocation, imageHeight);
         if (!this._isEditing) {
-            axes.name = wpd.alignAxes.makeAxesName(wpd.MapAxes);
+            axes.name = wpd.alignAxes.chooseAxesName(wpd.MapAxes);
             let plot = wpd.appData.getPlotData();
             plot.addAxes(axes, wpd.appData.isMultipage());
             wpd.alignAxes.postProcessAxesAdd(axes);
@@ -372,7 +372,7 @@ wpd.CircularChartRecorderCalibrator = class extends wpd.AxesCalibrator {
 
         axes.calibrate(this._calibration, tstart, rotationTime, rotationDirection);
         if (!this._isEditing) {
-            axes.name = wpd.alignAxes.makeAxesName(wpd.CircularChartRecorderAxes);
+            axes.name = wpd.alignAxes.chooseAxesName(wpd.CircularChartRecorderAxes);
             const plot = wpd.appData.getPlotData();
             plot.addAxes(axes, wpd.appData.isMultipage());
             wpd.alignAxes.postProcessAxesAdd(axes);

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 cp ../wpd.min.js .
-cp ../offline.html .
+cp ../offline*.html .
 cp ../start.png .
 cp -r ../images .
 cp -r ../styles .

@@ -82,3 +82,91 @@ QUnit.test("bar labels survive loading a project file", async (assert) => {
     assert.deepEqual(bars.rows.map(r => r[0]), ["Bar0", "Bar1", "Bar2"],
         "labels stored in the project file are exported");
 });
+
+function makeXYDataset(name) {
+    let plotData = wpd.appData.getPlotData();
+    let axes = plotData.getAxesColl()[0];
+    if (axes == null) {
+        let calib = new wpd.Calibration(2);
+        calib.addPoint(0, 100, "0", "0");
+        calib.addPoint(100, 100, "10", "0");
+        calib.addPoint(0, 100, "0", "0");
+        calib.addPoint(0, 0, "0", "10");
+        axes = new wpd.XYAxes();
+        axes.calibrate(calib, false, false);
+        plotData.addAxes(axes, false);
+    }
+    const dataset = new wpd.Dataset();
+    dataset.name = name;
+    plotData.addDataset(dataset);
+    plotData.setAxesForDataset(dataset, axes);
+    return dataset;
+}
+
+const plainSettings = {
+    digits: 5,
+    style: 'ignore',
+    decimalSeparator: 'point',
+    columnSeparator: ','
+};
+
+QUnit.test("point groups are exported as Tuple and Group columns (#330)", (assert) => {
+    const dataset = makeXYDataset("grouped");
+    dataset.setPointGroups(["mean", "error"]);
+    dataset.addPixel(10, 50);
+    dataset.addTuple(0);
+    dataset.addPixel(10, 40);
+    dataset.addToTupleAt(0, 1, 1);
+
+    const table = wpd.dataExport.getDatasetTables()[0];
+    assert.deepEqual(table.headers, ["X", "Y", "Tuple", "Group"], "group columns in headers");
+    assert.deepEqual(table.rows[0].slice(2), [0, "mean"], "primary point");
+    assert.deepEqual(table.rows[1].slice(2), [0, "error"], "secondary point");
+});
+
+QUnit.test("overrides are exported (#330)", (assert) => {
+    const dataset = makeXYDataset("overridden");
+    dataset.setMetadataKeys(["overrides"]);
+    dataset.addPixel(10, 50, {
+        overrides: {
+            y: 42
+        }
+    });
+    const table = wpd.dataExport.getDatasetTables()[0];
+    assert.deepEqual(table.headers.slice(0, 2), ["X", "Y"]);
+    assert.ok(table.headers.length > 2, "override columns added");
+    assert.ok(table.rows[0].indexOf(42) > 1, "override value present");
+});
+
+QUnit.test("CSV repeats the dataset name over each column (#324)", (assert) => {
+    const red = makeXYDataset("Red");
+    red.addPixel(0, 100);
+    const blue = makeXYDataset("Blue");
+    blue.addPixel(100, 0);
+    blue.addPixel(50, 50);
+
+    const csv = wpd.dataExport.makeCSV(wpd.dataExport.getDatasetTables(), plainSettings);
+    const lines = csv.trim().split('\n');
+    assert.equal(lines[0], "Red,Red,Blue,Blue", "dataset names on every column");
+    assert.equal(lines[1], "X,Y,X,Y", "column names");
+    assert.equal(lines[2], "0,0,10,10", "first row");
+    assert.equal(lines[3], ",,5,5", "shorter dataset padded with empty cells");
+});
+
+QUnit.test("CSV uses the formatting settings (#212, #318)", (assert) => {
+    const dataset = makeXYDataset("Data, set");
+    dataset.addPixel(12.3456, 50);
+
+    const csv = wpd.dataExport.makeCSV(wpd.dataExport.getDatasetTables(), {
+        digits: 2,
+        style: 'fixed',
+        decimalSeparator: 'comma',
+        columnSeparator: '; '
+    });
+    const lines = csv.trim().split('\n');
+    assert.equal(lines[0], "Data, set; Data, set", "name with a comma needs no quotes when ';' separates");
+    assert.equal(lines[2], "1,23; 5,00", "fixed digits and decimal comma");
+
+    const csv2 = wpd.dataExport.makeCSV(wpd.dataExport.getDatasetTables(), plainSettings);
+    assert.equal(csv2.split('\n')[0], '"Data, set","Data, set"', "quoted when it contains the separator");
+});
