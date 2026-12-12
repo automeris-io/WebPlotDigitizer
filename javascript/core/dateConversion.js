@@ -104,12 +104,18 @@ wpd.dateConverter = (function() {
             return null;
         }
 
-        // Temporary till I figure out julian dates:
-        tempDate = new Date();
-        tempDate.setUTCFullYear(year);
-        tempDate.setUTCMonth(month - 1);
-        tempDate.setUTCDate(date);
+        // Set year, month and day in one call, starting from a fixed date.
+        // Setting them one at a time on today's date rolls over whenever
+        // today's day-of-month doesn't exist in the target month (e.g. on
+        // the 31st, setting February gives March 3rd). Date.UTC() is avoided
+        // because it maps years 0-99 to 1900-1999.
+        tempDate = new Date(0);
+        tempDate.setUTCFullYear(year, month - 1, date);
         tempDate.setUTCHours(hour, min, sec, msec);
+        if (tempDate.getUTCMonth() !== month - 1) {
+            // day doesn't exist in this month (e.g. 2021/02/30)
+            return null;
+        }
         rtnValue = parseFloat(tempDate.getTime());
         if (!isNaN(rtnValue)) {
             return rtnValue;

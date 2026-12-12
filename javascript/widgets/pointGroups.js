@@ -103,7 +103,7 @@ wpd.pointGroups = (function() {
     }
 
     function _getRowHTML(index, name) {
-        const value = name || "";
+        const value = wpd.utils.escapeHTML(name || "");
         const groupText = wpd.gettext("point-group-group");
         const deleteGroupText = wpd.gettext("point-group-delete-group");
 

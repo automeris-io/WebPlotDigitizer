@@ -214,7 +214,12 @@ wpd.PolarAxesCalibrator = class extends wpd.AxesCalibrator {
 
         this._calibration.setDataAt(1, r1, theta1);
         this._calibration.setDataAt(2, r2, theta2);
-        axes.calibrate(this._calibration, isDegrees, isClockwise, isRLog);
+        if (!axes.calibrate(this._calibration, isDegrees, isClockwise, isRLog)) {
+            wpd.messagePopup.show(wpd.gettext('calibration-invalid-inputs'),
+                wpd.gettext('calibration-enter-valid'),
+                wpd.alignAxes.getCornerValues);
+            return false;
+        }
         if (!this._isEditing) {
             axes.name = wpd.alignAxes.makeAxesName(wpd.PolarAxes);
             let plot = wpd.appData.getPlotData();

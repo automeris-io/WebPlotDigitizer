@@ -169,3 +169,36 @@ QUnit.test("Log base 2 axes", function(assert) {
     assert.ok(Math.abs(data[0] - Math.pow(2, 6)) < 1e-13, "pixelToData, X");
     assert.ok(Math.abs(data[1] - Math.pow(2, -3)) < 1e-13, "pixelToData, Y");
 });
+
+QUnit.test("Log scale rejects zero or mixed-sign calibration values (#197)", function(assert) {
+    const makeCalib = (x1, x2, y1, y2) => {
+        let calib = new wpd.Calibration(2);
+        calib.addPoint(0, 99, x1, "0");
+        calib.addPoint(99, 99, x2, "0");
+        calib.addPoint(0, 99, "0", y1);
+        calib.addPoint(0, 0, "0", y2);
+        return calib;
+    };
+    let xyaxes = new wpd.XYAxes();
+    assert.notOk(xyaxes.calibrate(makeCalib("0", "100", "1", "10"), true, false), "log X with 0");
+    assert.notOk(xyaxes.calibrate(makeCalib("1", "100", "-1", "10"), false, true), "log Y mixed sign");
+    assert.notOk(xyaxes.isCalibrated(), "not calibrated after invalid input");
+    assert.ok(xyaxes.calibrate(makeCalib("0", "100", "1", "10"), false, true), "linear X with 0 is fine");
+});
+
+QUnit.test("Recalibrating from negative to positive log values (#197)", function(assert) {
+    const makeCalib = (y1, y2) => {
+        let calib = new wpd.Calibration(2);
+        calib.addPoint(0, 99, "0", "0");
+        calib.addPoint(99, 99, "100", "0");
+        calib.addPoint(0, 99, "0", y1);
+        calib.addPoint(0, 0, "0", y2);
+        return calib;
+    };
+    let xyaxes = new wpd.XYAxes();
+    assert.ok(xyaxes.calibrate(makeCalib("-1", "-100"), false, true), "negative log Y");
+    assert.ok(xyaxes.isLogYNegative(), "negative flag set");
+    assert.ok(xyaxes.calibrate(makeCalib("1", "100"), false, true), "positive log Y");
+    assert.notOk(xyaxes.isLogYNegative(), "negative flag cleared");
+    assert.ok(Math.abs(xyaxes.pixelToData(0, 0)[1] - 100) < 1e-9, "top of axis is +100");
+});

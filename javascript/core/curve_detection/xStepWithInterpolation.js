@@ -36,15 +36,21 @@ wpd.XStepWithInterpolationAlgo = class {
                 let bounds = axes.getBounds();
                 this._xmin = bounds.x1;
                 this._xmax = bounds.x2;
-                this._delx = (bounds.x2 - bounds.x1) / 50.0;
+                if (axes.isLogX() && bounds.x1 !== 0 && bounds.x2 / bounds.x1 > 0) {
+                    // on a log X axis, ΔX is a ratio between successive X values
+                    this._delx = Math.pow(Math.abs(bounds.x2 / bounds.x1), 1.0 / 50.0);
+                } else {
+                    this._delx = (bounds.x2 - bounds.x1) / 50.0;
+                }
                 this._ymin = bounds.y3;
                 this._ymax = bounds.y4;
                 this._smoothing = 0;
             }
         }
+        const isLogX = axes != null && axes instanceof wpd.XYAxes && axes.isLogX();
         return {
             xmin: ["X_min", "Units", this._xmin],
-            delx: ["ΔX Step", "Units", this._delx],
+            delx: ["ΔX Step", isLogX ? "Ratio (log X)" : "Units", this._delx],
             xmax: ["X_max", "Units", this._xmax],
             ymin: ["Y_min", "Units", this._ymin],
             ymax: ["Y_max", "Units", this._ymax],
@@ -210,10 +216,12 @@ wpd.XStepWithInterpolationAlgo = class {
                     ypoints_mean[ypoints_mean.length] = mean_y;
                 }
 
+                // on a log X axis, step through log space like xpoints are
+                const stepWidth = isLogX ? Math.abs(scaled_param_width) : param_width;
                 if (delx > 0) {
-                    xi = xi + param_width;
+                    xi = xi + stepWidth;
                 } else {
-                    xi = xi - param_width;
+                    xi = xi - stepWidth;
                 }
             }
 
@@ -230,7 +238,11 @@ wpd.XStepWithInterpolationAlgo = class {
         ii = 0;
         xi = scaled_param_xmin;
 
-        if ((delx < 0 && this._delx > 0) || (delx > 0 && this._delx < 0)) {
+        // the step must move from X_min towards X_max, otherwise the loop
+        // below never ends. On a log X axis the step is log10(ΔX), so this
+        // also rejects ΔX <= 1 there.
+        if (!isFinite(scaled_param_delx) || scaled_param_delx === 0 ||
+            (delx < 0 && scaled_param_delx > 0) || (delx > 0 && scaled_param_delx < 0)) {
             return;
         }
 

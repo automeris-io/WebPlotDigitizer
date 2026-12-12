@@ -49,7 +49,10 @@ wpd.imageManager = (function() {
                 let reader = new FileReader();
                 reader.onload = function() {
                     let url = reader.result;
-                    loadFromURL(url, resumedProject).then(resolve);
+                    loadFromURL(url, resumedProject).then(resolve, reject);
+                };
+                reader.onerror = function() {
+                    showLoadError(reader.error, reject);
                 };
                 reader.readAsDataURL(imageFile);
             } else if (imageFile.type == "application/pdf") {
@@ -69,15 +72,31 @@ wpd.imageManager = (function() {
                             pdfManager.renderPage(1).then(resolve);
                             wpd.appData.setPageManager(pdfManager);
                         }
+                    }).catch(function(err) {
+                        showLoadError(err, reject);
                     });
+                };
+                reader.onerror = function() {
+                    showLoadError(reader.error, reject);
                 };
                 reader.readAsDataURL(imageFile);
             } else {
                 console.log(imageFile.type);
                 wpd.messagePopup.show(wpd.gettext('invalid-file'),
                     wpd.gettext('invalid-file-text'));
+                reject(new Error("unsupported file type: " + imageFile.type));
             }
         });
+    }
+
+    // The browser could not decode the file (e.g. a TIFF outside Safari, or
+    // a corrupt image/PDF). Without this the busy note stays up forever.
+    function showLoadError(err, reject) {
+        console.log(err);
+        wpd.busyNote.close();
+        wpd.messagePopup.show(wpd.gettext('invalid-file'),
+            wpd.gettext('image-decode-error-text'));
+        reject(err instanceof Error ? err : new Error("could not load file"));
     }
 
     function loadFromURL(url, resumedProject) {
@@ -86,6 +105,9 @@ wpd.imageManager = (function() {
             image.onload = function() {
                 _setImage(image, resumedProject);
                 resolve();
+            };
+            image.onerror = function() {
+                showLoadError(new Error("could not decode image"), reject);
             };
             image.src = url;
         });
