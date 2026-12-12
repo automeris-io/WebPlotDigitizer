@@ -5,3 +5,5 @@ combined.js
 wpd.min.js
 wpd_node.js
 experiments
+test-results/
+playwright-report/

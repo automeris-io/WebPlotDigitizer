@@ -1,0 +1,335 @@
+/*
+    WebPlotDigitizer - web based chart data extraction software (and more)
+
+    Copyright (C) 2026 Ankit Rohatgi
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
+
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>
+*/
+
+// Shared helpers for the end-to-end UI tests. Tests drive the real UI (menus,
+// popups, sidebars and clicks on the image canvas) and read results back from
+// the app's data model.
+
+const base = require('@playwright/test');
+const fs = require('node:fs');
+
+// `test` fails any test in which the page throws an uncaught error.
+const test = base.test.extend({
+    page: async ({
+        page
+    }, use) => {
+        const errors = [];
+        page.on('pageerror', (err) => errors.push(err.message));
+        // the app asks before leaving the page (reload, language switch)
+        page.on('dialog', (dialog) => dialog.accept());
+        await use(page);
+        base.expect(errors, 'uncaught errors in the page').toEqual([]);
+    },
+});
+const expect = base.expect;
+
+// Open the app and wait until the start image and "Load Image" popup are up.
+async function openApp(page, path = '/index.html') {
+    await page.goto(path);
+    await waitForAppReady(page);
+}
+
+async function waitForAppReady(page) {
+    await page.waitForFunction(() => window.wpd && wpd.appData && wpd.graphicsWidget &&
+        wpd.appData.getFileManager().getFiles().length > 0);
+    await expect(page.locator('#loadingCurtain')).toBeHidden();
+}
+
+async function isPopupVisible(page, id) {
+    return page.evaluate((id) => getComputedStyle(document.getElementById(id)).visibility === 'visible', id);
+}
+
+async function expectPopupVisible(page, id, visible = true) {
+    await expect.poll(() => isPopupVisible(page, id)).toBe(visible);
+}
+
+async function closeStartPopup(page) {
+    if (await isPopupVisible(page, 'loadNewImage')) {
+        // [Load] [Cancel]: by position, so this also works in other languages
+        await page.locator('#loadNewImage input[type=button]').nth(1).click();
+        await expectPopupVisible(page, 'loadNewImage', false);
+    }
+}
+
+// Click an item in the top menu bar, e.g. menu(page, 'File', 'Save Project To Disk').
+async function menu(page, header, item) {
+    const $menu = page.locator('.wpd-menu', {
+        has: page.locator('.wpd-menu-header', {
+            hasText: header
+        })
+    });
+    await $menu.hover();
+    await $menu.locator('li', {
+        hasText: item
+    }).first().click();
+}
+
+// Draw a chart image in the browser and return it as PNG bytes.
+// `draw` runs in the page with (ctx, width, height); white background.
+async function makePng(page, width, height, draw) {
+    const b64 = await page.evaluate(([width, height, drawSrc]) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        (new Function('return ' + drawSrc)())(ctx, width, height);
+        return canvas.toDataURL('image/png').split(',')[1];
+    }, [width, height, draw.toString()]);
+    return Buffer.from(b64, 'base64');
+}
+
+// The standard test chart: 800x600, plot box from pixel (100,100) to (700,500)
+// with x in [0, 10] and y in [0, 100]; `draw` adds the data.
+const CHART = {
+    width: 800,
+    height: 600,
+    // calibration pixels: X1, X2, Y1, Y2
+    calPixels: [
+        [100, 500],
+        [700, 500],
+        [100, 500],
+        [100, 100]
+    ],
+    toPixel: (x, y) => [100 + x * 60, 500 - y * 4],
+};
+
+async function makeChart(page, draw) {
+    return makePng(page, CHART.width, CHART.height, `(ctx, w, h) => {
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(100, 100, 600, 400);
+        (${draw ? draw.toString() : '() => {}'})(ctx, w, h);
+    }`);
+}
+
+// Load image/PDF files through the "Load Image" popup.
+async function loadFiles(page, files) {
+    if (!(await isPopupVisible(page, 'loadNewImage'))) {
+        await page.locator('button[data-tooltip="Load Image/PDF"]').click();
+    }
+    await page.locator('#fileLoadBox').setInputFiles(files);
+    await expectPopupVisible(page, 'loadNewImage', false);
+}
+
+async function loadImage(page, buffer, name = 'chart.png') {
+    await loadFiles(page, {
+        name,
+        mimeType: 'image/png',
+        buffer
+    });
+    // a new image asks for the axes type
+    await expectPopupVisible(page, 'calibrate-axes-options');
+}
+
+// Screen position of an image pixel, then click it.
+async function imageToScreen(page, x, y) {
+    return page.evaluate(([x, y]) => {
+        const rect = document.getElementById('topCanvas').getBoundingClientRect();
+        const s = wpd.graphicsWidget.imageToScreenPx(x, y);
+        return {
+            x: rect.left + s.x,
+            y: rect.top + s.y
+        };
+    }, [x, y]);
+}
+
+async function clickImage(page, x, y) {
+    const p = await imageToScreen(page, x, y);
+    await page.mouse.click(p.x, p.y);
+}
+
+async function dragImage(page, from, to) {
+    const a = await imageToScreen(page, from[0], from[1]);
+    const b = await imageToScreen(page, to[0], to[1]);
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2);
+    await page.mouse.move(b.x, b.y);
+    await page.mouse.up();
+}
+
+// [Calibrate] [Cancel] in the "Select Axes Type" popup, by position so this
+// also works in other languages
+function calibrateAxesDialogButton(page, which) {
+    return page.locator('#calibrate-axes-options input[type=button]').nth(which === 'calibrate' ? 0 : 1);
+}
+
+// Calibrate 2D XY axes from the "Select Axes Type" popup (or the toolbar).
+async function calibrateXY(page, {
+    pixels = CHART.calPixels,
+    values = [0, 10, 0, 100],
+    xLog = false,
+    yLog = false,
+    name = null,
+} = {}) {
+    if (!(await isPopupVisible(page, 'calibrate-axes-options'))) {
+        await page.locator('button[data-tooltip="Add Axes Calibration"]').click();
+        await expectPopupVisible(page, 'calibrate-axes-options');
+    }
+    await page.locator('#calibrate-axes-option-xy').click();
+    await calibrateAxesDialogButton(page, 'calibrate').click();
+    await expect(page.locator('#xy-axes-sidebar')).toBeVisible();
+    for (const [x, y] of pixels) {
+        await clickImage(page, x, y);
+    }
+    await expect(page.locator('#xy-axes-calibrate')).toBeEnabled();
+    const ids = ['#xy-axes-x1', '#xy-axes-x2', '#xy-axes-y1', '#xy-axes-y2'];
+    for (let i = 0; i < 4; i++) {
+        await page.fill(ids[i], String(values[i]));
+    }
+    await page.selectOption('#xy-axes-xscale', xLog ? 'log' : 'linear');
+    await page.selectOption('#xy-axes-yscale', yLog ? 'log' : 'linear');
+    if (name != null) {
+        await page.fill('#xy-axes-name', name);
+    }
+    await page.locator('#xy-axes-calibrate').click();
+    // calibration done: manual extraction starts on the dataset
+    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+}
+
+// Add points with the manual "Add Point" tool on the active dataset.
+async function addPoints(page, pixels) {
+    await page.locator('#manual-select-button').click();
+    for (const [x, y] of pixels) {
+        await clickImage(page, x, y);
+    }
+}
+
+// Select a tree item, e.g. selectTree(page, 'Datasets', 'Default Dataset').
+async function selectTree(page, ...path) {
+    const label = path[path.length - 1];
+    await page.locator('#tree-container').getByText(label, {
+        exact: true
+    }).first().click();
+}
+
+// Data values of every point in a dataset (by name, default: active dataset).
+async function datasetValues(page, name = null) {
+    return page.evaluate((name) => {
+        const plotData = wpd.appData.getPlotData();
+        const ds = name == null ? wpd.tree.getActiveDataset() :
+            plotData.getDatasets().find((d) => d.name === name);
+        const axes = plotData.getAxesForDataset(ds);
+        const out = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            const px = ds.getPixel(i);
+            out.push(axes.pixelToData(px.x, px.y));
+        }
+        return out;
+    }, name);
+}
+
+async function projectSummary(page) {
+    return page.evaluate(() => {
+        const plotData = wpd.appData.getPlotData();
+        return {
+            axes: plotData.getAxesNames(),
+            datasets: plotData.getDatasets().map((ds) => ({
+                name: ds.name,
+                axes: plotData.getAxesForDataset(ds)?.name ?? null,
+                count: ds.getCount(),
+            })),
+            distances: plotData.getMeasurementsByType(wpd.DistanceMeasurement)
+                .map((m) => [...Array(m.connectionCount()).keys()].map((i) => m.getDistance(i))),
+        };
+    });
+}
+
+function expectClose(actual, expected, tol) {
+    expect(actual.length, 'number of points').toBe(expected.length);
+    for (let i = 0; i < expected.length; i++) {
+        for (let j = 0; j < expected[i].length; j++) {
+            expect(Math.abs(actual[i][j] - expected[i][j]),
+                `point ${i} coordinate ${j}: ${actual[i][j]} vs ${expected[i][j]}`).toBeLessThanOrEqual(tol[j] ?? tol);
+        }
+    }
+}
+
+// Click a button and return the download it triggers: {name, path, bytes(), text()}.
+async function download(page, clickAction) {
+    const [dl] = await Promise.all([page.waitForEvent('download'), clickAction()]);
+    // keep the suggested file name: the app picks the project format by extension
+    const name = dl.suggestedFilename();
+    const path = base.test.info().outputPath('downloads', name);
+    await dl.saveAs(path);
+    return {
+        name,
+        path,
+        bytes: () => fs.readFileSync(path),
+        text: () => fs.readFileSync(path, 'utf8'),
+    };
+}
+
+// A minimal multi-page PDF; `pages` is a list of PDF content streams drawn on
+// a `width` x `height` pt page (origin at the bottom-left).
+function makePdf(pages, width = 400, height = 300) {
+    const objects = [];
+    const kids = [];
+    objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    pages.forEach((content, i) => {
+        const pageObj = 3 + 2 * i;
+        kids.push(`${pageObj} 0 R`);
+        objects[pageObj] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Contents ${pageObj + 1} 0 R >>`;
+        objects[pageObj + 1] = `<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}\nendstream`;
+    });
+    objects[2] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
+    let pdf = '%PDF-1.4\n';
+    const offsets = [];
+    for (let i = 1; i < objects.length; i++) {
+        offsets[i] = Buffer.byteLength(pdf);
+        pdf += `${i} 0 obj\n${objects[i]}\nendobj\n`;
+    }
+    const xref = Buffer.byteLength(pdf);
+    pdf += `xref\n0 ${objects.length}\n0000000000 65535 f \n`;
+    for (let i = 1; i < objects.length; i++) {
+        pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+    }
+    pdf += `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+    return Buffer.from(pdf, 'latin1');
+}
+
+module.exports = {
+    test,
+    expect,
+    openApp,
+    waitForAppReady,
+    isPopupVisible,
+    expectPopupVisible,
+    closeStartPopup,
+    menu,
+    makePng,
+    makeChart,
+    CHART,
+    loadFiles,
+    loadImage,
+    imageToScreen,
+    clickImage,
+    dragImage,
+    calibrateAxesDialogButton,
+    calibrateXY,
+    addPoints,
+    selectTree,
+    datasetValues,
+    projectSummary,
+    expectClose,
+    download,
+    makePdf,
+};

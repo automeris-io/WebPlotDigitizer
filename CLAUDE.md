@@ -29,6 +29,7 @@ npm run build   # Build artifacts (runs prebuild script)
 npm start       # Start local dev server (http-server)
 npm run format  # Auto-format code
 npm run test    # Run Karma tests in ChromeHeadless
+npm run test:e2e  # Run Playwright end-to-end UI tests (needs `npm run build` first)
 ```
 
 ### Desktop App (Electron)
@@ -209,7 +210,18 @@ npm run test                    # Full test suite
 http://localhost:9876/debug    # Interactive debugging (after starting Karma)
 ```
 
-Tests are excluded from the main bundle (`karma.conf.js` excludes `main.js`), so all tests run without the entry point.
+### Continuous integration
+`.github/workflows/tests.yml` runs on pushes to `master` and on pull requests: `npm ci`, `npm run build` (with Jinja2 and Babel from pip), the Karma unit tests, then the Playwright e2e tests in Playwright's Chromium. On failure it uploads the Playwright report and traces as the `playwright-report` artifact.
+
+### End-to-end UI tests (`tests/e2e/`)
+- **Framework**: Playwright (`playwright.config.js`), run with `npm run test:e2e`
+- Run against the **built** app (`index.html` + `wpd.min.js`) served by `http-server`; run `npm run build` first (a global setup warns if the build is older than `javascript/` or `templates/`)
+- Use the installed Google Chrome by default; set `WPD_E2E_BROWSER=chromium` to use Playwright's Chromium (`npx playwright install chromium`)
+- Drive real workflows through the UI (menus, popups, clicks on the canvas) on chart images drawn at test time, then check results through the `wpd` data model; any uncaught page error fails the test
+- `tests/e2e/helpers.js` has the shared steps: `openApp`, `loadImage`, `calibrateXY`, `addPoints`, `clickImage` (image pixel → screen), `menu`, `download`, `makeChart`, `makePdf`
+- Covered: XY/log calibration and manual extraction, adding datasets, averaging window / box mask / X step extraction, project (.tar.gz and JSON) save → reload → load, Export All (CSV/MAT/XLSX/Python), crop with undo/redo, multi-page PDF and multi-image projects, language switching
+
+Unit tests are excluded from the main bundle (`karma.conf.js` excludes `main.js`), so all tests run without the entry point.
 
 ## Code Formatting
 

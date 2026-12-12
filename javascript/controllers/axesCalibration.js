@@ -40,7 +40,7 @@ wpd.alignAxes = (function() {
             wpd.appData.getPlotData().addAxes(imageAxes, wpd.appData.isMultipage());
             postProcessAxesAdd(imageAxes);
             wpd.tree.refresh();
-            const dsNameColl = wpd.appData.getPlotData().getDatasetNames();
+            const dsNameColl = getCurrentDatasetNames();
             if (dsNameColl.length > 0) {
                 const dsName = dsNameColl[dsNameColl.length - 1];
                 wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + dsName, true);
@@ -69,6 +69,17 @@ wpd.alignAxes = (function() {
         } else {
             wpd.graphicsWidget.setRepainter(new wpd.AlignmentCornersRepainter(calibration, axesTypeString));
         }
+    }
+
+    // Names of the datasets shown in the tree: those of the current file and,
+    // for a PDF, the current page (other pages can have e.g. "Default Dataset").
+    function getCurrentDatasetNames() {
+        let datasets = wpd.appData.getFileManager().filterToCurrentFileDatasets(
+            wpd.appData.getPlotData().getDatasets());
+        if (wpd.appData.isMultipage()) {
+            datasets = wpd.appData.getPageManager().filterToCurrentPageDatasets(datasets);
+        }
+        return datasets.map(ds => ds.name);
     }
 
     function calibrationCompleted() {
@@ -155,7 +166,7 @@ wpd.alignAxes = (function() {
         }
         wpd.sidebar.clear();
         wpd.tree.refresh();
-        let dsNameColl = wpd.appData.getPlotData().getDatasetNames();
+        let dsNameColl = getCurrentDatasetNames();
         if (dsNameColl.length > 0) {
             let dsName = dsNameColl[0];
             wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + dsName);
