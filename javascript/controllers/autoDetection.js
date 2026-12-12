@@ -324,12 +324,28 @@ wpd.dataMask = (function() {
         grabMask();
     }
 
+    // "Erase All" sits next to the other mask buttons, so ask first (#289)
+    function confirmClearMask() {
+        wpd.okCancelPopup.show(wpd.gettext('erase-mask-confirm-title'),
+            wpd.gettext('erase-mask-confirm-text'), clearMask);
+    }
+
+    // set a pen/eraser width slider from its number box (#153)
+    function setStrokeWidth(sliderId, value) {
+        const width = parseInt(value, 10);
+        if (width >= 1) {
+            document.getElementById(sliderId).value = Math.min(width, 150);
+        }
+    }
+
     return {
         grabMask: grabMask,
         markBox: markBox,
         markPen: markPen,
         eraseMarks: eraseMarks,
         viewMask: viewMask,
-        clearMask: clearMask
+        clearMask: clearMask,
+        confirmClearMask: confirmClearMask,
+        setStrokeWidth: setStrokeWidth
     };
 })();

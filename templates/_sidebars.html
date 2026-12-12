@@ -39,10 +39,11 @@
     <p class="sidebar-title">{{ _("Automatic Extraction") }}</p>
     <p>{{ _("Mask") }} <input type="button" value="{{ _("Box") }}" style="width:50px;" onclick="wpd.dataMask.markBox();" id="box-mask"><input type="button" value="{{ _("Pen") }}" style="width:45px;" onClick="wpd.dataMask.markPen();" id="pen-mask"><input type="button" value="{{ _("Erase") }}" style="width:50px;" onClick="wpd.dataMask.eraseMarks();" id="erase-mask"><input type="button" value="{{ _("View") }}" style="width:40px;" onclick="wpd.dataMask.viewMask();" id="view-mask" /></p>
     <div id="mask-erase-container" class="sidebar-extras">
-        <p align="center">{{ _("Width") }} <input type="range" id="eraseThickness" min="1" max="150" value="20" style="width:80px;"> <input type="button" id="clearMaskBtn" value="{{ _("Erase All") }}" style="width:80px;" onclick="wpd.dataMask.clearMask();" /></p>
+        <p align="center">{{ _("Width") }} <input type="range" id="eraseThickness" min="1" max="150" value="20" style="width:100px;" oninput="document.getElementById('eraseThicknessValue').value = this.value;"> <input type="number" id="eraseThicknessValue" min="1" max="150" value="20" style="width:50px;" oninput="wpd.dataMask.setStrokeWidth('eraseThickness', this.value);"></p>
+        <p align="center"><input type="button" id="clearMaskBtn" value="{{ _("Erase All") }}" style="width:80px;" onclick="wpd.dataMask.confirmClearMask();" /></p>
     </div>
     <div id="mask-paint-container" class="sidebar-extras">
-        <p align="center">{{ _("Width") }} <input type="range" id="paintThickness" min="1" max="150" value="20" style="width:120px;"></p>
+        <p align="center">{{ _("Width") }} <input type="range" id="paintThickness" min="1" max="150" value="20" style="width:100px;" oninput="document.getElementById('paintThicknessValue').value = this.value;"> <input type="number" id="paintThicknessValue" min="1" max="150" value="20" style="width:50px;" oninput="wpd.dataMask.setStrokeWidth('paintThickness', this.value);"></p>
     </div>
     <hr />
     <p>{{ _("Color") }}
@@ -298,6 +299,7 @@
             </td>
         </tr>
     </table>
+    <p>{{ _("Name") }}: <input type="text" style="width:140px;" id="xy-axes-name" /></p>
     <p align="center">
         <button id="xy-axes-calibrate" onclick="wpd.alignAxes.align();">{{ _("Calibrate") }}</button>
     </p>
@@ -334,6 +336,7 @@
             </td>
         </tr>
     </table>
+    <p>{{ _("Name") }}: <input type="text" style="width:140px;" id="bar-axes-name" /></p>
     <p align="center">
         <button id="bar-axes-calibrate" onclick="wpd.alignAxes.align();">{{ _("Calibrate") }}</button>
     </p>
@@ -364,6 +367,7 @@
             <td style="padding-left: 10px;"><input type="text" value="{{ _("Units") }}" style="width:120px;" id="map-axes-units" /></td>
         </tr>
     </table>
+    <p>{{ _("Name") }}: <input type="text" style="width:140px;" id="map-axes-name" /></p>
     <p align="center">
         <button id="map-axes-calibrate" onclick="wpd.alignAxes.align();">{{ _("Calibrate") }}</button>
     </p>
@@ -428,6 +432,7 @@
             <td style="padding-left: 10px;"><input type="text" value="2" style="width:120px;" id="polar-axes-theta2" /></td>
         </tr>
     </table>
+    <p>{{ _("Name") }}: <input type="text" style="width:140px;" id="polar-axes-name" /></p>
     <p align="center">
         <button id="polar-axes-calibrate" onclick="wpd.alignAxes.align();">{{ _("Calibrate") }}</button>
     </p>
@@ -459,6 +464,7 @@
             </td>
         </tr>
     </table>
+    <p>{{ _("Name") }}: <input type="text" style="width:140px;" id="ternary-axes-name" /></p>
     <p align="center">
         <button id="ternary-axes-calibrate" onclick="wpd.alignAxes.align();">{{ _("Calibrate") }}</button>
     </p>
@@ -519,6 +525,7 @@
             </td>
         </tr>
     </table>
+    <p>{{ _("Name") }}: <input type="text" style="width:140px;" id="ccr-axes-name" /></p>
     <p align="center">
         <button id="ccr-axes-calibrate" onclick="wpd.alignAxes.align();">{{ _("Calibrate") }}</button>
     </p>

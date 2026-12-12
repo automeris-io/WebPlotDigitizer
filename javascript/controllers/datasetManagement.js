@@ -219,13 +219,43 @@ wpd.dataSeriesManagement = (function() {
             setColorDelegate: function(col) {
                 wpd.tree.getActiveDataset().colorRGB = new wpd.Color(col[0], col[1], col[2]);
                 wpd.graphicsWidget.forceHandlerRepaint();
-                wpd.tree.refreshPreservingSelection();
+                wpd.tree.refreshPreservingSelection(true);
             }
         });
         wpd.colorSelectionWidget.startPicker();
     }
 
+    // datasets on the current image (and page, for PDFs)
+    function getCurrentDatasets() {
+        const plotData = wpd.appData.getPlotData();
+        let datasets = wpd.appData.getFileManager().filterToCurrentFileDatasets(
+            plotData.getDatasets());
+        if (wpd.appData.isMultipage()) {
+            datasets = wpd.appData.getPageManager().filterToCurrentPageDatasets(datasets);
+        }
+        return datasets;
+    }
+
+    // Remove the points (and point groups) from every dataset on the current
+    // image, keeping the datasets themselves (#318)
+    function clearAllDatasets() {
+        const datasets = getCurrentDatasets().filter(ds =>
+            ds.getCount() > 0 || ds.hasPointGroups());
+        if (datasets.length === 0) {
+            return;
+        }
+        wpd.okCancelPopup.show(wpd.gettext('clear-all-datasets'),
+            wpd.gettext('clear-all-datasets-text'),
+            function() {
+                datasets.forEach(ds => ds.clearAll());
+                wpd.graphicsWidget.removeTool();
+                wpd.graphicsWidget.resetData();
+                wpd.tree.refreshPreservingSelection(true);
+            });
+    }
+
     return {
+        clearAllDatasets: clearAllDatasets,
         showAddDataset: showAddDataset,
         showRenameDataset: showRenameDataset,
         renameDataset: renameDataset,

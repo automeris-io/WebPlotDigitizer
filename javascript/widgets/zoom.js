@@ -31,6 +31,7 @@ wpd.zoomView = (function() {
     let pix = [];
     let zoomRatio = 5;
     let crosshairColorText = 'black';
+    let showTicks = true;
     let dpRatio = 1.0;
 
     pix[0] = [];
@@ -63,6 +64,9 @@ wpd.zoomView = (function() {
     }
 
     function drawCrosshair() {
+        if (zCrossHair == null) {
+            return;
+        }
         zCrossHair.width = zCrossHair.width;
         if (crosshairColorText === 'black') {
             zchCtx.strokeStyle = "rgba(0,0,0,1)";
@@ -80,11 +84,49 @@ wpd.zoomView = (function() {
         zchCtx.lineTo(zWindowWidth / 2, zWindowHeight);
         zchCtx.moveTo(0, zWindowHeight / 2);
         zchCtx.lineTo(zWindowWidth, zWindowHeight / 2);
+        if (showTicks) {
+            drawTicks();
+        }
         zchCtx.stroke();
+    }
+
+    // Tick marks along the crosshair, one per image pixel (or every 2, 5,
+    // 10... pixels when magnification is low), with a longer tick every 5,
+    // to help find the center of a marker (#296).
+    function drawTicks() {
+        const pixelSpacing = parseFloat(zoomRatio) * dpRatio; // canvas px per image px
+        if (!(pixelSpacing > 0)) {
+            return;
+        }
+        const minSpacing = 6 * dpRatio;
+        let step = 1;
+        for (const s of [1, 2, 5, 10, 20, 50, 100]) {
+            step = s;
+            if (s * pixelSpacing >= minSpacing) {
+                break;
+            }
+        }
+        const spacing = step * pixelSpacing;
+        const cx = zWindowWidth / 2;
+        const cy = zWindowHeight / 2;
+        const count = Math.floor(Math.max(cx, cy) / spacing);
+        for (let i = 1; i <= count; i++) {
+            const len = (i % 5 === 0 ? 6 : 3) * dpRatio;
+            for (const sign of [-1, 1]) {
+                const d = sign * i * spacing;
+                // ticks on the horizontal line
+                zchCtx.moveTo(cx + d, cy - len);
+                zchCtx.lineTo(cx + d, cy + len);
+                // ticks on the vertical line
+                zchCtx.moveTo(cx - len, cy + d);
+                zchCtx.lineTo(cx + len, cy + d);
+            }
+        }
     }
 
     function setZoomRatio(zratio) {
         zoomRatio = zratio;
+        drawCrosshair();
     }
 
     function getZoomRatio() {
@@ -120,12 +162,14 @@ wpd.zoomView = (function() {
     function showSettingsWindow() {
         document.getElementById('zoom-magnification-value').value = zoomRatio;
         document.getElementById('zoom-crosshair-color-value').value = crosshairColorText;
+        document.getElementById('zoom-crosshair-ticks-value').checked = showTicks;
         wpd.popup.show('zoom-settings-popup');
     }
 
     function applySettings() {
         zoomRatio = document.getElementById('zoom-magnification-value').value;
         crosshairColorText = document.getElementById('zoom-crosshair-color-value').value;
+        showTicks = document.getElementById('zoom-crosshair-ticks-value').checked;
         drawCrosshair();
         wpd.popup.close('zoom-settings-popup');
     }

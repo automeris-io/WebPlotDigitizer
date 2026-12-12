@@ -48,11 +48,14 @@
         </center>
     </div>
 
-    <div id="dataset-group-tree-widget" class="tree-widget" style="flex: 0 0 100px;">
+    <div id="dataset-group-tree-widget" class="tree-widget" style="flex: 0 0 130px;">
         <p class="sidebar-title">{{ _("Datasets") }}</p>
         <center>
             <p><input type="button" value="{{ _("Add Dataset") }}" style="width:150px;" onclick="wpd.dataSeriesManagement.showAddDataset();" /></p>
             <p><input type="button" value="{{ _("Export All Data") }}" style="width:150px;" onclick="wpd.dataExport.show();" /></p>
+        </center>
+        <center>
+            <p><input type="button" value="{{ _("Clear All Data") }}" style="width:150px;" onclick="wpd.dataSeriesManagement.clearAllDatasets();" /></p>
         </center>
     </div>
 
