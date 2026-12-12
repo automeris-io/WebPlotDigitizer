@@ -17,8 +17,15 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>
 */
 
+// define image for use with testing
+const image = new Image();
+image.src = "../start.png";
+
 QUnit.module(
     "Graphics widget tests", {
+        // the tests use `image` synchronously: wait until it has loaded (on a
+        // slow machine it may still be 0x0 when the first test starts)
+        before: () => image.decode(),
         beforeEach: () => {
             // create graphics container + canvas elements, mirroring the
             // production DOM nesting (#graphicsContainer > #canvasDiv >
@@ -78,10 +85,6 @@ const canvasIDs = [
     "zoomCanvas",
     "zoomCrossHair"
 ];
-
-// define image for use with testing
-const image = new Image();
-image.src = "../start.png";
 
 // builds a ctrl/cmd-modified wheel event positioned at the given point,
 // expressed in wpd.graphicsWidget.posn()'s coordinate space (CSS px
