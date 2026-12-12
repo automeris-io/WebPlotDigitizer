@@ -1,0 +1,129 @@
+/*
+    WebPlotDigitizer - web based chart data extraction software (and more)
+
+    Copyright (C) 2026 Ankit Rohatgi
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
+
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>
+*/
+
+// Automatic extraction: pick the curve color from the image and run the
+// averaging window and X step algorithms over a known curve.
+
+const {
+    test,
+    expect,
+    openApp,
+    makeChart,
+    loadImage,
+    calibrateXY,
+    clickImage,
+    dragImage,
+    datasetValues,
+    CHART,
+} = require('./helpers');
+
+// y = 9x drawn in red from (0, 0) to (10, 90), 4 px wide
+const drawLine = (ctx) => {
+    ctx.strokeStyle = 'rgb(220,0,0)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(100, 500);
+    ctx.lineTo(700, 140);
+    ctx.stroke();
+};
+
+async function setupCurve(page) {
+    await openApp(page);
+    await loadImage(page, await makeChart(page, drawLine));
+    await calibrateXY(page);
+    // pick the curve color by clicking on the line
+    await page.locator('#color-button').click();
+    await clickImage(page, ...CHART.toPixel(5, 45));
+    await expect.poll(() => page.evaluate(() =>
+        wpd.appData.getPlotData().getAutoDetectionDataForDataset(wpd.tree.getActiveDataset()).fgColor
+    )).toEqual([220, 0, 0]);
+}
+
+function expectOnLine(points, {
+    minCount,
+    xFrom,
+    xTo
+}) {
+    expect(points.length).toBeGreaterThanOrEqual(minCount);
+    for (const [x, y] of points) {
+        expect(Math.abs(y - 9 * x), `(${x}, ${y}) is off y = 9x`).toBeLessThan(1);
+    }
+    const xs = points.map(([x]) => x);
+    expect(Math.min(...xs)).toBeLessThan(xFrom);
+    expect(Math.max(...xs)).toBeGreaterThan(xTo);
+}
+
+test('averaging window extracts a colored curve', async ({
+    page
+}) => {
+    await setupCurve(page);
+    await expect(page.locator('#auto-extract-algo-name')).toHaveValue('averagingWindow');
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBeGreaterThan(40);
+    expectOnLine(await datasetValues(page), {
+        minCount: 40,
+        xFrom: 0.5,
+        xTo: 9.5
+    });
+
+    // running again replaces the points instead of adding to them
+    const count = (await datasetValues(page)).length;
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBe(count);
+});
+
+test('box mask limits extraction to the masked region', async ({
+    page
+}) => {
+    await setupCurve(page);
+    // mask the part of the plot with 2 < x < 5
+    await page.locator('#box-mask').click();
+    await dragImage(page, CHART.toPixel(2, 100), CHART.toPixel(5, 0));
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBeGreaterThan(5);
+    const points = await datasetValues(page);
+    expectOnLine(points, {
+        minCount: 5,
+        xFrom: 2.5,
+        xTo: 4.5
+    });
+    for (const [x] of points) {
+        expect(x).toBeGreaterThan(1.9);
+        expect(x).toBeLessThan(5.1);
+    }
+});
+
+test('X step with interpolation samples the curve at fixed x', async ({
+    page
+}) => {
+    await setupCurve(page);
+    await page.selectOption('#auto-extract-algo-name', 'XStepWithInterpolation');
+    await expect(page.locator('#algo-param-xmin')).toBeVisible();
+    // sample x = 1, 2, ..., 9
+    await page.fill('#algo-param-xmin', '1');
+    await page.fill('#algo-param-delx', '1');
+    await page.fill('#algo-param-xmax', '9');
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBe(9);
+    const points = await datasetValues(page);
+    points.forEach(([x, y], i) => {
+        expect(Math.abs(x - (i + 1))).toBeLessThan(0.05);
+        expect(Math.abs(y - 9 * x)).toBeLessThan(1);
+    });
+});
