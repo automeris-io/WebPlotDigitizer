@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-WebPlotDigitizer (WPD) is a computer vision-assisted tool for extracting numerical data from images of charts and graphs. It's a browser-based application (v5.3) written primarily in vanilla JavaScript, with a Python build system and an optional Electron-based desktop app.
+WebPlotDigitizer (WPD) is a computer vision-assisted tool for extracting numerical data from images of charts and graphs. It's a browser-based application (v5.4) written primarily in vanilla JavaScript, with a Python build system and an optional Electron-based desktop app.
 
-- **License**: GNU AGPL v3 (frontend)
+- **License**: GNU AGPL v3
 - **Main Author**: Ankit Rohatgi (plots@automeris.io)
 - **Repository**: https://github.com/automeris-io/WebPlotDigitizer
 - **Live App**: https://automeris.io
@@ -67,7 +67,7 @@ The order is critical for dependencies:
 6. `javascript/tools/base/*.js` - Base tool classes
 7. `javascript/tools/*.js` - Tool implementations (image editing, detection, calibration, etc.)
 8. `javascript/controllers/*.js` - Page controllers managing workflows
-9. `javascript/services/*.js` - Services (events, file I/O, cloud integration, preferences)
+9. `javascript/services/*.js` - Services (events, file I/O, data export, preferences)
 10. `javascript/main.js` - Entry point
 
 ## Architecture
@@ -96,9 +96,9 @@ UI Layer
 
 Services
   ├── Events - Custom event dispatch system
-  ├── Save/Resume - Project persistence (local storage + cloud)
-  ├── Data Export - CSV/JSON export
-  ├── Cloud Integration - Project save/load from Automeris cloud
+  ├── Save/Resume - Project save/load (.tar.gz project file or JSON)
+  ├── Data Export - CSV, MATLAB (.mat), Excel (.xlsx), Python (.py), Plotly
+  ├── Cloud Integration - Loading projects from the cloud build (`cloud.js`)
   └── File Manager - Load images, PDFs, tarballs
 ```
 
@@ -168,9 +168,12 @@ Services
 
 **`javascript/services/`** - Singleton services
 - `events.js` - Custom event system (registers/dispatches events)
-- `saveResume.js` - Project persistence and cloud integration
-- `dataExport.js` - CSV/JSON/Plotly export
-- `cloud.js` - Automeris cloud API integration
+- `saveResume.js` - Project save/load: gzip-compressed `.tar.gz` project files (older `.tar` files still load; gzip is detected by magic number) and JSON
+- `dataExport.js` - "Export All Datasets" dialog: CSV, MAT/XLSX/Python (via `tableExport.js`) and Plotly
+- `tableExport.js` - Shared MAT/XLSX/Python export entry point; tables are `{name, headers, rows}`
+- `matWriter.js`, `xlsxWriter.js`, `zipWriter.js` - Dependency-free MAT-file Level 5, .xlsx and ZIP writers
+- `compression.js` - gzip/DEFLATE via the browser's Compression Streams API
+- `cloud.js` - Cloud build helpers (`wpd.isOffline`, `wpd.isLocalhost`, `CloudProject` loader)
 - `prefs.js` - User preferences/settings
 - `download.js` - File download utilities
 - `log.js` - Application logging
@@ -230,9 +233,9 @@ To add a new string for translation, wrap it in `{{ _("string") }}` in templates
 - **Base**: `templates/_base.html` (extends across all pages)
 - **Components**: `_menubar.html`, `_navbar.html`, `_sidebars.html`, `_popups.html`, `_tree.html`, `_toolbars.html`, `_strings.html`
 - **Entry Points**: 
-  - `index.html` - Production (cloud-connected)
+  - `index.html` - Production (`app_mode = 'local'`); this is the build automeris.io serves, with no account menu
   - `offline.html` - Offline mode
-  - `cloud.html` - Cloud-specific features
+  - `cloud.html` - Cloud mode (`app_mode = 'cloud'`): adds an account menu. automeris.io no longer has accounts or AI Assist and does not serve this build
   - `dev.html` - Development build
 
 All are generated from Jinja2 templates with localization applied.
@@ -324,11 +327,11 @@ WebPlotDigitizer/
 - Event system (`events.js`) enables loose coupling between controllers
 - Canvas coordinate transformation is complex; see comments in `graphicsWidget.js` for frame details (screen → canvas → image)
 - Point detection uses Web Workers (`templateMatcherWorker.js`) for parallelization
-- Cloud features are currently proprietary/closed-source; frontend is AGPL
+- All of WPD is AGPL. AI Assist was removed in 5.4, and automeris.io no longer has user accounts
 
 ## License & Attribution
 
-- **Frontend**: GNU AGPL v3
+- **License**: GNU AGPL v3
 - **Author**: Ankit Rohatgi
 - **Copyright**: 2010-2026
 
