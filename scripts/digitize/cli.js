@@ -1,0 +1,480 @@
+#!/usr/bin/env node
+
+/*
+    WebPlotDigitizer - web based chart data extraction software (and more)
+
+    Copyright (C) 2026 Ankit Rohatgi
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
+
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>
+*/
+
+// Command-line tools for digitizing plots with WPD's own code, made for AI
+// agents (the /digitize skill) but usable by hand. It runs WPD's source in
+// headless Chrome, so it needs `npm install` but not `npm run build`.
+//
+//   node scripts/digitize/cli.js <command> [options]
+//
+//   prepare <file|folder>... --out <dir> [--scale 3] [--pages 1,3-5]
+//       Images and PDFs (folders: every image/PDF inside) -> PNGs in
+//       <dir>/images, one per image or PDF page, listed in <dir>/manifest.json.
+//   crop <image> --box x0,y0,x1,y1 --out <png> [--scale 1]
+//       Cut a figure out of a page.
+//   grid <image> --out <png> [--box x0,y0,x1,y1] [--step px] [--zoom z]
+//       The image (or a zoomed part) with a labelled pixel grid, to read
+//       positions off by eye.
+//   lines <image> [--box x0,y0,x1,y1] [--min-length 0.2]
+//       Long horizontal/vertical lines (axes, frame, grid lines) and the tick
+//       marks on them, with exact pixel positions, as JSON.
+//   colors <image> [--box x0,y0,x1,y1] [--top 12]
+//       The colors in a region, most common first, as JSON.
+//   run <spec.json> [--out <dir>] [--project] [--projects-dir <dir>]
+//                   [--export csv,xlsx,mat,python,json] [--overwrite] [--hide-masks]
+//       Calibrate and digitize as the spec says. Writes <dir>/results.json and
+//       <dir>/overlay-<image>.png (points, calibration and masks drawn on the
+//       image; --hide-masks leaves the mask areas out). --project writes <projects-dir>/<name>.tar.gz (default:
+//       ./projects); --export writes <dir>/<name>.<ext>.
+//
+// Uses Playwright's Chromium if installed (npx playwright install chromium),
+// otherwise Google Chrome.
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..', '..');
+const IMAGE_TYPES = {
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.gif': 'image/gif',
+    '.bmp': 'image/bmp',
+    '.webp': 'image/webp',
+    '.svg': 'image/svg+xml',
+};
+const PROJECT_NAME = /^[A-Za-z0-9_][A-Za-z0-9 _.+()-]{0,200}$/;
+
+function fail(message) {
+    console.error(`error: ${message}`);
+    process.exit(1);
+}
+
+function parseArgs(argv) {
+    const args = {
+        _: []
+    };
+    for (let i = 0; i < argv.length; i++) {
+        const a = argv[i];
+        if (a.startsWith('--')) {
+            const key = a.slice(2).replace(/-([a-z])/g, (m, c) => c.toUpperCase());
+            const next = argv[i + 1];
+            if (next == null || next.startsWith('--')) {
+                args[key] = true;
+            } else {
+                args[key] = next;
+                i++;
+            }
+        } else {
+            args._.push(a);
+        }
+    }
+    return args;
+}
+
+function parseBox(s) {
+    if (s == null) {
+        return null;
+    }
+    const v = String(s).split(',').map(Number);
+    if (v.length !== 4 || v.some((n) => !Number.isFinite(n))) {
+        fail(`--box needs x0,y0,x1,y1 (got ${s})`);
+    }
+    return v;
+}
+
+function parsePages(s) {
+    if (s == null) {
+        return null;
+    }
+    const pages = [];
+    for (const part of String(s).split(',')) {
+        const m = /^(\d+)(?:-(\d+))?$/.exec(part.trim());
+        if (!m) {
+            fail(`--pages: cannot read "${part}"`);
+        }
+        const a = +m[1],
+            b = m[2] ? +m[2] : a;
+        for (let p = a; p <= b; p++) {
+            pages.push(p);
+        }
+    }
+    return pages;
+}
+
+function readImage(file) {
+    const ext = path.extname(file).toLowerCase();
+    if (!IMAGE_TYPES[ext]) {
+        fail(`${file}: not an image this tool reads (${Object.keys(IMAGE_TYPES).join(' ')}); convert it to PNG first`);
+    }
+    return {
+        b64: fs.readFileSync(file).toString('base64'),
+        type: IMAGE_TYPES[ext]
+    };
+}
+
+function writeB64(file, b64) {
+    fs.mkdirSync(path.dirname(path.resolve(file)), {
+        recursive: true
+    });
+    fs.writeFileSync(file, Buffer.from(b64, 'base64'));
+}
+
+function safeBase(name) {
+    return name.replace(/[^A-Za-z0-9_.+()-]+/g, '_').replace(/^[^A-Za-z0-9_]+/, '') || 'image';
+}
+
+async function launchBrowser() {
+    const {
+        chromium
+    } = require('@playwright/test');
+    try {
+        return await chromium.launch();
+    } catch (err) {
+        try {
+            return await chromium.launch({
+                channel: 'chrome'
+            });
+        } catch (err2) {
+            fail('no browser: run `npx playwright install chromium` (or install Google Chrome)\n' + err.message);
+        }
+    }
+}
+
+// WPD's source in build order (build.sh), without the entry point and
+// UI-only services; the same set the unit tests load.
+function wpdScripts() {
+    const js = (dir) => fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.js')).sort()
+        .map((f) => `${dir}/${f}`);
+    return [
+        'node_modules/tarballjs/tarball.js',
+        ...js('javascript/core'),
+        ...js('javascript/core/curve_detection'),
+        'javascript/core/point_detection/templateMatcherAlgo.js',
+        ...js('javascript/core/axes'),
+        ...js('javascript/widgets'),
+        ...js('javascript/tools/base'),
+        ...js('javascript/tools'),
+        ...js('javascript/controllers'),
+        ...['events', 'compression', 'zipWriter', 'matWriter', 'xlsxWriter', 'tableExport', 'dataExport']
+        .map((s) => `javascript/services/${s}.js`),
+        'scripts/digitize/page.js',
+    ];
+}
+
+async function withAgent(fn) {
+    if (!fs.existsSync(path.join(ROOT, 'node_modules', 'tarballjs'))) {
+        fail('dependencies missing: run `npm install` in the WPD folder');
+    }
+    const {
+        createServer
+    } = require(path.join(ROOT, 'server.js'));
+    const server = createServer({
+        host: '127.0.0.1',
+        projectsDir: path.join(ROOT, 'projects'),
+        allowProjectWrites: false
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const browser = await launchBrowser();
+    try {
+        const page = await browser.newPage();
+        const errors = [];
+        page.on('pageerror', (err) => errors.push(err.message));
+        await page.goto(base + '/scripts/digitize/page.html');
+        for (const src of wpdScripts()) {
+            await page.addScriptTag({
+                url: '/' + src
+            });
+        }
+        if (errors.length) {
+            fail('loading WPD failed: ' + errors.join('; '));
+        }
+        const call = (name, ...args) => page.evaluate(([name, args]) => window.wpdAgent[name](...args), [name, args]);
+        return await fn(call);
+    } finally {
+        await browser.close();
+        server.close();
+    }
+}
+
+function listInputs(inputs) {
+    const files = [];
+    const add = (p) => {
+        const st = fs.statSync(p);
+        if (st.isDirectory()) {
+            for (const f of fs.readdirSync(p).sort()) {
+                if (!f.startsWith('.')) {
+                    add(path.join(p, f));
+                }
+            }
+        } else {
+            const ext = path.extname(p).toLowerCase();
+            if (IMAGE_TYPES[ext] || ext === '.pdf') {
+                files.push(p);
+            } else {
+                console.error(`skipped ${p} (not an image or PDF)`);
+            }
+        }
+    };
+    for (const p of inputs) {
+        if (!fs.existsSync(p)) {
+            fail(`${p} does not exist`);
+        }
+        add(p);
+    }
+    return files;
+}
+
+async function cmdPrepare(args) {
+    if (args._.length === 0 || !args.out) {
+        fail('usage: prepare <file|folder>... --out <dir>');
+    }
+    const files = listInputs(args._);
+    const imagesDir = path.join(args.out, 'images');
+    fs.mkdirSync(imagesDir, {
+        recursive: true
+    });
+    const used = new Set(fs.readdirSync(imagesDir));
+    const unique = (name) => {
+        let n = name,
+            i = 2;
+        while (used.has(n + '.png')) {
+            n = `${name}_${i++}`;
+        }
+        used.add(n + '.png');
+        return n + '.png';
+    };
+    const manifest = [];
+    await withAgent(async (call) => {
+        for (const file of files) {
+            const base = safeBase(path.basename(file, path.extname(file)));
+            if (path.extname(file).toLowerCase() === '.pdf') {
+                const res = await call('renderPdf', fs.readFileSync(file).toString('base64'), {
+                    scale: args.scale ? +args.scale : 3,
+                    pages: parsePages(args.pages)
+                });
+                for (const p of res.pages) {
+                    const name = unique(`${base}_p${p.page}`);
+                    writeB64(path.join(imagesDir, name), p.png);
+                    manifest.push({
+                        image: path.join(imagesDir, name),
+                        source: path.resolve(file),
+                        page: p.page,
+                        pageCount: res.pageCount,
+                        width: p.width,
+                        height: p.height
+                    });
+                }
+            } else {
+                const img = readImage(file);
+                const res = await call('toPNG', img.b64, img.type);
+                const name = unique(base);
+                writeB64(path.join(imagesDir, name), res.png);
+                manifest.push({
+                    image: path.join(imagesDir, name),
+                    source: path.resolve(file),
+                    width: res.width,
+                    height: res.height
+                });
+            }
+        }
+    });
+    const manifestPath = path.join(args.out, 'manifest.json');
+    let existing = [];
+    if (fs.existsSync(manifestPath)) {
+        existing = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    }
+    fs.writeFileSync(manifestPath, JSON.stringify(existing.concat(manifest), null, 2) + '\n');
+    console.log(JSON.stringify(manifest, null, 2));
+}
+
+async function cmdImageOp(args, op) {
+    const file = args._[0];
+    if (!file) {
+        fail(`usage: ${op} <image> ...`);
+    }
+    const img = readImage(file);
+    await withAgent(async (call) => {
+        if (op === 'crop') {
+            if (!args.out || !args.box) {
+                fail('usage: crop <image> --box x0,y0,x1,y1 --out <png>');
+            }
+            const res = await call('crop', img.b64, {
+                box: parseBox(args.box),
+                scale: args.scale ? +args.scale : 1
+            });
+            writeB64(args.out, res.png);
+            console.log(JSON.stringify({
+                out: args.out,
+                width: res.width,
+                height: res.height,
+                box: res.box
+            }));
+        } else if (op === 'grid') {
+            if (!args.out) {
+                fail('usage: grid <image> --out <png> [--box x0,y0,x1,y1] [--step px] [--zoom z]');
+            }
+            const res = await call('grid', img.b64, {
+                box: parseBox(args.box),
+                step: args.step ? +args.step : null,
+                zoom: args.zoom ? +args.zoom : null
+            });
+            writeB64(args.out, res.png);
+            console.log(JSON.stringify({
+                out: args.out,
+                box: res.box,
+                zoom: res.zoom,
+                step: res.step,
+                note: res.note
+            }));
+        } else if (op === 'lines') {
+            const res = await call('lines', img.b64, {
+                box: parseBox(args.box),
+                minLength: args.minLength ? +args.minLength : 0.2
+            });
+            // one line per detected line, to keep the output short
+            const show = (l) => JSON.stringify(Object.fromEntries(Object.entries(l).filter(([k, v]) =>
+                !(Array.isArray(v) && v.length === 0))));
+            console.log(`background ${JSON.stringify(res.background)}, box ${JSON.stringify(res.box)}`);
+            console.log(`horizontal lines (y = centre at mid-length; angle in degrees; ticks are [x, y] points on the line):`);
+            res.horizontal.forEach((l) => console.log('  ' + show(l)));
+            console.log(`vertical lines (x = centre at mid-length; angle in degrees; ticks are [x, y] points on the line):`);
+            res.vertical.forEach((l) => console.log('  ' + show(l)));
+        } else if (op === 'colors') {
+            const res = await call('colors', img.b64, {
+                box: parseBox(args.box),
+                top: args.top ? +args.top : 12
+            });
+            console.log(JSON.stringify(res, null, 1));
+        }
+    });
+}
+
+function summarize(entry) {
+    const rows = entry.rows || [];
+    const head = rows.length <= 8 ? rows : [...rows.slice(0, 4), '...', ...rows.slice(-3)];
+    const fmt = (r) => r === '...' ? '    ...' : '    ' + r.map((v) => typeof v === 'number' ? +v.toPrecision(5) : v).join(', ');
+    return [`  ${entry.name} [axes ${entry.axes}]: ${entry.count} points (${(entry.fields || []).join(', ')})`,
+        ...head.map(fmt)
+    ].join('\n');
+}
+
+async function cmdRun(args) {
+    const specPath = args._[0];
+    if (!specPath) {
+        fail('usage: run <spec.json> [--out <dir>] [--project] [--export csv,xlsx,...]');
+    }
+    const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+    const specDir = path.dirname(path.resolve(specPath));
+    if (!spec.name || !PROJECT_NAME.test(spec.name) || spec.name.includes('..')) {
+        fail('spec "name" must be a plain file name (letters, digits, space, _ . + ( ) -), e.g. "figure_3"');
+    }
+    if (!Array.isArray(spec.images) || spec.images.length === 0) {
+        fail('spec "images" must list at least one image');
+    }
+    const outDir = args.out || specDir;
+    const images = spec.images.map((p) => {
+        const file = path.resolve(specDir, p);
+        if (path.extname(file).toLowerCase() !== '.png') {
+            fail(`${p}: images must be PNGs (use the prepare command)`);
+        }
+        return {
+            file,
+            name: safeBase(path.basename(file))
+        };
+    });
+    if (new Set(images.map((i) => i.name)).size !== images.length) {
+        fail('two images have the same file name');
+    }
+    const exportsList = args.export ? String(args.export).split(',').map((s) => s.trim()).filter(Boolean) : [];
+    const projectsDir = path.resolve(args.projectsDir || path.join(ROOT, 'projects'));
+    const projectFile = path.join(projectsDir, spec.name + '.tar.gz');
+    if (args.project && fs.existsSync(projectFile) && !args.overwrite) {
+        fail(`${projectFile} already exists (pass --overwrite to replace it)`);
+    }
+
+    const result = await withAgent((call) => call('run', spec, images.map((i) => ({
+        name: i.name,
+        png: fs.readFileSync(i.file).toString('base64')
+    })), {
+        project: !!args.project,
+        exports: exportsList,
+        hideMasks: !!args.hideMasks
+    })).catch((err) => fail(err.message.replace(/^page\.evaluate: (Error: )?/, '').split('\n')[0]));
+
+    fs.mkdirSync(outDir, {
+        recursive: true
+    });
+    const written = [];
+    fs.writeFileSync(path.join(outDir, 'results.json'), JSON.stringify(result.report, null, 1) + '\n');
+    written.push(path.join(outDir, 'results.json'));
+    result.overlays.forEach((b64, i) => {
+        const f = path.join(outDir, `overlay-${path.basename(images[i].name, '.png')}.png`);
+        writeB64(f, b64);
+        written.push(f);
+    });
+    if (result.project) {
+        writeB64(projectFile, result.project);
+        written.push(projectFile);
+    }
+    for (const [ext, b64] of Object.entries(result.exports || {})) {
+        const f = path.join(outDir, `${spec.name}.${ext}`);
+        writeB64(f, b64);
+        written.push(f);
+    }
+
+    const r = result.report;
+    console.log(`project "${spec.name}": ${r.axes.length} axes, ${r.datasets.length} datasets`);
+    for (const a of r.axes) {
+        const bad = a.checks.filter((c) => c.errorPercentOfAxis > 1);
+        console.log(`  axes ${a.name} (${a.type}, image ${a.image}): ` +
+            (a.checks.length ? `${a.checks.length} checks, worst error ${a.worstCheckErrorPercent}% of axis` : 'no checks') +
+            (bad.length ? ` <- CHECK: ${bad.map((c) => `${c.axis}=${c.expected} read as ${c.got}`).join('; ')}` : ''));
+    }
+    for (const d of r.datasets) {
+        console.log(summarize(d));
+    }
+    if (r.warnings.length) {
+        console.log('warnings:');
+        r.warnings.forEach((w) => console.log('  - ' + w));
+    }
+    console.log('wrote:');
+    written.forEach((f) => console.log('  ' + f));
+}
+
+async function main() {
+    const [cmd, ...rest] = process.argv.slice(2);
+    const args = parseArgs(rest);
+    if (cmd === 'prepare') {
+        await cmdPrepare(args);
+    } else if (['crop', 'grid', 'lines', 'colors'].includes(cmd)) {
+        await cmdImageOp(args, cmd);
+    } else if (cmd === 'run') {
+        await cmdRun(args);
+    } else {
+        const usage = fs.readFileSync(__filename, 'utf8').match(/\/\/   node scripts[\s\S]*?\n\n/)[0];
+        console.log(usage.replace(/^\/\/ ?/gm, '').trimEnd());
+        process.exit(cmd ? 1 : 0);
+    }
+}
+
+main().catch((err) => fail(err.stack || err.message));
