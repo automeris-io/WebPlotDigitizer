@@ -7,4 +7,12 @@ wpd_node.js
 experiments
 test-results/
 playwright-report/
-projects/index.json
+# your own projects (the examples and the README are tracked)
+projects/*
+!projects/README.md
+!projects/example_*
+# work folders of the /digitize skill
+digitized/
+# local Claude Code state (the shared skills are in .agents/skills)
+.claude/settings.local.json
+.claude/scheduled_tasks.lock

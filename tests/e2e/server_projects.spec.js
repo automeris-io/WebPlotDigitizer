@@ -85,7 +85,10 @@ test('Load Project From Server lists and opens the example projects', async ({
     await menu(page, 'File', 'Load Project From Server');
     await expectPopupVisible(page, 'server-projects-window');
     const items = page.locator('#server-projects-list li a');
-    await expect(items).toHaveText(['example_bar_chart.tar.gz', 'example_line_chart.tar.gz',
+    // the folder can also hold the user's own projects (git-ignored)
+    await expect(items.filter({
+        hasText: /^example_/
+    })).toHaveText(['example_bar_chart.tar.gz', 'example_line_chart.tar.gz',
         'example_polar_chart.tar.gz'
     ]);
     await items.filter({
