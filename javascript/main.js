@@ -27,7 +27,9 @@ wpd.initApp = function() { // This is run when the page loads.
     document.getElementById('loadingCurtain').style.display = 'none';
 };
 
-wpd.loadDefaultImage = function() {
+// showLoadPopup: false keeps the "Load Image" popup closed (e.g. so it doesn't
+// cover an error message)
+wpd.loadDefaultImage = function(showLoadPopup = true) {
     // Need to initialize file manager alongside loading image.
     // TODO: clean up file manager initialization!
     let loadImage = async function() {
@@ -40,7 +42,7 @@ wpd.loadDefaultImage = function() {
         wpd.imageManager.initializeFileManager([file]);
         await wpd.imageManager.loadFromFile(file);
         wpd.busyNote.close();
-        if (!wpd.browserInfo.isElectronBrowser()) {
+        if (showLoadPopup && !wpd.browserInfo.isElectronBrowser()) {
             wpd.popup.show('loadNewImage');
         }
     };
@@ -48,12 +50,22 @@ wpd.loadDefaultImage = function() {
 }
 
 wpd.handleLaunchArgs = function() {
+    const params = new URLSearchParams(window.location.search);
+    // ?project=name.tar.gz opens projects/name.tar.gz (see serverProjects.js)
+    const projectName = params.get("project");
     // fetch a project with specific ID from the backend if a projectid argument is provided:
-    let projectId = wpd.args.getValue("projectId");
-    if (projectId == null) {
-        wpd.loadDefaultImage();
-    } else {
+    const projectId = params.get("projectId");
+    if (projectName != null && projectName !== "" && wpd.serverProjects.isAvailable()) {
+        wpd.serverProjects.load(projectName, true).then((loaded) => {
+            if (!loaded) {
+                // load() has shown why
+                wpd.loadDefaultImage(false);
+            }
+        });
+    } else if (projectId != null) {
         wpd.saveResume.loadCloudProject(projectId);
+    } else {
+        wpd.loadDefaultImage();
     }
 };
 

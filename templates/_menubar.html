@@ -23,6 +23,9 @@
         <ul>
             <li onclick="wpd.popup.show('loadNewImage');">{{ _("Load Image(s)/PDF(s)") }}</li>
             <li onclick="wpd.saveResume.load();">{{ _("Load Project From Disk") }}</li>
+            {% if app_mode != 'offline' %}
+            <li onclick="wpd.serverProjects.showList();">{{ _("Load Project From Server") }}</li>
+            {% endif %}
             <li onclick="wpd.saveResume.save();">{{ _("Save Project To Disk") }}</li>
             {% if app_mode == 'offline' %}
             <li onclick="wpd.exit();">{{ _("Quit") }}</li>

@@ -51,7 +51,36 @@ Without Docker:
 ```
 npm install     # install dependencies
 npm run build   # build artifacts
-npm start       # host locally
+npm start       # host locally (http://localhost:8080)
 npm run format  # autoformat code
 npm run test    # run tests
 ```
+
+## Projects folder (self-hosting)
+
+WPD can open project files from the `projects` folder next to the app:
+`index.html?project=example_line_chart.tar.gz` opens
+`projects/example_line_chart.tar.gz`, and **File > Load Project From Server**
+lists the projects in the folder. The folder comes with a few example projects.
+
+To use your own projects, copy WPD project files (`.tar.gz`, `.tar` or `.json`,
+saved with **File > Save Project To Disk**) into `projects/` and run WPD with its
+own server, which needs only Node.js:
+
+```
+npm start                     # read-only
+npm run start:writable        # also lets WPD save projects into projects/
+node server.js --help         # all options (port, host, projects folder...)
+```
+
+With **project writes** turned on, the Save dialog gets a **Save to Server**
+button that saves the project into the folder (it asks before replacing a
+different project with the same name). It is off by default; turn it on with
+`--allow-project-writes` or the environment variable
+`WPD_ALLOW_PROJECT_WRITES=1` (with Docker, in `compose.yaml`). The server listens
+only on this computer unless you give it `--host 0.0.0.0`, and with writes on,
+anyone who can reach it can save and replace projects.
+
+Any other web server (nginx, Apache, GitHub Pages...) serves the folder
+read-only. There, the project list comes from `projects/index.json`, which
+`npm run build` writes; run `node server.js --write-index` after adding projects.

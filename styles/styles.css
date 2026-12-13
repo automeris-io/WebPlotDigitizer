@@ -198,6 +198,40 @@ select>option {
     margin: 5px 5px;
 }
 
+.server-projects-list {
+    list-style: none;
+    margin: 10px 5px;
+    padding: 0;
+    max-height: 300px;
+    overflow-y: auto;
+    border: thin #ccc solid;
+}
+
+.server-projects-list:empty {
+    display: none;
+}
+
+.server-projects-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-bottom: thin #eee solid;
+}
+
+.server-projects-list li:last-child {
+    border-bottom: none;
+}
+
+.server-projects-list li:hover {
+    background: #f0f4ff;
+}
+
+.server-project-size {
+    color: #777;
+    margin-left: 12px;
+    white-space: nowrap;
+}
+
 .popup-drag-mask {
     position: absolute;
     top: 0px;

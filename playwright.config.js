@@ -26,7 +26,15 @@ const {
     defineConfig
 } = require('@playwright/test');
 
+const os = require('node:os');
+const path = require('node:path');
+
 const port = Number(process.env.WPD_E2E_PORT || 8091);
+// a second server that lets the app save projects, into a temporary folder
+const writablePort = port + 1;
+const writableProjectsDir = path.join(os.tmpdir(), `wpd-e2e-projects-${writablePort}`);
+process.env.WPD_E2E_WRITABLE_URL = `http://localhost:${writablePort}`;
+process.env.WPD_E2E_WRITABLE_DIR = writableProjectsDir;
 const browser = process.env.WPD_E2E_BROWSER || 'chrome';
 
 module.exports = defineConfig({
@@ -54,9 +62,14 @@ module.exports = defineConfig({
         trace: 'retain-on-failure',
         screenshot: 'only-on-failure',
     },
-    webServer: {
-        command: `npx http-server -p ${port} -s -c-1 .`,
+    webServer: [{
+        // read-only, with the example projects in ./projects
+        command: `node server.js --port ${port}`,
         url: `http://localhost:${port}/index.html`,
         reuseExistingServer: !process.env.CI,
-    },
+    }, {
+        command: `node server.js --port ${writablePort} --allow-project-writes --projects-dir "${writableProjectsDir}"`,
+        url: `http://localhost:${writablePort}/api/config`,
+        reuseExistingServer: !process.env.CI,
+    }],
 });
