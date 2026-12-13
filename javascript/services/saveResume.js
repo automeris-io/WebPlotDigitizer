@@ -25,6 +25,7 @@ wpd.saveResume = (function() {
 
     function save() {
         wpd.popup.show('export-json-window');
+        wpd.serverProjects.updateSaveOptions();
     }
 
     function load() {
@@ -65,7 +66,14 @@ wpd.saveResume = (function() {
         wpd.popup.close('export-json-window');
     }
 
-    async function _writeAndDownloadTar(projectName, json, imageFiles, imageFileNames) {
+    // The project file of the current work: {bytes, fileName, mimeType}. It is a
+    // gzip-compressed .tar.gz, or a plain .tar in older browsers without the
+    // Compression Streams API (readProjectFile() accepts both).
+    async function buildProjectFile(projectName) {
+        const json = generateJSON();
+        const imageFiles = await wpd.graphicsWidget.getImageFiles();
+        const imageFileNames = imageFiles.map(file => file.name);
+
         // projectInfo
         let projectInfo =
             JSON.stringify({
@@ -85,50 +93,52 @@ wpd.saveResume = (function() {
         const tarBytes = await tarWriter.write();
 
         if (wpd.compression.supportsGzip()) {
-            const gzBytes = await wpd.compression.gzip(tarBytes);
-            wpd.download.file(gzBytes, projectName + '.tar.gz', 'application/gzip');
-        } else {
-            // Older browsers without the Compression Streams API: fall
-            // back to an uncompressed .tar, which readProjectFile() also
-            // still accepts.
-            wpd.download.file(tarBytes, projectName + '.tar', 'application/x-tar');
+            return {
+                bytes: await wpd.compression.gzip(tarBytes),
+                fileName: projectName + '.tar.gz',
+                mimeType: 'application/gzip'
+            };
         }
+        return {
+            bytes: tarBytes,
+            fileName: projectName + '.tar',
+            mimeType: 'application/x-tar'
+        };
+    }
+
+    function getProjectName() {
+        return stripIllegalCharacters(document.getElementById('project-name-input').value.trim()) ||
+            'wpd_project';
     }
 
     async function downloadProject() {
-        // get project name
-        const projectName =
-            stripIllegalCharacters(document.getElementById('project-name-input').value);
-
-        // get JSON
-        const json = generateJSON();
+        const projectName = getProjectName();
 
         // get images, write everything to a tar(.gz), and initiate download
         wpd.busyNote.show();
         wpd.popup.close('export-json-window');
         try {
-            const imageFiles = await wpd.graphicsWidget.getImageFiles();
-            const imageFileNames = imageFiles.map(file => file.name);
-            await _writeAndDownloadTar(projectName, json, imageFiles, imageFileNames);
+            const project = await buildProjectFile(projectName);
+            wpd.download.file(project.bytes, project.fileName, project.mimeType);
         } finally {
             wpd.busyNote.close();
         }
     }
 
-    function readJSONFileOnly(jsonFile) {
-        var fileReader = new FileReader();
-        fileReader.onload = function() {
-            var json_data = JSON.parse(fileReader.result);
-            resumeFromJSON(json_data);
+    // Load a JSON-only project onto the images already open. Resolves once it
+    // is loaded; `quiet` skips the "loaded" message.
+    async function readJSONFileOnly(jsonFile, quiet) {
+        const json_data = JSON.parse(await jsonFile.text());
+        resumeFromJSON(json_data);
 
-            wpd.graphicsWidget.resetData();
-            wpd.graphicsWidget.removeTool();
-            wpd.graphicsWidget.removeRepainter();
-            wpd.tree.refresh();
+        wpd.graphicsWidget.resetData();
+        wpd.graphicsWidget.removeTool();
+        wpd.graphicsWidget.removeRepainter();
+        wpd.tree.refresh();
+        if (!quiet) {
             wpd.messagePopup.show(wpd.gettext('import-json'), wpd.gettext("json-data-loaded"));
-            afterProjectLoaded();
-        };
-        fileReader.readAsText(jsonFile);
+        }
+        afterProjectLoaded();
     }
 
     function _readFileAsArrayBuffer(file) {
@@ -140,7 +150,10 @@ wpd.saveResume = (function() {
         });
     }
 
-    async function readProjectFile(file) {
+    // Load a project file (.tar or .tar.gz). Resolves to true once the project
+    // is loaded, false if the file isn't a project; `quiet` skips the "loaded"
+    // message.
+    async function readProjectFile(file, quiet) {
         wpd.busyNote.show();
         let fileInfo, tarReader;
         try {
@@ -153,7 +166,7 @@ wpd.saveResume = (function() {
                 if (!wpd.compression.supportsGzip()) {
                     wpd.messagePopup.show(wpd.gettext('invalid-project'),
                         wpd.gettext('invalid-project-msg'));
-                    return;
+                    return false;
                 }
                 bytes = await wpd.compression.gunzip(bytes);
             }
@@ -162,7 +175,8 @@ wpd.saveResume = (function() {
             fileInfo = tarReader.readArrayBuffer(bytes.buffer);
         } catch (err) {
             console.log(err);
-            return;
+            wpd.messagePopup.show(wpd.gettext('invalid-project'), wpd.gettext('invalid-project-msg'));
+            return false;
         } finally {
             wpd.busyNote.close();
         }
@@ -190,14 +204,18 @@ wpd.saveResume = (function() {
             let wpdjson = JSON.parse(tarReader.getTextFile(projectName + '/wpd.json'));
 
             wpd.imageManager.initializeFileManager(wpdimages);
-            wpd.imageManager.loadFromFile(wpdimages[0], true).then(() => {
-                resumeFromJSON(wpdjson);
-                wpd.tree.refresh();
+            await wpd.imageManager.loadFromFile(wpdimages[0], true);
+            resumeFromJSON(wpdjson);
+            wpd.tree.refresh();
+            if (!quiet) {
                 wpd.messagePopup.show(wpd.gettext('import-json'),
                     wpd.gettext('json-data-loaded'));
-                afterProjectLoaded();
-            });
+            }
+            afterProjectLoaded();
+            return true;
         }
+        wpd.messagePopup.show(wpd.gettext('invalid-project'), wpd.gettext('invalid-project-msg'));
+        return false;
     }
 
     function afterProjectLoaded() {
@@ -206,6 +224,11 @@ wpd.saveResume = (function() {
         if (plotData.getDatasetCount() > 0) {
             wpd.tree.selectPath("/" + wpd.gettext("datasets"));
         }
+    }
+
+    function isProjectFileName(name) {
+        name = name.toLowerCase();
+        return name.endsWith(".tar") || name.endsWith(".tar.gz") || name.endsWith(".tgz");
     }
 
     function read() {
@@ -220,8 +243,7 @@ wpd.saveResume = (function() {
             const name = file.name.toLowerCase();
             if (name.endsWith(".json")) {
                 readJSONFileOnly(file);
-            } else if (name.endsWith(".tar") || name.endsWith(".tar.gz") || name.endsWith(
-                    ".tgz")) {
+            } else if (isProjectFileName(name)) {
                 readProjectFile(file);
             } else {
                 wpd.messagePopup.show(wpd.gettext("invalid-project"),
@@ -266,8 +288,12 @@ wpd.saveResume = (function() {
         load: load,
         downloadJSON: downloadJSON,
         downloadProject: downloadProject,
+        buildProjectFile: buildProjectFile,
+        getProjectName: getProjectName,
         read: read,
         readProjectFile: readProjectFile,
+        readJSONFileOnly: readJSONFileOnly,
+        isProjectFileName: isProjectFileName,
         loadCloudProject: loadCloudProject,
         updateCloudProject: updateCloudProject
     };

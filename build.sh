@@ -27,3 +27,8 @@ pybabel compile -d ./locale/
 echo "Rendering HTML Pages..."
 python3 renderHTML.py
 
+# projects/index.json lists the example/server projects for static web servers
+# (server.js generates the list itself)
+echo "Listing projects..."
+node server.js --write-index
+

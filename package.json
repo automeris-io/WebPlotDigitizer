@@ -8,12 +8,13 @@
         "build": "uglifyjs combined.js -cm -o wpd.min.js",
         "format": "./format.sh",
         "test": "./node_modules/karma/bin/karma start",
-        "start": "http-server -o",
+        "start": "node server.js --open",
+        "start:writable": "node server.js --open --allow-project-writes",
+        "serve": "node server.js",
         "test:e2e": "playwright test"
     },
     "devDependencies": {
         "@playwright/test": "^1.66.0",
-        "http-server": "^14.1.1",
         "js-beautify": ">=1.15.4",
         "karma": ">=6.4.4",
         "karma-chrome-launcher": ">=3.2.0",
