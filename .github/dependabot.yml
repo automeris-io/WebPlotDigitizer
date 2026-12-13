@@ -1,0 +1,46 @@
+# Dependabot version updates: monthly, grouped PRs.
+# Security updates (enabled in the repository settings) still open as soon as
+# an alert fires; the security-updates groups below only bundle them.
+# Reference: https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    groups:
+      npm-root:
+        applies-to: version-updates
+        patterns: ["*"]
+      npm-root-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: "npm"
+    directory: "/desktop"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    groups:
+      npm-desktop:
+        applies-to: version-updates
+        patterns: ["*"]
+        # Electron and Forge upgrades need manual testing: keep them in their own PRs.
+        exclude-patterns: ["electron", "@electron-forge/*"]
+      npm-desktop-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
