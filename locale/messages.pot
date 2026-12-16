@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 22:10-0800\n"
+"POT-Creation-Date: 2026-12-15 22:27-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -192,7 +192,7 @@ msgstr ""
 #: templates/_popups.html:454 templates/_popups.html:501
 #: templates/_popups.html:533 templates/_popups.html:583
 #: templates/_popups.html:654 templates/_popups.html:680
-#: templates/_strings.html:163
+#: templates/_strings.html:169
 msgid "Cancel"
 msgstr ""
 
@@ -212,12 +212,12 @@ msgstr ""
 msgid "Crosshair Color"
 msgstr ""
 
-#: templates/_popups.html:68 templates/_sidebars.html:481
+#: templates/_popups.html:68 templates/_sidebars.html:496
 msgid "Black"
 msgstr ""
 
 #: templates/_popups.html:69 templates/_popups.html:413
-#: templates/_sidebars.html:510
+#: templates/_sidebars.html:525
 msgid "Red"
 msgstr ""
 
@@ -229,9 +229,9 @@ msgstr ""
 msgid "Show pixel tick marks"
 msgstr ""
 
-#: templates/_popups.html:82 templates/_sidebars.html:374
-#: templates/_sidebars.html:382 templates/_sidebars.html:393
-#: templates/_sidebars.html:473 templates/_sidebars.html:521
+#: templates/_popups.html:82 templates/_sidebars.html:389
+#: templates/_sidebars.html:397 templates/_sidebars.html:408
+#: templates/_sidebars.html:488 templates/_sidebars.html:536
 msgid "Apply"
 msgstr ""
 
@@ -267,7 +267,7 @@ msgstr ""
 
 #: templates/_popups.html:110 templates/_popups.html:302
 #: templates/_popups.html:315 templates/_popups.html:513
-#: templates/_popups.html:665 templates/_strings.html:162
+#: templates/_popups.html:665 templates/_strings.html:168
 msgid "OK"
 msgstr ""
 
@@ -532,7 +532,7 @@ msgstr ""
 msgid "Edit Label"
 msgstr ""
 
-#: templates/_popups.html:299 templates/_sidebars.html:284
+#: templates/_popups.html:299 templates/_sidebars.html:288
 #: templates/_strings.html:132
 msgid "Label"
 msgstr ""
@@ -588,9 +588,9 @@ msgstr ""
 
 #: templates/_popups.html:376 templates/_popups.html:388
 #: templates/_popups.html:399 templates/_popups.html:462
-#: templates/_sidebars.html:589 templates/_sidebars.html:626
-#: templates/_sidebars.html:657 templates/_sidebars.html:722
-#: templates/_sidebars.html:754 templates/_sidebars.html:815
+#: templates/_sidebars.html:604 templates/_sidebars.html:641
+#: templates/_sidebars.html:672 templates/_sidebars.html:737
+#: templates/_sidebars.html:769 templates/_sidebars.html:830
 msgid "Name"
 msgstr ""
 
@@ -629,23 +629,23 @@ msgstr ""
 msgid "Axes"
 msgstr ""
 
-#: templates/_popups.html:410 templates/_sidebars.html:506
+#: templates/_popups.html:410 templates/_sidebars.html:521
 msgid "Channel"
 msgstr ""
 
-#: templates/_popups.html:412 templates/_sidebars.html:509
+#: templates/_popups.html:412 templates/_sidebars.html:524
 msgid "Gray"
 msgstr ""
 
-#: templates/_popups.html:414 templates/_sidebars.html:511
+#: templates/_popups.html:414 templates/_sidebars.html:526
 msgid "Green"
 msgstr ""
 
-#: templates/_popups.html:415 templates/_sidebars.html:512
+#: templates/_popups.html:415 templates/_sidebars.html:527
 msgid "Blue"
 msgstr ""
 
-#: templates/_popups.html:417 templates/_sidebars.html:252
+#: templates/_popups.html:417 templates/_sidebars.html:256
 msgid "Line width"
 msgstr ""
 
@@ -697,9 +697,9 @@ msgstr ""
 msgid "Draw outlines"
 msgstr ""
 
-#: templates/_popups.html:448 templates/_sidebars.html:234
-#: templates/_strings.html:133 templates/_strings.html:142
-#: templates/_strings.html:146
+#: templates/_popups.html:448 templates/_sidebars.html:236
+#: templates/_strings.html:133 templates/_strings.html:148
+#: templates/_strings.html:152
 msgid "Scale bar"
 msgstr ""
 
@@ -711,7 +711,7 @@ msgstr ""
 msgid "What length does it show?"
 msgstr ""
 
-#: templates/_popups.html:453 templates/_sidebars.html:302
+#: templates/_popups.html:453 templates/_sidebars.html:306
 msgid "Set Scale"
 msgstr ""
 
@@ -719,7 +719,7 @@ msgstr ""
 msgid "New Canvas"
 msgstr ""
 
-#: templates/_popups.html:466 templates/_sidebars.html:256
+#: templates/_popups.html:466 templates/_sidebars.html:260
 msgid "Size"
 msgstr ""
 
@@ -752,11 +752,11 @@ msgid "Custom"
 msgstr ""
 
 #: templates/_popups.html:493 templates/_sidebars.html:56
-#: templates/_sidebars.html:276 templates/_sidebars.html:415
+#: templates/_sidebars.html:280 templates/_sidebars.html:430
 msgid "Background"
 msgstr ""
 
-#: templates/_popups.html:495 templates/_sidebars.html:486
+#: templates/_popups.html:495 templates/_sidebars.html:501
 msgid "White"
 msgstr ""
 
@@ -808,7 +808,7 @@ msgid "Relabel"
 msgstr ""
 
 #: templates/_popups.html:531 templates/_sidebars.html:205
-#: templates/_sidebars.html:520
+#: templates/_sidebars.html:535
 msgid "Reset"
 msgstr ""
 
@@ -841,11 +841,11 @@ msgid ""
 "-1. The process would repeat for the next set of points."
 msgstr ""
 
-#: templates/_popups.html:568 templates/_strings.html:170
+#: templates/_popups.html:568 templates/_strings.html:176
 msgid "Group"
 msgstr ""
 
-#: templates/_popups.html:571 templates/_strings.html:172
+#: templates/_popups.html:571 templates/_strings.html:178
 msgid "Primary Group"
 msgstr ""
 
@@ -882,7 +882,7 @@ msgid "Map (Scale Bar)"
 msgstr ""
 
 #: templates/_popups.html:597 templates/_strings.html:80
-#: templates/_strings.html:103 templates/_strings.html:143
+#: templates/_strings.html:103 templates/_strings.html:149
 #: templates/_tree.html:27
 msgid "Image"
 msgstr ""
@@ -934,10 +934,10 @@ msgid ""
 "R2."
 msgstr ""
 
-#: templates/_popups.html:651 templates/_sidebars.html:591
-#: templates/_sidebars.html:628 templates/_sidebars.html:659
-#: templates/_sidebars.html:724 templates/_sidebars.html:756
-#: templates/_sidebars.html:817
+#: templates/_popups.html:651 templates/_sidebars.html:606
+#: templates/_sidebars.html:643 templates/_sidebars.html:674
+#: templates/_sidebars.html:739 templates/_sidebars.html:771
+#: templates/_sidebars.html:832
 msgid "Calibrate"
 msgstr ""
 
@@ -1028,13 +1028,13 @@ msgstr ""
 msgid "Width"
 msgstr ""
 
-#: templates/_sidebars.html:43 templates/_strings.html:160
+#: templates/_sidebars.html:43 templates/_strings.html:166
 msgid "Erase All"
 msgstr ""
 
 #: templates/_sidebars.html:49 templates/_sidebars.html:175
-#: templates/_sidebars.html:248 templates/_sidebars.html:460
-#: templates/_sidebars.html:508 templates/_strings.html:130
+#: templates/_sidebars.html:252 templates/_sidebars.html:475
+#: templates/_sidebars.html:523 templates/_strings.html:130
 msgid "Color"
 msgstr ""
 
@@ -1207,575 +1207,619 @@ msgstr ""
 msgid "Select, move and resize"
 msgstr ""
 
-#: templates/_sidebars.html:224 templates/_strings.html:136
+#: templates/_sidebars.html:224 templates/_strings.html:142
 msgid "Arrow"
 msgstr ""
 
-#: templates/_sidebars.html:225 templates/_strings.html:135
+#: templates/_sidebars.html:225 templates/_strings.html:141
 msgid "Line"
 msgstr ""
 
-#: templates/_sidebars.html:226 templates/_strings.html:137
+#: templates/_sidebars.html:226 templates/_strings.html:143
 msgid "Rectangle"
 msgstr ""
 
-#: templates/_sidebars.html:227 templates/_strings.html:138
+#: templates/_sidebars.html:227 templates/_strings.html:144
 msgid "Ellipse"
 msgstr ""
 
-#: templates/_sidebars.html:228 templates/_strings.html:139
+#: templates/_sidebars.html:228 templates/_strings.html:145
 msgid "Polygon"
 msgstr ""
 
-#: templates/_sidebars.html:231
-msgid "Text label"
+#: templates/_sidebars.html:229
+msgid "Pen (curves)"
 msgstr ""
 
-#: templates/_sidebars.html:232 templates/_strings.html:141
-msgid "Numbered marker"
+#: templates/_sidebars.html:230
+msgid "Freehand"
 msgstr ""
 
 #: templates/_sidebars.html:233
-msgid "Panel label"
+msgid "Text label"
+msgstr ""
+
+#: templates/_sidebars.html:234 templates/_strings.html:147
+msgid "Numbered marker"
 msgstr ""
 
 #: templates/_sidebars.html:235
+msgid "Panel label"
+msgstr ""
+
+#: templates/_sidebars.html:237
 msgid "Insert image (or paste one)"
 msgstr ""
 
-#: templates/_sidebars.html:238
+#: templates/_sidebars.html:239
+msgid "Import SVG as editable shapes"
+msgstr ""
+
+#: templates/_sidebars.html:242
 msgid "Show or hide annotations"
 msgstr ""
 
-#: templates/_sidebars.html:244 templates/_strings.html:105
-#: templates/_strings.html:140
+#: templates/_sidebars.html:248 templates/_strings.html:105
+#: templates/_strings.html:146
 msgid "Text"
 msgstr ""
 
-#: templates/_sidebars.html:260
+#: templates/_sidebars.html:264
 msgid "Dashed"
 msgstr ""
 
-#: templates/_sidebars.html:264
+#: templates/_sidebars.html:268
 msgid "Arrowheads"
 msgstr ""
 
-#: templates/_sidebars.html:266
+#: templates/_sidebars.html:270
 msgid "None"
 msgstr ""
 
-#: templates/_sidebars.html:267
+#: templates/_sidebars.html:271
 msgid "End"
 msgstr ""
 
-#: templates/_sidebars.html:268
+#: templates/_sidebars.html:272
 msgid "Both ends"
 msgstr ""
 
-#: templates/_sidebars.html:272
+#: templates/_sidebars.html:276
 msgid "Fill"
 msgstr ""
 
-#: templates/_sidebars.html:280
+#: templates/_sidebars.html:284
 msgid "Length"
 msgstr ""
 
-#: templates/_sidebars.html:286
+#: templates/_sidebars.html:290
 msgid "Above"
 msgstr ""
 
-#: templates/_sidebars.html:287
+#: templates/_sidebars.html:291
 msgid "Below"
 msgstr ""
 
-#: templates/_sidebars.html:292
+#: templates/_sidebars.html:296
 msgid "Labels"
 msgstr ""
 
-#: templates/_sidebars.html:306
+#: templates/_sidebars.html:310
 msgid "Duplicate (Ctrl+D)"
 msgstr ""
 
-#: templates/_sidebars.html:307
+#: templates/_sidebars.html:311
 msgid "Bring to front"
 msgstr ""
 
-#: templates/_sidebars.html:308
+#: templates/_sidebars.html:312
 msgid "Send to back"
 msgstr ""
 
-#: templates/_sidebars.html:309
+#: templates/_sidebars.html:313
 msgid "Delete (Del)"
 msgstr ""
 
-#: templates/_sidebars.html:311 templates/_sidebars.html:528
+#: templates/_sidebars.html:315 templates/_sidebars.html:543
 msgid "Undo"
 msgstr ""
 
-#: templates/_sidebars.html:312 templates/_sidebars.html:529
+#: templates/_sidebars.html:316 templates/_sidebars.html:544
 msgid "Redo"
 msgstr ""
 
-#: templates/_sidebars.html:316
-msgid "Analyze"
-msgstr ""
-
-#: templates/_sidebars.html:318
-msgid "Intensity profile along the selected line"
-msgstr ""
-
 #: templates/_sidebars.html:319
-msgid "Statistics of the selected region"
+msgid "Align left edges (one object: to the page)"
 msgstr ""
 
 #: templates/_sidebars.html:320
-msgid "Analyze particles (in the selected region or the whole image)"
+msgid "Center horizontally"
 msgstr ""
 
 #: templates/_sidebars.html:321
-msgid "Count numbered markers by color"
+msgid "Align right edges"
 msgstr ""
 
 #: templates/_sidebars.html:322
-msgid "Find a scale bar in the image and set the scale"
+msgid "Align top edges"
+msgstr ""
+
+#: templates/_sidebars.html:323
+msgid "Center vertically"
+msgstr ""
+
+#: templates/_sidebars.html:324
+msgid "Align bottom edges"
+msgstr ""
+
+#: templates/_sidebars.html:326
+msgid "Equal horizontal gaps"
 msgstr ""
 
 #: templates/_sidebars.html:327
-msgid "Objects"
+msgid "Equal vertical gaps"
 msgstr ""
 
-#: templates/_sidebars.html:330
-msgid "Nothing drawn yet."
+#: templates/_sidebars.html:331
+msgid "Analyze"
 msgstr ""
 
 #: templates/_sidebars.html:333
-msgid "Export"
+msgid "Intensity profile along the selected line"
+msgstr ""
+
+#: templates/_sidebars.html:334
+msgid "Statistics of the selected region"
 msgstr ""
 
 #: templates/_sidebars.html:335
-msgid "PNG resolution"
+msgid "Analyze particles (in the selected region or the whole image)"
 msgstr ""
 
-#: templates/_sidebars.html:341
-msgid "Save as PNG"
+#: templates/_sidebars.html:336
+msgid "Count numbered markers by color"
+msgstr ""
+
+#: templates/_sidebars.html:337
+msgid "Find a scale bar in the image and set the scale"
 msgstr ""
 
 #: templates/_sidebars.html:342
-msgid "Save as SVG"
+msgid "Objects"
 msgstr ""
 
-#: templates/_sidebars.html:343
-msgid "Print or save as PDF"
+#: templates/_sidebars.html:345
+msgid "Nothing drawn yet."
 msgstr ""
 
-#: templates/_sidebars.html:344
-msgid "Copy image to clipboard"
+#: templates/_sidebars.html:348
+msgid "Export"
 msgstr ""
 
-#: templates/_sidebars.html:347
-msgid "Include digitized points"
-msgstr ""
-
-#: templates/_sidebars.html:351
-msgid "Image Editing"
-msgstr ""
-
-#: templates/_sidebars.html:353
-msgid "Crop"
-msgstr ""
-
-#: templates/_sidebars.html:354
-msgid "Rotate or straighten"
-msgstr ""
-
-#: templates/_sidebars.html:355
-msgid "Flip horizontally"
+#: templates/_sidebars.html:350
+msgid "PNG resolution"
 msgstr ""
 
 #: templates/_sidebars.html:356
-msgid "Flip vertically"
+msgid "Save as PNG"
 msgstr ""
 
 #: templates/_sidebars.html:357
-msgid "Fix perspective"
+msgid "Save as SVG"
 msgstr ""
 
 #: templates/_sidebars.html:358
-msgid "Resize"
+msgid "Print or save as PDF"
 msgstr ""
 
 #: templates/_sidebars.html:359
+msgid "Copy image to clipboard"
+msgstr ""
+
+#: templates/_sidebars.html:362
+msgid "Include digitized points"
+msgstr ""
+
+#: templates/_sidebars.html:366
+msgid "Image Editing"
+msgstr ""
+
+#: templates/_sidebars.html:368
+msgid "Crop"
+msgstr ""
+
+#: templates/_sidebars.html:369
+msgid "Rotate or straighten"
+msgstr ""
+
+#: templates/_sidebars.html:370
+msgid "Flip horizontally"
+msgstr ""
+
+#: templates/_sidebars.html:371
+msgid "Flip vertically"
+msgstr ""
+
+#: templates/_sidebars.html:372
+msgid "Fix perspective"
+msgstr ""
+
+#: templates/_sidebars.html:373
+msgid "Resize"
+msgstr ""
+
+#: templates/_sidebars.html:374
 msgid "Adjust tones"
 msgstr ""
 
-#: templates/_sidebars.html:360
+#: templates/_sidebars.html:375
 msgid "Clean up"
 msgstr ""
 
-#: templates/_sidebars.html:364
+#: templates/_sidebars.html:379
 msgid ""
 "Click and drag to mark the crop region. Press Enter to complete cropping,"
 " Esc to cancel"
 msgstr ""
 
-#: templates/_sidebars.html:369
+#: templates/_sidebars.html:384
 msgid "Rotate image 90° counter-clockwise"
 msgstr ""
 
-#: templates/_sidebars.html:370
+#: templates/_sidebars.html:385
 msgid "Rotate image 90° clockwise"
 msgstr ""
 
-#: templates/_sidebars.html:373
+#: templates/_sidebars.html:388
 msgid "Measure the tilt of the axes and text"
 msgstr ""
 
-#: templates/_sidebars.html:377
+#: templates/_sidebars.html:392
 msgid "Positive angles rotate clockwise."
 msgstr ""
 
-#: templates/_sidebars.html:381
+#: templates/_sidebars.html:396
 msgid ""
 "Drag the four red corners onto the corners of the plot area. Press Enter "
 "to straighten it, Esc to cancel."
 msgstr ""
 
-#: templates/_sidebars.html:386 templates/_sidebars.html:603
-#: templates/_sidebars.html:649 templates/_sidebars.html:672
-#: templates/_sidebars.html:733
+#: templates/_sidebars.html:401 templates/_sidebars.html:618
+#: templates/_sidebars.html:664 templates/_sidebars.html:687
+#: templates/_sidebars.html:748
 msgid "Scale"
 msgstr ""
 
-#: templates/_sidebars.html:388
+#: templates/_sidebars.html:403
 msgid "Bicubic"
 msgstr ""
 
-#: templates/_sidebars.html:389
+#: templates/_sidebars.html:404
 msgid "Lanczos"
 msgstr ""
 
-#: templates/_sidebars.html:390
+#: templates/_sidebars.html:405
 msgid "Bilinear"
 msgstr ""
 
-#: templates/_sidebars.html:391
+#: templates/_sidebars.html:406
 msgid "Nearest"
 msgstr ""
 
-#: templates/_sidebars.html:400
+#: templates/_sidebars.html:415
 msgid "Flatten background"
 msgstr ""
 
-#: templates/_sidebars.html:401
+#: templates/_sidebars.html:416
 msgid "Remove noise"
 msgstr ""
 
-#: templates/_sidebars.html:402
+#: templates/_sidebars.html:417
 msgid "Sharpen"
 msgstr ""
 
-#: templates/_sidebars.html:403
+#: templates/_sidebars.html:418
 msgid "Black and white"
 msgstr ""
 
-#: templates/_sidebars.html:404
+#: templates/_sidebars.html:419
 msgid "Reduce colors"
 msgstr ""
 
-#: templates/_sidebars.html:405
+#: templates/_sidebars.html:420
 msgid "Remove a color"
 msgstr ""
 
-#: templates/_sidebars.html:406
+#: templates/_sidebars.html:421
 msgid "Erase a region"
 msgstr ""
 
-#: templates/_sidebars.html:410 templates/_sidebars.html:434
+#: templates/_sidebars.html:425 templates/_sidebars.html:449
 msgid "Radius"
 msgstr ""
 
-#: templates/_sidebars.html:417
+#: templates/_sidebars.html:432
 msgid "Light"
 msgstr ""
 
-#: templates/_sidebars.html:418
+#: templates/_sidebars.html:433
 msgid "Dark"
 msgstr ""
 
-#: templates/_sidebars.html:422 templates/_sidebars.html:446
+#: templates/_sidebars.html:437 templates/_sidebars.html:461
 msgid "Window"
 msgstr ""
 
-#: templates/_sidebars.html:429
+#: templates/_sidebars.html:444
 msgid "Amount"
 msgstr ""
 
-#: templates/_sidebars.html:439
+#: templates/_sidebars.html:454
 msgid "Level"
 msgstr ""
 
-#: templates/_sidebars.html:441
+#: templates/_sidebars.html:456
 msgid "Automatic"
 msgstr ""
 
-#: templates/_sidebars.html:442
+#: templates/_sidebars.html:457
 msgid "Adaptive (uneven lighting)"
 msgstr ""
 
-#: templates/_sidebars.html:451
+#: templates/_sidebars.html:466
 msgid "Colors"
 msgstr ""
 
-#: templates/_sidebars.html:464
+#: templates/_sidebars.html:479
 msgid "Tolerance"
 msgstr ""
 
-#: templates/_sidebars.html:469
+#: templates/_sidebars.html:484
 msgid ""
 "Drag boxes over what to erase. Each box is filled with the color around "
 "it."
 msgstr ""
 
-#: templates/_sidebars.html:491
+#: templates/_sidebars.html:506
 msgid "Gamma"
 msgstr ""
 
-#: templates/_sidebars.html:496
+#: templates/_sidebars.html:511
 msgid "Brightness"
 msgstr ""
 
-#: templates/_sidebars.html:501
+#: templates/_sidebars.html:516
 msgid "Contrast"
 msgstr ""
 
-#: templates/_sidebars.html:515
+#: templates/_sidebars.html:530
 msgid "Invert"
 msgstr ""
 
-#: templates/_sidebars.html:516
+#: templates/_sidebars.html:531
 msgid "Make a dark-background chart light, keeping its colors"
 msgstr ""
 
-#: templates/_sidebars.html:516
+#: templates/_sidebars.html:531
 msgid "Dark background"
 msgstr ""
 
-#: templates/_sidebars.html:518
+#: templates/_sidebars.html:533
 msgid "Otherwise the adjustment only changes what you see"
 msgstr ""
 
-#: templates/_sidebars.html:518
+#: templates/_sidebars.html:533
 msgid "Use for automatic extraction"
 msgstr ""
 
-#: templates/_sidebars.html:526
+#: templates/_sidebars.html:541
 msgid "Edits"
 msgstr ""
 
-#: templates/_sidebars.html:531
+#: templates/_sidebars.html:546
 msgid "Copy the list of edits"
 msgstr ""
 
-#: templates/_sidebars.html:532
+#: templates/_sidebars.html:547
 msgid "Remove all edits (back to the original image)"
 msgstr ""
 
-#: templates/_sidebars.html:536
+#: templates/_sidebars.html:551
 msgid ""
 "No edits. The original image is kept, and edits are saved with the "
 "project."
 msgstr ""
 
-#: templates/_sidebars.html:540
+#: templates/_sidebars.html:555
 msgid "XY Axes Calibration"
 msgstr ""
 
-#: templates/_sidebars.html:541
+#: templates/_sidebars.html:556
 msgid "Specify four points: X1, X2 on X-axis and Y1, Y2 on Y-axis"
 msgstr ""
 
-#: templates/_sidebars.html:544
+#: templates/_sidebars.html:559
 msgid "X-Axis"
 msgstr ""
 
-#: templates/_sidebars.html:547 templates/_sidebars.html:569
-#: templates/_sidebars.html:606 templates/_sidebars.html:675
+#: templates/_sidebars.html:562 templates/_sidebars.html:584
+#: templates/_sidebars.html:621 templates/_sidebars.html:690
 msgid "Linear"
 msgstr ""
 
-#: templates/_sidebars.html:548 templates/_sidebars.html:570
-#: templates/_sidebars.html:607
+#: templates/_sidebars.html:563 templates/_sidebars.html:585
+#: templates/_sidebars.html:622
 msgid "Log (any base)"
 msgstr ""
 
-#: templates/_sidebars.html:549 templates/_sidebars.html:571
-#: templates/_sidebars.html:608
+#: templates/_sidebars.html:564 templates/_sidebars.html:586
+#: templates/_sidebars.html:623
 msgid "Date/Time"
 msgstr ""
 
-#: templates/_sidebars.html:566
+#: templates/_sidebars.html:581
 msgid "Y-Axis"
 msgstr ""
 
-#: templates/_sidebars.html:585
+#: templates/_sidebars.html:600
 msgid "Skip rotation correction"
 msgstr ""
 
-#: templates/_sidebars.html:595 templates/_sidebars.html:632
-#: templates/_sidebars.html:821
+#: templates/_sidebars.html:610 templates/_sidebars.html:647
+#: templates/_sidebars.html:836
 msgid ""
 "Refer to the expected <a href=\"/docs/digitize/#input-format-for-"
 "calibration-values\" target=\"_blank\">input format for calibration "
 "values</a>, especially for dates and exponentials."
 msgstr ""
 
-#: templates/_sidebars.html:599
+#: templates/_sidebars.html:614
 msgid "Bar Chart Calibration"
 msgstr ""
 
-#: templates/_sidebars.html:600
+#: templates/_sidebars.html:615
 msgid "Specify two points on the axes along the bars (P1, P2)"
 msgstr ""
 
-#: templates/_sidebars.html:622
+#: templates/_sidebars.html:637
 msgid "Rotated axes (not exactly vertical or horizontal)"
 msgstr ""
 
-#: templates/_sidebars.html:636
+#: templates/_sidebars.html:651
 msgid "Map Calibration"
 msgstr ""
 
-#: templates/_sidebars.html:637
+#: templates/_sidebars.html:652
 msgid "Specify two points on the scale bar/reference dimension (P1, P2)"
 msgstr ""
 
-#: templates/_sidebars.html:640
+#: templates/_sidebars.html:655
 msgid "Origin"
 msgstr ""
 
-#: templates/_sidebars.html:643
+#: templates/_sidebars.html:658
 msgid "Bottom Left"
 msgstr ""
 
-#: templates/_sidebars.html:644
+#: templates/_sidebars.html:659
 msgid "Top Left"
 msgstr ""
 
-#: templates/_sidebars.html:653 templates/_sidebars.html:654
+#: templates/_sidebars.html:668 templates/_sidebars.html:669
 msgid "Units"
 msgstr ""
 
-#: templates/_sidebars.html:664
+#: templates/_sidebars.html:679
 msgid "Polar Diagram Calibration"
 msgstr ""
 
-#: templates/_sidebars.html:665
+#: templates/_sidebars.html:680
 msgid "Specify origin and two known points (P1, P2)"
 msgstr ""
 
-#: templates/_sidebars.html:668
+#: templates/_sidebars.html:683
 msgid "Radial"
 msgstr ""
 
-#: templates/_sidebars.html:676
+#: templates/_sidebars.html:691
 msgid "Log"
 msgstr ""
 
-#: templates/_sidebars.html:692
+#: templates/_sidebars.html:707
 msgid "Angular"
 msgstr ""
 
-#: templates/_sidebars.html:696
+#: templates/_sidebars.html:711
 msgid "Unit"
 msgstr ""
 
-#: templates/_sidebars.html:699
+#: templates/_sidebars.html:714
 msgid "Degrees"
 msgstr ""
 
-#: templates/_sidebars.html:700
+#: templates/_sidebars.html:715
 msgid "Radians"
 msgstr ""
 
-#: templates/_sidebars.html:705
+#: templates/_sidebars.html:720
 msgid "Orientation"
 msgstr ""
 
-#: templates/_sidebars.html:708 templates/_sidebars.html:790
+#: templates/_sidebars.html:723 templates/_sidebars.html:805
 msgid "Anti-Clockwise"
 msgstr ""
 
-#: templates/_sidebars.html:709 templates/_sidebars.html:791
+#: templates/_sidebars.html:724 templates/_sidebars.html:806
 msgid "Clockwise"
 msgstr ""
 
-#: templates/_sidebars.html:729
+#: templates/_sidebars.html:744
 msgid "Ternary Diagram Calibration"
 msgstr ""
 
-#: templates/_sidebars.html:730
+#: templates/_sidebars.html:745
 msgid "Specify three points on corners of the ternary diagram (A, B, C)"
 msgstr ""
 
-#: templates/_sidebars.html:736
+#: templates/_sidebars.html:751
 msgid "0 to 1"
 msgstr ""
 
-#: templates/_sidebars.html:737
+#: templates/_sidebars.html:752
 msgid "0 to 100"
 msgstr ""
 
-#: templates/_sidebars.html:742
+#: templates/_sidebars.html:757
 msgid "Normal"
 msgstr ""
 
-#: templates/_sidebars.html:748
+#: templates/_sidebars.html:763
 msgid "Reverse"
 msgstr ""
 
-#: templates/_sidebars.html:761
+#: templates/_sidebars.html:776
 msgid "Circular Chart Calibration"
 msgstr ""
 
-#: templates/_sidebars.html:762
+#: templates/_sidebars.html:777
 msgid ""
 "Specify 5 points: 3 at different values, but same time. 2 at different "
 "times, but same value as R2"
 msgstr ""
 
-#: templates/_sidebars.html:765
+#: templates/_sidebars.html:780
 msgid "Time"
 msgstr ""
 
-#: templates/_sidebars.html:769
+#: templates/_sidebars.html:784
 msgid "Chart Start Time (T_Start)"
 msgstr ""
 
-#: templates/_sidebars.html:773
+#: templates/_sidebars.html:788
 msgid "Time (T_0)"
 msgstr ""
 
-#: templates/_sidebars.html:777
+#: templates/_sidebars.html:792
 msgid "Rotation Time"
 msgstr ""
 
-#: templates/_sidebars.html:780
+#: templates/_sidebars.html:795
 msgid "1 Week (7 days)"
 msgstr ""
 
-#: templates/_sidebars.html:781
+#: templates/_sidebars.html:796
 msgid "1 Day (24 hours)"
 msgstr ""
 
-#: templates/_sidebars.html:782
+#: templates/_sidebars.html:797
 msgid "1 Month"
 msgstr ""
 
-#: templates/_sidebars.html:787
+#: templates/_sidebars.html:802
 msgid "Rotation Direction"
 msgstr ""
 
-#: templates/_sidebars.html:799
+#: templates/_sidebars.html:814
 msgid "Value Range"
 msgstr ""
 
@@ -2196,115 +2240,145 @@ msgstr ""
 msgid "No scale bar found. Draw a line along it and use Set Scale instead."
 msgstr ""
 
-#: templates/_strings.html:144
+#: templates/_strings.html:135
+msgid "Path"
+msgstr ""
+
+#: templates/_strings.html:136
+msgid ""
+"Click for corners, drag for curves. Click the first node to close, "
+"double-click or Enter to finish. Shift: 45° steps, Alt: no snapping."
+msgstr ""
+
+#: templates/_strings.html:137
+msgid ""
+"Draw freehand; the stroke is smoothed into curves. End at the start to "
+"close it."
+msgstr ""
+
+#: templates/_strings.html:138
+msgid "Import SVG"
+msgstr ""
+
+#: templates/_strings.html:139
+msgid "This is not an SVG file."
+msgstr ""
+
+#: templates/_strings.html:140
+msgid "Nothing in this SVG could be imported."
+msgstr ""
+
+#: templates/_strings.html:150
 msgid "Show or hide"
 msgstr ""
 
-#: templates/_strings.html:145
+#: templates/_strings.html:151
 msgid "Lock or unlock"
 msgstr ""
 
-#: templates/_strings.html:147
+#: templates/_strings.html:153
 msgid ""
 "Set the image scale first: click Set Scale, then click the two ends of a "
 "known length."
 msgstr ""
 
-#: templates/_strings.html:148
+#: templates/_strings.html:154
 msgid ""
-"Click an annotation to select it. Drag to move, drag the handles to "
-"resize. Arrow keys nudge, Del deletes."
+"Click to select; Shift+click or drag a box to select several. Drag to "
+"move (it snaps to the page and other objects; Alt: no snapping), drag the"
+" handles to resize. Double-click a path to add a node. Arrow keys nudge, "
+"Del deletes."
 msgstr ""
 
-#: templates/_strings.html:149
+#: templates/_strings.html:155
 msgid "Drag from the tail to the tip. Hold Shift for 45° steps."
 msgstr ""
 
-#: templates/_strings.html:150
+#: templates/_strings.html:156
 msgid "Drag from one end to the other. Hold Shift for 45° steps."
 msgstr ""
 
-#: templates/_strings.html:151
+#: templates/_strings.html:157
 msgid "Drag from corner to corner. Hold Shift for a square."
 msgstr ""
 
-#: templates/_strings.html:152
+#: templates/_strings.html:158
 msgid "Drag from corner to corner. Hold Shift for a circle."
 msgstr ""
 
-#: templates/_strings.html:153
+#: templates/_strings.html:159
 msgid "Click the corners. Double-click or press Enter to finish, Esc to cancel."
 msgstr ""
 
-#: templates/_strings.html:154
+#: templates/_strings.html:160
 msgid ""
 "Click to place a label, or drag from a feature to the label position to "
 "add a leader arrow."
 msgstr ""
 
-#: templates/_strings.html:155
+#: templates/_strings.html:161
 msgid "Click to place numbered markers 1, 2, 3..."
 msgstr ""
 
-#: templates/_strings.html:156
+#: templates/_strings.html:162
 msgid "Click to place the next panel label."
 msgstr ""
 
-#: templates/_strings.html:157
+#: templates/_strings.html:163
 msgid ""
 "Click to place a scale bar. Its length and units come from the image "
 "scale."
 msgstr ""
 
-#: templates/_strings.html:158
+#: templates/_strings.html:164
 msgid "of"
 msgstr ""
 
-#: templates/_strings.html:159
+#: templates/_strings.html:165
 msgid "Page"
 msgstr ""
 
-#: templates/_strings.html:161
+#: templates/_strings.html:167
 msgid "Erase the whole mask? This can't be undone."
 msgstr ""
 
-#: templates/_strings.html:164
+#: templates/_strings.html:170
 msgid "Yes"
 msgstr ""
 
-#: templates/_strings.html:165
+#: templates/_strings.html:171
 msgid "No"
 msgstr ""
 
-#: templates/_strings.html:166
+#: templates/_strings.html:172
 msgid "Delete Point Tuple"
 msgstr ""
 
-#: templates/_strings.html:167
+#: templates/_strings.html:173
 msgid "Delete all points in the tuple?"
 msgstr ""
 
-#: templates/_strings.html:168 templates/_strings.html:171
+#: templates/_strings.html:174 templates/_strings.html:177
 msgid "Delete Group"
 msgstr ""
 
-#: templates/_strings.html:169
+#: templates/_strings.html:175
 msgid "Delete all points in deleted groups?"
 msgstr ""
 
-#: templates/_strings.html:173
+#: templates/_strings.html:179
 msgid "new tuple"
 msgstr ""
 
-#: templates/_strings.html:174
+#: templates/_strings.html:180
 msgid "Template Matching"
 msgstr ""
 
-#: templates/_strings.html:175
+#: templates/_strings.html:181
 msgid "No clear tilt found."
 msgstr ""
 
-#: templates/_strings.html:176
+#: templates/_strings.html:182
 #, python-format
 msgid "Tilted by %s°: the angle above straightens it."
 msgstr ""

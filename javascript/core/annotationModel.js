@@ -28,6 +28,10 @@ var wpd = wpd || {};
 //   line     {p: [[x, y], [x, y]], head: 'none' | 'end' | 'both'}
 //   rect     {p: four corners}        (stays a quadrilateral through edits)
 //   ellipse  {c: [x, y], a: [dx, dy], b: [dx, dy]}   (center, semi-axes)
+//   path     {n: nodes, closed}  (pen and freehand): a node is {p: [x, y],
+//            i: [x, y] (incoming control point, optional), o: [x, y]
+//            (outgoing, optional), s: true for a smooth node}; segments
+//            are cubic Béziers
 //   polygon  {p: [[x, y], ...]}
 //   text     {at: [x, y] (top-left), text, size, bold, bg, target}
 //            `target` [x, y] draws a leader arrow to that point
@@ -41,7 +45,7 @@ var wpd = wpd || {};
 // picked on the image; still editable from the objects list).
 wpd.annotationModel = (function() {
 
-    const TYPES = ['line', 'rect', 'ellipse', 'polygon', 'text', 'callout', 'scalebar', 'image'];
+    const TYPES = ['line', 'rect', 'ellipse', 'polygon', 'text', 'callout', 'scalebar', 'image', 'path'];
 
     function defaultStyle() {
         return {
@@ -103,8 +107,134 @@ wpd.annotationModel = (function() {
         return obj.length * px / units;
     }
 
+    // ------------------------------------------------------------ paths
+
+    // Segments of a path as [p0, c0, c1, p1] cubic Béziers (a missing
+    // control point sits on its node, which makes a straight side).
+    function pathSegments(obj) {
+        const n = obj.n || [];
+        const segs = [];
+        const count = obj.closed ? n.length : n.length - 1;
+        for (let k = 0; k < count; k++) {
+            const a = n[k],
+                b = n[(k + 1) % n.length];
+            segs.push([a.p, a.o || a.p, b.i || b.p, b.p]);
+        }
+        return segs;
+    }
+
+    function bezierPoint(s, t) {
+        const u = 1 - t;
+        const w0 = u * u * u,
+            w1 = 3 * u * u * t,
+            w2 = 3 * u * t * t,
+            w3 = t * t * t;
+        return [w0 * s[0][0] + w1 * s[1][0] + w2 * s[2][0] + w3 * s[3][0],
+            w0 * s[0][1] + w1 * s[1][1] + w2 * s[2][1] + w3 * s[3][1]
+        ];
+    }
+
+    // The path as a polyline (`steps` per curved segment).
+    function samplePath(obj, steps) {
+        const segs = pathSegments(obj);
+        const n = obj.n || [];
+        if (segs.length === 0) {
+            return n.length ? [n[0].p.slice()] : [];
+        }
+        const out = [segs[0][0].slice()];
+        for (const s of segs) {
+            const straight = s[1] === s[0] && s[2] === s[3];
+            const k = straight ? 1 : (steps || 16);
+            for (let j = 1; j <= k; j++) {
+                out.push(bezierPoint(s, j / k));
+            }
+        }
+        if (obj.closed) {
+            out.pop(); // back at the start
+        }
+        return out;
+    }
+
+    // SVG path data.
+    function pathData(obj, fmt) {
+        const f = fmt || ((v) => String(Math.round(v * 100) / 100));
+        const n = obj.n || [];
+        if (n.length === 0) {
+            return '';
+        }
+        const pt = (p) => f(p[0]) + ' ' + f(p[1]);
+        let d = 'M' + pt(n[0].p);
+        const segs = pathSegments(obj);
+        segs.forEach((s, k) => {
+            const straight = s[1] === s[0] && s[2] === s[3];
+            if (straight && obj.closed && k === segs.length - 1) {
+                return; // Z draws the closing side
+            }
+            d += straight ? ' L' + pt(s[3]) : ' C' + pt(s[1]) + ' ' + pt(s[2]) + ' ' + pt(s[3]);
+        });
+        return obj.closed ? d + ' Z' : d;
+    }
+
+    // Ramer-Douglas-Peucker: keep the points needed to stay within `tol`.
+    function simplify(pts, tol) {
+        if (pts.length < 3) {
+            return pts.slice();
+        }
+        const keep = new Uint8Array(pts.length);
+        keep[0] = keep[pts.length - 1] = 1;
+        const stack = [
+            [0, pts.length - 1]
+        ];
+        while (stack.length) {
+            const [a, b] = stack.pop();
+            let far = -1,
+                farD = tol;
+            for (let k = a + 1; k < b; k++) {
+                const d = distToSegment(pts[k][0], pts[k][1], pts[a][0], pts[a][1], pts[b][0], pts[b][1]);
+                if (d > farD) {
+                    farD = d;
+                    far = k;
+                }
+            }
+            if (far >= 0) {
+                keep[far] = 1;
+                stack.push([a, far], [far, b]);
+            }
+        }
+        return pts.filter((p, k) => keep[k]);
+    }
+
+    // A smooth path through the points (Catmull-Rom tangents), for
+    // freehand strokes; ends are corners.
+    function smoothPath(pts, closed) {
+        const m = pts.length;
+        const at = (k) => pts[closed ? (k + m) % m : Math.max(0, Math.min(m - 1, k))];
+        return pts.map((p, k) => {
+            const node = {
+                p: p.slice()
+            };
+            if (m < 3 || (!closed && (k === 0 || k === m - 1))) {
+                if (!closed && m >= 2 && k === 0) {
+                    node.o = [p[0] + (at(1)[0] - p[0]) / 3, p[1] + (at(1)[1] - p[1]) / 3];
+                }
+                if (!closed && m >= 2 && k === m - 1) {
+                    node.i = [p[0] + (at(m - 2)[0] - p[0]) / 3, p[1] + (at(m - 2)[1] - p[1]) / 3];
+                }
+                return node;
+            }
+            const tx = (at(k + 1)[0] - at(k - 1)[0]) / 6,
+                ty = (at(k + 1)[1] - at(k - 1)[1]) / 6;
+            node.i = [p[0] - tx, p[1] - ty];
+            node.o = [p[0] + tx, p[1] + ty];
+            node.s = true;
+            return node;
+        });
+    }
+
     function points(obj, opts) {
         switch (obj.type) {
+            case 'path':
+                return samplePath(obj, 12);
             case 'line':
             case 'rect':
             case 'polygon':
@@ -207,6 +337,14 @@ wpd.annotationModel = (function() {
         switch (obj.type) {
             case 'line':
                 return distToOutline(x, y, obj.p, false) <= tol + obj.width / 2;
+            case 'path': {
+                const pts = points(obj);
+                if (obj.closed && obj.fill && insidePolygon(x, y, pts)) {
+                    return true;
+                }
+                return pts.length === 1 ? Math.hypot(x - pts[0][0], y - pts[0][1]) <= tol + obj.width / 2 :
+                    distToOutline(x, y, pts, !!obj.closed) <= tol + obj.width / 2;
+            }
             case 'rect':
             case 'polygon':
             case 'ellipse':
@@ -262,7 +400,7 @@ wpd.annotationModel = (function() {
     // stays upright.
     function transform(obj, map) {
         const o = JSON.parse(JSON.stringify(obj));
-        const anchor = o.at || o.c || (o.p && o.p[0]) || [0, 0];
+        const anchor = o.at || o.c || (o.p && o.p[0]) || (o.n && o.n.length && o.n[0].p) || [0, 0];
         const q0 = map(anchor[0], anchor[1]),
             qx = map(anchor[0] + 1, anchor[1]),
             qy = map(anchor[0], anchor[1] + 1);
@@ -285,11 +423,27 @@ wpd.annotationModel = (function() {
         if (o.target) {
             o.target = mapPoint(map, o.target);
         }
+        if (o.n) {
+            o.n = o.n.map(nd => mapNode(nd, (p) => mapPoint(map, p)));
+        }
         o.width = o.width * scale;
         if (o.size != null) {
             o.size = o.size * scale;
         }
         return o;
+    }
+
+    function mapNode(nd, m) {
+        const out = Object.assign({}, nd, {
+            p: m(nd.p)
+        });
+        if (nd.i) {
+            out.i = m(nd.i);
+        }
+        if (nd.o) {
+            out.o = m(nd.o);
+        }
+        return out;
     }
 
     function translate(obj, dx, dy) {
@@ -307,6 +461,9 @@ wpd.annotationModel = (function() {
         const m = (p) => [to.x + (p[0] - from.x) * sx, to.y + (p[1] - from.y) * sy];
         if (o.p) {
             o.p = o.p.map(m);
+        }
+        if (o.n) {
+            o.n = o.n.map(nd => mapNode(nd, m));
         }
         if (o.c) {
             o.c = m(o.c);
@@ -400,6 +557,11 @@ wpd.annotationModel = (function() {
     }
 
     return {
+        pathSegments: pathSegments,
+        samplePath: samplePath,
+        pathData: pathData,
+        simplify: simplify,
+        smoothPath: smoothPath,
         TYPES: TYPES,
         defaultStyle: defaultStyle,
         create: create,

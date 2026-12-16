@@ -67,6 +67,94 @@ wpd.annotationToolUtils = {
         };
     },
 
+    // Lines to snap to: the page's edges and center, and the edges and
+    // centers of visible objects not in `exclude` (a Set of indices).
+    snapTargets(exclude) {
+        const size = wpd.graphicsWidget.getImageSize();
+        const xs = [0, size.width / 2, size.width],
+            ys = [0, size.height / 2, size.height];
+        wpd.annotations.getObjects().forEach((o, i) => {
+            if (o.hidden || (exclude && exclude.has(i))) {
+                return;
+            }
+            const b = wpd.annotationView.getBounds(o);
+            if (!isFinite(b.x)) {
+                return;
+            }
+            xs.push(b.x, b.x + b.width / 2, b.x + b.width);
+            ys.push(b.y, b.y + b.height / 2, b.y + b.height);
+        });
+        return {
+            xs: xs,
+            ys: ys
+        };
+    },
+
+    // Nearest target to any of `values` within tol: {d (shift), at (line)}.
+    _nearest(values, targets, tol) {
+        let best = null;
+        for (const v of values) {
+            for (const t of targets) {
+                const d = t - v;
+                if (Math.abs(d) <= tol && (best == null || Math.abs(d) < Math.abs(best.d))) {
+                    best = {
+                        d: d,
+                        at: t
+                    };
+                }
+            }
+        }
+        return best;
+    },
+
+    // Snap a box (its edges or center) to the targets: {dx, dy, guides}.
+    snapBox(box, targets) {
+        const tol = this.tol(6);
+        const sx = this._nearest([box.x, box.x + box.width / 2, box.x + box.width], targets.xs, tol);
+        const sy = this._nearest([box.y, box.y + box.height / 2, box.y + box.height], targets.ys, tol);
+        const guides = [];
+        if (sx) {
+            guides.push({
+                x: sx.at
+            });
+        }
+        if (sy) {
+            guides.push({
+                y: sy.at
+            });
+        }
+        return {
+            dx: sx ? sx.d : 0,
+            dy: sy ? sy.d : 0,
+            guides: guides
+        };
+    },
+
+    // Snap a point; shows the guides. `ev.altKey` turns snapping off.
+    snapPoint(pos, ev, exclude) {
+        if (ev && ev.altKey) {
+            wpd.annotationView.setOverlay(null);
+            return pos;
+        }
+        const s = this.snapBox({
+            x: pos.x,
+            y: pos.y,
+            width: 0,
+            height: 0
+        }, this.snapTargets(exclude));
+        wpd.annotationView.setOverlay({
+            guides: s.guides
+        });
+        return {
+            x: pos.x + s.dx,
+            y: pos.y + s.dy
+        };
+    },
+
+    clearGuides() {
+        wpd.annotationView.setOverlay(null);
+    },
+
     // The object a drag tool makes from two corners.
     shape(kind, a, b, style) {
         const M = wpd.annotationModel;
@@ -123,12 +211,12 @@ wpd.AnnotationDragTool = class {
     }
 
     onMouseDown(ev, pos, imagePos) {
-        this._start = imagePos;
+        this._start = wpd.annotationToolUtils.snapPoint(imagePos, ev);
     }
 
     _current(ev, imagePos) {
         const U = wpd.annotationToolUtils;
-        const end = U.constrain(this._start, imagePos, this._kind, ev.shiftKey);
+        const end = U.constrain(this._start, U.snapPoint(imagePos, ev), this._kind, ev.shiftKey);
         return U.shape(this._kind, this._start, end, wpd.annotations.getStyle());
     }
 
@@ -145,6 +233,7 @@ wpd.AnnotationDragTool = class {
         }
         const start = this._start;
         this._start = null;
+        wpd.annotationToolUtils.clearGuides();
         const d = Math.hypot(imagePos.x - start.x, imagePos.y - start.y);
         if (d < wpd.annotationToolUtils.tol(4)) {
             wpd.annotations.refresh();
@@ -344,21 +433,292 @@ wpd.AnnotationClickTool = class extends wpd.AnnotationDragTool {
     }
 };
 
-// Select, move (drag or arrow keys), resize (handles) and delete.
+// Pen: click for corner nodes, press and drag for smooth (curved) nodes.
+// A click on the first node closes the path; double-click or Enter ends an
+// open one. Backspace removes the last node, Esc cancels, Shift keeps
+// 45° steps from the previous node.
+wpd.AnnotationPenTool = class extends wpd.AnnotationDragTool {
+    constructor() {
+        super('pen');
+        this._nodes = [];
+        this._dragging = false;
+        this._hover = null;
+    }
+
+    onMouseDown(ev, pos, imagePos) {
+        const U = wpd.annotationToolUtils;
+        if (ev.detail >= 2) {
+            // the double-click's first click already placed the last node
+            this._finish(false);
+            return;
+        }
+        let p = U.snapPoint(imagePos, ev);
+        const first = this._nodes[0];
+        if (first && this._nodes.length > 1 &&
+            Math.hypot(p.x - first.p[0], p.y - first.p[1]) < U.tol(8)) {
+            this._finish(true);
+            return;
+        }
+        const last = this._nodes[this._nodes.length - 1];
+        if (last && ev.shiftKey) {
+            p = U.constrain({
+                x: last.p[0],
+                y: last.p[1]
+            }, p, 'line', true);
+        }
+        this._nodes.push({
+            p: [p.x, p.y]
+        });
+        this._dragging = true;
+        this._draw();
+    }
+
+    onMouseMove(ev, pos, imagePos) {
+        if (this._nodes.length === 0) {
+            return;
+        }
+        const node = this._nodes[this._nodes.length - 1];
+        if (this._dragging) {
+            const dx = imagePos.x - node.p[0],
+                dy = imagePos.y - node.p[1];
+            if (Math.hypot(dx, dy) >= wpd.annotationToolUtils.tol(3)) {
+                node.o = [imagePos.x, imagePos.y];
+                node.i = [node.p[0] - dx, node.p[1] - dy];
+                node.s = true;
+            }
+        } else {
+            this._hover = wpd.annotationToolUtils.snapPoint(imagePos, ev);
+        }
+        this._draw();
+    }
+
+    onMouseUp() {
+        this._dragging = false;
+    }
+
+    _path(withHover) {
+        const nodes = JSON.parse(JSON.stringify(this._nodes));
+        if (withHover && this._hover && !this._dragging) {
+            nodes.push({
+                p: [this._hover.x, this._hover.y]
+            });
+        }
+        const style = wpd.annotations.getStyle();
+        return wpd.annotationModel.create('path', {
+            n: nodes,
+            closed: false,
+            head: 'none'
+        }, Object.assign({}, style, {
+            fill: null
+        }));
+    }
+
+    _draw() {
+        wpd.annotations.showDraft(this._path(true));
+    }
+
+    _finish(closed) {
+        const nodes = this._nodes;
+        this._nodes = [];
+        this._hover = null;
+        this._dragging = false;
+        wpd.annotationToolUtils.clearGuides();
+        if (nodes.length < 2) {
+            wpd.annotations.refresh();
+            return;
+        }
+        const style = wpd.annotations.getStyle();
+        wpd.annotations.add(wpd.annotationModel.create('path', {
+            n: nodes,
+            closed: closed,
+            head: 'none'
+        }, Object.assign({}, style, {
+            fill: closed ? style.fill : null
+        })));
+    }
+
+    onKeyDown(ev) {
+        if (this._nodes.length === 0) {
+            wpd.annotationToolUtils.undoKeys(ev);
+            return;
+        }
+        if (ev.key === 'Enter') {
+            this._finish(false);
+        } else if (ev.key === 'Escape') {
+            this._nodes = [];
+            this._hover = null;
+            wpd.annotationToolUtils.clearGuides();
+            wpd.annotations.refresh();
+        } else if (ev.key === 'Backspace') {
+            this._nodes.pop();
+            if (this._nodes.length) {
+                this._draw();
+            } else {
+                wpd.annotations.refresh();
+            }
+        } else {
+            return;
+        }
+        ev.preventDefault();
+    }
+};
+
+// Freehand: the stroke is simplified and smoothed into a Bézier path;
+// ending near the start closes it.
+wpd.AnnotationPencilTool = class extends wpd.AnnotationDragTool {
+    constructor() {
+        super('pencil');
+        this._pts = null;
+    }
+
+    onMouseDown(ev, pos, imagePos) {
+        this._pts = [
+            [imagePos.x, imagePos.y]
+        ];
+    }
+
+    onMouseMove(ev, pos, imagePos) {
+        if (this._pts == null) {
+            return;
+        }
+        const last = this._pts[this._pts.length - 1];
+        if (Math.hypot(imagePos.x - last[0], imagePos.y - last[1]) >= wpd.annotationToolUtils.tol(1)) {
+            this._pts.push([imagePos.x, imagePos.y]);
+            const style = wpd.annotations.getStyle();
+            wpd.annotations.showDraft(wpd.annotationModel.create('line', {
+                p: this._pts.length > 1 ? this._pts : this._pts.concat(this._pts),
+                head: 'none'
+            }, Object.assign({}, style, {
+                head: 'none'
+            })));
+        }
+    }
+
+    onMouseUp(ev, pos, imagePos) {
+        const pts = this._pts;
+        this._pts = null;
+        if (pts == null) {
+            return;
+        }
+        const obj = wpd.AnnotationPencilTool.toPath(pts, wpd.annotationToolUtils.tol(2.5),
+            wpd.annotationToolUtils.tol(8), wpd.annotations.getStyle());
+        if (obj == null) {
+            wpd.annotations.refresh();
+            return;
+        }
+        wpd.annotations.add(obj);
+    }
+
+    // stroke points -> smooth path (null if too short)
+    static toPath(pts, tol, closeTol, style) {
+        const M = wpd.annotationModel;
+        let simple = M.simplify(pts, tol);
+        if (simple.length < 2 || M.bounds({
+                type: 'polygon',
+                p: simple
+            }).width + M.bounds({
+                type: 'polygon',
+                p: simple
+            }).height < 2 * tol) {
+            return null;
+        }
+        const first = simple[0],
+            last = simple[simple.length - 1];
+        const closed = simple.length > 3 && Math.hypot(last[0] - first[0], last[1] - first[1]) < closeTol;
+        if (closed) {
+            simple = simple.slice(0, -1);
+        }
+        return M.create('path', {
+            n: M.smoothPath(simple, closed),
+            closed: closed,
+            head: 'none'
+        }, Object.assign({}, style, {
+            fill: closed ? style.fill : null
+        }));
+    }
+};
+
+// Split segment k of a path at t (de Casteljau): a node is inserted.
+wpd.annotationToolUtils.splitPath = function(obj, k, t) {
+    const o = JSON.parse(JSON.stringify(obj));
+    const n = o.n;
+    const a = n[k],
+        b = n[(k + 1) % n.length];
+    const p0 = a.p,
+        c0 = a.o || a.p,
+        c1 = b.i || b.p,
+        p1 = b.p;
+    const lerp = (u, v) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t];
+    const q0 = lerp(p0, c0),
+        q1 = lerp(c0, c1),
+        q2 = lerp(c1, p1);
+    const r0 = lerp(q0, q1),
+        r1 = lerp(q1, q2);
+    const m = lerp(r0, r1);
+    const curved = a.o || b.i;
+    const node = {
+        p: m
+    };
+    if (curved) {
+        a.o = q0;
+        b.i = q2;
+        node.i = r0;
+        node.o = r1;
+        node.s = true;
+    }
+    n.splice(k + 1, 0, node);
+    return o;
+};
+
+// Nearest point on a path's outline: {k (segment), t, d (distance)}.
+wpd.annotationToolUtils.nearestOnPath = function(obj, x, y) {
+    const segs = wpd.annotationModel.pathSegments(obj);
+    let best = {
+        k: -1,
+        t: 0,
+        d: Infinity
+    };
+    segs.forEach((s, k) => {
+        for (let j = 0; j <= 40; j++) {
+            const t = j / 40,
+                u = 1 - t;
+            const px = u * u * u * s[0][0] + 3 * u * u * t * s[1][0] + 3 * u * t * t * s[2][0] + t * t * t * s[3][0];
+            const py = u * u * u * s[0][1] + 3 * u * u * t * s[1][1] + 3 * u * t * t * s[2][1] + t * t * t * s[3][1];
+            const d = Math.hypot(px - x, py - y);
+            if (d < best.d) {
+                best = {
+                    k: k,
+                    t: t,
+                    d: d
+                };
+            }
+        }
+    });
+    return best;
+};
+
+// Select (click; Shift or Ctrl adds or removes), select with a band (drag
+// on empty space), move the selection (drag or arrow keys, snapping to the
+// page and other objects; Alt: no snapping), resize from the corners,
+// edit path nodes (drag nodes and control points; double-click a node to
+// make it a corner or smooth, double-click the outline to add a node; Del
+// with a node picked removes it) and delete.
 wpd.AnnotationSelectTool = class {
     constructor() {
         this._drag = null;
+        this._node = null; // {index, k}: the path node last picked
     }
 
     onAttach() {}
 
     onRemove() {
         document.getElementById('graphicsContainer').style.cursor = '';
+        wpd.annotationToolUtils.clearGuides();
     }
 
     _handleAt(imagePos) {
         const i = wpd.annotations.getSelected();
-        if (i < 0) {
+        if (i < 0 || wpd.annotations.getSelection().length !== 1) {
             return null;
         }
         const tol = wpd.annotationToolUtils.tol(7);
@@ -372,50 +732,130 @@ wpd.AnnotationSelectTool = class {
     }
 
     onMouseDown(ev, pos, imagePos) {
-        const objects = wpd.annotations.getObjects();
-        let handle = this._handleAt(imagePos);
-        let index = wpd.annotations.getSelected();
-        if (handle == null) {
-            index = wpd.annotationModel.findAt(objects, imagePos.x, imagePos.y,
-                wpd.annotationToolUtils.tol(5), wpd.annotationView.opts());
-            if (index !== wpd.annotations.getSelected()) {
-                wpd.annotations.select(index);
-            }
-        }
-        if (index < 0) {
-            this._drag = null;
+        const A = wpd.annotations;
+        const objects = A.getObjects();
+        const handle = this._handleAt(imagePos);
+        const before = JSON.parse(JSON.stringify(objects));
+        if (handle != null) {
+            const index = A.getSelected();
+            this._node = handle.kind === 'node' ? {
+                index: index,
+                k: handle.k
+            } : this._node;
+            this._drag = {
+                mode: 'handle',
+                index: index,
+                handle: handle,
+                start: imagePos,
+                original: JSON.parse(JSON.stringify(objects[index])),
+                box: wpd.annotationView.getBounds(objects[index]),
+                before: before,
+                moved: false
+            };
             return;
         }
-        const o = objects[index];
+        this._node = null;
+        const index = wpd.annotationModel.findAt(objects, imagePos.x, imagePos.y,
+            wpd.annotationToolUtils.tol(5), wpd.annotationView.opts());
+        const additive = ev.shiftKey || ev.ctrlKey || ev.metaKey;
+        if (index < 0) {
+            if (!additive) {
+                A.select(-1);
+            }
+            this._drag = {
+                mode: 'band',
+                start: imagePos,
+                base: additive ? A.getSelection() : [],
+                moved: false
+            };
+            return;
+        }
+        if (additive) {
+            A.toggleSelect(index);
+            if (A.getSelection().indexOf(index) < 0) {
+                this._drag = null;
+                return;
+            }
+        } else if (A.getSelection().indexOf(index) < 0) {
+            A.select(index);
+        }
+        const sel = A.getSelection();
+        const boxes = sel.map(i => wpd.annotationView.getBounds(objects[i]));
+        const x0 = Math.min.apply(null, boxes.map(b => b.x)),
+            y0 = Math.min.apply(null, boxes.map(b => b.y));
         this._drag = {
-            index: index,
-            handle: handle,
+            mode: 'move',
+            sel: sel,
+            originals: sel.map(i => JSON.parse(JSON.stringify(objects[i]))),
+            box: {
+                x: x0,
+                y: y0,
+                width: Math.max.apply(null, boxes.map(b => b.x + b.width)) - x0,
+                height: Math.max.apply(null, boxes.map(b => b.y + b.height)) - y0
+            },
+            targets: wpd.annotationToolUtils.snapTargets(new Set(sel)),
             start: imagePos,
-            original: JSON.parse(JSON.stringify(o)),
-            box: wpd.annotationView.getBounds(o),
-            before: JSON.parse(JSON.stringify(objects)),
+            before: before,
             moved: false
         };
+    }
+
+    // a path node, or one of its control points, moved to `q`
+    _dragNode(ev, imagePos) {
+        const d = this._drag;
+        const U = wpd.annotationToolUtils;
+        const o = JSON.parse(JSON.stringify(d.original));
+        const node = o.n[d.handle.k];
+        const orig = d.original.n[d.handle.k];
+        if (d.handle.kind === 'node') {
+            const q = U.snapPoint(imagePos, ev, new Set([d.index]));
+            const dx = q.x - orig.p[0],
+                dy = q.y - orig.p[1];
+            node.p = [q.x, q.y];
+            if (orig.i) {
+                node.i = [orig.i[0] + dx, orig.i[1] + dy];
+            }
+            if (orig.o) {
+                node.o = [orig.o[0] + dx, orig.o[1] + dy];
+            }
+            return o;
+        }
+        const key = d.handle.kind === 'in' ? 'i' : 'o',
+            other = key === 'i' ? 'o' : 'i';
+        node[key] = [imagePos.x, imagePos.y];
+        if (ev.altKey) {
+            // Alt breaks the curve at this node
+            delete node.s;
+        } else if (orig.s && orig[other]) {
+            // smooth: the other control point stays opposite, at its length
+            const vx = imagePos.x - orig.p[0],
+                vy = imagePos.y - orig.p[1];
+            const len = Math.hypot(vx, vy),
+                olen = Math.hypot(orig[other][0] - orig.p[0], orig[other][1] - orig.p[1]);
+            if (len > 1e-9) {
+                node[other] = [orig.p[0] - vx / len * olen, orig.p[1] - vy / len * olen];
+            }
+        }
+        return o;
     }
 
     _dragged(ev, imagePos) {
         const d = this._drag;
         const M = wpd.annotationModel;
-        const dx = imagePos.x - d.start.x,
-            dy = imagePos.y - d.start.y;
         const o = d.original;
-        if (d.handle == null) {
-            return M.translate(o, dx, dy);
-        }
         const kind = d.handle.kind;
+        if (kind === 'node' || kind === 'in' || kind === 'out') {
+            return this._dragNode(ev, imagePos);
+        }
         const copy = JSON.parse(JSON.stringify(o));
         if (kind === 'p0' || kind === 'p1') {
             const k = kind === 'p0' ? 0 : 1;
             const other = o.p[1 - k];
+            const snapped = wpd.annotationToolUtils.snapPoint(imagePos, ev, new Set([d.index]));
             const q = wpd.annotationToolUtils.constrain({
                 x: other[0],
                 y: other[1]
-            }, imagePos, 'line', ev.shiftKey);
+            }, snapped, 'line', ev.shiftKey);
             copy.p[k] = [q.x, q.y];
             return copy;
         }
@@ -431,6 +871,7 @@ wpd.AnnotationSelectTool = class {
             se: [b.x, b.y],
             sw: [b.x + b.width, b.y]
         } [kind];
+        imagePos = wpd.annotationToolUtils.snapPoint(imagePos, ev, new Set([d.index]));
         let q = wpd.annotationToolUtils.constrain({
             x: fixed[0],
             y: fixed[1]
@@ -457,7 +898,8 @@ wpd.AnnotationSelectTool = class {
     }
 
     onMouseMove(ev, pos, imagePos) {
-        if (this._drag == null) {
+        const d = this._drag;
+        if (d == null) {
             const $c = ev.target;
             const handle = this._handleAt(imagePos);
             const over = handle != null ? true : wpd.annotationModel.findAt(wpd.annotations.getObjects(),
@@ -465,15 +907,74 @@ wpd.AnnotationSelectTool = class {
             $c.style.cursor = handle ? 'crosshair' : (over ? 'move' : 'default');
             return;
         }
-        if (!this._drag.moved && Math.hypot(imagePos.x - this._drag.start.x,
-                imagePos.y - this._drag.start.y) < wpd.annotationToolUtils.tol(2)) {
+        if (!d.moved && Math.hypot(imagePos.x - d.start.x, imagePos.y - d.start.y) <
+            wpd.annotationToolUtils.tol(2)) {
             return;
         }
-        this._drag.moved = true;
-        wpd.annotations.preview(this._drag.index, this._dragged(ev, imagePos));
+        d.moved = true;
+        if (d.mode === 'band') {
+            wpd.annotationView.setOverlay({
+                band: this._band(imagePos)
+            });
+        } else if (d.mode === 'move') {
+            let dx = imagePos.x - d.start.x,
+                dy = imagePos.y - d.start.y;
+            let guides = [];
+            if (!ev.altKey) {
+                const s = wpd.annotationToolUtils.snapBox({
+                    x: d.box.x + dx,
+                    y: d.box.y + dy,
+                    width: d.box.width,
+                    height: d.box.height
+                }, d.targets);
+                dx += s.dx;
+                dy += s.dy;
+                guides = s.guides;
+            }
+            const objects = wpd.annotations.getObjects().slice();
+            d.sel.forEach((i, k) => {
+                objects[i] = wpd.annotationModel.translate(d.originals[k], dx, dy);
+            });
+            wpd.annotations.setObjects(objects);
+            wpd.annotationView.setOverlay({
+                guides: guides
+            });
+        } else {
+            wpd.annotations.preview(d.index, this._dragged(ev, imagePos));
+        }
+    }
+
+    _band(imagePos) {
+        const s = this._drag.start;
+        return {
+            x: Math.min(s.x, imagePos.x),
+            y: Math.min(s.y, imagePos.y),
+            width: Math.abs(imagePos.x - s.x),
+            height: Math.abs(imagePos.y - s.y)
+        };
     }
 
     onMouseUp(ev, pos, imagePos) {
+        const d = this._drag;
+        if (d != null && d.mode === 'band' && d.moved) {
+            // objects entirely inside the band
+            const b = this._band(imagePos);
+            const inside = [];
+            wpd.annotations.getObjects().forEach((o, i) => {
+                if (o.hidden || o.locked) {
+                    return;
+                }
+                const ob = wpd.annotationView.getBounds(o);
+                if (ob.x >= b.x && ob.y >= b.y && ob.x + ob.width <= b.x + b.width &&
+                    ob.y + ob.height <= b.y + b.height) {
+                    inside.push(i);
+                }
+            });
+            this._drag = null;
+            wpd.annotationView.setOverlay(null);
+            wpd.annotations.setSelection(d.base.concat(inside));
+            return;
+        }
         this._finishDrag();
     }
 
@@ -484,17 +985,50 @@ wpd.AnnotationSelectTool = class {
     _finishDrag() {
         const d = this._drag;
         this._drag = null;
-        if (d != null && d.moved) {
+        wpd.annotationToolUtils.clearGuides();
+        if (d != null && d.moved && d.mode !== 'band') {
             wpd.annotations.commit(d.before);
         }
     }
 
-    onMouseClick(ev) {
-        if (ev.detail === 2) {
-            const i = wpd.annotations.getSelected();
-            const o = i >= 0 ? wpd.annotations.getObjects()[i] : null;
-            if (o && (o.type === 'text' || o.type === 'callout')) {
-                wpd.annotations.editText();
+    onMouseClick(ev, pos, imagePos) {
+        if (ev.detail !== 2) {
+            return;
+        }
+        const A = wpd.annotations;
+        const i = A.getSelected();
+        const o = i >= 0 ? A.getObjects()[i] : null;
+        if (o && (o.type === 'text' || o.type === 'callout')) {
+            A.editText();
+            return;
+        }
+        if (o && o.type === 'path' && imagePos) {
+            const U = wpd.annotationToolUtils;
+            const handle = this._handleAt(imagePos);
+            if (handle && handle.kind === 'node') {
+                // corner <-> smooth
+                const copy = JSON.parse(JSON.stringify(o));
+                const nd = copy.n[handle.k];
+                if (nd.i || nd.o) {
+                    delete nd.i;
+                    delete nd.o;
+                    delete nd.s;
+                } else {
+                    const n = copy.n;
+                    const prev = n[(handle.k - 1 + n.length) % n.length].p,
+                        next = n[(handle.k + 1) % n.length].p;
+                    const tx = (next[0] - prev[0]) / 6,
+                        ty = (next[1] - prev[1]) / 6;
+                    nd.i = [nd.p[0] - tx, nd.p[1] - ty];
+                    nd.o = [nd.p[0] + tx, nd.p[1] + ty];
+                    nd.s = true;
+                }
+                A.update(i, copy);
+                return;
+            }
+            const near = U.nearestOnPath(o, imagePos.x, imagePos.y);
+            if (near.k >= 0 && near.d <= U.tol(6) && near.t > 0.02 && near.t < 0.98) {
+                A.update(i, U.splitPath(o, near.k, near.t));
             }
         }
     }
@@ -503,8 +1037,16 @@ wpd.AnnotationSelectTool = class {
         if (wpd.annotationToolUtils.undoKeys(ev)) {
             return;
         }
-        const i = wpd.annotations.getSelected();
-        if (i < 0) {
+        const A = wpd.annotations;
+        if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'a' || ev.key === 'A')) {
+            const objects = A.getObjects();
+            A.setSelection(objects.map((o, i) => i).filter(i => !objects[i].locked && !objects[i].hidden));
+            ev.preventDefault();
+            ev.stopPropagation();
+            return;
+        }
+        const sel = A.getSelection();
+        if (sel.length === 0) {
             return;
         }
         const step = wpd.annotationToolUtils.tol(ev.shiftKey ? 10 : 1);
@@ -515,14 +1057,26 @@ wpd.AnnotationSelectTool = class {
             ArrowDown: [0, step]
         };
         if (ev.key === 'Delete' || ev.key === 'Backspace') {
-            wpd.annotations.deleteSelected();
+            const nd = this._node;
+            const o = nd && sel.length === 1 && sel[0] === nd.index ? A.getObjects()[nd.index] : null;
+            if (o && o.type === 'path' && o.n.length > 2 && nd.k < o.n.length) {
+                const copy = JSON.parse(JSON.stringify(o));
+                copy.n.splice(nd.k, 1);
+                this._node = null;
+                A.update(nd.index, copy);
+            } else {
+                A.deleteSelected();
+            }
         } else if (ev.key === 'Escape') {
-            wpd.annotations.select(-1);
+            A.select(-1);
         } else if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'd' || ev.key === 'D')) {
-            wpd.annotations.duplicateSelected();
+            A.duplicateSelected();
         } else if (moves[ev.key]) {
-            const o = wpd.annotations.getObjects()[i];
-            wpd.annotations.update(i, wpd.annotationModel.translate(o, moves[ev.key][0], moves[ev.key][1]));
+            const changes = {};
+            for (const i of sel) {
+                changes[i] = wpd.annotationModel.translate(A.getObjects()[i], moves[ev.key][0], moves[ev.key][1]);
+            }
+            A.updateMany(changes);
         } else {
             return;
         }

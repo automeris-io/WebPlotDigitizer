@@ -113,7 +113,7 @@ wpd.imageEdits = (function() {
             return null;
         }
         const out = wpd.imagePipeline.render(_source, getEdits(false), _cache);
-        wpd.graphicsWidget.setImageData(out.extract, out.view, keepZoom);
+        display(out.extract, out.view, keepZoom);
         wpd.appData.getPlotData().setTopColors(wpd.colorAnalyzer.getTopColors(out.extract));
         wpd.graphicsWidget.forceHandlerRepaint();
         wpd.imageEditing.updateUI();
@@ -131,11 +131,22 @@ wpd.imageEdits = (function() {
         const previewed = wpd.imagePipeline.render(_source, Object.assign({}, edits, {
             adjust: adjust
         }), _cache);
-        wpd.graphicsWidget.setImageData(recorded.extract, previewed.view, true);
+        display(recorded.extract, previewed.view, true);
     }
 
     // Show the edits with `op` added, without recording it (cleaning
     // preview); null shows the recorded edits.
+    // Show new pixels. Loading them removes the active tool; the erase
+    // tool, which only reads where boxes are dragged, is put back so it
+    // stays on through previews and for the next box.
+    function display(extract, view, keepZoom) {
+        const tool = wpd.graphicsWidget.getActiveTool();
+        wpd.graphicsWidget.setImageData(extract, view, keepZoom);
+        if (tool instanceof wpd.EraseTool) {
+            wpd.graphicsWidget.setTool(tool);
+        }
+    }
+
     function previewOp(op) {
         if (_source == null) {
             return;
@@ -143,7 +154,7 @@ wpd.imageEdits = (function() {
         const edits = getEdits(false);
         const recorded = wpd.imagePipeline.render(_source, edits, _cache);
         if (op == null) {
-            wpd.graphicsWidget.setImageData(recorded.extract, recorded.view, true);
+            display(recorded.extract, recorded.view, true);
             return;
         }
         // the preview's cache is separate so the recorded one stays valid
@@ -151,7 +162,7 @@ wpd.imageEdits = (function() {
         const previewed = wpd.imagePipeline.render(_source, Object.assign({}, edits, {
             ops: edits.ops.concat([op])
         }), _previewCache);
-        wpd.graphicsWidget.setImageData(recorded.extract, previewed.view, true);
+        display(recorded.extract, previewed.view, true);
     }
     let _previewCache = null;
 

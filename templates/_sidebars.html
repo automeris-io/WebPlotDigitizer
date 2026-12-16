@@ -226,6 +226,8 @@
         <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-rect" onclick="wpd.annotations.setTool('rect');" data-tooltip="{{ _("Rectangle") }}"><i class="bi bi-square"></i></button>
         <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-ellipse" onclick="wpd.annotations.setTool('ellipse');" data-tooltip="{{ _("Ellipse") }}"><i class="bi bi-circle"></i></button>
         <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-polygon" onclick="wpd.annotations.setTool('polygon');" data-tooltip="{{ _("Polygon") }}"><i class="bi bi-pentagon"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-pen" onclick="wpd.annotations.setTool('pen');" data-tooltip="{{ _("Pen (curves)") }}"><i class="bi bi-vector-pen"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-pencil" onclick="wpd.annotations.setTool('pencil');" data-tooltip="{{ _("Freehand") }}"><i class="bi bi-pencil"></i></button>
     </div>
     <div class="image-editing-toolbar">
         <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-text" onclick="wpd.annotations.setTool('text');" data-tooltip="{{ _("Text label") }}"><i class="bi bi-fonts"></i></button>
@@ -234,6 +236,8 @@
         <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-scalebar" onclick="wpd.annotations.setTool('scalebar');" data-tooltip="{{ _("Scale bar") }}"><i class="bi bi-rulers"></i></button>
         <button type="button" class="toolbar-button has-tooltip" id="annotation-insert-image" onclick="document.getElementById('annotation-image-file').click();" data-tooltip="{{ _("Insert image (or paste one)") }}"><i class="bi bi-image"></i></button>
         <input type="file" id="annotation-image-file" accept="image/*" style="display: none;" onchange="wpd.annotations.onImageFileChosen(this);" />
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-import-svg" onclick="document.getElementById('annotation-svg-file').click();" data-tooltip="{{ _("Import SVG as editable shapes") }}"><i class="bi bi-file-earmark-arrow-up"></i></button>
+        <input type="file" id="annotation-svg-file" accept=".svg,image/svg+xml" style="display: none;" onchange="wpd.svgImport.onFileChosen(this);" />
         <span class="image-editing-separator"></span>
         <button type="button" class="toolbar-button has-tooltip" id="annotation-visible" onclick="wpd.annotations.toggleVisible();" data-tooltip="{{ _("Show or hide annotations") }}"><i class="bi bi-eye"></i></button>
     </div>
@@ -310,6 +314,17 @@
         <span class="image-editing-separator"></span>
         <button type="button" class="toolbar-button has-tooltip" id="annotation-undo" onclick="wpd.annotations.undo();" data-tooltip="{{ _("Undo") }}"><i class="bi bi-arrow-90deg-left"></i></button>
         <button type="button" class="toolbar-button has-tooltip" id="annotation-redo" onclick="wpd.annotations.redo();" data-tooltip="{{ _("Redo") }}"><i class="bi bi-arrow-90deg-right"></i></button>
+    </div>
+    <div class="image-editing-toolbar" id="annotation-arrange">
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-align-left" onclick="wpd.annotations.align('left');" data-tooltip="{{ _("Align left edges (one object: to the page)") }}"><i class="bi bi-align-start"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-align-hcenter" onclick="wpd.annotations.align('hcenter');" data-tooltip="{{ _("Center horizontally") }}"><i class="bi bi-align-center"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-align-right" onclick="wpd.annotations.align('right');" data-tooltip="{{ _("Align right edges") }}"><i class="bi bi-align-end"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-align-top" onclick="wpd.annotations.align('top');" data-tooltip="{{ _("Align top edges") }}"><i class="bi bi-align-top"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-align-vcenter" onclick="wpd.annotations.align('vcenter');" data-tooltip="{{ _("Center vertically") }}"><i class="bi bi-align-middle"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-align-bottom" onclick="wpd.annotations.align('bottom');" data-tooltip="{{ _("Align bottom edges") }}"><i class="bi bi-align-bottom"></i></button>
+        <span class="image-editing-separator"></span>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-distribute-h" onclick="wpd.annotations.distribute('h');" data-tooltip="{{ _("Equal horizontal gaps") }}"><i class="bi bi-distribute-horizontal"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-distribute-v" onclick="wpd.annotations.distribute('v');" data-tooltip="{{ _("Equal vertical gaps") }}"><i class="bi bi-distribute-vertical"></i></button>
     </div>
 
     <div class="image-editing-log-header">
