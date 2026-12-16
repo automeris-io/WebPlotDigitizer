@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 01:12-0800\n"
+"POT-Creation-Date: 2026-12-16 02:08-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: ru\n"
@@ -118,7 +118,7 @@ msgid "About WebPlotDigitizer"
 msgstr "О программе WebPlotDigitizer"
 
 #: templates/_menubar.html:45 templates/_menubar.html:47
-#: templates/_sidebars.html:221
+#: templates/_sidebars.html:226
 msgid "User Manual"
 msgstr "Руководство пользователя"
 
@@ -196,7 +196,7 @@ msgstr "Загрузить"
 #: templates/_popups.html:454 templates/_popups.html:503
 #: templates/_popups.html:535 templates/_popups.html:585
 #: templates/_popups.html:656 templates/_popups.html:682
-#: templates/_strings.html:198
+#: templates/_strings.html:203
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -216,12 +216,12 @@ msgstr "раз"
 msgid "Crosshair Color"
 msgstr "Цвет перекрестия"
 
-#: templates/_popups.html:68 templates/_sidebars.html:607
+#: templates/_popups.html:68 templates/_sidebars.html:612
 msgid "Black"
 msgstr "Чёрный"
 
 #: templates/_popups.html:69 templates/_popups.html:413
-#: templates/_sidebars.html:636
+#: templates/_sidebars.html:641
 msgid "Red"
 msgstr "Красный"
 
@@ -233,9 +233,9 @@ msgstr "Жёлтый"
 msgid "Show pixel tick marks"
 msgstr "Показывать деления пикселей"
 
-#: templates/_popups.html:82 templates/_sidebars.html:500
-#: templates/_sidebars.html:508 templates/_sidebars.html:519
-#: templates/_sidebars.html:599 templates/_sidebars.html:647
+#: templates/_popups.html:82 templates/_sidebars.html:505
+#: templates/_sidebars.html:513 templates/_sidebars.html:524
+#: templates/_sidebars.html:604 templates/_sidebars.html:652
 msgid "Apply"
 msgstr "Применить"
 
@@ -261,7 +261,7 @@ msgstr "репозитории WebPlotDigitizer"
 msgid "Run"
 msgstr "Выполнить"
 
-#: templates/_popups.html:98 templates/_strings.html:43
+#: templates/_popups.html:98 templates/_strings.html:48
 msgid "Webcam Capture"
 msgstr "Захват с веб-камеры"
 
@@ -271,7 +271,7 @@ msgstr "Снимок"
 
 #: templates/_popups.html:110 templates/_popups.html:302
 #: templates/_popups.html:315 templates/_popups.html:515
-#: templates/_popups.html:667 templates/_strings.html:197
+#: templates/_popups.html:667 templates/_strings.html:202
 msgid "OK"
 msgstr "ОК"
 
@@ -280,7 +280,7 @@ msgid "Acquired Data"
 msgstr "Полученные данные"
 
 #: templates/_popups.html:133 templates/_popups.html:388
-#: templates/_strings.html:80 templates/_tree.html:72
+#: templates/_strings.html:85 templates/_tree.html:72
 msgid "Dataset"
 msgstr "Набор данных"
 
@@ -371,7 +371,7 @@ msgid "Number Formatting"
 msgstr "Формат чисел"
 
 #: templates/_popups.html:171 templates/_popups.html:342
-#: templates/_sidebars.html:344
+#: templates/_sidebars.html:349
 msgid "Digits"
 msgstr "Цифры"
 
@@ -480,7 +480,7 @@ msgstr "(Примечание: это удалит все несохранённ
 msgid "There are no projects on this server."
 msgstr "На этом сервере нет проектов."
 
-#: templates/_popups.html:239 templates/_strings.html:31
+#: templates/_popups.html:239 templates/_strings.html:36
 msgid "Import JSON/Project"
 msgstr "Импорт JSON/проекта"
 
@@ -557,8 +557,8 @@ msgstr "точек, отличных от столбчатой диаграмм�
 msgid "Edit Label"
 msgstr "Редактировать метку"
 
-#: templates/_popups.html:299 templates/_sidebars.html:301
-#: templates/_strings.html:140
+#: templates/_popups.html:299 templates/_sidebars.html:306
+#: templates/_strings.html:145
 msgid "Label"
 msgstr "Метка"
 
@@ -570,7 +570,7 @@ msgstr "Точка данных"
 msgid "Override Point Values"
 msgstr "Переопределить значения точки"
 
-#: templates/_popups.html:317 templates/_sidebars.html:176
+#: templates/_popups.html:317 templates/_sidebars.html:181
 msgid "Clear"
 msgstr "Очистить"
 
@@ -615,9 +615,9 @@ msgstr "Добавить набор данных"
 
 #: templates/_popups.html:376 templates/_popups.html:388
 #: templates/_popups.html:399 templates/_popups.html:462
-#: templates/_sidebars.html:715 templates/_sidebars.html:756
-#: templates/_sidebars.html:787 templates/_sidebars.html:852
-#: templates/_sidebars.html:884 templates/_sidebars.html:945
+#: templates/_sidebars.html:720 templates/_sidebars.html:761
+#: templates/_sidebars.html:792 templates/_sidebars.html:857
+#: templates/_sidebars.html:889 templates/_sidebars.html:950
 msgid "Name"
 msgstr "Имя"
 
@@ -629,7 +629,7 @@ msgstr "Новый набор данных"
 msgid "Add Single Dataset"
 msgstr "Добавить один набор данных"
 
-#: templates/_popups.html:378 templates/_strings.html:139
+#: templates/_popups.html:378 templates/_strings.html:144
 msgid "Count"
 msgstr "Количество"
 
@@ -650,34 +650,34 @@ msgstr "Переименовать"
 msgid "Rename Axes"
 msgstr "Переименовать оси"
 
-#: templates/_popups.html:399 templates/_sidebars.html:353
-#: templates/_strings.html:83 templates/_tree.html:34 templates/_tree.html:44
+#: templates/_popups.html:399 templates/_sidebars.html:358
+#: templates/_strings.html:88 templates/_tree.html:34 templates/_tree.html:44
 #: templates/_tree.html:74 templates/_tree.html:89 templates/_tree.html:106
 msgid "Axes"
 msgstr "Оси"
 
-#: templates/_popups.html:410 templates/_sidebars.html:632
+#: templates/_popups.html:410 templates/_sidebars.html:637
 msgid "Channel"
 msgstr "Канал"
 
-#: templates/_popups.html:412 templates/_sidebars.html:324
-#: templates/_sidebars.html:635
+#: templates/_popups.html:412 templates/_sidebars.html:329
+#: templates/_sidebars.html:640
 msgid "Gray"
 msgstr "Серый"
 
-#: templates/_popups.html:414 templates/_sidebars.html:637
+#: templates/_popups.html:414 templates/_sidebars.html:642
 msgid "Green"
 msgstr "Зелёный"
 
-#: templates/_popups.html:415 templates/_sidebars.html:638
+#: templates/_popups.html:415 templates/_sidebars.html:643
 msgid "Blue"
 msgstr "Синий"
 
-#: templates/_popups.html:417 templates/_sidebars.html:269
+#: templates/_popups.html:417 templates/_sidebars.html:274
 msgid "Line width"
 msgstr "Толщина линии"
 
-#: templates/_popups.html:421 templates/_strings.html:117
+#: templates/_popups.html:421 templates/_strings.html:122
 msgid "Particles"
 msgstr "Частицы"
 
@@ -725,9 +725,9 @@ msgstr "Сохранить как Python (.py)"
 msgid "Draw outlines"
 msgstr "Нарисовать контуры"
 
-#: templates/_popups.html:448 templates/_sidebars.html:242
-#: templates/_strings.html:149 templates/_strings.html:177
-#: templates/_strings.html:181
+#: templates/_popups.html:448 templates/_sidebars.html:247
+#: templates/_strings.html:154 templates/_strings.html:182
+#: templates/_strings.html:186
 msgid "Scale bar"
 msgstr "Масштабная линейка"
 
@@ -739,7 +739,7 @@ msgstr "Найдена полоса (обведена синим) длиной"
 msgid "What length does it show?"
 msgstr "Какую длину она обозначает?"
 
-#: templates/_popups.html:453 templates/_sidebars.html:415
+#: templates/_popups.html:453 templates/_sidebars.html:420
 msgid "Set Scale"
 msgstr "Задать масштаб"
 
@@ -747,7 +747,7 @@ msgstr "Задать масштаб"
 msgid "New Canvas"
 msgstr "Новый холст"
 
-#: templates/_popups.html:466 templates/_sidebars.html:273
+#: templates/_popups.html:466 templates/_sidebars.html:278
 msgid "Size"
 msgstr "Размер"
 
@@ -788,11 +788,11 @@ msgid "Custom"
 msgstr "Свой размер"
 
 #: templates/_popups.html:495 templates/_sidebars.html:57
-#: templates/_sidebars.html:293 templates/_sidebars.html:541
+#: templates/_sidebars.html:298 templates/_sidebars.html:546
 msgid "Background"
 msgstr "Фон"
 
-#: templates/_popups.html:497 templates/_sidebars.html:612
+#: templates/_popups.html:497 templates/_sidebars.html:617
 msgid "White"
 msgstr "Белый"
 
@@ -846,8 +846,8 @@ msgstr "Перенумеровать все страницы"
 msgid "Relabel"
 msgstr "Переименовать"
 
-#: templates/_popups.html:533 templates/_sidebars.html:211
-#: templates/_sidebars.html:646
+#: templates/_popups.html:533 templates/_sidebars.html:216
+#: templates/_sidebars.html:651
 msgid "Reset"
 msgstr "Сбросить"
 
@@ -855,7 +855,7 @@ msgstr "Сбросить"
 msgid "Reset All"
 msgstr "Сбросить всё"
 
-#: templates/_popups.html:542 templates/_sidebars.html:91
+#: templates/_popups.html:542 templates/_sidebars.html:96
 msgid "Point Groups"
 msgstr "Группы точек"
 
@@ -889,11 +889,11 @@ msgstr ""
 "записывается значение медианы, затем стандартная ошибка +1 и, наконец, "
 "стандартная ошибка -1. Процесс повторяется для следующего набора точек."
 
-#: templates/_popups.html:570 templates/_strings.html:205
+#: templates/_popups.html:570 templates/_strings.html:210
 msgid "Group"
 msgstr "Группа"
 
-#: templates/_popups.html:573 templates/_strings.html:207
+#: templates/_popups.html:573 templates/_strings.html:212
 msgid "Primary Group"
 msgstr "Основная группа"
 
@@ -929,8 +929,8 @@ msgstr "Тройная диаграмма"
 msgid "Map (Scale Bar)"
 msgstr "Карта (масштабная линейка)"
 
-#: templates/_popups.html:599 templates/_strings.html:88
-#: templates/_strings.html:111 templates/_strings.html:178
+#: templates/_popups.html:599 templates/_strings.html:93
+#: templates/_strings.html:116 templates/_strings.html:183
 #: templates/_tree.html:27
 msgid "Image"
 msgstr "Изображение"
@@ -993,10 +993,10 @@ msgstr ""
 "Следующие две точки в любое время (T1, T2), но в том же радиальном "
 "положении, что и R2."
 
-#: templates/_popups.html:653 templates/_sidebars.html:717
-#: templates/_sidebars.html:758 templates/_sidebars.html:789
-#: templates/_sidebars.html:854 templates/_sidebars.html:886
-#: templates/_sidebars.html:947
+#: templates/_popups.html:653 templates/_sidebars.html:722
+#: templates/_sidebars.html:763 templates/_sidebars.html:794
+#: templates/_sidebars.html:859 templates/_sidebars.html:891
+#: templates/_sidebars.html:952
 msgid "Calibrate"
 msgstr "Калибровать"
 
@@ -1067,12 +1067,12 @@ msgstr "Редактировать метки"
 msgid "Automatic Extraction"
 msgstr "Автоматическое извлечение"
 
-#: templates/_sidebars.html:40 templates/_sidebars.html:174
+#: templates/_sidebars.html:40 templates/_sidebars.html:179
 msgid "Mask"
 msgstr "Маска"
 
 #: templates/_sidebars.html:40 templates/_sidebars.html:73
-#: templates/_sidebars.html:175
+#: templates/_sidebars.html:180
 msgid "Box"
 msgstr "Область"
 
@@ -1084,7 +1084,7 @@ msgstr "Кисть"
 msgid "Erase"
 msgstr "Стереть"
 
-#: templates/_sidebars.html:40 templates/_sidebars.html:177
+#: templates/_sidebars.html:40 templates/_sidebars.html:182
 msgid "View"
 msgstr "Просмотр"
 
@@ -1105,17 +1105,17 @@ msgid "Legend/Text"
 msgstr "Легенда/текст"
 
 #: templates/_sidebars.html:43 templates/_sidebars.html:47
-#: templates/_strings.html:145
+#: templates/_strings.html:150
 msgid "Width"
 msgstr "Ширина"
 
-#: templates/_sidebars.html:44 templates/_strings.html:195
+#: templates/_sidebars.html:44 templates/_strings.html:200
 msgid "Erase All"
 msgstr "Стереть всё"
 
-#: templates/_sidebars.html:50 templates/_sidebars.html:181
-#: templates/_sidebars.html:265 templates/_sidebars.html:586
-#: templates/_sidebars.html:634 templates/_strings.html:138
+#: templates/_sidebars.html:50 templates/_sidebars.html:186
+#: templates/_sidebars.html:270 templates/_sidebars.html:591
+#: templates/_sidebars.html:639 templates/_strings.html:143
 msgid "Color"
 msgstr "Цвет"
 
@@ -1127,8 +1127,8 @@ msgstr "Выбрать цвет из изображения"
 msgid "Foreground"
 msgstr "Передний план"
 
-#: templates/_sidebars.html:61 templates/_strings.html:84
-#: templates/_strings.html:119 templates/_tree.html:65 templates/_tree.html:87
+#: templates/_sidebars.html:61 templates/_strings.html:89
+#: templates/_strings.html:124 templates/_tree.html:65 templates/_tree.html:87
 msgid "Distance"
 msgstr "Расстояние"
 
@@ -1154,7 +1154,7 @@ msgstr ""
 "Один набор данных на цвет столбцов, для сгруппированных и накопительных "
 "столбцов"
 
-#: templates/_sidebars.html:78 templates/_strings.html:29
+#: templates/_sidebars.html:78 templates/_strings.html:34
 msgid "All Colors"
 msgstr "Все цвета"
 
@@ -1162,500 +1162,512 @@ msgstr "Все цвета"
 msgid "Set Custom X Values"
 msgstr "Задать пользовательские значения X"
 
+#: templates/_sidebars.html:89
+msgid ""
+"The extracted points drawn back over the pixels of the color: how much of"
+" them they explain"
+msgstr ""
+"Извлечённые точки, нарисованные поверх пикселей цвета: какую их долю они "
+"объясняют"
+
 #: templates/_sidebars.html:92
+msgid "Show unexplained ink"
+msgstr "Показать необъяснённые чернила"
+
+#: templates/_sidebars.html:97
 msgid "Current Tuple:"
 msgstr "Текущий кортеж:"
 
-#: templates/_sidebars.html:93
+#: templates/_sidebars.html:98
 msgid "Current Group:"
 msgstr "Текущая группа:"
 
-#: templates/_sidebars.html:95
+#: templates/_sidebars.html:100
 msgid "Prev Group"
 msgstr "Предыдущая группа"
 
-#: templates/_sidebars.html:96
+#: templates/_sidebars.html:101
 msgid "Next Group"
 msgstr "Следующая группа"
 
-#: templates/_sidebars.html:101
+#: templates/_sidebars.html:106
 msgid "Overrides"
 msgstr "Переопределения"
 
-#: templates/_sidebars.html:103
+#: templates/_sidebars.html:108
 msgid "Override Values"
 msgstr "Переопределить значения"
 
-#: templates/_sidebars.html:111
+#: templates/_sidebars.html:116
 msgid "RGB"
 msgstr "RGB"
 
-#: templates/_sidebars.html:120
+#: templates/_sidebars.html:125
 msgid "Dominant Colors"
 msgstr "Преобладающие цвета"
 
-#: templates/_sidebars.html:126
+#: templates/_sidebars.html:131
 msgid "Measure Distances"
 msgstr "Измерить расстояния"
 
-#: templates/_sidebars.html:128
+#: templates/_sidebars.html:133
 msgid "Add Pair"
 msgstr "Добавить пару"
 
-#: templates/_sidebars.html:129
+#: templates/_sidebars.html:134
 msgid "Delete Pair"
 msgstr "Удалить пару"
 
-#: templates/_sidebars.html:135
+#: templates/_sidebars.html:140
 msgid "Measure Angles"
 msgstr "Измерить углы"
 
-#: templates/_sidebars.html:137
+#: templates/_sidebars.html:142
 msgid "Add Angle"
 msgstr "Добавить угол"
 
-#: templates/_sidebars.html:138
+#: templates/_sidebars.html:143
 msgid "Delete Angle"
 msgstr "Удалить угол"
 
-#: templates/_sidebars.html:144
+#: templates/_sidebars.html:149
 msgid "Measure Area/Perimeter"
 msgstr "Измерить площадь/периметр"
 
-#: templates/_sidebars.html:145
+#: templates/_sidebars.html:150
 msgid "Add Polygon"
 msgstr "Добавить многоугольник"
 
-#: templates/_sidebars.html:146
+#: templates/_sidebars.html:151
 msgid "Delete Polygon"
 msgstr "Удалить многоугольник"
 
-#: templates/_sidebars.html:148
+#: templates/_sidebars.html:153
 msgid "Press Enter or Esc key to complete the polygon"
 msgstr "Нажмите Enter или Esc, чтобы завершить многоугольник"
 
-#: templates/_sidebars.html:154
+#: templates/_sidebars.html:159
 msgid "Measure Path"
 msgstr "Измерить путь"
 
-#: templates/_sidebars.html:156 templates/_sidebars.html:165
+#: templates/_sidebars.html:161 templates/_sidebars.html:170
 msgid "Add Path"
 msgstr "Добавить путь"
 
-#: templates/_sidebars.html:157 templates/_sidebars.html:166
+#: templates/_sidebars.html:162 templates/_sidebars.html:171
 msgid "Delete Path"
 msgstr "Удалить путь"
 
-#: templates/_sidebars.html:163
+#: templates/_sidebars.html:168
 msgid "Measure Closed Path"
 msgstr "Измерить замкнутый путь"
 
-#: templates/_sidebars.html:172
+#: templates/_sidebars.html:177
 msgid "Detect Grid"
 msgstr "Обнаружить сетку"
 
-#: templates/_sidebars.html:182
+#: templates/_sidebars.html:187
 msgid "Pick"
 msgstr "Выбрать"
 
-#: templates/_sidebars.html:184
+#: templates/_sidebars.html:189
 msgid "Test"
 msgstr "Проверить"
 
-#: templates/_sidebars.html:187
+#: templates/_sidebars.html:192
 msgid "Background Mode"
 msgstr "Режим фона"
 
-#: templates/_sidebars.html:191
+#: templates/_sidebars.html:196
 msgid "Horizontal"
 msgstr "Горизонтально"
 
-#: templates/_sidebars.html:195
+#: templates/_sidebars.html:200
 msgid "X%"
 msgstr "X%"
 
-#: templates/_sidebars.html:199
+#: templates/_sidebars.html:204
 msgid "Vertical"
 msgstr "Вертикально"
 
-#: templates/_sidebars.html:203
+#: templates/_sidebars.html:208
 msgid "Y%"
 msgstr "Y%"
 
-#: templates/_sidebars.html:209
+#: templates/_sidebars.html:214
 msgid "Detect"
 msgstr "Обнаружить"
 
-#: templates/_sidebars.html:220
+#: templates/_sidebars.html:225
 msgid "Load Image"
 msgstr "Загрузить изображение"
 
-#: templates/_sidebars.html:227 templates/_strings.html:112
+#: templates/_sidebars.html:232 templates/_strings.html:117
 msgid "Annotations"
 msgstr "Аннотации"
 
-#: templates/_sidebars.html:229
+#: templates/_sidebars.html:234
 msgid "Select, move and resize"
 msgstr "Выбрать, переместить и изменить размер"
 
-#: templates/_sidebars.html:230 templates/_strings.html:171
+#: templates/_sidebars.html:235 templates/_strings.html:176
 msgid "Arrow"
 msgstr "Стрелка"
 
-#: templates/_sidebars.html:231 templates/_strings.html:170
+#: templates/_sidebars.html:236 templates/_strings.html:175
 msgid "Line"
 msgstr "Линия"
 
-#: templates/_sidebars.html:232 templates/_strings.html:172
+#: templates/_sidebars.html:237 templates/_strings.html:177
 msgid "Rectangle"
 msgstr "Прямоугольник"
 
-#: templates/_sidebars.html:233 templates/_strings.html:173
+#: templates/_sidebars.html:238 templates/_strings.html:178
 msgid "Ellipse"
 msgstr "Эллипс"
 
-#: templates/_sidebars.html:234 templates/_strings.html:174
+#: templates/_sidebars.html:239 templates/_strings.html:179
 msgid "Polygon"
 msgstr "Многоугольник"
 
-#: templates/_sidebars.html:235
+#: templates/_sidebars.html:240
 msgid "Pen (curves)"
 msgstr "Перо (кривые)"
 
-#: templates/_sidebars.html:236
+#: templates/_sidebars.html:241
 msgid "Freehand"
 msgstr "От руки"
 
-#: templates/_sidebars.html:239
+#: templates/_sidebars.html:244
 msgid "Text label"
 msgstr "Текстовая подпись"
 
-#: templates/_sidebars.html:240 templates/_strings.html:176
+#: templates/_sidebars.html:245 templates/_strings.html:181
 msgid "Numbered marker"
 msgstr "Нумерованная метка"
 
-#: templates/_sidebars.html:241
+#: templates/_sidebars.html:246
 msgid "Panel label"
 msgstr "Метка панели"
 
-#: templates/_sidebars.html:243
+#: templates/_sidebars.html:248
 msgid "Insert image (or paste one)"
 msgstr "Вставить изображение (или вставить из буфера)"
 
-#: templates/_sidebars.html:245
+#: templates/_sidebars.html:250
 msgid "Import SVG as editable shapes"
 msgstr "Импортировать SVG как редактируемые фигуры"
 
-#: templates/_sidebars.html:248
+#: templates/_sidebars.html:253
 msgid "Show or hide annotations"
 msgstr "Показать или скрыть аннотации"
 
-#: templates/_sidebars.html:251
+#: templates/_sidebars.html:256
 msgid "Data label (value of a digitized point)"
 msgstr "Подпись данных (значение оцифрованной точки)"
 
-#: templates/_sidebars.html:252 templates/_strings.html:154
+#: templates/_sidebars.html:257 templates/_strings.html:159
 msgid "Significance bracket"
 msgstr "Скобка значимости"
 
-#: templates/_sidebars.html:253
+#: templates/_sidebars.html:258
 msgid "Inset (magnified region)"
 msgstr "Врезка (увеличенная область)"
 
-#: templates/_sidebars.html:254 templates/_strings.html:156
+#: templates/_sidebars.html:259 templates/_strings.html:161
 msgid "Color bar"
 msgstr "Цветовая шкала"
 
-#: templates/_sidebars.html:255
+#: templates/_sidebars.html:260
 msgid "Chart of digitized data"
 msgstr "График оцифрованных данных"
 
-#: templates/_sidebars.html:261 templates/_strings.html:113
-#: templates/_strings.html:175
+#: templates/_sidebars.html:266 templates/_strings.html:118
+#: templates/_strings.html:180
 msgid "Text"
 msgstr "Текст"
 
-#: templates/_sidebars.html:277
+#: templates/_sidebars.html:282
 msgid "Dashed"
 msgstr "Пунктир"
 
-#: templates/_sidebars.html:281
+#: templates/_sidebars.html:286
 msgid "Arrowheads"
 msgstr "Наконечники стрелок"
 
-#: templates/_sidebars.html:283
+#: templates/_sidebars.html:288
 msgid "None"
 msgstr "Нет"
 
-#: templates/_sidebars.html:284
+#: templates/_sidebars.html:289
 msgid "End"
 msgstr "Конец"
 
-#: templates/_sidebars.html:285
+#: templates/_sidebars.html:290
 msgid "Both ends"
 msgstr "Оба конца"
 
-#: templates/_sidebars.html:289
+#: templates/_sidebars.html:294
 msgid "Fill"
 msgstr "Заливка"
 
-#: templates/_sidebars.html:297 templates/_strings.html:147
+#: templates/_sidebars.html:302 templates/_strings.html:152
 msgid "Length"
 msgstr "Длина"
 
-#: templates/_sidebars.html:303
+#: templates/_sidebars.html:308
 msgid "Above"
 msgstr "Сверху"
 
-#: templates/_sidebars.html:304
+#: templates/_sidebars.html:309
 msgid "Below"
 msgstr "Снизу"
 
-#: templates/_sidebars.html:308
+#: templates/_sidebars.html:313
 msgid "Mark"
 msgstr "Метка"
 
-#: templates/_sidebars.html:310
+#: templates/_sidebars.html:315
 msgid "Choose..."
 msgstr "Выбрать..."
 
-#: templates/_sidebars.html:319 templates/_sidebars.html:577
+#: templates/_sidebars.html:324 templates/_sidebars.html:582
 msgid "Colors"
 msgstr "Цвета"
 
-#: templates/_sidebars.html:325
+#: templates/_sidebars.html:330
 msgid "Cool to warm"
 msgstr "От холодного к тёплому"
 
-#: templates/_sidebars.html:330
+#: templates/_sidebars.html:335
 msgid "Range"
 msgstr "Диапазон"
 
-#: templates/_sidebars.html:336 templates/_sidebars.html:385
+#: templates/_sidebars.html:341 templates/_sidebars.html:390
 msgid "Show"
 msgstr "Показывать"
 
-#: templates/_sidebars.html:338
+#: templates/_sidebars.html:343
 msgid "All values"
 msgstr "Все значения"
 
-#: templates/_sidebars.html:339
+#: templates/_sidebars.html:344
 msgid "First value (X)"
 msgstr "Первое значение (X)"
 
-#: templates/_sidebars.html:340
+#: templates/_sidebars.html:345
 msgid "Last value (Y)"
 msgstr "Последнее значение (Y)"
 
-#: templates/_sidebars.html:348
+#: templates/_sidebars.html:353
 msgid "Resolution"
 msgstr "Разрешение"
 
-#: templates/_sidebars.html:357
+#: templates/_sidebars.html:362
 msgid "Data"
 msgstr "Данные"
 
-#: templates/_sidebars.html:366 templates/_sidebars.html:373
+#: templates/_sidebars.html:371 templates/_sidebars.html:378
 msgid "Log scale"
 msgstr "Логарифмическая шкала"
 
-#: templates/_sidebars.html:377
+#: templates/_sidebars.html:382
 msgid "X title"
 msgstr "Заголовок X"
 
-#: templates/_sidebars.html:381
+#: templates/_sidebars.html:386
 msgid "Y title"
 msgstr "Заголовок Y"
 
-#: templates/_sidebars.html:387
+#: templates/_sidebars.html:392
 msgid "Points"
 msgstr "Точки"
 
-#: templates/_sidebars.html:388
+#: templates/_sidebars.html:393
 msgid "Lines"
 msgstr "Линии"
 
-#: templates/_sidebars.html:389
+#: templates/_sidebars.html:394
 msgid "Points and lines"
 msgstr "Точки и линии"
 
-#: templates/_sidebars.html:393
+#: templates/_sidebars.html:398
 msgid "Legend"
 msgstr "Легенда"
 
-#: templates/_sidebars.html:398
+#: templates/_sidebars.html:403
 msgid "Fit the ranges to the data"
 msgstr "Подогнать диапазоны под данные"
 
-#: templates/_sidebars.html:399
+#: templates/_sidebars.html:404
 msgid "Lay over the original plot (to check the extraction)"
 msgstr "Наложить на исходный график (для проверки извлечения)"
 
-#: templates/_sidebars.html:405
+#: templates/_sidebars.html:410
 msgid "Labels"
 msgstr "Метки"
 
-#: templates/_sidebars.html:419
+#: templates/_sidebars.html:424
 msgid "Duplicate (Ctrl+D)"
 msgstr "Дублировать (Ctrl+D)"
 
-#: templates/_sidebars.html:420
+#: templates/_sidebars.html:425
 msgid "Bring to front"
 msgstr "На передний план"
 
-#: templates/_sidebars.html:421
+#: templates/_sidebars.html:426
 msgid "Send to back"
 msgstr "На задний план"
 
-#: templates/_sidebars.html:422
+#: templates/_sidebars.html:427
 msgid "Delete (Del)"
 msgstr "Удалить (Del)"
 
-#: templates/_sidebars.html:424 templates/_sidebars.html:654
+#: templates/_sidebars.html:429 templates/_sidebars.html:659
 msgid "Undo"
 msgstr "Отменить"
 
-#: templates/_sidebars.html:425 templates/_sidebars.html:655
+#: templates/_sidebars.html:430 templates/_sidebars.html:660
 msgid "Redo"
 msgstr "Повторить"
 
-#: templates/_sidebars.html:428
+#: templates/_sidebars.html:433
 msgid "Align left edges (one object: to the page)"
 msgstr "Выровнять по левому краю (один объект: по странице)"
 
-#: templates/_sidebars.html:429
+#: templates/_sidebars.html:434
 msgid "Center horizontally"
 msgstr "Центрировать по горизонтали"
 
-#: templates/_sidebars.html:430
+#: templates/_sidebars.html:435
 msgid "Align right edges"
 msgstr "Выровнять по правому краю"
 
-#: templates/_sidebars.html:431
+#: templates/_sidebars.html:436
 msgid "Align top edges"
 msgstr "Выровнять по верхнему краю"
 
-#: templates/_sidebars.html:432
+#: templates/_sidebars.html:437
 msgid "Center vertically"
 msgstr "Центрировать по вертикали"
 
-#: templates/_sidebars.html:433
+#: templates/_sidebars.html:438
 msgid "Align bottom edges"
 msgstr "Выровнять по нижнему краю"
 
-#: templates/_sidebars.html:435
+#: templates/_sidebars.html:440
 msgid "Equal horizontal gaps"
 msgstr "Равные промежутки по горизонтали"
 
-#: templates/_sidebars.html:436
+#: templates/_sidebars.html:441
 msgid "Equal vertical gaps"
 msgstr "Равные промежутки по вертикали"
 
-#: templates/_sidebars.html:440
+#: templates/_sidebars.html:445
 msgid "Analyze"
 msgstr "Анализ"
 
-#: templates/_sidebars.html:442
+#: templates/_sidebars.html:447
 msgid "Intensity profile along the selected line"
 msgstr "Профиль интенсивности вдоль выбранной линии"
 
-#: templates/_sidebars.html:443
+#: templates/_sidebars.html:448
 msgid "Statistics of the selected region"
 msgstr "Статистика выбранной области"
 
-#: templates/_sidebars.html:444
+#: templates/_sidebars.html:449
 msgid "Analyze particles (in the selected region or the whole image)"
 msgstr "Анализ частиц (в выбранной области или на всём изображении)"
 
-#: templates/_sidebars.html:445
+#: templates/_sidebars.html:450
 msgid "Count numbered markers by color"
 msgstr "Подсчитать нумерованные метки по цвету"
 
-#: templates/_sidebars.html:446
+#: templates/_sidebars.html:451
 msgid "Table of all objects: positions, sizes, lengths, areas"
 msgstr "Таблица всех объектов: положение, размеры, длины, площади"
 
-#: templates/_sidebars.html:447
+#: templates/_sidebars.html:452
 msgid "Find a scale bar in the image and set the scale"
 msgstr "Найти масштабную линейку на изображении и задать масштаб"
 
-#: templates/_sidebars.html:452 templates/_strings.html:141
+#: templates/_sidebars.html:457 templates/_strings.html:146
 msgid "Objects"
 msgstr "Объекты"
 
-#: templates/_sidebars.html:455
+#: templates/_sidebars.html:460
 msgid "Nothing drawn yet."
 msgstr "Пока ничего не нарисовано."
 
-#: templates/_sidebars.html:458
+#: templates/_sidebars.html:463
 msgid "Export"
 msgstr "Экспорт"
 
-#: templates/_sidebars.html:460
+#: templates/_sidebars.html:465
 msgid "PNG resolution"
 msgstr "Разрешение PNG"
 
-#: templates/_sidebars.html:466
+#: templates/_sidebars.html:471
 msgid "Save as PNG"
 msgstr "Сохранить как PNG"
 
-#: templates/_sidebars.html:467
+#: templates/_sidebars.html:472
 msgid "Save as SVG"
 msgstr "Сохранить как SVG"
 
-#: templates/_sidebars.html:468
+#: templates/_sidebars.html:473
 msgid "Save as PDF"
 msgstr "Сохранить как PDF"
 
-#: templates/_sidebars.html:469
+#: templates/_sidebars.html:474
 msgid "Print"
 msgstr "Печать"
 
-#: templates/_sidebars.html:470
+#: templates/_sidebars.html:475
 msgid "Copy image to clipboard"
 msgstr "Копировать изображение в буфер обмена"
 
-#: templates/_sidebars.html:473
+#: templates/_sidebars.html:478
 msgid "Include digitized points"
 msgstr "Включить оцифрованные точки"
 
-#: templates/_sidebars.html:477
+#: templates/_sidebars.html:482
 msgid "Image Editing"
 msgstr "Редактирование изображения"
 
-#: templates/_sidebars.html:479
+#: templates/_sidebars.html:484
 msgid "Crop"
 msgstr "Обрезать"
 
-#: templates/_sidebars.html:480
+#: templates/_sidebars.html:485
 msgid "Rotate or straighten"
 msgstr "Повернуть или выровнять"
 
-#: templates/_sidebars.html:481
+#: templates/_sidebars.html:486
 msgid "Flip horizontally"
 msgstr "Отразить по горизонтали"
 
-#: templates/_sidebars.html:482
+#: templates/_sidebars.html:487
 msgid "Flip vertically"
 msgstr "Отразить по вертикали"
 
-#: templates/_sidebars.html:483
+#: templates/_sidebars.html:488
 msgid "Fix perspective"
 msgstr "Исправить перспективу"
 
-#: templates/_sidebars.html:484
+#: templates/_sidebars.html:489
 msgid "Resize"
 msgstr "Изменить размер"
 
-#: templates/_sidebars.html:485
+#: templates/_sidebars.html:490
 msgid "Adjust tones"
 msgstr "Настроить тона"
 
-#: templates/_sidebars.html:486
+#: templates/_sidebars.html:491
 msgid "Clean up"
 msgstr "Очистка"
 
-#: templates/_sidebars.html:490
+#: templates/_sidebars.html:495
 msgid ""
 "Click and drag to mark the crop region. Press Enter to complete cropping,"
 " Esc to cancel"
@@ -1663,23 +1675,23 @@ msgstr ""
 "Щёлкните и перетащите, чтобы отметить область обрезки. Нажмите Enter, "
 "чтобы завершить обрезку, или Esc для отмены"
 
-#: templates/_sidebars.html:495
+#: templates/_sidebars.html:500
 msgid "Rotate image 90° counter-clockwise"
 msgstr "Повернуть изображение на 90° против часовой стрелки"
 
-#: templates/_sidebars.html:496
+#: templates/_sidebars.html:501
 msgid "Rotate image 90° clockwise"
 msgstr "Повернуть изображение на 90° по часовой стрелке"
 
-#: templates/_sidebars.html:499
+#: templates/_sidebars.html:504
 msgid "Measure the tilt of the axes and text"
 msgstr "Измерить наклон осей и текста"
 
-#: templates/_sidebars.html:503
+#: templates/_sidebars.html:508
 msgid "Positive angles rotate clockwise."
 msgstr "Положительные углы поворачивают по часовой стрелке."
 
-#: templates/_sidebars.html:507
+#: templates/_sidebars.html:512
 msgid ""
 "Drag the four red corners onto the corners of the plot area. Press Enter "
 "to straighten it, Esc to cancel."
@@ -1687,93 +1699,93 @@ msgstr ""
 "Перетащите четыре красных угла на углы области графика. Нажмите Enter, "
 "чтобы выпрямить, Esc — для отмены."
 
-#: templates/_sidebars.html:512 templates/_sidebars.html:729
-#: templates/_sidebars.html:779 templates/_sidebars.html:802
-#: templates/_sidebars.html:863
+#: templates/_sidebars.html:517 templates/_sidebars.html:734
+#: templates/_sidebars.html:784 templates/_sidebars.html:807
+#: templates/_sidebars.html:868
 msgid "Scale"
 msgstr "Шкала"
 
-#: templates/_sidebars.html:514
+#: templates/_sidebars.html:519
 msgid "Bicubic"
 msgstr "Бикубическая"
 
-#: templates/_sidebars.html:515
+#: templates/_sidebars.html:520
 msgid "Lanczos"
 msgstr "Ланцош"
 
-#: templates/_sidebars.html:516
+#: templates/_sidebars.html:521
 msgid "Bilinear"
 msgstr "Билинейная"
 
-#: templates/_sidebars.html:517
+#: templates/_sidebars.html:522
 msgid "Nearest"
 msgstr "Ближайший сосед"
 
-#: templates/_sidebars.html:526
+#: templates/_sidebars.html:531
 msgid "Flatten background"
 msgstr "Выровнять фон"
 
-#: templates/_sidebars.html:527
+#: templates/_sidebars.html:532
 msgid "Remove noise"
 msgstr "Удалить шум"
 
-#: templates/_sidebars.html:528
+#: templates/_sidebars.html:533
 msgid "Sharpen"
 msgstr "Резкость"
 
-#: templates/_sidebars.html:529
+#: templates/_sidebars.html:534
 msgid "Black and white"
 msgstr "Чёрно-белое"
 
-#: templates/_sidebars.html:530
+#: templates/_sidebars.html:535
 msgid "Reduce colors"
 msgstr "Уменьшить число цветов"
 
-#: templates/_sidebars.html:531
+#: templates/_sidebars.html:536
 msgid "Remove a color"
 msgstr "Удалить цвет"
 
-#: templates/_sidebars.html:532
+#: templates/_sidebars.html:537
 msgid "Erase a region"
 msgstr "Стереть область"
 
-#: templates/_sidebars.html:536 templates/_sidebars.html:560
+#: templates/_sidebars.html:541 templates/_sidebars.html:565
 msgid "Radius"
 msgstr "Радиус"
 
-#: templates/_sidebars.html:543
+#: templates/_sidebars.html:548
 msgid "Light"
 msgstr "Светлый"
 
-#: templates/_sidebars.html:544
+#: templates/_sidebars.html:549
 msgid "Dark"
 msgstr "Тёмный"
 
-#: templates/_sidebars.html:548 templates/_sidebars.html:572
+#: templates/_sidebars.html:553 templates/_sidebars.html:577
 msgid "Window"
 msgstr "Окно"
 
-#: templates/_sidebars.html:555
+#: templates/_sidebars.html:560
 msgid "Amount"
 msgstr "Сила"
 
-#: templates/_sidebars.html:565
+#: templates/_sidebars.html:570
 msgid "Level"
 msgstr "Порог"
 
-#: templates/_sidebars.html:567
+#: templates/_sidebars.html:572
 msgid "Automatic"
 msgstr "Автоматически"
 
-#: templates/_sidebars.html:568
+#: templates/_sidebars.html:573
 msgid "Adaptive (uneven lighting)"
 msgstr "Адаптивный (неравномерное освещение)"
 
-#: templates/_sidebars.html:590
+#: templates/_sidebars.html:595
 msgid "Tolerance"
 msgstr "Допуск"
 
-#: templates/_sidebars.html:595
+#: templates/_sidebars.html:600
 msgid ""
 "Drag boxes over what to erase. Each box is filled with the color around "
 "it."
@@ -1781,51 +1793,51 @@ msgstr ""
 "Обведите рамками то, что нужно стереть. Каждая рамка заливается "
 "окружающим цветом."
 
-#: templates/_sidebars.html:617
+#: templates/_sidebars.html:622
 msgid "Gamma"
 msgstr "Гамма"
 
-#: templates/_sidebars.html:622
+#: templates/_sidebars.html:627
 msgid "Brightness"
 msgstr "Яркость"
 
-#: templates/_sidebars.html:627
+#: templates/_sidebars.html:632
 msgid "Contrast"
 msgstr "Контраст"
 
-#: templates/_sidebars.html:641
+#: templates/_sidebars.html:646
 msgid "Invert"
 msgstr "Инвертировать"
 
-#: templates/_sidebars.html:642
+#: templates/_sidebars.html:647
 msgid "Make a dark-background chart light, keeping its colors"
 msgstr "Сделать график с тёмным фоном светлым, сохранив цвета"
 
-#: templates/_sidebars.html:642
+#: templates/_sidebars.html:647
 msgid "Dark background"
 msgstr "Тёмный фон"
 
-#: templates/_sidebars.html:644
+#: templates/_sidebars.html:649
 msgid "Otherwise the adjustment only changes what you see"
 msgstr "Иначе настройка меняет только отображение"
 
-#: templates/_sidebars.html:644
+#: templates/_sidebars.html:649
 msgid "Use for automatic extraction"
 msgstr "Использовать для автоматического извлечения"
 
-#: templates/_sidebars.html:652
+#: templates/_sidebars.html:657
 msgid "Edits"
 msgstr "Правки"
 
-#: templates/_sidebars.html:657
+#: templates/_sidebars.html:662
 msgid "Copy the list of edits"
 msgstr "Копировать список правок"
 
-#: templates/_sidebars.html:658
+#: templates/_sidebars.html:663
 msgid "Remove all edits (back to the original image)"
 msgstr "Удалить все правки (вернуть исходное изображение)"
 
-#: templates/_sidebars.html:662
+#: templates/_sidebars.html:667
 msgid ""
 "No edits. The original image is kept, and edits are saved with the "
 "project."
@@ -1833,43 +1845,43 @@ msgstr ""
 "Правок нет. Исходное изображение сохраняется, а правки записываются "
 "вместе с проектом."
 
-#: templates/_sidebars.html:666
+#: templates/_sidebars.html:671
 msgid "XY Axes Calibration"
 msgstr "Калибровка осей XY"
 
-#: templates/_sidebars.html:667
+#: templates/_sidebars.html:672
 msgid "Specify four points: X1, X2 on X-axis and Y1, Y2 on Y-axis"
 msgstr "Укажите четыре точки: X1, X2 на оси X и Y1, Y2 на оси Y"
 
-#: templates/_sidebars.html:670
+#: templates/_sidebars.html:675
 msgid "X-Axis"
 msgstr "Ось X"
 
-#: templates/_sidebars.html:673 templates/_sidebars.html:695
-#: templates/_sidebars.html:732 templates/_sidebars.html:805
+#: templates/_sidebars.html:678 templates/_sidebars.html:700
+#: templates/_sidebars.html:737 templates/_sidebars.html:810
 msgid "Linear"
 msgstr "Линейная"
 
-#: templates/_sidebars.html:674 templates/_sidebars.html:696
-#: templates/_sidebars.html:733
+#: templates/_sidebars.html:679 templates/_sidebars.html:701
+#: templates/_sidebars.html:738
 msgid "Log (any base)"
 msgstr "Логарифмическая (любое основание)"
 
-#: templates/_sidebars.html:675 templates/_sidebars.html:697
-#: templates/_sidebars.html:734
+#: templates/_sidebars.html:680 templates/_sidebars.html:702
+#: templates/_sidebars.html:739
 msgid "Date/Time"
 msgstr "Дата/время"
 
-#: templates/_sidebars.html:692
+#: templates/_sidebars.html:697
 msgid "Y-Axis"
 msgstr "Ось Y"
 
-#: templates/_sidebars.html:711
+#: templates/_sidebars.html:716
 msgid "Skip rotation correction"
 msgstr "Пропустить коррекцию поворота"
 
-#: templates/_sidebars.html:721 templates/_sidebars.html:762
-#: templates/_sidebars.html:951
+#: templates/_sidebars.html:726 templates/_sidebars.html:767
+#: templates/_sidebars.html:956
 msgid ""
 "Refer to the expected <a href=\"/docs/digitize/#input-format-for-"
 "calibration-values\" target=\"_blank\">input format for calibration "
@@ -1879,127 +1891,127 @@ msgstr ""
 "values\" target=\"_blank\">формат ввода значений калибровки</a>, особенно"
 " для дат и экспоненциальных значений."
 
-#: templates/_sidebars.html:725
+#: templates/_sidebars.html:730
 msgid "Bar Chart Calibration"
 msgstr "Калибровка столбчатой диаграммы"
 
-#: templates/_sidebars.html:726
+#: templates/_sidebars.html:731
 msgid "Specify two points on the axes along the bars (P1, P2)"
 msgstr "Укажите две точки на осях вдоль столбцов (P1, P2)"
 
-#: templates/_sidebars.html:748
+#: templates/_sidebars.html:753
 msgid "Rotated axes (not exactly vertical or horizontal)"
 msgstr "Повёрнутые оси (не строго вертикальные или горизонтальные)"
 
-#: templates/_sidebars.html:752
+#: templates/_sidebars.html:757
 msgid "Categories"
 msgstr "Категории"
 
-#: templates/_sidebars.html:753
+#: templates/_sidebars.html:758
 msgid "optional: A, B, C"
 msgstr "необязательно: A, B, C"
 
-#: templates/_sidebars.html:753
+#: templates/_sidebars.html:758
 msgid "Bar labels in order, separated by commas"
 msgstr "Подписи столбцов по порядку, через запятую"
 
-#: templates/_sidebars.html:766
+#: templates/_sidebars.html:771
 msgid "Map Calibration"
 msgstr "Калибровка карты"
 
-#: templates/_sidebars.html:767
+#: templates/_sidebars.html:772
 msgid "Specify two points on the scale bar/reference dimension (P1, P2)"
 msgstr "Укажите две точки на масштабной линейке/опорном размере (P1, P2)"
 
-#: templates/_sidebars.html:770
+#: templates/_sidebars.html:775
 msgid "Origin"
 msgstr "Начало координат"
 
-#: templates/_sidebars.html:773
+#: templates/_sidebars.html:778
 msgid "Bottom Left"
 msgstr "Снизу слева"
 
-#: templates/_sidebars.html:774
+#: templates/_sidebars.html:779
 msgid "Top Left"
 msgstr "Сверху слева"
 
-#: templates/_sidebars.html:783 templates/_sidebars.html:784
+#: templates/_sidebars.html:788 templates/_sidebars.html:789
 msgid "Units"
 msgstr "Единицы"
 
-#: templates/_sidebars.html:794
+#: templates/_sidebars.html:799
 msgid "Polar Diagram Calibration"
 msgstr "Калибровка полярной диаграммы"
 
-#: templates/_sidebars.html:795
+#: templates/_sidebars.html:800
 msgid "Specify origin and two known points (P1, P2)"
 msgstr "Укажите начало координат и две известные точки (P1, P2)"
 
-#: templates/_sidebars.html:798
+#: templates/_sidebars.html:803
 msgid "Radial"
 msgstr "Радиальная"
 
-#: templates/_sidebars.html:806
+#: templates/_sidebars.html:811
 msgid "Log"
 msgstr "Логарифмическая"
 
-#: templates/_sidebars.html:822
+#: templates/_sidebars.html:827
 msgid "Angular"
 msgstr "Угловой"
 
-#: templates/_sidebars.html:826
+#: templates/_sidebars.html:831
 msgid "Unit"
 msgstr "Единица"
 
-#: templates/_sidebars.html:829
+#: templates/_sidebars.html:834
 msgid "Degrees"
 msgstr "Градусы"
 
-#: templates/_sidebars.html:830
+#: templates/_sidebars.html:835
 msgid "Radians"
 msgstr "Радианы"
 
-#: templates/_sidebars.html:835
+#: templates/_sidebars.html:840
 msgid "Orientation"
 msgstr "Ориентация"
 
-#: templates/_sidebars.html:838 templates/_sidebars.html:920
+#: templates/_sidebars.html:843 templates/_sidebars.html:925
 msgid "Anti-Clockwise"
 msgstr "Против часовой стрелки"
 
-#: templates/_sidebars.html:839 templates/_sidebars.html:921
+#: templates/_sidebars.html:844 templates/_sidebars.html:926
 msgid "Clockwise"
 msgstr "По часовой стрелке"
 
-#: templates/_sidebars.html:859
+#: templates/_sidebars.html:864
 msgid "Ternary Diagram Calibration"
 msgstr "Калибровка тройной диаграммы"
 
-#: templates/_sidebars.html:860
+#: templates/_sidebars.html:865
 msgid "Specify three points on corners of the ternary diagram (A, B, C)"
 msgstr "Укажите три точки в вершинах тройной диаграммы (A, B, C)"
 
-#: templates/_sidebars.html:866
+#: templates/_sidebars.html:871
 msgid "0 to 1"
 msgstr "От 0 до 1"
 
-#: templates/_sidebars.html:867
+#: templates/_sidebars.html:872
 msgid "0 to 100"
 msgstr "От 0 до 100"
 
-#: templates/_sidebars.html:872
+#: templates/_sidebars.html:877
 msgid "Normal"
 msgstr "Обычная"
 
-#: templates/_sidebars.html:878
+#: templates/_sidebars.html:883
 msgid "Reverse"
 msgstr "Обратная"
 
-#: templates/_sidebars.html:891
+#: templates/_sidebars.html:896
 msgid "Circular Chart Calibration"
 msgstr "Калибровка круговой диаграммы"
 
-#: templates/_sidebars.html:892
+#: templates/_sidebars.html:897
 msgid ""
 "Specify 5 points: 3 at different values, but same time. 2 at different "
 "times, but same value as R2"
@@ -2007,39 +2019,39 @@ msgstr ""
 "Укажите 5 точек: 3 при разных значениях, но в одно и то же время. 2 в "
 "разное время, но с тем же значением, что и R2"
 
-#: templates/_sidebars.html:895
+#: templates/_sidebars.html:900
 msgid "Time"
 msgstr "Время"
 
-#: templates/_sidebars.html:899
+#: templates/_sidebars.html:904
 msgid "Chart Start Time (T_Start)"
 msgstr "Время начала диаграммы (T_Start)"
 
-#: templates/_sidebars.html:903
+#: templates/_sidebars.html:908
 msgid "Time (T_0)"
 msgstr "Время (T_0)"
 
-#: templates/_sidebars.html:907
+#: templates/_sidebars.html:912
 msgid "Rotation Time"
 msgstr "Время оборота"
 
-#: templates/_sidebars.html:910
+#: templates/_sidebars.html:915
 msgid "1 Week (7 days)"
 msgstr "1 неделя (7 дней)"
 
-#: templates/_sidebars.html:911
+#: templates/_sidebars.html:916
 msgid "1 Day (24 hours)"
 msgstr "1 день (24 часа)"
 
-#: templates/_sidebars.html:912
+#: templates/_sidebars.html:917
 msgid "1 Month"
 msgstr "1 месяц"
 
-#: templates/_sidebars.html:917
+#: templates/_sidebars.html:922
 msgid "Rotation Direction"
 msgstr "Направление вращения"
 
-#: templates/_sidebars.html:929
+#: templates/_sidebars.html:934
 msgid "Value Range"
 msgstr "Диапазон значений"
 
@@ -2076,6 +2088,26 @@ msgid "Limit to plot area"
 msgstr "Ограничить областью графика"
 
 #: templates/_strings.html:28
+msgid "Ink explained: {p}"
+msgstr "Объяснено чернил: {p}"
+
+#: templates/_strings.html:29
+msgid "Unexplained regions: {n}"
+msgstr "Необъяснённые области: {n}"
+
+#: templates/_strings.html:30
+msgid "Points off the ink: {n}"
+msgstr "Точки вне чернил: {n}"
+
+#: templates/_strings.html:31
+msgid "Jumps between curves: {n}"
+msgstr "Скачки между кривыми: {n}"
+
+#: templates/_strings.html:32
+msgid "All points on the ink"
+msgstr "Все точки на чернилах"
+
+#: templates/_strings.html:33
 msgid ""
 "No plot frame, axes or grid lines were found. Draw the mask with Box or "
 "Pen."
@@ -2083,7 +2115,7 @@ msgstr ""
 "Рамка графика, оси или линии сетки не найдены. Нарисуйте маску "
 "инструментами «Область» или «Кисть»."
 
-#: templates/_strings.html:30
+#: templates/_strings.html:35
 msgid ""
 "No bars of any color stand on the baseline. Check the calibration (P1 and"
 " P2 on the value axis) and the mask."
@@ -2091,23 +2123,23 @@ msgstr ""
 "Ни один столбец какого-либо цвета не стоит на базовой линии. Проверьте "
 "калибровку (P1 и P2 на оси значений) и маску."
 
-#: templates/_strings.html:32
+#: templates/_strings.html:37
 msgid "JSON/Project data has been loaded!"
 msgstr "Данные JSON/проекта загружены!"
 
-#: templates/_strings.html:33
+#: templates/_strings.html:38
 msgid "Invalid Inputs"
 msgstr "Недопустимые значения"
 
-#: templates/_strings.html:34
+#: templates/_strings.html:39
 msgid "Please enter valid values for calibration."
 msgstr "Введите корректные значения для калибровки."
 
-#: templates/_strings.html:35
+#: templates/_strings.html:40
 msgid "Invalid Log Scale Value"
 msgstr "Недопустимое значение логарифмической шкалы"
 
-#: templates/_strings.html:36
+#: templates/_strings.html:41
 msgid ""
 "Values on a log scale axis can not be zero as log(0) is undefined. Please"
 " enter a non-zero value."
@@ -2115,23 +2147,23 @@ msgstr ""
 "Значения на оси с логарифмической шкалой не могут быть равны нулю, так "
 "как log(0) не определён. Введите ненулевое значение."
 
-#: templates/_strings.html:37
+#: templates/_strings.html:42
 msgid "Acquire Data"
 msgstr "Получить данные"
 
-#: templates/_strings.html:38
+#: templates/_strings.html:43
 msgid "Please calibrate the axes before acquiring data."
 msgstr "Прежде чем получать данные, откалибруйте оси."
 
-#: templates/_strings.html:39
+#: templates/_strings.html:44
 msgid "Clear data points?"
 msgstr "Очистить точки данных?"
 
-#: templates/_strings.html:40
+#: templates/_strings.html:45
 msgid "Clear all datasets?"
 msgstr "Очистить все наборы данных?"
 
-#: templates/_strings.html:41
+#: templates/_strings.html:46
 msgid ""
 "This will delete all data points and point group definitions from every "
 "dataset on this image. The datasets themselves are kept."
@@ -2139,7 +2171,7 @@ msgstr ""
 "Будут удалены все точки данных и определения групп точек из всех наборов "
 "данных на этом изображении. Сами наборы данных сохранятся."
 
-#: templates/_strings.html:42
+#: templates/_strings.html:47
 msgid ""
 "This will delete all data points and point group definitions from this "
 "dataset"
@@ -2147,7 +2179,7 @@ msgstr ""
 "Это удалит все точки данных и определения групп точек из этого набора "
 "данных"
 
-#: templates/_strings.html:44
+#: templates/_strings.html:49
 msgid ""
 "Your browser does not support webcam capture using HTML5 APIs. A recent "
 "version of Google Chrome is recommended."
@@ -2155,21 +2187,21 @@ msgstr ""
 "Ваш браузер не поддерживает захват с веб-камеры через API HTML5. "
 "Рекомендуется использовать последнюю версию Google Chrome."
 
-#: templates/_strings.html:45
+#: templates/_strings.html:50
 msgid "Transformation Equations"
 msgstr "Уравнения преобразования"
 
-#: templates/_strings.html:46
+#: templates/_strings.html:51
 msgid ""
 "Transformation equations are available only after axes have been "
 "calibrated."
 msgstr "Уравнения преобразования доступны только после калибровки осей."
 
-#: templates/_strings.html:47
+#: templates/_strings.html:52
 msgid "Unsupported Feature!"
 msgstr "Неподдерживаемая функция!"
 
-#: templates/_strings.html:48
+#: templates/_strings.html:53
 msgid ""
 "This feature has not been implemented in the current version. This may be"
 " available in a future release."
@@ -2177,15 +2209,15 @@ msgstr ""
 "Эта функция не реализована в текущей версии. Она может появиться в одном "
 "из будущих выпусков."
 
-#: templates/_strings.html:49
+#: templates/_strings.html:54
 msgid "Processing"
 msgstr "Обработка"
 
-#: templates/_strings.html:50
+#: templates/_strings.html:55
 msgid "ERROR: Invalid File!"
 msgstr "ОШИБКА: недопустимый файл!"
 
-#: templates/_strings.html:51
+#: templates/_strings.html:56
 msgid ""
 "Please load a valid image file. Common image formats such as JPG, PNG, "
 "BMP, GIF etc. should work. Word documents are not accepted."
@@ -2194,7 +2226,7 @@ msgstr ""
 "форматы, такие как JPG, PNG, BMP, GIF и др. Документы Word не "
 "поддерживаются."
 
-#: templates/_strings.html:52
+#: templates/_strings.html:57
 msgid ""
 "This file could not be opened. Your browser may not support this image "
 "format (for example, TIFF images only open in Safari). Please convert it "
@@ -2204,208 +2236,208 @@ msgstr ""
 "формат изображений (например, изображения TIFF открываются только в "
 "Safari). Преобразуйте файл в PNG или JPG и повторите попытку."
 
-#: templates/_strings.html:53
+#: templates/_strings.html:58
 msgid "Raw"
 msgstr "Исходный"
 
-#: templates/_strings.html:54
+#: templates/_strings.html:59
 msgid "Nearest Neighbor"
 msgstr "Ближайший сосед"
 
-#: templates/_strings.html:55
+#: templates/_strings.html:60
 msgid "Manage Datasets"
 msgstr "Управление наборами данных"
 
-#: templates/_strings.html:56
+#: templates/_strings.html:61
 msgid "Please calibrate the axes before managing datasets."
 msgstr "Прежде чем управлять наборами данных, откалибруйте оси."
 
-#: templates/_strings.html:57 templates/_tree.html:78
+#: templates/_strings.html:62 templates/_tree.html:78
 msgid "Delete Dataset"
 msgstr "Удалить набор данных"
 
-#: templates/_strings.html:58
+#: templates/_strings.html:63
 msgid "Are you sure you want to delete this dataset?"
 msgstr "Вы уверены, что хотите удалить этот набор данных?"
 
-#: templates/_strings.html:59
+#: templates/_strings.html:64
 msgid "Delete Associated Datasets"
 msgstr "Удалить связанные наборы данных"
 
-#: templates/_strings.html:60
+#: templates/_strings.html:65
 msgid "Delete all datasets associated with this axes?"
 msgstr "Удалить все наборы данных, связанные с этими осями?"
 
-#: templates/_strings.html:61
+#: templates/_strings.html:66
 msgid "Delete Axes"
 msgstr "Удалить оси"
 
-#: templates/_strings.html:62
+#: templates/_strings.html:67
 msgid "Are you sure you want to delete this axes?"
 msgstr "Вы уверены, что хотите удалить эти оси?"
 
-#: templates/_strings.html:63
+#: templates/_strings.html:68
 msgid "Averaging Window"
 msgstr "Окно усреднения"
 
-#: templates/_strings.html:64
+#: templates/_strings.html:69
 msgid "X Step w/ Interpolation"
 msgstr "Шаг по X с интерполяцией"
 
-#: templates/_strings.html:65
+#: templates/_strings.html:70
 msgid "Custom Independents"
 msgstr "Пользовательские независимые переменные"
 
-#: templates/_strings.html:66
+#: templates/_strings.html:71
 msgid "X Step"
 msgstr "Шаг по X"
 
-#: templates/_strings.html:67
+#: templates/_strings.html:72
 msgid "Blob Detector"
 msgstr "Детектор пятен"
 
-#: templates/_strings.html:68
+#: templates/_strings.html:73
 msgid "Bar Extraction"
 msgstr "Извлечение столбцов"
 
-#: templates/_strings.html:69
+#: templates/_strings.html:74
 msgid "Histogram"
 msgstr "Гистограмма"
 
-#: templates/_strings.html:70
+#: templates/_strings.html:75
 msgid "Specify Plot (Foreground) Color"
 msgstr "Укажите цвет графика (переднего плана)"
 
-#: templates/_strings.html:71
+#: templates/_strings.html:76
 msgid "Specify Background Color"
 msgstr "Укажите цвет фона"
 
-#: templates/_strings.html:72
+#: templates/_strings.html:77
 msgid "Please add some data before exporting."
 msgstr "Прежде чем экспортировать, добавьте данные."
 
-#: templates/_strings.html:73
+#: templates/_strings.html:78
 msgid "Error: No datasets to export!"
 msgstr "Ошибка: нет наборов данных для экспорта!"
 
-#: templates/_strings.html:74
+#: templates/_strings.html:79
 msgid "Add Dataset Error!"
 msgstr "Ошибка добавления набора данных!"
 
-#: templates/_strings.html:75
+#: templates/_strings.html:80
 msgid "Rename Dataset Error!"
 msgstr "Ошибка переименования набора данных!"
 
-#: templates/_strings.html:76
+#: templates/_strings.html:81
 msgid "Dataset with this name already exists. Please pick a different name."
 msgstr "Набор данных с таким именем уже существует. Выберите другое имя."
 
-#: templates/_strings.html:77
+#: templates/_strings.html:82
 msgid "Rename Axes Error!"
 msgstr "Ошибка переименования осей!"
 
-#: templates/_strings.html:78
+#: templates/_strings.html:83
 msgid "Axes with this name already exists. Please pick a different name."
 msgstr "Оси с таким именем уже существуют. Выберите другое имя."
 
-#: templates/_strings.html:79
+#: templates/_strings.html:84
 msgid "Specify a valid number of datasets to add!"
 msgstr "Укажите допустимое количество наборов данных для добавления!"
 
-#: templates/_strings.html:81 templates/_tree.html:52
+#: templates/_strings.html:86 templates/_tree.html:52
 msgid "Datasets"
 msgstr "Наборы данных"
 
-#: templates/_strings.html:82 templates/_tree.html:63
+#: templates/_strings.html:87 templates/_tree.html:63
 msgid "Measurements"
 msgstr "Измерения"
 
-#: templates/_strings.html:85 templates/_strings.html:148
+#: templates/_strings.html:90 templates/_strings.html:153
 #: templates/_tree.html:66 templates/_tree.html:96
 msgid "Angle"
 msgstr "Угол"
 
-#: templates/_strings.html:86 templates/_tree.html:67 templates/_tree.html:104
+#: templates/_strings.html:91 templates/_tree.html:67 templates/_tree.html:104
 msgid "Area/Perimeter"
 msgstr "Площадь/периметр"
 
-#: templates/_strings.html:87
+#: templates/_strings.html:92
 msgid "XY"
 msgstr "XY"
 
-#: templates/_strings.html:89
+#: templates/_strings.html:94
 msgid "Bar"
 msgstr "Столбец"
 
-#: templates/_strings.html:90
+#: templates/_strings.html:95
 msgid "Polar"
 msgstr "Полярная"
 
-#: templates/_strings.html:91
+#: templates/_strings.html:96
 msgid "Ternary"
 msgstr "Тройная"
 
-#: templates/_strings.html:92
+#: templates/_strings.html:97
 msgid "Map"
 msgstr "Карта"
 
-#: templates/_strings.html:93
+#: templates/_strings.html:98
 msgid "Circular Chart"
 msgstr "Круговая диаграмма"
 
-#: templates/_strings.html:94
+#: templates/_strings.html:99
 msgid "Project"
 msgstr "Проект"
 
-#: templates/_strings.html:95
+#: templates/_strings.html:100
 msgid "Distance Measurements"
 msgstr "Измерения расстояний"
 
-#: templates/_strings.html:96
+#: templates/_strings.html:101
 msgid "Angle Measurements"
 msgstr "Измерения углов"
 
-#: templates/_strings.html:97
+#: templates/_strings.html:102
 msgid "Area Measurements"
 msgstr "Измерения площади"
 
-#: templates/_strings.html:98
+#: templates/_strings.html:103
 msgid "Uncalibrated Dataset!"
 msgstr "Некалиброванный набор данных!"
 
-#: templates/_strings.html:99
+#: templates/_strings.html:104
 msgid "Assign an axes calibration to this dataset!"
 msgstr "Назначьте этому набору данных калибровку осей!"
 
-#: templates/_strings.html:100
+#: templates/_strings.html:105
 msgid "Invalid Project!"
 msgstr "Недопустимый проект!"
 
-#: templates/_strings.html:101
+#: templates/_strings.html:106
 msgid "Not a valid project file format!"
 msgstr "Недопустимый формат файла проекта!"
 
-#: templates/_strings.html:102
+#: templates/_strings.html:107
 msgid "Could not load this project from the server:"
 msgstr "Не удалось загрузить этот проект с сервера:"
 
-#: templates/_strings.html:103
+#: templates/_strings.html:108
 msgid "not found"
 msgstr "не найден"
 
-#: templates/_strings.html:104
+#: templates/_strings.html:109
 msgid "Project Saved"
 msgstr "Проект сохранён"
 
-#: templates/_strings.html:105
+#: templates/_strings.html:110
 msgid "The project was saved on the server:"
 msgstr "Проект сохранён на сервере:"
 
-#: templates/_strings.html:106
+#: templates/_strings.html:111
 msgid "Project Not Saved"
 msgstr "Проект не сохранён"
 
-#: templates/_strings.html:107
+#: templates/_strings.html:112
 msgid ""
 "The project could not be saved on the server. You can still download it "
 "with 'Download Project File'."
@@ -2413,133 +2445,133 @@ msgstr ""
 "Не удалось сохранить проект на сервере. Его по-прежнему можно скачать с "
 "помощью «Скачать файл проекта»."
 
-#: templates/_strings.html:108
+#: templates/_strings.html:113
 msgid "Project Exists"
 msgstr "Проект уже существует"
 
-#: templates/_strings.html:109
+#: templates/_strings.html:114
 msgid "A project with this name is already on the server. Replace it?"
 msgstr "Проект с таким именем уже есть на сервере. Заменить его?"
 
-#: templates/_strings.html:110
+#: templates/_strings.html:115
 msgid "Replace"
 msgstr "Заменить"
 
-#: templates/_strings.html:114
+#: templates/_strings.html:119
 msgid "Canvas"
 msgstr "Холст"
 
-#: templates/_strings.html:115
+#: templates/_strings.html:120
 msgid "Intensity profile"
 msgstr "Профиль интенсивности"
 
-#: templates/_strings.html:116
+#: templates/_strings.html:121
 msgid "Region statistics"
 msgstr "Статистика области"
 
-#: templates/_strings.html:118
+#: templates/_strings.html:123
 msgid "Marker counts"
 msgstr "Подсчёт меток"
 
-#: templates/_strings.html:120
+#: templates/_strings.html:125
 msgid "Intensity"
 msgstr "Интенсивность"
 
-#: templates/_strings.html:121
+#: templates/_strings.html:126
 msgid "Quantity"
 msgstr "Величина"
 
-#: templates/_strings.html:122
+#: templates/_strings.html:127
 msgid "Value"
 msgstr "Значение"
 
-#: templates/_strings.html:123
+#: templates/_strings.html:128
 msgid "Area"
 msgstr "Площадь"
 
-#: templates/_strings.html:124
+#: templates/_strings.html:129
 msgid "Perimeter"
 msgstr "Периметр"
 
-#: templates/_strings.html:125
+#: templates/_strings.html:130
 msgid "Pixels"
 msgstr "Пиксели"
 
-#: templates/_strings.html:126
+#: templates/_strings.html:131
 msgid "Mean"
 msgstr "Среднее"
 
-#: templates/_strings.html:127
+#: templates/_strings.html:132
 msgid "Standard deviation"
 msgstr "Стандартное отклонение"
 
-#: templates/_strings.html:128
+#: templates/_strings.html:133
 msgid "Minimum"
 msgstr "Минимум"
 
-#: templates/_strings.html:129
+#: templates/_strings.html:134
 msgid "Maximum"
 msgstr "Максимум"
 
-#: templates/_strings.html:130
+#: templates/_strings.html:135
 msgid "Integrated intensity"
 msgstr "Интегральная интенсивность"
 
-#: templates/_strings.html:131
+#: templates/_strings.html:136
 msgid "Circularity"
 msgstr "Округлость"
 
-#: templates/_strings.html:132
+#: templates/_strings.html:137
 msgid "Equivalent diameter"
 msgstr "Эквивалентный диаметр"
 
-#: templates/_strings.html:133
+#: templates/_strings.html:138
 msgid "Feret max"
 msgstr "Макс. диаметр Ферета"
 
-#: templates/_strings.html:134
+#: templates/_strings.html:139
 msgid "Feret min"
 msgstr "Мин. диаметр Ферета"
 
-#: templates/_strings.html:135
+#: templates/_strings.html:140
 msgid "particles"
 msgstr "частиц"
 
-#: templates/_strings.html:136
+#: templates/_strings.html:141
 msgid "mean area"
 msgstr "средняя площадь"
 
-#: templates/_strings.html:137
+#: templates/_strings.html:142
 msgid "markers"
 msgstr "меток"
 
-#: templates/_strings.html:142
+#: templates/_strings.html:147
 msgid "objects"
 msgstr "объектов"
 
-#: templates/_strings.html:143
+#: templates/_strings.html:148
 msgid "in pixels (no scale set)"
 msgstr "в пикселях (масштаб не задан)"
 
-#: templates/_strings.html:144
+#: templates/_strings.html:149
 msgid "Type"
 msgstr "Тип"
 
-#: templates/_strings.html:146
+#: templates/_strings.html:151
 msgid "Height"
 msgstr "Высота"
 
-#: templates/_strings.html:150
+#: templates/_strings.html:155
 msgid "No scale bar found. Draw a line along it and use Set Scale instead."
 msgstr ""
 "Масштабная линейка не найдена. Проведите линию вдоль неё и используйте "
 "«Задать масштаб»."
 
-#: templates/_strings.html:151
+#: templates/_strings.html:156
 msgid "Chart"
 msgstr "График"
 
-#: templates/_strings.html:152
+#: templates/_strings.html:157
 msgid ""
 "Drag the plot frame. The chart re-plots the data of XY axes; choose the "
 "axes, datasets, ranges and titles below."
@@ -2547,19 +2579,19 @@ msgstr ""
 "Нарисуйте рамку графика. График заново строит данные осей XY; оси, наборы"
 " данных, диапазоны и заголовки выбираются ниже."
 
-#: templates/_strings.html:153
+#: templates/_strings.html:158
 msgid "There is no digitized data on XY axes to plot yet."
 msgstr "На осях XY ещё нет оцифрованных данных."
 
-#: templates/_strings.html:155
+#: templates/_strings.html:160
 msgid "Inset"
 msgstr "Врезка"
 
-#: templates/_strings.html:157
+#: templates/_strings.html:162
 msgid "Data label"
 msgstr "Подпись данных"
 
-#: templates/_strings.html:158
+#: templates/_strings.html:163
 msgid ""
 "Click a digitized point to label it with its value. The label follows the"
 " point."
@@ -2567,7 +2599,7 @@ msgstr ""
 "Щёлкните оцифрованную точку, чтобы подписать её значение. Подпись следует"
 " за точкой."
 
-#: templates/_strings.html:159
+#: templates/_strings.html:164
 msgid ""
 "Drag from one bar or group to another; the mark goes above (or, dragged "
 "vertically, to the right)."
@@ -2575,7 +2607,7 @@ msgstr ""
 "Проведите от одного столбца или группы к другому; метка встанет сверху "
 "(или, если провести вертикально, справа)."
 
-#: templates/_strings.html:160
+#: templates/_strings.html:165
 msgid ""
 "Drag a box around the region to magnify. Drag the copy to place it, or "
 "the source box to move it."
@@ -2583,7 +2615,7 @@ msgstr ""
 "Обведите рамкой область для увеличения. Перетащите копию, чтобы "
 "разместить её, или исходную рамку, чтобы сдвинуть её."
 
-#: templates/_strings.html:161
+#: templates/_strings.html:166
 msgid ""
 "Drag the bar: taller than wide for a vertical bar. Set its colors, range "
 "and title below."
@@ -2591,19 +2623,19 @@ msgstr ""
 "Нарисуйте шкалу: выше, чем шире, — вертикальная. Цвета, диапазон и "
 "заголовок задаются ниже."
 
-#: templates/_strings.html:162
+#: templates/_strings.html:167
 msgid "Click a digitized data point to label it."
 msgstr "Щёлкните оцифрованную точку данных, чтобы подписать её."
 
-#: templates/_strings.html:163
+#: templates/_strings.html:168
 msgid "Below 300 dpi: may look blurry in print."
 msgstr "Меньше 300 dpi: при печати может выглядеть размыто."
 
-#: templates/_strings.html:164
+#: templates/_strings.html:169
 msgid "Path"
 msgstr "Контур"
 
-#: templates/_strings.html:165
+#: templates/_strings.html:170
 msgid ""
 "Click for corners, drag for curves. Click the first node to close, "
 "double-click or Enter to finish. Shift: 45° steps, Alt: no snapping."
@@ -2612,7 +2644,7 @@ msgstr ""
 "замкнуть; двойной щелчок или Enter — завершить. Shift: шаг 45°, Alt: без "
 "привязки."
 
-#: templates/_strings.html:166
+#: templates/_strings.html:171
 msgid ""
 "Draw freehand; the stroke is smoothed into curves. End at the start to "
 "close it."
@@ -2620,27 +2652,27 @@ msgstr ""
 "Рисуйте от руки; линия сглаживается в кривые. Закончите в начальной "
 "точке, чтобы замкнуть."
 
-#: templates/_strings.html:167
+#: templates/_strings.html:172
 msgid "Import SVG"
 msgstr "Импорт SVG"
 
-#: templates/_strings.html:168
+#: templates/_strings.html:173
 msgid "This is not an SVG file."
 msgstr "Это не файл SVG."
 
-#: templates/_strings.html:169
+#: templates/_strings.html:174
 msgid "Nothing in this SVG could be imported."
 msgstr "Из этого SVG ничего не удалось импортировать."
 
-#: templates/_strings.html:179
+#: templates/_strings.html:184
 msgid "Show or hide"
 msgstr "Показать или скрыть"
 
-#: templates/_strings.html:180
+#: templates/_strings.html:185
 msgid "Lock or unlock"
 msgstr "Заблокировать или разблокировать"
 
-#: templates/_strings.html:182
+#: templates/_strings.html:187
 msgid ""
 "Set the image scale first: click Set Scale, then click the two ends of a "
 "known length."
@@ -2648,7 +2680,7 @@ msgstr ""
 "Сначала задайте масштаб изображения: нажмите «Задать масштаб», затем "
 "щёлкните по двум концам отрезка известной длины."
 
-#: templates/_strings.html:183
+#: templates/_strings.html:188
 msgid ""
 "Click to select; Shift+click or drag a box to select several. Drag to "
 "move (it snaps to the page and other objects; Alt: no snapping), drag the"
@@ -2660,29 +2692,29 @@ msgstr ""
 "Alt: без привязки), перетащите маркеры, чтобы изменить размер. Двойной "
 "щелчок по контуру добавляет узел. Стрелки сдвигают, Del удаляет."
 
-#: templates/_strings.html:184
+#: templates/_strings.html:189
 msgid "Drag from the tail to the tip. Hold Shift for 45° steps."
 msgstr "Тяните от хвоста к острию. Удерживайте Shift для шага 45°."
 
-#: templates/_strings.html:185
+#: templates/_strings.html:190
 msgid "Drag from one end to the other. Hold Shift for 45° steps."
 msgstr "Тяните от одного конца к другому. Удерживайте Shift для шага 45°."
 
-#: templates/_strings.html:186
+#: templates/_strings.html:191
 msgid "Drag from corner to corner. Hold Shift for a square."
 msgstr "Тяните от угла к углу. Удерживайте Shift для квадрата."
 
-#: templates/_strings.html:187
+#: templates/_strings.html:192
 msgid "Drag from corner to corner. Hold Shift for a circle."
 msgstr "Тяните от угла к углу. Удерживайте Shift для круга."
 
-#: templates/_strings.html:188
+#: templates/_strings.html:193
 msgid "Click the corners. Double-click or press Enter to finish, Esc to cancel."
 msgstr ""
 "Щёлкайте по вершинам. Двойной щелчок или Enter — завершить, Esc — "
 "отменить."
 
-#: templates/_strings.html:189
+#: templates/_strings.html:194
 msgid ""
 "Click to place a label, or drag from a feature to the label position to "
 "add a leader arrow."
@@ -2690,15 +2722,15 @@ msgstr ""
 "Щёлкните, чтобы разместить подпись, или тяните от объекта к месту "
 "подписи, чтобы добавить выносную стрелку."
 
-#: templates/_strings.html:190
+#: templates/_strings.html:195
 msgid "Click to place numbered markers 1, 2, 3..."
 msgstr "Щёлкайте, чтобы разместить нумерованные метки 1, 2, 3..."
 
-#: templates/_strings.html:191
+#: templates/_strings.html:196
 msgid "Click to place the next panel label."
 msgstr "Щёлкните, чтобы разместить следующую метку панели."
 
-#: templates/_strings.html:192
+#: templates/_strings.html:197
 msgid ""
 "Click to place a scale bar. Its length and units come from the image "
 "scale."
@@ -2706,55 +2738,55 @@ msgstr ""
 "Щёлкните, чтобы разместить масштабную линейку. Её длина и единицы берутся"
 " из масштаба изображения."
 
-#: templates/_strings.html:193
+#: templates/_strings.html:198
 msgid "of"
 msgstr "из"
 
-#: templates/_strings.html:194
+#: templates/_strings.html:199
 msgid "Page"
 msgstr "Страница"
 
-#: templates/_strings.html:196
+#: templates/_strings.html:201
 msgid "Erase the whole mask? This can't be undone."
 msgstr "Стереть всю маску? Это действие нельзя отменить."
 
-#: templates/_strings.html:199
+#: templates/_strings.html:204
 msgid "Yes"
 msgstr "Да"
 
-#: templates/_strings.html:200
+#: templates/_strings.html:205
 msgid "No"
 msgstr "Нет"
 
-#: templates/_strings.html:201
+#: templates/_strings.html:206
 msgid "Delete Point Tuple"
 msgstr "Удалить кортеж точек"
 
-#: templates/_strings.html:202
+#: templates/_strings.html:207
 msgid "Delete all points in the tuple?"
 msgstr "Удалить все точки в этом кортеже?"
 
-#: templates/_strings.html:203 templates/_strings.html:206
+#: templates/_strings.html:208 templates/_strings.html:211
 msgid "Delete Group"
 msgstr "Удалить группу"
 
-#: templates/_strings.html:204
+#: templates/_strings.html:209
 msgid "Delete all points in deleted groups?"
 msgstr "Удалить все точки в удалённых группах?"
 
-#: templates/_strings.html:208
+#: templates/_strings.html:213
 msgid "new tuple"
 msgstr "новый кортеж"
 
-#: templates/_strings.html:209
+#: templates/_strings.html:214
 msgid "Template Matching"
 msgstr "Сопоставление с шаблоном"
 
-#: templates/_strings.html:210
+#: templates/_strings.html:215
 msgid "No clear tilt found."
 msgstr "Явного наклона не найдено."
 
-#: templates/_strings.html:211
+#: templates/_strings.html:216
 #, python-format
 msgid "Tilted by %s°: the angle above straightens it."
 msgstr "Наклон %s°: угол выше его выпрямит."
