@@ -28,6 +28,7 @@ const {
     calibrateXY,
     addPoints,
     clickImage,
+    imageToScreen,
     selectTree,
     datasetValues,
     expectClose,
@@ -117,4 +118,84 @@ test('adding a dataset selects it, and new points go to it', async ({
         [3, 30],
         [4, 40]
     ], [0.05, 0.6]);
+});
+
+test('Snap on click: points land on markers, the ring previews, Alt and the setting click exactly', async ({
+    page
+}) => {
+    await openApp(page);
+    // markers at sub-pixel positions; clicks 2-3 px off them
+    const marks = [
+        [250.3, 300.6],
+        [400.7, 220.2],
+        [550.4, 380.8]
+    ];
+    await loadImage(page, await makeChart(page, `(ctx) => {
+        ctx.fillStyle = 'rgb(0,128,0)';
+        for (const [x, y] of ${JSON.stringify(marks)}) {
+            ctx.beginPath();
+            ctx.arc(x, y, 5, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+    }`));
+    // calibration clicks 2 px off the frame's corners land on them
+    await calibrateXY(page, {
+        pixels: [
+            [102, 498],
+            [698, 502],
+            [98, 502],
+            [102, 102]
+        ]
+    });
+    const cal = await page.evaluate(() => {
+        const axes = wpd.appData.getPlotData().getAxesColl()[0];
+        const c = axes.calibration;
+        const out = [];
+        for (let i = 0; i < c.getCount(); i++) {
+            out.push([c.getPoint(i).px, c.getPoint(i).py]);
+        }
+        return out;
+    });
+    CHART.calPixels.forEach(([x, y], k) => {
+        expect(Math.hypot(cal[k][0] - x, cal[k][1] - y), `calibration point ${k}: ${cal[k]}`).toBeLessThan(0.3);
+    });
+
+    await page.locator('#manual-select-button').click();
+    // the ring shows where a click will land
+    const near = await imageToScreen(page, marks[0][0] + 2, marks[0][1] - 2);
+    await page.mouse.move(near.x, near.y);
+    const ring = page.locator('#click-snap-ring');
+    await expect(ring).toBeVisible();
+    const box = await ring.boundingBox();
+    const at = await imageToScreen(page, ...marks[0]);
+    expect(Math.hypot(box.x + box.width / 2 - at.x, box.y + box.height / 2 - at.y)).toBeLessThan(1.5);
+
+    for (const [x, y] of marks) {
+        await clickImage(page, x + 2, y - 2);
+    }
+    const pixels = () => page.evaluate(() => wpd.tree.getActiveDataset().getAllPixels().map(p => [p.x, p.y]));
+    let got = await pixels();
+    expect(got.length).toBe(3);
+    got.forEach(([x, y], k) => {
+        expect(Math.hypot(x - marks[k][0], y - marks[k][1]), `point ${k} at (${x}, ${y})`).toBeLessThan(0.3);
+    });
+
+    // Alt: exactly where clicked (to the screen pixel; snapped it would be 3 px off)
+    await page.keyboard.down('Alt');
+    await clickImage(page, marks[1][0] + 3, marks[1][1]);
+    await page.keyboard.up('Alt');
+    got = await pixels();
+    expect(Math.hypot(got[3][0] - marks[1][0] - 3, got[3][1] - marks[1][1])).toBeLessThan(1.5);
+
+    // off in the Magnified View settings (and kept)
+    await page.locator('#zoom-settings-button').click();
+    await expect(page.locator('#snap-clicks-value')).toBeChecked();
+    await page.locator('#snap-clicks-value').uncheck();
+    await page.locator('#zoom-settings-popup input[type="button"]').first().click();
+    expect(await page.evaluate(() => window.localStorage.getItem('wpd.snapClicks'))).toBe('off');
+    await clickImage(page, marks[2][0] + 3, marks[2][1]);
+    got = await pixels();
+    expect(Math.hypot(got[4][0] - marks[2][0] - 3, got[4][1] - marks[2][1])).toBeLessThan(1.5);
+    await page.mouse.move(near.x, near.y);
+    await expect(ring).toBeHidden();
 });

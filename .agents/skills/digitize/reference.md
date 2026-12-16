@@ -16,6 +16,7 @@
 | `colors <image> [--box B] [--top 12] [--json]` | Colors in the box (background left out; series colors first, then black/gray), one per line: hex, rgb, % of the box, `(+N% edges)` for anti-aliased edge pixels folded in, a suggested `distance`, `gray` for black/gray |
 | `profile <image> --color C (--x 101,215 \| --y 300) [--distance D] [--box B] [--json]` | Runs of a color down columns or along rows, one line per column: `x 400: 298..301 (300, 4)` = first..last pixel (center, length). Where a line crosses, how thick it is, which of two lines is where, marker extents. The distance defaults to the palette's |
 | `pixels <image> --box B [--color C] [--distance D]` | A small box (at most 160×100 px) as characters, one per pixel, with an x ruler and y per row. With `--color`: `#` the color, `+` its anti-aliased edges, `.` other. Without: `.` background, a letter per palette color (legend printed), `:` blends. Read shapes and exact positions without an image |
+| `snap <image> --at x,y[;x,y...] [--radius 8] [--color C] [--distance D] [--json]` | The exact position of what is near each approximate pixel, to a fraction of a pixel: a marker's center (also on its line), the foot on a line's middle (solid or dashed), a crossing (two lines, a tick on an axis, a frame or grid corner), a filled area's edge at half coverage (bar top) or its corner. `-> 100,500  crossing, moved 3.6 px`, or `nothing within 8 px`. With `--color` only ink of that color |
 | `run <spec.json> [--project] [--projects-dir D] [--export csv,xlsx,mat,python,json] [--overwrite] [--out D] [--hide-masks] [--quiet] [--issue-views] [--set path=value ...]` | Calibrate and extract per the spec; writes `results.json`, `overlay-<image>.png`, and optionally the project and exports. Checks each extracted dataset by drawing its points back over its color's ink (`check OK, 98% of the ink explained`, or the issues as a warning; `check` in results.json); `--issue-views` writes `issues.png`, crops of the overlay around only the flagged spots |
 
 What `lines` prints for each line, e.g.
@@ -91,7 +92,7 @@ plain pixel coordinates and needs no calibration.
     "circles": [[cx, cy, r]],
     "params": {"xStep": 5, "yStep": 5}
   },
-  "points": [{"px": [127, 567.3]}, {"data": [2.5, 0.31]}, {"px": [300, 200], "label": "Jan"}],
+  "points": [{"px": [127, 567.3]}, {"data": [2.5, 0.31]}, {"px": [300, 200], "label": "Jan"}, {"px": [412, 233], "snap": true}],
   "sort": "x"
 }
 ```
@@ -110,6 +111,8 @@ plain pixel coordinates and needs no calibration.
   - `px`: an image pixel.
   - `data`: data values (numbers or date text). XY axes only; the tool converts them to
     pixels.
+  - `snap`: `true` (or a radius in px, default 8) moves the point onto the feature near it,
+    as `snap` prints. A warning names points with nothing near (kept as given).
   - `label`: the point's label (bar charts).
 - `sort`: reorders the points by `"x"`, `"y"` (data), `"theta"` (polar), `"px"` or `"py"`
   (pixel). Use it when you mix extracted and manual points, or for polar curves.

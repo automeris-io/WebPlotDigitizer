@@ -37,6 +37,11 @@ wpd.AxesCornersTool = class {
         }
     }
 
+    // clicks that add calibration points snap to the feature under them
+    snapsClicks() {
+        return this.isCapturingCorners;
+    }
+
     onMouseMove(ev, pos, imagePos) {
         if (this._calibration.getCount() != this._calibration.maxPointCount) {
             return;

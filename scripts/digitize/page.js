@@ -1653,7 +1653,43 @@ window.wpdAgent = (function() {
         };
     }
 
-    function addPoints(ds, axes, points) {
+    // the exact feature (marker center, line, crossing, bar edge or corner)
+    // near an approximate pixel: {kind, px, moved} or null (nothing within
+    // radius px)
+    function snapPixel(imageData, x, y, radius, color, distance) {
+        const s = wpd.featureSnap.snap(imageData, x, y, {
+            radius: radius || 8,
+            color: color != null ? hexToRgb(color) : null,
+            distance: distance
+        });
+        if (s == null) {
+            return null;
+        }
+        const r = (v) => Math.round(v * 100) / 100;
+        return {
+            kind: s.kind,
+            px: [r(s.x), r(s.y)],
+            moved: r(Math.hypot(s.x - x, s.y - y))
+        };
+    }
+
+    async function snap(b64, {
+        points,
+        radius = 8,
+        color = null,
+        distance = null
+    } = {}) {
+        const im = await decode(b64);
+        return points.map(([x, y]) => ({
+            at: [x, y],
+            snap: snapPixel(im.imageData, x, y, radius, color, distance)
+        }));
+    }
+
+    // points of the spec; "snap": true (or a radius in px) moves a point
+    // onto the feature near it. Returns warnings.
+    function addPoints(ds, axes, points, imageData) {
+        const warnings = [];
         for (const p of points) {
             let px, py;
             if (p.px) {
@@ -1671,6 +1707,14 @@ window.wpdAgent = (function() {
             } else {
                 throw new Error(`dataset "${ds.name}": each point needs "px": [x, y] or "data": [x, y]`);
             }
+            if (p.snap) {
+                const s = snapPixel(imageData, px, py, typeof p.snap === 'number' ? p.snap : 8);
+                if (s == null) {
+                    warnings.push(`point ${JSON.stringify(p.px || p.data)}: nothing to snap to within ${typeof p.snap === 'number' ? p.snap : 8} px (kept as given)`);
+                } else {
+                    [px, py] = s.px;
+                }
+            }
             if (p.label != null) {
                 if (ds.getMetadataKeys().indexOf('label') < 0) {
                     ds.setMetadataKeys(['label']);
@@ -1683,6 +1727,7 @@ window.wpdAgent = (function() {
                 ds.setManual(ds.addPixel(px, py), true);
             }
         }
+        return warnings;
     }
 
     function sortDataset(ds, axes, by) {
@@ -2097,7 +2142,8 @@ window.wpdAgent = (function() {
                 });
             }
             if (d.points) {
-                addPoints(ds, axes, d.points);
+                addPoints(ds, axes, d.points, decoded[imageIndex].imageData)
+                    .forEach((w) => report.warnings.push(`dataset "${d.name}": ${w}`));
             }
             if (d.sort) {
                 sortDataset(ds, axes, d.sort);
@@ -2219,6 +2265,7 @@ window.wpdAgent = (function() {
         axes,
         profile,
         pixels,
+        snap,
         lines,
         run
     };

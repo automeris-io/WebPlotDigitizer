@@ -163,6 +163,7 @@ wpd.zoomView = (function() {
         document.getElementById('zoom-magnification-value').value = zoomRatio;
         document.getElementById('zoom-crosshair-color-value').value = crosshairColorText;
         document.getElementById('zoom-crosshair-ticks-value').checked = showTicks;
+        document.getElementById('snap-clicks-value').checked = wpd.clickSnap.isOn();
         wpd.popup.show('zoom-settings-popup');
     }
 
@@ -170,6 +171,7 @@ wpd.zoomView = (function() {
         zoomRatio = document.getElementById('zoom-magnification-value').value;
         crosshairColorText = document.getElementById('zoom-crosshair-color-value').value;
         showTicks = document.getElementById('zoom-crosshair-ticks-value').checked;
+        wpd.clickSnap.setOn(document.getElementById('snap-clicks-value').checked);
         drawCrosshair();
         wpd.popup.close('zoom-settings-popup');
     }
