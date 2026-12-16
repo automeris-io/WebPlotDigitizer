@@ -26,7 +26,7 @@ wpd.alignAxes = (function() {
     const ALL_CALIBRATORS = [
         wpd.XYAxesCalibrator, wpd.BarAxesCalibrator, wpd.PolarAxesCalibrator,
         wpd.TernaryAxesCalibrator, wpd.MapAxesCalibrator, wpd.CircularChartRecorderCalibrator,
-        wpd.PieAxesCalibrator
+        wpd.PieAxesCalibrator, wpd.XYSecondaryYCalibrator
     ];
     const BY_TYPE = Object.fromEntries(ALL_CALIBRATORS.map(C => [C.typeString, C]));
     const BY_AXES_CLASS = ALL_CALIBRATORS.map(C => [C.axesClass, C]);
@@ -194,6 +194,27 @@ wpd.alignAxes = (function() {
 
     function addCalibration() {
         wpd.calibrateAxesDialog.open();
+    }
+
+    // a secondary Y axis for the active XY axes: two clicks on the other Y
+    // axis (wpd.XYSecondaryYCalibrator)
+    function addSecondaryY() {
+        const primary = wpd.tree.getActiveAxes();
+        if (!(primary instanceof wpd.XYAxes) || !primary.isCalibrated()) {
+            return;
+        }
+        const spec = wpd.XYSecondaryYCalibrator.calibrationSpec;
+        calibration = new wpd.Calibration(spec.dimensions);
+        calibration.labels = spec.labels;
+        calibration.labelPositions = spec.labelPositions;
+        calibration.maxPointCount = spec.maxPointCount;
+        calibrator = new wpd.XYSecondaryYCalibrator(calibration);
+        calibrator.setPrimary(primary);
+        calibrator._nameFilled = true;
+        wpd.tree.selectPath("/" + wpd.gettext("axes"));
+        calibrator.pickCorners();
+        wpd.graphicsWidget.setRepainter(new wpd.AlignmentCornersRepainter(calibration, 'xy-secondary-y'));
+        wpd.graphicsWidget.forceHandlerRepaint();
     }
 
     function reloadCalibrationForEditing() {
@@ -389,6 +410,7 @@ wpd.alignAxes = (function() {
         editAlignment: editAlignment,
         reloadCalibrationForEditing: reloadCalibrationForEditing,
         addCalibration: addCalibration,
+        addSecondaryY: addSecondaryY,
         deleteCalibration: deleteCalibration,
         showRenameAxes: showRenameAxes,
         makeAxesName: makeAxesName,
