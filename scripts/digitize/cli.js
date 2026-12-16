@@ -39,7 +39,9 @@
 //       another angle than the axes (usually pieces of data) are left out;
 //       --raw lists every line as JSON.
 //   colors <image> [--box x0,y0,x1,y1] [--top 12] [--json]
-//       The colors in a region, most common first, one line each.
+//       The colors in a region (series colors first, then gray/black), one
+//       line each, with the share of anti-aliased edge pixels and a
+//       suggested color distance.
 //   run <spec.json> [--out <dir>] [--project] [--projects-dir <dir>]
 //                   [--export csv,xlsx,mat,python,json] [--overwrite] [--hide-masks]
 //                   [--quiet] [--set path=value ...]
@@ -445,7 +447,8 @@ function axisAligned(list) {
 }
 
 function colorText(c) {
-    return `${c.hex}  rgb(${c.rgb.join(',')})  ${c.percent}%${c.gray ? '  gray' : ''}`;
+    const edges = c.edgePercent ? ` (+${c.edgePercent}% edges)` : '';
+    return `${c.hex}  rgb(${c.rgb.join(',')})  ${c.percent}%${edges}  distance ${c.distance}${c.gray ? '  gray' : ''}`;
 }
 
 // Apply `--set path=value` patches to a spec; returns descriptions.

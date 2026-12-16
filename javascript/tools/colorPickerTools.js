@@ -32,17 +32,8 @@ wpd.ColorPickerTool = class {
         if (px < 0 || py < 0 || px >= imageData.width || py >= imageData.height) {
             return;
         }
-        const idx = (py * imageData.width + px) * 4;
-        let ir = imageData.data[idx];
-        let ig = imageData.data[idx + 1];
-        let ib = imageData.data[idx + 2];
-        const ia = imageData.data[idx + 3];
-        if (ia === 0) { // for transparent color, assume white RGB
-            ir = 255;
-            ig = 255;
-            ib = 255;
-        }
-        this.onComplete([ir, ig, ib]);
+        // the mean of the similar pixels around the click (not one edge pixel)
+        this.onComplete(wpd.colorAnalyzer.sampleColor(imageData, px, py));
     }
 
     onComplete(col) {}

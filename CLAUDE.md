@@ -111,7 +111,7 @@ Services
 - `plotData.js` - Main data container (PlotData class)
 - `dataset.js` - Dataset model with data points and connections
 - `autoDetection.js` - Auto-detection algorithm management
-- `colorAnalysis.js` - Color-based extraction helpers
+- `colorAnalysis.js` - Series color palette (`wpd.colorAnalyzer.getPalette`): modes in CIELAB from a 5-bit histogram, anti-aliased edge blends folded into their color, background/chromatic/neutral kinds, a suggested color distance per color; eyedropper sampling (3×3 similar pixels) and snapping to the palette. The color picker's chips and the digitize tool's `colors` use it
 - `dateConversion.js` - Date/time value parsing
 - `dataProviders.js` - Format-specific data retrieval
 - `calibration.js` - Axis calibration helpers
@@ -161,7 +161,7 @@ Services
 - `measurementTools.js` - Distance/angle measurement tools
 - `annotationTools.js` - Annotation tools: select (Shift+click and band multi-select, group move, resize, path node editing), drag shapes, polygon, pen (Bézier), freehand, text (drag for a leader), click-to-place markers, panel labels, scale bars, data labels (click a point), brackets, insets (placed beside the source, avoiding other objects), color bars, charts; snapping with guides to the page and other objects (Alt turns it off)
 - `imageEditingTools.js` - Crop and perspective (four corner handles) tools
-- `colorPickerTools.js` - Color selection for detection
+- `colorPickerTools.js` - Eyedropper for extraction colors (snaps to the palette and sets the color distance)
 - `gridDetectionTools.js` - Grid removal tools
 - `imageOps.js` - Image pixel manipulation
 - `base/boundingBoxTool.js` - Selection rectangle tool

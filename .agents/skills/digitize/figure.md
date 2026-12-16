@@ -74,8 +74,9 @@ sample densely.
 | Values printed on the chart | explicit `points` with `data` (XY axes; dates allowed) |
 
 Get series colors from `node scripts/digitize/cli.js colors <image> --box <plot area>`, one
-line per color. A `distance` of 40–80 works for clean images; use more for anti-aliased or
-JPEG images, but stay clear of the other series' colors.
+line per color (series colors first, anti-aliased edges folded in). Use the printed
+`distance`: it is half the gap to the nearest other color, so the series is in and its
+neighbors are out.
 
 Every extraction area should:
 

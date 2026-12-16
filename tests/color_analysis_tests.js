@@ -118,3 +118,84 @@ QUnit.test("getTopColors - transparent pixels treated as white", function(assert
     assert.equal(colors[0].g, 255, "transparent → white g=255");
     assert.equal(colors[0].b, 255, "transparent → white b=255");
 });
+
+function paletteChart() {
+    // white page, black frame and text, an orange and a red anti-aliased
+    // curve (RGB distance ~ 112: one color under the old 120 tolerance), a
+    // thin blue curve
+    const canvas = document.createElement('canvas');
+    canvas.width = 300;
+    canvas.height = 200;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, 300, 200);
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(20.5, 10.5, 270, 170);
+    ctx.fillStyle = '#000000';
+    ctx.font = '12px sans-serif';
+    ctx.fillText('Time (s)', 120, 196);
+    const curve = (color, width, f) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        for (let x = 25; x < 285; x += 2) {
+            const y = f(x);
+            if (x === 25) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+        }
+        ctx.stroke();
+    };
+    curve('#ff7f0e', 3, x => 100 + 50 * Math.sin(x / 30));
+    curve('#d62728', 3, x => 60 + 0.3 * x);
+    curve('#1f77b4', 1.5, x => 160 - 40 * Math.cos(x / 25));
+    return ctx.getImageData(0, 0, 300, 200);
+}
+
+QUnit.test("getPalette - series colors, anti-aliasing folded, a distance each", function(assert) {
+    const im = paletteChart();
+    const pal = wpd.colorAnalyzer.getPalette(im);
+    const hex = c => '#' + [c.r, c.g, c.b].map(v => v.toString(16).padStart(2, '0')).join('');
+    assert.equal(pal[0].kind, 'background');
+    assert.equal(hex(pal[0]), '#ffffff');
+    const chromatic = pal.filter(c => c.kind === 'chromatic');
+    const near = (target) => chromatic.find(c => wpd.colorAnalyzer.deltaE(wpd.colorAnalyzer.rgbToLab(c.r, c.g, c.b),
+        wpd.colorAnalyzer.rgbToLab(...target)) < 4);
+    const orange = near([255, 127, 14]),
+        red = near([214, 39, 40]),
+        blue = near([31, 119, 180]);
+    assert.ok(orange && red && blue, 'orange, red and blue apart: ' + chromatic.map(hex).join(' '));
+    assert.equal(chromatic.length, 3, 'no edge blends listed as colors: ' + chromatic.map(hex).join(' '));
+    assert.ok(blue.aaPixels > 0, 'the thin line has anti-aliased edge pixels');
+    assert.ok(pal.some(c => c.kind === 'neutral'), 'black is neutral');
+    assert.ok(pal.indexOf(orange) < pal.indexOf(pal.find(c => c.kind === 'neutral')), 'series colors before gray/black');
+    assert.ok(red.distance >= 30 && red.distance <= 60, 'red and orange are close: distance ' + red.distance);
+    assert.ok(blue.distance > red.distance, 'blue has more room: ' + blue.distance);
+    // the old shape stays for older callers
+    assert.ok(pal[0].percentage > 80 && pal[0].pixels > 0);
+    // a box
+    const boxed = wpd.colorAnalyzer.getPalette(im, {
+        box: [0, 0, 300, 45]
+    });
+    assert.deepEqual(boxed.filter(c => c.kind === 'chromatic'), [], 'only the box (above the curves) is analyzed');
+});
+
+QUnit.test("eyedropper sampling and snapping", function(assert) {
+    const im = paletteChart();
+    const pal = wpd.colorAnalyzer.getPalette(im);
+    // on the red line at x = 101: y = 60 + 0.3 * 101
+    const s = wpd.colorAnalyzer.sampleColor(im, 101, Math.round(60 + 0.3 * 101));
+    const snap = wpd.colorAnalyzer.snapToPalette(s, pal);
+    assert.ok(snap != null && snap.kind === 'chromatic' && snap.r > 200 && snap.g < 60, 'snaps to red: ' + s);
+    assert.equal(wpd.colorAnalyzer.snapToPalette([128, 0, 255], pal), null, 'a color not in the image');
+    // transparent pixels sample as white
+    const t = wpd.colorAnalyzer.sampleColor({
+        data: new Uint8ClampedArray(4 * 9),
+        width: 3,
+        height: 3
+    }, 1, 1);
+    assert.deepEqual(t, [255, 255, 255]);
+});

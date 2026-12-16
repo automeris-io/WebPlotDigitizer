@@ -294,6 +294,19 @@ select>option {
     width: 20px;
     border: thin black solid;
     margin-left: 5px;
+    cursor: pointer;
+    box-sizing: border-box;
+    vertical-align: middle;
+}
+
+/* the background chip stands apart from the series colors */
+.colorOptionBox.colorOption-background {
+    margin-right: 6px;
+}
+
+.colorOptionBox.selected {
+    outline: 2px solid #1a73e8;
+    outline-offset: 1px;
 }
 
 .largeColorBox {

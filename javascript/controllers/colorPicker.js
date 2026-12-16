@@ -24,6 +24,7 @@ wpd.colorSelectionWidget = (function() {
     let parentElementId = null;
     let triggerElementId = null;
     let setColorDelegate = null;
+    let setDistanceDelegate = null;
     let isOpen = false;
     let $colorPickerWidget = null;
 
@@ -36,6 +37,8 @@ wpd.colorSelectionWidget = (function() {
         parentElementId = params.parentElementId;
         triggerElementId = params.triggerElementId;
         setColorDelegate = params.setColorDelegate;
+        // optional: pickers whose color comes with a distance (extraction)
+        setDistanceDelegate = params.setDistanceDelegate || null;
     }
 
     function apply() {
@@ -51,6 +54,35 @@ wpd.colorSelectionWidget = (function() {
         } else {
             $triggerBtn.style.color = 'rgb(0,0,0)';
         }
+        markSelectedChip();
+    }
+
+    function palette() {
+        return wpd.appData.getPlotData().getTopColors() || [];
+    }
+
+    // outline the chip of the current color
+    function markSelectedChip() {
+        const $container = document.getElementById('color-picker-dominant-colors');
+        if ($container == null || color == null) {
+            return;
+        }
+        const colors = palette();
+        $container.querySelectorAll('.colorOptionBox').forEach(($chip) => {
+            const c = colors[parseInt($chip.dataset.index, 10)];
+            const on = c != null && c.r === color[0] && c.g === color[1] && c.b === color[2];
+            $chip.classList.toggle('selected', on);
+        });
+    }
+
+    // set the color (and, where the picker has one, the color distance)
+    function choose(col, distance) {
+        color = col;
+        setColorDelegate(col);
+        if (setDistanceDelegate != null && distance != null) {
+            setDistanceDelegate(distance);
+        }
+        apply();
     }
 
     function closePicker() {
@@ -78,31 +110,42 @@ wpd.colorSelectionWidget = (function() {
         isOpen = true;
     }
 
+    // the image's palette as chips: background first, then the series
+    // colors, then gray/black; a click sets the color and its distance
     function renderColorOptions() {
-        let $container = document.getElementById('color-picker-dominant-colors');
-        let topColors = wpd.appData.getPlotData().getTopColors();
-        let colorCount = topColors.length > 10 ? 10 : topColors.length;
-        let containerHtml = "";
-
-        for (let colori = 0; colori < colorCount; colori++) {
-            let colorString = 'rgb(' + topColors[colori].r + ',' + topColors[colori].g + ',' +
-                topColors[colori].b + ');';
-            let perc = topColors[colori].percentage.toFixed(3) + "%";
-            containerHtml += '<div class="colorOptionBox" style="background-color: ' + colorString +
-                '\" title=\"' + perc +
-                '" onclick="wpd.colorSelectionWidget.selectTopColor(' + colori +
-                ');"></div>';
-        }
-
-        $container.innerHTML = containerHtml;
+        const $container = document.getElementById('color-picker-dominant-colors');
+        const colors = palette().slice(0, 10);
+        $container.innerHTML = '';
+        colors.forEach((c, k) => {
+            const $chip = document.createElement('div');
+            $chip.className = 'colorOptionBox colorOption-' + (c.kind || 'chromatic');
+            $chip.dataset.index = k;
+            $chip.style.backgroundColor = 'rgb(' + c.r + ',' + c.g + ',' + c.b + ')';
+            let title = 'RGB ' + c.r + ', ' + c.g + ', ' + c.b + ' · ' + c.percentage.toFixed(2) + '%';
+            if (c.aaPercentage > 0.005) {
+                title += ' (+' + c.aaPercentage.toFixed(2) + '% ' + wpd.gettext('color-edges') + ')';
+            }
+            if (setDistanceDelegate != null && c.distance != null) {
+                title += ' · ' + wpd.gettext('color-distance') + ' ' + c.distance;
+            }
+            $chip.title = title;
+            $chip.addEventListener('click', () => selectTopColor(k));
+            $container.appendChild($chip);
+        });
+        markSelectedChip();
     }
 
     function pickColor() {
         let tool = new wpd.ColorPickerTool();
         tool.onComplete = function(col) {
-            color = col;
-            setColorDelegate(col);
-            apply();
+            // snap to the palette color it belongs to, with that color's
+            // distance; a color not in the palette gets distance 60
+            const snap = wpd.colorAnalyzer.snapToPalette(col, palette());
+            if (snap != null) {
+                choose([snap.r, snap.g, snap.b], snap.distance);
+            } else {
+                choose(col, 60);
+            }
         };
         tool.onRemove = () => {
             const $parent = document.getElementById(parentElementId);
@@ -123,16 +166,10 @@ wpd.colorSelectionWidget = (function() {
     }
 
     function selectTopColor(colorIndex) {
-        let gui_color = [];
-        let topColors = wpd.appData.getPlotData().getTopColors();
-
-        gui_color[0] = topColors[colorIndex].r;
-        gui_color[1] = topColors[colorIndex].g;
-        gui_color[2] = topColors[colorIndex].b;
-
-        color = gui_color;
-        setColorDelegate(gui_color);
-        apply();
+        const c = palette()[colorIndex];
+        if (c != null) {
+            choose([c.r, c.g, c.b], c.distance);
+        }
     }
 
     function paintFilteredColor(binaryData, maskPixels) {
@@ -189,7 +226,8 @@ wpd.colorPicker = (function() {
             parentElementId: 'dataset-color-picker-container',
             setColorDelegate: function(col) {
                 ad.fgColor = col;
-            }
+            },
+            setDistanceDelegate: setDistance
         };
     }
 
@@ -201,7 +239,8 @@ wpd.colorPicker = (function() {
             parentElementId: 'dataset-color-picker-container',
             setColorDelegate: function(col) {
                 ad.bgColor = col;
-            }
+            },
+            setDistanceDelegate: setDistance
         };
     }
 
@@ -224,6 +263,14 @@ wpd.colorPicker = (function() {
 
         $colorDistance.value = color_distance;
         $modeSelector.value = autoDetector.colorDetectionMode;
+    }
+
+    function setDistance(distance) {
+        getAutoDetectionData().colorDistance = distance;
+        const $colorDistance = document.getElementById('color-distance-value');
+        if ($colorDistance) {
+            $colorDistance.value = distance;
+        }
     }
 
     function changeColorDistance() {
