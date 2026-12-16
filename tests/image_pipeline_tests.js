@@ -220,7 +220,7 @@ QUnit.test("perspective straightens a skewed rectangle", (assert) => {
     assert.equal(dark, (out.width - 4) * (out.height - 4), "interior is all inside the quad");
 });
 
-QUnit.test("resample keeps flat colour and scales coordinates", (assert) => {
+QUnit.test("resample keeps flat color and scales coordinates", (assert) => {
     const img = makeImage(7, 5, () => [40, 120, 200, 255]);
     for (const method of ['nearest', 'bilinear', 'bicubic', 'lanczos']) {
         const out = P().applyOp(img, {
@@ -230,7 +230,7 @@ QUnit.test("resample keeps flat colour and scales coordinates", (assert) => {
         });
         assert.equal(out.width, 18, method + " width");
         assert.equal(out.height, 13, method + " height");
-        assert.deepEqual(pixel(out, 9, 6), [40, 120, 200, 255], method + " colour");
+        assert.deepEqual(pixel(out, 9, 6), [40, 120, 200, 255], method + " color");
     }
     const g = P().opGeometry({
         type: 'resample',

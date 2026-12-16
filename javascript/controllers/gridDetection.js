@@ -138,7 +138,7 @@ wpd.gridDetection = (function() {
 
         autoDetector.gridData = wpd.gridDetectionCore.run(autoDetector);
 
-        // paint the grid lines with the background colour: an image edit, so
+        // paint the grid lines with the background color: an image edit, so
         // it is saved with the project and kept through later edits
         let bgColor = wpd.appData.getPlotData().getTopColors()[0];
         if (bgColor == null) {

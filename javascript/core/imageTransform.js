@@ -95,7 +95,7 @@ wpd.imageTransform = (function() {
 
     // Raster mask (Set of pixel indices in a srcW-wide image) through `map`
     // (forward) / `inverse` into an image of dstW x dstH: a destination pixel
-    // is in the mask when its centre maps back into a masked source pixel.
+    // is in the mask when its center maps back into a masked source pixel.
     function transformMask(mask, srcW, srcH, inverse, forward, dstW, dstH) {
         const out = new Set();
         if (mask == null || mask.size === 0) {

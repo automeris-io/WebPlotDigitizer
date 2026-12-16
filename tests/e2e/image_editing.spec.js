@@ -232,7 +232,7 @@ test('edits are saved with the project and applied again on load', async ({
         expect.stringMatching(/^crop to /),
         'adjust: invert (display only)'
     ]);
-    // the display is inverted, extraction still sees the original colours
+    // the display is inverted, extraction still sees the original colors
     const [p0] = edited;
     expect(await extractPixelAt(page, Math.floor(p0[0]), Math.floor(p0[1]))).toEqual([0, 0, 255]);
     expect(await pixelAt(page, Math.floor(p0[0]), Math.floor(p0[1]))).toEqual([255, 255, 0]);

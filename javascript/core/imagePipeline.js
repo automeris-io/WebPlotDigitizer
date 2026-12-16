@@ -27,7 +27,7 @@ var wpd = wpd || {};
 // mapping between their input and output pixel coordinates, so everything
 // placed on the image (calibration points, data points, measurements, masks)
 // can be moved with it. Coordinates are continuous: pixel (i, j) covers
-// [i, i+1) x [j, j+1) and its centre is (i + 0.5, j + 0.5).
+// [i, i+1) x [j, j+1) and its center is (i + 0.5, j + 0.5).
 //
 // Tone adjustments are not ops in the list but one trailing set of
 // parameters (see adjust()), by default applied only to what is displayed.
@@ -93,7 +93,7 @@ wpd.imagePipeline = (function() {
         }
     }
 
-    // Fill the output by mapping each output pixel centre back to the input.
+    // Fill the output by mapping each output pixel center back to the input.
     function warp(img, outW, outH, inverse, fill) {
         const out = createImageData(outW, outH);
         const od = out.data;
@@ -258,14 +258,14 @@ wpd.imagePipeline = (function() {
         const support = kernel.support * stretch;
         const table = [];
         for (let o = 0; o < outSize; o++) {
-            const centre = (o + 0.5) / scale; // continuous input position
-            const lo = Math.max(0, Math.floor(centre - support - 0.5));
-            const hi = Math.min(inSize - 1, Math.ceil(centre + support - 0.5));
+            const center = (o + 0.5) / scale; // continuous input position
+            const lo = Math.max(0, Math.floor(center - support - 0.5));
+            const hi = Math.min(inSize - 1, Math.ceil(center + support - 0.5));
             const idx = [],
                 wts = [];
             let sum = 0;
             for (let k = lo; k <= hi; k++) {
-                const wgt = kernel.f((k + 0.5 - centre) / stretch);
+                const wgt = kernel.f((k + 0.5 - center) / stretch);
                 if (wgt !== 0) {
                     idx.push(k);
                     wts.push(wgt);
@@ -273,7 +273,7 @@ wpd.imagePipeline = (function() {
                 }
             }
             if (sum === 0) {
-                idx.push(Math.min(inSize - 1, Math.max(0, Math.floor(centre))));
+                idx.push(Math.min(inSize - 1, Math.max(0, Math.floor(center))));
                 wts.push(1);
                 sum = 1;
             }
@@ -504,7 +504,7 @@ wpd.imagePipeline = (function() {
             describe: (p) => `resize ×${formatNumber(p.scale)} (${p.method || 'bicubic'})`
         },
         // Paint pixels (indices into this op's input image, run-length
-        // encoded as [[start, count], ...]) with a fill colour. Used for grid
+        // encoded as [[start, count], ...]) with a fill color. Used for grid
         // removal, so the original pixels are kept and the removal is undoable.
         paint: {
             geometric: false,
@@ -829,7 +829,7 @@ wpd.imagePipeline = (function() {
         const rows = new Float64Array(nb),
             cols = new Float64Array(nb);
         // linear splat into half-pixel bins so the score varies smoothly with
-        // angle; pixel centres fall on bin centres when level
+        // angle; pixel centers fall on bin centers when level
         const splat = (arr, v, wt) => {
             const f = v / binW + nb / 2,
                 k = Math.floor(f),
@@ -865,7 +865,7 @@ wpd.imagePipeline = (function() {
                 best = deg;
             }
         }
-        // fine scan; short strokes give a flat top, so take the centre of
+        // fine scan; short strokes give a flat top, so take the center of
         // the run of angles within a hair of the best score
         const coarse = best;
         const fine = [];
