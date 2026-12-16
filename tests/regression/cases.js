@@ -422,6 +422,44 @@ var wpdRegression = (function() {
         })
     );
 
+    // the marker finder: no shape or size given
+    const finder = {
+        algorithm: 'finder',
+        params: {}
+    };
+    CASES.push(
+        markerCase('finder: circles 9 px', 'circle', 9, finder),
+        markerCase('finder: squares 8 px', 'square', 8, finder),
+        markerCase('finder: triangles 10 px', 'triangle', 10, finder),
+        markerCase('finder: small dots 4 px', 'circle', 4, finder),
+        markerCase('finder: hollow circles', 'circle', 10, Object.assign({
+            hollow: true
+        }, finder)),
+        markerCase('finder: on a gray line', 'circle', 9, Object.assign({
+            line: '#888888'
+        }, finder)),
+        markerCase('finder: on a same-color line', 'circle', 9, Object.assign({
+            line: '#9467bd'
+        }, finder)),
+        // pairs of markers overlapping (centers 6 px apart, 9 px markers)
+        (() => {
+            const c = markerCase('finder: overlapping circles', 'circle', 9, finder);
+            const pts = [];
+            MARKS.forEach(([x, y], k) => {
+                pts.push([px(x), py(y)]);
+                if (k % 2 === 0) {
+                    pts.push([px(x) + 5, py(y) + 3]);
+                }
+            });
+            c.truth = pts;
+            c.draw = (ctx) => {
+                frame(ctx);
+                pts.forEach(([x, y]) => marker(ctx, 'circle', x, y, 9, '#9467bd'));
+            };
+            return c;
+        })()
+    );
+
     // bars: [x, value] with width w (data units on y)
     function barCase(name, bars, width, opts) {
         const o = Object.assign({
@@ -805,6 +843,7 @@ var wpdRegression = (function() {
             'x-step-interp': () => new wpd.XStepWithInterpolationAlgo(),
             'custom-x': () => new wpd.CustomIndependents(),
             'blobs': () => new wpd.BlobDetectorAlgo(),
+            'finder': () => new wpd.MarkerFinderAlgo(),
             'bars': () => new wpd.BarExtractionAlgo()
         } [c.algorithm]();
         const defaults = {};

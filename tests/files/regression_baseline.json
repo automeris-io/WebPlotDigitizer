@@ -195,6 +195,46 @@
   "f1": 1,
   "error": 0.168
  },
+ "finder: circles 9 px": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.071
+ },
+ "finder: squares 8 px": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.182
+ },
+ "finder: triangles 10 px": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.955
+ },
+ "finder: small dots 4 px": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.182
+ },
+ "finder: hollow circles": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.226
+ },
+ "finder: on a gray line": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.152
+ },
+ "finder: on a same-color line": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.152
+ },
+ "finder: overlapping circles": {
+  "points": 18,
+  "f1": 1,
+  "error": 0.131
+ },
  "bars: clean": {
   "points": 5,
   "found": 5,

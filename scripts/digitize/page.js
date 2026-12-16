@@ -1118,6 +1118,9 @@ window.wpdAgent = (function() {
         'x-step': () => new wpd.AveragingWindowWithStepSizeAlgo(),
         'x-step-interp': () => new wpd.XStepWithInterpolationAlgo(),
         'blobs': () => new wpd.BlobDetectorAlgo(),
+        // markers with no shape or size given: the template learned from the
+        // chart's own markers (overlaps, markers on a line of their color)
+        'marker-finder': () => new wpd.MarkerFinderAlgo(),
         'bars': () => new wpd.BarExtractionAlgo(),
         'custom-x': () => new wpd.CustomIndependents(),
         // the template matcher with a drawn marker shape (or a seed marker)
@@ -1424,6 +1427,10 @@ window.wpdAgent = (function() {
         ad.generateBinaryData(im.imageData);
         const before = ds.getCount();
         algo.run(ad, ds, axes, im.imageData);
+        if (algo.getFoundSize && algo.getFoundSize() > 0) {
+            // the marker finder: the marker width it used
+            params.foundSize = algo.getFoundSize();
+        }
         let expected = null;
         if (ex.algorithm === 'custom-x' && Array.isArray(ex.xvals)) {
             expected = ex.xvals.length;
@@ -1434,7 +1441,9 @@ window.wpdAgent = (function() {
         return {
             matchedPixels: ad.binaryData.size,
             maskPixels: ad.mask.size,
-            params: algo.getParams ? algo.getParams() : params,
+            params: algo.getParams ? Object.assign(algo.getParams(), params.foundSize ? {
+                foundSize: params.foundSize
+            } : {}) : params,
             expectedPoints: expected,
             foundPoints: ds.getCount()
         };
@@ -1761,7 +1770,7 @@ window.wpdAgent = (function() {
             const p = ds.getPixel(i);
             pts.push([p.x, p.y]);
         }
-        const markers = ['markers', 'blobs', 'template'].includes(ex.algorithm);
+        const markers = ['markers', 'blobs', 'template', 'marker-finder'].includes(ex.algorithm);
         const res = wpd.inkCheck.check(im.imageData, [{
             name: ds.name,
             points: pts,

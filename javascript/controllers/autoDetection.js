@@ -73,6 +73,8 @@ wpd.algoManager = (function() {
         if (!(axes instanceof wpd.BarAxes)) {
             innerHTML +=
                 '<option value="blobDetector">' + wpd.gettext('blob-detector') + '</option>';
+            innerHTML +=
+                '<option value="markerFinder">' + wpd.gettext('marker-finder') + '</option>';
         }
 
 
@@ -95,6 +97,8 @@ wpd.algoManager = (function() {
                 $algoOptions.value = "XStep";
             } else if (autoDetector.algorithm instanceof wpd.BlobDetectorAlgo) {
                 $algoOptions.value = "blobDetector";
+            } else if (autoDetector.algorithm instanceof wpd.MarkerFinderAlgo) {
+                $algoOptions.value = "markerFinder";
             } else if (autoDetector.algorithm instanceof wpd.BarExtractionAlgo) {
                 if (axes instanceof wpd.XYAxes) {
                     $algoOptions.value = "histogram";
@@ -130,6 +134,8 @@ wpd.algoManager = (function() {
             autoDetector.algorithm = new wpd.AveragingWindowWithStepSizeAlgo();
         } else if (selectedValue === 'blobDetector') {
             autoDetector.algorithm = new wpd.BlobDetectorAlgo();
+        } else if (selectedValue === 'markerFinder') {
+            autoDetector.algorithm = new wpd.MarkerFinderAlgo();
         } else if (selectedValue === 'barExtraction' || selectedValue === 'histogram') {
             autoDetector.algorithm = new wpd.BarExtractionAlgo();
         } else if (selectedValue == 'templateMatcher') {
@@ -358,18 +364,11 @@ wpd.algoManager = (function() {
                 }
             };
         }
-        if (cls.kind === 'markers' && cls.markerSize > 0 && has('blobDetector')) {
+        // markers, alone or on a line of their color: the marker finder
+        // learns their look from the chart
+        if ((cls.kind === 'markers' || cls.kind === 'line+markers') && has('markerFinder')) {
             return {
-                algo: 'blobDetector',
-                params: {
-                    minDia: Math.max(1, Math.floor(0.6 * cls.markerSize)),
-                    maxDia: Math.ceil(1.6 * cls.markerSize)
-                }
-            };
-        }
-        if (cls.kind === 'line+markers' && has('templateMatcher')) {
-            return {
-                algo: 'templateMatcher',
+                algo: 'markerFinder',
                 params: {}
             };
         }
@@ -393,6 +392,7 @@ wpd.algoManager = (function() {
     const ALGO_NAMES = {
         averagingWindow: 'averaging-window',
         blobDetector: 'blob-detector',
+        markerFinder: 'marker-finder',
         templateMatcher: 'template-matcher',
         barExtraction: 'bar-extraction',
         histogram: 'histogram'
@@ -485,7 +485,8 @@ wpd.algoManager = (function() {
         if (pts.length === 0) {
             return null;
         }
-        const markers = algo instanceof wpd.BlobDetectorAlgo || algo instanceof wpd.TemplateMatcherAlgo;
+        const markers = algo instanceof wpd.BlobDetectorAlgo || algo instanceof wpd.TemplateMatcherAlgo ||
+            algo instanceof wpd.MarkerFinderAlgo;
         const res = wpd.inkCheck.check(imageData, [{
             name: ds.name,
             points: pts,
