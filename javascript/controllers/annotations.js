@@ -216,6 +216,21 @@ wpd.annotations = (function() {
     function clear() {
         _docs = {};
         _selected = -1;
+        wpd.annotationView.setVisible(true);
+    }
+
+    // Axes `from` was renamed `to`: keep its scale bars (on every image).
+    function renameAxes(from, to) {
+        for (const file in _docs) {
+            for (const page in _docs[file]) {
+                for (const o of _docs[file][page]) {
+                    if (o.type === 'scalebar' && o.axes === from) {
+                        o.axes = to;
+                    }
+                }
+            }
+        }
+        refresh();
     }
 
     function serialize() {
@@ -232,8 +247,7 @@ wpd.annotations = (function() {
     }
 
     function load(saved) {
-        _docs = {};
-        _selected = -1;
+        clear();
         if (saved != null) {
             for (const file in saved) {
                 _docs[file] = {};
@@ -581,6 +595,7 @@ wpd.annotations = (function() {
         transformForEdit: transformForEdit,
         undoTransformForEdit: undoTransformForEdit,
         clear: clear,
+        renameAxes: renameAxes,
         serialize: serialize,
         load: load,
         start: start,

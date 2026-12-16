@@ -56,6 +56,13 @@ wpd.appData = (function() {
         }
     }
 
+    // Forget all undo steps, e.g. when a project is loaded: they refer to the
+    // objects that were open before.
+    function clearUndoHistory() {
+        _undoManager = null;
+        getUndoManager().updateUI();
+    }
+
     function getMultipageUndoManager() {
         if (isMultipage()) {
             return _undoManager;
@@ -102,6 +109,7 @@ wpd.appData = (function() {
         isAligned: isAligned,
         isMultipage: isMultipage,
         getPlotData: getPlotData,
+        clearUndoHistory: clearUndoHistory,
         getUndoManager: getUndoManager,
         getPageManager: getPageManager,
         getFileManager: getFileManager,

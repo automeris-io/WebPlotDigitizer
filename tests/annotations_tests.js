@@ -171,3 +171,27 @@ QUnit.test("image edits move annotations; undo restores them", function(assert) 
         [31, 41]
     ]);
 });
+
+QUnit.test("renaming axes keeps their scale bars on every image", function(assert) {
+    const A = wpd.annotations;
+    const bar = (axes) => wpd.annotationModel.create('scalebar', {
+        at: [0, 0],
+        length: 1,
+        unit: 'mm',
+        axes: axes
+    }, {});
+    A.add(bar('Map'));
+    A.add(bar('Other'));
+    this.page = 2;
+    A.add(bar('Map'));
+    A.renameAxes('Map', 'Scope');
+    assert.equal(A.getObjects()[0].axes, 'Scope');
+    this.page = 1;
+    assert.deepEqual(A.getObjects().map(o => o.axes), ['Scope', 'Other']);
+});
+
+QUnit.test("loading shows annotations that were hidden", function(assert) {
+    wpd.annotationView.setVisible(false);
+    wpd.annotations.load(null);
+    assert.ok(wpd.annotationView.isVisible());
+});

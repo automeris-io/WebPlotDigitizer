@@ -146,6 +146,7 @@ wpd.alignAxes = (function() {
         const name = $name.value.trim();
         if (name !== '' && name !== axes.name &&
             wpd.appData.getPlotData().getAxesNames().indexOf(name) < 0) {
+            wpd.annotations.renameAxes(axes.name, name);
             axes.name = name;
         }
     }
@@ -287,6 +288,8 @@ wpd.alignAxes = (function() {
             return;
         }
         const axes = wpd.tree.getActiveAxes();
+        // scale bars refer to their axes by name
+        wpd.annotations.renameAxes(axes.name, name);
         axes.name = name;
         wpd.tree.refresh();
         wpd.tree.selectPath("/" + wpd.gettext("axes") + "/" + name, true);
