@@ -76,6 +76,25 @@ wpd.acquireData = (function() {
         }
     }
 
+    // box plots: click a box (or Find All) to find its quartiles, median,
+    // whiskers and outliers
+    function boxPlots() {
+        if (wpd.ErrorBarTool.isSupported(axes)) {
+            wpd.graphicsWidget.setTool(new wpd.BoxPlotTool(axes, dataset));
+        }
+    }
+
+    function findAllBoxes() {
+        let tool = wpd.graphicsWidget.getActiveTool();
+        if (!(tool instanceof wpd.BoxPlotTool)) {
+            boxPlots();
+            tool = wpd.graphicsWidget.getActiveTool();
+        }
+        if (tool instanceof wpd.BoxPlotTool) {
+            tool.findAll();
+        }
+    }
+
     function findAllErrorBars() {
         let tool = wpd.graphicsWidget.getActiveTool();
         if (!(tool instanceof wpd.ErrorBarTool)) {
@@ -162,6 +181,9 @@ wpd.acquireData = (function() {
             case 'b':
                 errorBars();
                 break;
+            case 'o':
+                boxPlots();
+                break;
             default:
                 break;
         }
@@ -170,7 +192,8 @@ wpd.acquireData = (function() {
     function isToolSwitchKey(keyCode) {
         if (wpd.keyCodes.isAlphabet(keyCode, 'a') || wpd.keyCodes.isAlphabet(keyCode, 's') ||
             wpd.keyCodes.isAlphabet(keyCode, 'd') || wpd.keyCodes.isAlphabet(keyCode, 'e') ||
-            wpd.keyCodes.isAlphabet(keyCode, 't') || wpd.keyCodes.isAlphabet(keyCode, 'b')) {
+            wpd.keyCodes.isAlphabet(keyCode, 't') || wpd.keyCodes.isAlphabet(keyCode, 'b') ||
+            wpd.keyCodes.isAlphabet(keyCode, 'o')) {
             return true;
         }
         return false;
@@ -232,6 +255,8 @@ wpd.acquireData = (function() {
         trace: trace,
         errorBars: errorBars,
         findAllErrorBars: findAllErrorBars,
+        boxPlots: boxPlots,
+        findAllBoxes: findAllBoxes,
         clearAll: clearAll,
         undo: undo,
         showSidebar: showSidebar,

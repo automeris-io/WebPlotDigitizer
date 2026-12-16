@@ -74,6 +74,32 @@ wpd.plotDataProvider = (function() {
         return best;
     }
 
+    // a dataset's boxes as data values: per point [whisker lo, Q1, Q3,
+    // whisker hi] (a side with no whisker ends at its edge) or nulls; null
+    // if no point has a box
+    function boxColumns(dataSeries, axes) {
+        if (!dataSeries.hasBoxes()) {
+            return null;
+        }
+        const rows = [];
+        for (let rowi = 0; rowi < dataSeries.getCount(); rowi++) {
+            const box = dataSeries.getBox(rowi);
+            if (box == null) {
+                rows.push([null, null, null, null]);
+                continue;
+            }
+            const pt = dataSeries.getPixel(rowi);
+            const vi = errorBarValueIndex(axes, pt, box.edges);
+            const val = (e) => axes.pixelToData(e.x, e.y)[vi];
+            const q = box.edges.map(val);
+            const w = box.whiskers.map((e, i) => e == null ? q[i] : val(e));
+            rows.push([Math.min(w[0], w[1]), Math.min(q[0], q[1]), Math.max(q[0], q[1]), Math.max(w[0], w[1])]);
+        }
+        return rows;
+    }
+
+    const BOX_FIELDS = ['Whisker Lo', 'Q1', 'Q3', 'Whisker Hi'];
+
     // a dataset's error bars as data values: for each value index measured
     // (1 before 0: y before x), per point [lo, hi] or [null, null]
     function errorBarColumns(dataSeries, axes) {
@@ -102,6 +128,7 @@ wpd.plotDataProvider = (function() {
 
     function getBarAxesData(dataSeries, axes) {
         const errorCols = errorBarColumns(dataSeries, axes);
+        const boxCols = boxColumns(dataSeries, axes);
         const fieldDateFormat = [],
             rawData = [],
             isFieldSortable = [false, true],
@@ -199,6 +226,9 @@ wpd.plotDataProvider = (function() {
             for (const col of errorCols) {
                 rawData[rowi].push(...col.values[rowi]);
             }
+            if (boxCols != null) {
+                rawData[rowi].push(...boxCols[rowi]);
+            }
         }
 
         if (hasPointGroups) {
@@ -225,6 +255,10 @@ wpd.plotDataProvider = (function() {
         for (let i = 0; i < errorCols.length; i++) {
             fields = fields.concat(['Value Lo', 'Value Hi']);
             isFieldSortable.push(true, true);
+        }
+        if (boxCols != null) {
+            fields = fields.concat(BOX_FIELDS);
+            isFieldSortable.push(true, true, true, true);
         }
 
         return {
@@ -268,6 +302,8 @@ wpd.plotDataProvider = (function() {
         // error bars: on axes whose values are x and y (XY, Image, Map)
         const errorCols = axes.getDimensions() === 2 && !(axes instanceof wpd.PolarAxes) ?
             errorBarColumns(dataSeries, axes) : [];
+        const boxCols = axes.getDimensions() === 2 && !(axes instanceof wpd.PolarAxes) ?
+            boxColumns(dataSeries, axes) : null;
         const rawData = [],
             isFieldSortable = [],
             hasMetadata = dataSeries.hasMetadata();
@@ -351,6 +387,9 @@ wpd.plotDataProvider = (function() {
             for (const col of errorCols) {
                 rawData[rowi].push(...col.values[rowi]);
             }
+            if (boxCols != null) {
+                rawData[rowi].push(...boxCols[rowi]);
+            }
         }
 
         // field labels
@@ -379,6 +418,15 @@ wpd.plotDataProvider = (function() {
             errorFieldAxis[fields.length] = vi;
             errorFieldAxis[fields.length + 1] = vi;
             fields = fields.concat([label + ' Lo', label + ' Hi']);
+        }
+        if (boxCols != null) {
+            // the value axis of the first box
+            const first = dataSeries.getAllPixels().findIndex(p => p.box != null);
+            const vi = errorBarValueIndex(axes, dataSeries.getPixel(first), dataSeries.getBox(first).edges);
+            for (let i = 0; i < 4; i++) {
+                errorFieldAxis[fields.length + i] = vi;
+            }
+            fields = fields.concat(BOX_FIELDS);
         }
 
         for (let coli = 0; coli < fields.length; coli++) {

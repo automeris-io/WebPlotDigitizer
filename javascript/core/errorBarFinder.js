@@ -425,7 +425,36 @@ wpd.errorBarFinder = (function() {
         return labCache(v, paperLab);
     }
 
+    // one side only: the stem leaving (x, y) toward smaller (side -1) or
+    // larger (+1) image coordinates along dir, past what it starts on (a box
+    // edge): {x, y, cap} at its end, or null (a box plot's whisker)
+    function followSide(imageData, x, y, opts) {
+        opts = opts || {};
+        const dir = opts.dir === 'x' ? 'x' : 'y';
+        const v = view(imageData, dir);
+        const paper = opts.paper || wpd.pieFinder.paperColor(imageData);
+        const paperLab = wpd.colorAnalyzer.rgbToLab(paper[0], paper[1], paper[2]);
+        const px = cacheFor(v, paperLab);
+        const along = dir === 'y' ? y : x,
+            across = dir === 'y' ? x : y;
+        const isInk = (c, r) => px(c, r).ink > INK;
+        const strength = (c, r) => Math.min(1, px(c, r).ink / 60);
+        const q = follow(v, isInk, strength, Math.floor(along), across, opts.side < 0 ? -1 : 1, {
+            bodyMax: opts.bodyMax || 12,
+            capMax: 5,
+            maxLength: opts.maxLength || Math.round(0.6 * v.nAlong),
+            withBody: true
+        });
+        if (q == null) {
+            return null;
+        }
+        return Object.assign(v.toImage(q.center, q.end), {
+            cap: q.cap
+        });
+    }
+
     return {
-        find: find
+        find: find,
+        followSide: followSide
     };
 })();

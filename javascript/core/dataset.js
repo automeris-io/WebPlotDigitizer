@@ -140,6 +140,41 @@ wpd.Dataset = class {
         return pt != null && pt.errorBars != null && pt.errorBars[dir] != null ? pt.errorBars[dir] : null;
     }
 
+    // A box plot's box at a point (the point is the median's middle): dir
+    // ('y': vertical box), edges [{x, y}, {x, y}] (the middles of its two
+    // value edges, Q1 and Q3), whiskers [{x, y} | null, {x, y} | null] (ends
+    // beyond each edge), half (half its width), in image pixels; saved on
+    // the point as box; null removes it
+    setBox(index, box) {
+        const pt = this._dataPoints[index];
+        if (pt == null) {
+            return;
+        }
+        if (box == null) {
+            delete pt.box;
+            return;
+        }
+        const p = (e) => e == null ? null : {
+            x: e.x,
+            y: e.y
+        };
+        pt.box = {
+            dir: box.dir === 'x' ? 'x' : 'y',
+            edges: box.edges.map(p),
+            whiskers: (box.whiskers || [null, null]).map(p),
+            half: box.half
+        };
+    }
+
+    getBox(index) {
+        const pt = this._dataPoints[index];
+        return pt != null && pt.box != null ? pt.box : null;
+    }
+
+    hasBoxes() {
+        return this._dataPoints.some(p => p.box != null);
+    }
+
     // the directions ('y', 'x') any point has error bars in
     errorBarDirections() {
         const dirs = [];
