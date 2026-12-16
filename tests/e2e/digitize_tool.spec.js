@@ -724,3 +724,116 @@ test('run checks each dataset against its ink; --issue-views shows only the flag
     expect(ok).toContain('no flagged spots (no issues.png)');
     expect(fs.existsSync(issues)).toBe(false);
 });
+
+test('curves picks one of several same-color curves; trace follows a loop through via points', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-curves');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // two black curves crossing (y = 50 ± 30 sin x) and a red ellipse
+    const png = await makeChart(page, `(ctx) => {
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2;
+        for (const s of [1, -1]) {
+            ctx.beginPath();
+            for (let x = 0.1; x <= 9.9; x += 0.02) {
+                const p = [100 + 60 * x, 500 - 4 * (50 + s * 30 * Math.sin(x))];
+                x === 0.1 ? ctx.moveTo(...p) : ctx.lineTo(...p);
+            }
+            ctx.stroke();
+        }
+        ctx.strokeStyle = '#d62728';
+        ctx.beginPath();
+        ctx.ellipse(400, 300, 120, 60, 0, 0, 2 * Math.PI);
+        ctx.stroke();
+    }`);
+    fs.writeFileSync(path.join(dir, 'chart.png'), png);
+    const px = (x, y) => [100 + 60 * x, 500 - 4 * y];
+    const box = [103, 103, 698, 498];
+    const spec = {
+        name: 'curves',
+        images: ['chart.png'],
+        axes: [{
+            name: 'Chart',
+            calibration: {
+                x1: [100, 500, 0],
+                x2: [700, 500, 10],
+                y1: [100, 500, 0],
+                y2: [100, 100, 100]
+            }
+        }],
+        datasets: [{
+            name: 'Upper',
+            axes: 'Chart',
+            extract: {
+                algorithm: 'curves',
+                color: '#000000',
+                box: box,
+                params: {
+                    near: px(1.5, 50 + 30 * Math.sin(1.5)),
+                    step: 6
+                }
+            }
+        }, {
+            name: 'Lower',
+            axes: 'Chart',
+            extract: {
+                algorithm: 'curves',
+                color: '#000000',
+                box: box,
+                params: {
+                    near: px(1.5, 50 - 30 * Math.sin(1.5)),
+                    step: 6
+                }
+            }
+        }, {
+            name: 'Loop',
+            axes: 'Chart',
+            extract: {
+                algorithm: 'trace',
+                color: '#d62728',
+                box: box,
+                params: {
+                    via: [0, 72, 144, 216, 288, 359].map(a => [400 + 120 * Math.cos(a * Math.PI / 180), 300 + 60 * Math.sin(a * Math.PI / 180)]),
+                    step: 8
+                }
+            }
+        }]
+    };
+    const specFile = path.join(dir, 'spec.json');
+    fs.writeFileSync(specFile, JSON.stringify(spec));
+    const out = cli('run', specFile, '--quiet');
+    // the other curve's ink is not counted against a curve
+    expect(out).toMatch(/^  Upper \[axes Chart\]: \d+ points; check OK/m);
+    expect(out).toMatch(/^  Lower \[axes Chart\]: \d+ points; check OK/m);
+    expect(out).toMatch(/^  Loop \[axes Chart\]: \d+ points; check OK/m);
+    const res = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+    const byName = Object.fromEntries(res.datasets.map(d => [d.name, d]));
+    for (const [name, s] of [
+            ['Upper', 1],
+            ['Lower', -1]
+        ]) {
+        const d = byName[name];
+        const off = d.rows.filter(([x, y]) => Math.abs(y - (50 + s * 30 * Math.sin(x))) > 1.5);
+        expect(off, `${name} points off its curve`).toEqual([]);
+        expect(Math.min(...d.rows.map(r => r[0]))).toBeLessThan(0.4);
+        expect(Math.max(...d.rows.map(r => r[0]))).toBeGreaterThan(9.6);
+        // where the curves cross: x = π, 2π, 3π (pixels 288, 477, 665)
+        expect(d.extraction.crossings.length).toBe(3);
+        expect(d.extraction.tracks.length).toBe(2);
+    }
+    // the loop: all the way round the ellipse
+    const loop = byName.Loop.pixels;
+    const err = loop.map(([x, y]) => Math.abs(Math.hypot((x - 400) / 120, (y - 300) / 60) - 1));
+    expect(Math.max(...err)).toBeLessThan(0.03);
+    expect(loop.length).toBeGreaterThan(50);
+
+    // without near, the tool lists the curves to choose from
+    delete spec.datasets[0].extract.params.near;
+    fs.writeFileSync(specFile, JSON.stringify(spec));
+    expect(() => cli('run', specFile, '--quiet')).toThrow(/the color draws 2 curves; give params\.near \[px, py\].*curve 1: \[/);
+});

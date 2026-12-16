@@ -22,7 +22,10 @@ Look up only the warnings `run` printed, or the problem you see in the overlay.
 | Problem | Fix |
 | --- | --- |
 | Points on text, the legend or tick marks | `exclude` boxes around them; inset the area by more than the tick length |
-| Points jump to another series at crossings | A `band` include along each curve, excluding the crossing; or a smaller `distance` |
+| Points jump to another series at crossings | Same color: `curves` with `near` per curve, or `trace` with via points on both sides of the crossing. Other colors: a smaller `distance` |
+| `curves run together at x a..b px` | Two curves of the color share ink over that stretch (shallow crossing, touching curves); the tracker estimated it and may have swapped the curves after it | Look at the overlay there. Swapped: `trace` the curve with via points on both sides of the stretch |
+| `the trace crosses N stretch(es) off the ink` | The path between two via points left the ink: a gap in the curve (fine), or a via point on another curve or off the color | Check the overlay at the box given; move the via point onto the curve, or add one in between |
+| `via point N is not on the color's ink` | No pixel of the color within 6 px | Read the position again from a `grid` view, or check the color |
 | Gaps in a curve | Larger `distance` (anti-aliased or JPEG); smaller `xStep`; a dashed line needs nothing more if the gaps are the dashes |
 | Points on grid lines | Grid lines of a similar color: lower `distance`, or `exclude` them with thin boxes |
 | Two points per marker, or markers merged | `blobs` with `minDia`/`maxDia`; for touching markers or markers on a line, `markers` with the shape and size |

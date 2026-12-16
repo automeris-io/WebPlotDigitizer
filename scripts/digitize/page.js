@@ -1122,6 +1122,11 @@ window.wpdAgent = (function() {
         'custom-x': () => new wpd.CustomIndependents(),
         // the template matcher with a drawn marker shape (or a seed marker)
         'markers': null,
+        // a curve followed through params.via points (wpd.guidedTrace)
+        'trace': null,
+        // one of several curves of the color (wpd.curveTracker), the one
+        // through params.near
+        'curves': null,
     };
 
     // labels for the points from index `before` on, keeping the algorithm's
@@ -1399,6 +1404,9 @@ window.wpdAgent = (function() {
         if (ex.algorithm === 'markers') {
             return extractMarkers(ds, im, ad, ex);
         }
+        if (ex.algorithm === 'trace' || ex.algorithm === 'curves') {
+            return extractCurve(ds, im, ad, ex);
+        }
         const algo = make();
         const params = Object.assign({}, ...Object.entries(algo.getParamList(axes)).map(([k, v]) => ({
             [k]: v[2]
@@ -1430,6 +1438,163 @@ window.wpdAgent = (function() {
             expectedPoints: expected,
             foundPoints: ds.getCount()
         };
+    }
+
+    // y of a track at each column (linear between its points; NaN outside)
+    function trackColumns(points, W) {
+        const ys = new Float32Array(W).fill(NaN);
+        for (let k = 1; k < points.length; k++) {
+            const [ax, ay] = points[k - 1], [bx, by] = points[k];
+            for (let x = Math.ceil(ax - 0.5); x <= Math.floor(bx - 0.5); x++) {
+                if (x >= 0 && x < W) {
+                    const t = bx === ax ? 0 : (x + 0.5 - ax) / (bx - ax);
+                    ys[x] = ay + t * (by - ay);
+                }
+            }
+        }
+        return ys;
+    }
+
+    // trace: the guided trace through params.via [[px, py], ...] (in order
+    // along the curve), points every params.step px on the stroke's middle;
+    // curves: the tracker's curve through params.near [px, py], points every
+    // params.step px of x, estimated ones (crossings) flagged interpolated
+    function extractCurve(ds, im, ad, ex) {
+        const p = Object.assign({
+            step: 10
+        }, ex.params || {});
+        const W = im.width,
+            H = im.height;
+        ad.imageWidth = W;
+        ad.imageHeight = H;
+        ad.generateBinaryData(im.imageData);
+        const warnings = [];
+        const out = {
+            matchedPixels: ad.binaryData.size,
+            maskPixels: ad.mask.size,
+            params: p,
+            expectedPoints: null,
+            warnings: warnings
+        };
+        const r1 = (v) => Math.round(v * 10) / 10;
+        if (ex.algorithm === 'trace') {
+            if (!Array.isArray(p.via) || p.via.length < 2) {
+                throw new Error(`dataset "${ds.name}": trace needs params.via, two or more [px, py] points along the curve, in order`);
+            }
+            const cm = wpd.guidedTrace.coverage(im.imageData, ad.fgColor, ad.colorDistance);
+            for (let i = 0; i < W * H; i++) {
+                if (!ad.mask.has(i)) {
+                    cm.cov[i] = 0;
+                }
+            }
+            const clicks = p.via.map(([x, y], k) => {
+                const c = wpd.guidedTrace.snap(cm, x, y);
+                if (cm.cov[c[1] * W + c[0]] < 0.5) {
+                    warnings.push(`via point ${k + 1} [${x}, ${y}] is not on the color's ink (nothing within 6 px)`);
+                }
+                return c;
+            });
+            let path = [];
+            for (let k = 1; k < clicks.length; k++) {
+                const seg = wpd.guidedTrace.shortestPath(cm, clicks[k - 1], clicks[k]) || [clicks[k - 1], clicks[k]];
+                path = path.concat(k > 1 ? seg.slice(1) : seg);
+            }
+            // stretches of the path off the ink: gaps the trace bridged
+            const gaps = [];
+            let run = null;
+            path.forEach(([x, y], k) => {
+                const off = cm.cov[y * W + x] < 0.3;
+                if (off && run == null) {
+                    run = [x, y, x, y, 1];
+                } else if (off) {
+                    run[2] = x;
+                    run[3] = y;
+                    run[4]++;
+                }
+                if ((!off || k === path.length - 1) && run != null) {
+                    if (run[4] >= 4) {
+                        gaps.push(run);
+                    }
+                    run = null;
+                }
+            });
+            gaps.sort((a, b) => b[4] - a[4]);
+            out.gaps = gaps.slice(0, 10);
+            if (gaps.length) {
+                const g = gaps[0];
+                warnings.push(`the trace crosses ${gaps.length} stretch${gaps.length > 1 ? 'es' : ''} off the ink (longest ${g[4]} px, [${g.slice(0, 4).join(', ')}]): a gap in the curve, or a via point on another curve; check the overlay`);
+            }
+            const pts = wpd.guidedTrace.resample(wpd.guidedTrace.centerline(cm, path), Math.max(1, +p.step));
+            for (const [x, y] of pts) {
+                // as placed by hand in WPD: a run there keeps them
+                ds.setManual(ds.addPixel(x, y), true);
+            }
+        } else {
+            const tracks = wpd.curveTracker.track(ad.binaryData, W, H, {
+                xStep: Math.max(1, +p.step)
+            });
+            const describe = (t, k) => {
+                const a = t.points[0],
+                    b = t.points[t.points.length - 1];
+                return `curve ${k + 1}: [${r1(a[0])}, ${r1(a[1])}] to [${r1(b[0])}, ${r1(b[1])}]`;
+            };
+            out.tracks = tracks.map(describe);
+            if (tracks.length === 0) {
+                warnings.push('no curve of the color in the mask');
+                out.foundPoints = 0;
+                return out;
+            }
+            let chosen = tracks[0];
+            if (Array.isArray(p.near)) {
+                let best = Infinity;
+                for (const t of tracks) {
+                    for (const q of t.points) {
+                        const d = Math.hypot(q[0] - p.near[0], q[1] - p.near[1]);
+                        if (d < best) {
+                            best = d;
+                            chosen = t;
+                        }
+                    }
+                }
+                if (best > 10) {
+                    warnings.push(`params.near [${p.near}] is ${Math.round(best)} px from the nearest curve`);
+                }
+            } else if (tracks.length > 1) {
+                throw new Error(`dataset "${ds.name}": the color draws ${tracks.length} curves; give params.near [px, py], a pixel on the one for this dataset (${out.tracks.join('; ')})`);
+            }
+            for (const [x, y, interp] of chosen.points) {
+                const i = ds.addPixel(x, y);
+                if (interp) {
+                    ds.setInterpolated(i, true);
+                }
+            }
+            // crossings: stretches followed by prediction; long ones
+            // (shallow or touching curves) may have taken the wrong branch
+            const crossings = chosen.crossings.map(([a, b]) => [r1(a), r1(b)]);
+            out.crossings = crossings;
+            const long = crossings.filter(([a, b]) => b - a > 15);
+            if (long.length) {
+                warnings.push(`curves run together at x ${long.map(([a, b]) => `${Math.round(a)}..${Math.round(b)}`).join(', ')} px (estimated there): check in the overlay that the curve leaves on the right branch, else use "trace" with via points`);
+            }
+            // the other curves' ink, left out of the check
+            const others = tracks.filter(t => t !== chosen).map(t => trackColumns(t.points, W));
+            const own = trackColumns(chosen.points, W);
+            const otherInk = new wpd.Mask(W, H);
+            for (const i of ad.binaryData) {
+                const x = i % W,
+                    y = (i - x) / W;
+                const dOwn = isNaN(own[x]) ? Infinity : Math.abs(y + 0.5 - own[x]);
+                for (const ys of others) {
+                    if (!isNaN(ys[x]) && Math.abs(y + 0.5 - ys[x]) + 1 < dOwn) {
+                        otherInk.add(i);
+                        break;
+                    }
+                }
+            }
+            out.otherInk = otherInk;
+        }
+        out.foundPoints = ds.getCount();
+        return out;
     }
 
     // markers: normalized cross-correlation with a template drawn from
@@ -1587,7 +1752,7 @@ window.wpdAgent = (function() {
 
     // Render-and-compare check of an extracted dataset (wpd.inkCheck): its
     // points drawn back over the ink of its color inside its mask
-    function inkCheckOf(ds, im, ad, ex) {
+    function inkCheckOf(ds, im, ad, ex, exclude) {
         if (!ex || ex.algorithm === 'bars' || ds.getCount() === 0) {
             return null;
         }
@@ -1604,8 +1769,13 @@ window.wpdAgent = (function() {
             distance: ex.distance != null ? ex.distance : 60,
             area: ad.mask,
             kind: markers ? 'markers' : 'line',
-            markerSize: markers && ex.params && ex.params.size > 0 ? +ex.params.size : undefined
-        }])[0];
+            markerSize: markers && ex.params && ex.params.size > 0 ? +ex.params.size : undefined,
+            // a traced path: its points in order (loops, vertical parts)
+            ordered: ex.algorithm === 'trace'
+        }], {
+            // curves: the other curves of the color
+            exclude: exclude || null
+        })[0];
         const sum = wpd.inkCheck.summary(res);
         return {
             ok: sum.ok,
@@ -1870,6 +2040,8 @@ window.wpdAgent = (function() {
 
         const datasets = [];
         const extractsByImage = {};
+        // per dataset: the ink of the color drawn by other curves ("curves")
+        const otherInkOf = new Map();
         const names = new Set();
         for (const d of spec.datasets || []) {
             if (!d.name) {
@@ -1903,6 +2075,10 @@ window.wpdAgent = (function() {
                     throw new Error(`dataset "${d.name}": "extract" is one object; put several areas in its "include" list`);
                 }
                 entry.extraction = extract(plotData, ds, axes, decoded[imageIndex], d.extract);
+                (entry.extraction.warnings || []).forEach((w) => report.warnings.push(`dataset "${d.name}": ${w}`));
+                delete entry.extraction.warnings;
+                otherInkOf.set(ds, entry.extraction.otherInk || null);
+                delete entry.extraction.otherInk;
                 if (entry.extraction.expectedPoints != null && entry.extraction.foundPoints < entry.extraction.expectedPoints) {
                     report.warnings.push(`dataset "${d.name}": custom-x found ${entry.extraction.foundPoints} of ${entry.extraction.expectedPoints} xvals (no matching pixels at the others, e.g. at the ends of the line); add those as points`);
                 }
@@ -1929,7 +2105,8 @@ window.wpdAgent = (function() {
             const warnings = datasetWarnings(ds, axes, axesSpecByName.get(d.axes), table);
             warnings.forEach((w) => report.warnings.push(`dataset "${d.name}": ${w}`));
             if (d.extract) {
-                entry.check = inkCheckOf(ds, decoded[imageIndex], plotData.getAutoDetectionDataForDataset(ds), d.extract);
+                entry.check = inkCheckOf(ds, decoded[imageIndex], plotData.getAutoDetectionDataForDataset(ds), d.extract,
+                    otherInkOf.get(ds));
                 if (entry.check && !entry.check.ok) {
                     report.warnings.push(`dataset "${d.name}": check: ${entry.check.text}`);
                 }

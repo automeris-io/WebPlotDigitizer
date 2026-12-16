@@ -91,7 +91,8 @@ sample densely.
 | Separate markers (dots, squares, triangles) | `blobs`, with minDia/maxDia around the marker size, or `markers` |
 | Markers joined by a line of the same color, or touching markers | `markers` with the shape and size (measure with `pixels`); `blobs` finds nothing, because line and markers form one blob |
 | Bars | `bars`, with `labels` for the categories (bar.md) |
-| Two or more curves of the same color (e.g. both black) | one dataset per curve, each with a `band` include along its own curve (a polyline through a few points read from a `grid` view), excluding the crossings |
+| Two or more curves of the same color (e.g. both black) | `curves`: one dataset per curve, the same color and box, each with `near` on its own curve; check the warned crossings in the overlay. If one still takes the wrong branch, `trace` it with via points on both sides of that crossing |
+| A loop, hysteresis, a curve turning back, a curve hidden in clutter | `trace` with via points along it (every turn and both sides of each crossing) |
 | Black/gray series (same color as axes and text) | tight include areas; `exclude` labels and other marks |
 | Dashed line with markers on it | `averaging-window` with an `exclude` box around each marker |
 | Hollow markers | `markers` with `hollow: true` and the outline's `stroke` |
