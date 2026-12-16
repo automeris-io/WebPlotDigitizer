@@ -252,12 +252,6 @@ wpd.imageEdits = (function() {
     };
 })();
 
-wpd.ReversibleAction = class {
-    constructor() {}
-    execute() {}
-    undo() {}
-};
-
 // Add one image op (crop, rotate, flip, perspective, resample) to the
 // current image and move everything on the image with it.
 wpd.ImageOpAction = class extends wpd.ReversibleAction {
@@ -277,6 +271,7 @@ wpd.ImageOpAction = class extends wpd.ReversibleAction {
         this._masksBefore = wpd.imageTransform.snapshotMasks(objects);
         wpd.imageTransform.apply(objects, g);
         this._masksAfter = wpd.imageTransform.snapshotMasks(objects);
+        this._annotations = wpd.annotations.transformForEdit(g.forward);
         this._gridBefore = edits.grid;
         edits.grid = wpd.imageEdits.transformGrid(edits.grid, g);
         this._gridAfter = edits.grid;
@@ -295,6 +290,7 @@ wpd.ImageOpAction = class extends wpd.ReversibleAction {
         const g = this._geometry;
         wpd.imageTransform.unapply(wpd.imageEdits.currentObjects(), g, this._masksBefore,
             this._masksAfter);
+        wpd.annotations.undoTransformForEdit(this._annotations, g.inverse);
         if (edits.grid === this._gridAfter) {
             edits.grid = this._gridBefore;
         } else {
@@ -343,6 +339,7 @@ wpd.ImageRevertAction = class extends wpd.ReversibleAction {
         this._masksBefore = wpd.imageTransform.snapshotMasks(objects);
         wpd.imageTransform.apply(objects, inverse);
         this._masksAfter = wpd.imageTransform.snapshotMasks(objects);
+        this._annotations = wpd.annotations.transformForEdit(inverse.forward);
         edits.ops = [];
         edits.grid = null;
         edits.adjust = null;
@@ -354,6 +351,7 @@ wpd.ImageRevertAction = class extends wpd.ReversibleAction {
         const inverse = wpd.imageTransform.invertGeometry(this._geometry);
         wpd.imageTransform.unapply(wpd.imageEdits.currentObjects(), inverse, this._masksBefore,
             this._masksAfter);
+        wpd.annotations.undoTransformForEdit(this._annotations, inverse.inverse);
         edits.ops = this._saved.ops.slice();
         edits.grid = this._saved.grid;
         edits.adjust = this._saved.adjust;

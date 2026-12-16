@@ -117,6 +117,8 @@ Services
 - `calibration.js` - Axis calibration helpers
 - `mathFunctions.js` - Numerical utilities
 - `imagePipeline.js` - Non-destructive image edits: ops (crop, rotate, flip, perspective, resample, grid-removal paint) replayed on the original pixels, with forward/inverse coordinate maps; tone adjustments; deskew estimate. DOM-free
+- `annotationModel.js` - Annotation objects (line/arrow, rect, ellipse, polygon, text with leader, numbered marker, scale bar) as JSON in image pixels: hit testing, transforms through image edits, panel-label and scale-bar-length helpers. DOM-free
+- `reversibleAction.js` - `wpd.ReversibleAction`, base class of undoable actions (in core so controllers can extend it whatever their file order)
 - `imageTransform.js` - Moves calibration points, data points, measurements and masks through an image edit and recalibrates axes
 
 **`javascript/core/axes/`** - Axis type definitions
@@ -141,6 +143,7 @@ Services
 - `templateMatcherWorker.js` - Worker script for parallel processing
 
 **`javascript/widgets/`** - UI widgets and layouts
+- `annotationView.js` - SVG layer (`#annotationLayer`, inside `#canvasDiv`) that draws annotations over the image following zoom/rotation; also builds the standalone SVG export
 - `graphicsWidget.js` - Central canvas system (8 layers: main, data, draw, hover, top + rotated versions)
 - `dataTable.js` - Spreadsheet-like data view
 - `tree.js` - Hierarchical project tree (axes, datasets, measurements)
@@ -153,6 +156,7 @@ Services
 - `manualDetectionTools.js` - Click-based point detection
 - `axesCalibrationTools.js` - Axis calibration interface
 - `measurementTools.js` - Distance/angle measurement tools
+- `annotationTools.js` - Annotation tools: select/move/resize, drag shapes, polygon, text (drag for a leader), click-to-place markers, panel labels and scale bars
 - `imageEditingTools.js` - Crop and perspective (four corner handles) tools
 - `colorPickerTools.js` - Color selection for detection
 - `gridDetectionTools.js` - Grid removal tools
@@ -167,6 +171,7 @@ Services
 - `measurements.js` - Measurement tools management
 - `fileManager.js` - Image/project file loading
 - `imageEditing.js` - Image edits per image/page (`wpd.imageEdits`, saved in `misc.imageEdits` of the project and reapplied on load), undoable actions, and the Image Editing sidebar
+- `annotations.js` - Annotations per image/page (`wpd.annotations`, saved in `misc.annotations` and moved by image edits), the Annotations tree item and sidebar, undo, Set Scale (map axes), SVG/PNG (1–4×)/clipboard export
 - `datasetManagement.js` - Dataset operations (add, delete, configure)
 - `pageManager.js` - Multi-page navigation (if document has multiple images)
 - `undoManager.js` - Undo/redo state management
@@ -224,7 +229,7 @@ http://localhost:9876/debug    # Interactive debugging (after starting Karma)
 - Use the installed Google Chrome by default; set `WPD_E2E_BROWSER=chromium` to use Playwright's Chromium (`npx playwright install chromium`)
 - Drive real workflows through the UI (menus, popups, clicks on the canvas) on chart images drawn at test time, then check results through the `wpd` data model; any uncaught page error fails the test
 - `tests/e2e/helpers.js` has the shared steps: `openApp`, `loadImage`, `calibrateXY`, `addPoints`, `clickImage` (image pixel → screen), `menu`, `download`, `makeChart`, `makePdf`
-- Covered: XY/log calibration and manual extraction, adding datasets, averaging window / box mask / X step extraction, project (.tar.gz and JSON) save → reload → load, Export All (CSV/MAT/XLSX/Python), crop with undo/redo, multi-page PDF and multi-image projects, language switching
+- Covered: XY/log calibration and manual extraction, adding datasets, averaging window / box mask / X step extraction, project (.tar.gz and JSON) save → reload → load, Export All (CSV/MAT/XLSX/Python), crop with undo/redo, image editing, annotations (tools, scale bar, SVG/PNG export, image edits, save/load), every edit and annotation kept through .tar.gz/JSON/server projects per image and PDF page (`persistence.spec.js`), multi-page PDF and multi-image projects, language switching
 
 `tests/e2e/server_projects.spec.js` covers the projects folder; `playwright.config.js` starts two `server.js` instances: a read-only one on the repo (with the example projects) and a writable one on a temporary folder.
 

@@ -167,3 +167,13 @@ QUnit.test("Multipage image checker", (assert) => {
     // clear page manager
     wpd.appData.setPageManager(null);
 });
+
+QUnit.test("clearUndoHistory drops all undo steps", function(assert) {
+    wpd.appData.reset();
+    const action = new wpd.ReversibleAction();
+    wpd.appData.getUndoManager().insertAction(action);
+    assert.ok(wpd.appData.getUndoManager().canUndo());
+    wpd.appData.clearUndoHistory();
+    assert.notOk(wpd.appData.getUndoManager().canUndo());
+    assert.notOk(wpd.appData.getUndoManager().canRedo());
+});

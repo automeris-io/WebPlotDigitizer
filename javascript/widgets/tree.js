@@ -254,9 +254,15 @@ wpd.tree = (function() {
         measurementFolder[wpd.gettext("measurements")] = measurementItems;
         treeData.push(measurementFolder);
 
+        // Annotations item
+        treeData.push(wpd.gettext('annotations'));
+
         treeWidget.render(treeData, itemColors);
 
         showTreeItemWidget(null);
+
+        // scale bars follow changes of their axes
+        wpd.annotations.refresh();
     }
 
     function showTreeItemWidget(id) {
@@ -272,6 +278,7 @@ wpd.tree = (function() {
 
     function resetGraphics() {
         wpd.imageEditing.discardPreview();
+        wpd.annotations.stop();
         wpd.graphicsWidget.removeTool();
         wpd.graphicsWidget.removeRepainter();
         wpd.graphicsWidget.resetData();
@@ -488,6 +495,11 @@ wpd.tree = (function() {
             onImageSelection(elem, path, suppressSecondaryActions);
         } else if (path.startsWith('/' + wpd.gettext('image') + '/')) {
             selectPath('/' + wpd.gettext('image'));
+        } else if (path === '/' + wpd.gettext('annotations')) {
+            resetGraphics();
+            activeAxes = null;
+            showTreeItemWidget(null);
+            wpd.annotations.start();
         } else if (path === '/' + wpd.gettext('datasets')) {
             onDatasetGroupSelection();
             showTreeItemWidget('dataset-group-tree-widget');

@@ -74,23 +74,17 @@ wpd.UndoManager = class {
     }
 
     updateUI() {
-        // enable/disable undo and redo buttons
-        const $undo = document.getElementById("image-editing-undo");
-        const $redo = document.getElementById("image-editing-redo");
-        if ($undo == null || $redo == null) {
-            return;
-        }
-
-        if (this.canUndo()) {
-            $undo.disabled = false;
-        } else {
-            $undo.disabled = true;
-        }
-
-        if (this.canRedo()) {
-            $redo.disabled = false;
-        } else {
-            $redo.disabled = true;
+        // enable/disable the undo and redo buttons (image editing and
+        // annotations sidebars)
+        for (const prefix of ["image-editing", "annotation"]) {
+            const $undo = document.getElementById(prefix + "-undo");
+            const $redo = document.getElementById(prefix + "-redo");
+            if ($undo != null) {
+                $undo.disabled = !this.canUndo();
+            }
+            if ($redo != null) {
+                $redo.disabled = !this.canRedo();
+            }
         }
     }
 };

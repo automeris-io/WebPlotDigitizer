@@ -122,6 +122,8 @@ wpd.imageManager = (function() {
         // apply this image's saved edits (crop, rotation, ...)
         imageData = wpd.imageEdits.onImageLoaded(imageData);
         wpd.appData.plotLoaded(imageData);
+        // this image's annotations
+        wpd.annotations.select(-1);
         wpd.busyNote.close();
         if (_newLoad) {
             wpd.tree.refresh();
@@ -146,6 +148,7 @@ wpd.imageManager = (function() {
         const fileManager = wpd.appData.getFileManager();
         fileManager.reset();
         wpd.imageEdits.clear();
+        wpd.annotations.clear();
         fileManager.set(files);
     }
 
