@@ -117,7 +117,7 @@ Services
 - `calibration.js` - Axis calibration helpers
 - `mathFunctions.js` - Numerical utilities
 - `imagePipeline.js` - Non-destructive image edits: ops (crop, rotate, flip, perspective, resample, grid-removal paint, cleaning ops from `imageCleaning.js`) replayed on the original pixels, with forward/inverse coordinate maps; tone adjustments; deskew estimate. DOM-free
-- `annotationModel.js` - Annotation objects (line/arrow, rect, ellipse, polygon, text with leader, numbered marker, scale bar) as JSON in image pixels: hit testing, transforms through image edits, panel-label and scale-bar-length helpers. DOM-free
+- `annotationModel.js` - Annotation objects (line/arrow, rect, ellipse, polygon, Bézier path, text with leader, numbered marker, scale bar) as JSON in image pixels: hit testing, transforms through image edits, path sampling/SVG data, stroke simplification (RDP) and smoothing (Catmull-Rom), panel-label and scale-bar-length helpers. DOM-free
 - `imageCleaning.js` - Cleaning ops run as pixel ops of the image pipeline: background flattening (closing filter on a reduced copy), median denoise (median-of-9 network, Huang histogram for 5×5), unsharp mask, global/adaptive (Sauvola) threshold, k-means palette and posterize, color removal, region erase. DOM-free
 - `imageAnalysis.js` - Pixel measurements for the analysis tools: bilinear intensity profiles, region statistics, Otsu threshold, connected components with sub-pixel outlines, Feret diameters, particle analysis, solid scale-bar detection. DOM-free
 - `reversibleAction.js` - `wpd.ReversibleAction`, base class of undoable actions (in core so controllers can extend it whatever their file order)
@@ -158,7 +158,7 @@ Services
 - `manualDetectionTools.js` - Click-based point detection
 - `axesCalibrationTools.js` - Axis calibration interface
 - `measurementTools.js` - Distance/angle measurement tools
-- `annotationTools.js` - Annotation tools: select/move/resize, drag shapes, polygon, text (drag for a leader), click-to-place markers, panel labels and scale bars
+- `annotationTools.js` - Annotation tools: select (Shift+click and band multi-select, group move, resize, path node editing), drag shapes, polygon, pen (Bézier), freehand, text (drag for a leader), click-to-place markers, panel labels and scale bars; snapping with guides to the page and other objects (Alt turns it off)
 - `imageEditingTools.js` - Crop and perspective (four corner handles) tools
 - `colorPickerTools.js` - Color selection for detection
 - `gridDetectionTools.js` - Grid removal tools
@@ -174,7 +174,8 @@ Services
 - `fileManager.js` - Image/project file loading
 - `imageEditing.js` - Image edits per image/page (`wpd.imageEdits`, saved in `misc.imageEdits` of the project and reapplied on load), undoable actions, and the Image Editing sidebar (including the Clean up panel with live preview)
 - `analysis.js` - Analyze row of the Annotations sidebar (`wpd.analysis`): intensity profile of the selected line, statistics of the selected region, particle analysis (outlines can be drawn as polygons), marker counts by color, Find scale bar (creates map axes); results popup with copy/CSV/XLSX/MAT/Python export, in physical units when the image has a scale
-- `annotations.js` - Annotations per image/page (`wpd.annotations`, saved in `misc.annotations` and moved by image edits), placed images (data in `misc.annotationAssets`, objects hold a `ref`), the Annotations tree item and sidebar with its objects list (hide/lock), undo, Set Scale (map axes), SVG/PNG (1–4×)/clipboard/print-to-PDF export
+- `annotations.js` - Annotations per image/page (`wpd.annotations`, saved in `misc.annotations` and moved by image edits), placed images (data in `misc.annotationAssets`, objects hold a `ref`), multi-selection, align/distribute, copy/cut/paste of objects (clipboard text `wpd-annotations:` + JSON), the Annotations tree item and sidebar with its objects list (hide/lock), undo, Set Scale (map axes), SVG/PNG (1–4×)/clipboard/print-to-PDF export
+- `svgImport.js` - Import SVG (file or pasted) as editable objects (`wpd.svgImport`): shapes, paths (all commands, arcs as Béziers), text and embedded images with transforms and computed styles; WPD's own SVG export re-imports exactly from its metadata
 - `canvasDocs.js` - Canvases (File → New Canvas…): blank pages drawn at 96 px/in, added to the project as generated PNG files so all image features apply; size/unit/background saved in `misc.canvases`; SVG/print export at the physical size
 - `datasetManagement.js` - Dataset operations (add, delete, configure)
 - `pageManager.js` - Multi-page navigation (if document has multiple images)
@@ -233,7 +234,7 @@ http://localhost:9876/debug    # Interactive debugging (after starting Karma)
 - Use the installed Google Chrome by default; set `WPD_E2E_BROWSER=chromium` to use Playwright's Chromium (`npx playwright install chromium`)
 - Drive real workflows through the UI (menus, popups, clicks on the canvas) on chart images drawn at test time, then check results through the `wpd` data model; any uncaught page error fails the test
 - `tests/e2e/helpers.js` has the shared steps: `openApp`, `loadImage`, `calibrateXY`, `addPoints`, `clickImage` (image pixel → screen), `menu`, `download`, `makeChart`, `makePdf`
-- Covered: XY/log calibration and manual extraction, adding datasets, averaging window / box mask / X step extraction, project (.tar.gz and JSON) save → reload → load, Export All (CSV/MAT/XLSX/Python), crop with undo/redo, image editing, annotations (tools, scale bar, SVG/PNG export, image edits, save/load), every edit and annotation kept through .tar.gz/JSON/server projects per image and PDF page (`persistence.spec.js`), canvases (`canvas.spec.js`), analysis tools (`analysis.spec.js`), cleaning (`cleaning.spec.js`), multi-page PDF and multi-image projects, language switching
+- Covered: XY/log calibration and manual extraction, adding datasets, averaging window / box mask / X step extraction, project (.tar.gz and JSON) save → reload → load, Export All (CSV/MAT/XLSX/Python), crop with undo/redo, image editing, annotations (tools, scale bar, SVG/PNG export, image edits, save/load), every edit and annotation kept through .tar.gz/JSON/server projects per image and PDF page (`persistence.spec.js`), canvases (`canvas.spec.js`), drawing tools, multi-select, snapping, align/distribute, copy/paste and SVG import (`canvas_tools.spec.js`), analysis tools (`analysis.spec.js`), cleaning (`cleaning.spec.js`), multi-page PDF and multi-image projects, language switching
 
 `tests/e2e/server_projects.spec.js` covers the projects folder; `playwright.config.js` starts two `server.js` instances: a read-only one on the repo (with the example projects) and a writable one on a temporary folder.
 

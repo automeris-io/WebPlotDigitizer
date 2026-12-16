@@ -29,7 +29,9 @@ wpd.annotationView = (function() {
     let $root = null; // <g> in image coordinates
     let _objects = [];
     let _axes = [];
-    let _selected = -1;
+    let _selected = -1; // the selected object with handles (one selected)
+    let _selection = []; // all selected indices
+    let _overlay = {}; // {guides: [{x} | {y}], band: {x, y, width, height}}
     let _visible = true;
     let _boxes = {}; // index -> measured text box (image px)
     let _scale = 1; // screen px per image px
@@ -67,7 +69,7 @@ wpd.annotationView = (function() {
         const s = Math.hypot(ex.x - o.x, ex.y - o.y);
         if (Math.abs(s - _scale) > 1e-9) {
             _scale = s;
-            render(_objects, _axes, _selected);
+            render(_objects, _axes, _selection);
         }
     }
 
@@ -253,7 +255,7 @@ wpd.annotationView = (function() {
     function drawObject(o, g, index, measure) {
         const fill = o.fill ? {
             fill: o.fill,
-            'fill-opacity': 0.25
+            'fill-opacity': o.fillOpacity != null ? o.fillOpacity : 0.25
         } : {
             fill: 'none'
         };
@@ -292,6 +294,35 @@ wpd.annotationView = (function() {
             case 'image':
                 drawImage(o, g);
                 break;
+            case 'path':
+                drawPath(o, g, fill);
+                break;
+        }
+    }
+
+    // a Bézier path; open paths can have arrowheads
+    function drawPath(o, g, fill) {
+        const M = wpd.annotationModel;
+        el('path', Object.assign({
+            d: M.pathData(o, fmt)
+        }, o.closed ? fill : {
+            fill: 'none'
+        }, strokeAttrs(o)), g);
+        const n = o.n || [];
+        if (o.closed || n.length < 2) {
+            return;
+        }
+        // direction at an end: from its control point, or the next node
+        const end = (k, nb, ctl) => {
+            const tip = n[k].p;
+            const from = ctl && Math.hypot(ctl[0] - tip[0], ctl[1] - tip[1]) > 1e-6 ? ctl : n[nb].p;
+            arrowHead(from, tip, o.width, o.color, g);
+        };
+        if (o.head === 'end' || o.head === 'both') {
+            end(n.length - 1, n.length - 2, n[n.length - 1].i);
+        }
+        if (o.head === 'both') {
+            end(0, 1, n[0].o);
         }
     }
 
@@ -325,10 +356,13 @@ wpd.annotationView = (function() {
         });
     }
 
+    // `selected`: an index, or a list of indices
     function render(objects, axes, selected) {
         _objects = objects || [];
         _axes = axes || [];
-        _selected = selected == null ? -1 : selected;
+        _selection = Array.isArray(selected) ? selected.filter(i => i >= 0 && i < _objects.length) :
+            (selected != null && selected >= 0 && selected < _objects.length ? [selected] : []);
+        _selected = _selection.length === 1 ? _selection[0] : -1;
         if (!ready()) {
             return;
         }
@@ -338,13 +372,64 @@ wpd.annotationView = (function() {
         _boxes = {};
         $svg.style.display = _visible ? '' : 'none';
         drawAll(_objects, $root, true);
-        if (_selected >= 0 && _selected < _objects.length) {
-            drawSelection(_objects[_selected]);
+        for (const i of _selection) {
+            drawSelection(_objects[i], _selection.length === 1);
+        }
+        drawOverlay();
+    }
+
+    // Snapping guides and the selection band, over everything.
+    function setOverlay(overlay) {
+        _overlay = overlay || {};
+        if (ready()) {
+            drawOverlay();
         }
     }
 
-    // dashed box and square handles, a constant size on screen
-    function drawSelection(o) {
+    function drawOverlay() {
+        const old = $root.querySelector('.annotation-overlay');
+        if (old) {
+            old.remove();
+        }
+        const s = 1 / (_scale || 1);
+        const g = el('g', {
+            'class': 'annotation-overlay'
+        }, $root);
+        const size = wpd.graphicsWidget.getImageSize ? wpd.graphicsWidget.getImageSize() : {
+            width: 1e5,
+            height: 1e5
+        };
+        for (const guide of (_overlay.guides || [])) {
+            const vertical = guide.x != null;
+            el('line', {
+                x1: fmt(vertical ? guide.x : -size.width),
+                x2: fmt(vertical ? guide.x : 2 * size.width),
+                y1: fmt(vertical ? -size.height : guide.y),
+                y2: fmt(vertical ? 2 * size.height : guide.y),
+                stroke: '#ff00cc',
+                'stroke-width': fmt(s),
+                'class': 'annotation-guide'
+            }, g);
+        }
+        const b = _overlay.band;
+        if (b) {
+            el('rect', {
+                x: fmt(b.x),
+                y: fmt(b.y),
+                width: fmt(b.width),
+                height: fmt(b.height),
+                fill: 'rgba(0, 102, 255, 0.08)',
+                stroke: '#0066ff',
+                'stroke-width': fmt(s),
+                'stroke-dasharray': fmt(3 * s) + ' ' + fmt(3 * s),
+                'class': 'annotation-band'
+            }, g);
+        }
+    }
+
+    // dashed box and square handles (one object selected), a constant size
+    // on screen; path nodes are circles with their control points
+    function drawSelection(o, withHandles) {
         const b = getBounds(o);
         const s = 1 / (_scale || 1);
         const g = el('g', {
@@ -360,7 +445,41 @@ wpd.annotationView = (function() {
             'stroke-width': fmt(s),
             'stroke-dasharray': fmt(4 * s) + ' ' + fmt(3 * s)
         }, g);
+        if (!withHandles) {
+            return;
+        }
         for (const h of handles(o)) {
+            if (h.kind === 'in' || h.kind === 'out') {
+                const node = o.n[h.k].p;
+                el('line', {
+                    x1: fmt(node[0]),
+                    y1: fmt(node[1]),
+                    x2: fmt(h.x),
+                    y2: fmt(h.y),
+                    stroke: '#0066ff',
+                    'stroke-width': fmt(s)
+                }, g);
+                el('circle', {
+                    cx: fmt(h.x),
+                    cy: fmt(h.y),
+                    r: fmt(3 * s),
+                    fill: '#0066ff',
+                    'data-handle': h.kind + h.k
+                }, g);
+                continue;
+            }
+            if (h.kind === 'node') {
+                el('circle', {
+                    cx: fmt(h.x),
+                    cy: fmt(h.y),
+                    r: fmt(4 * s),
+                    fill: '#ffffff',
+                    stroke: '#0066ff',
+                    'stroke-width': fmt(1.5 * s),
+                    'data-handle': 'node' + h.k
+                }, g);
+                continue;
+            }
             el('rect', {
                 x: fmt(h.x - 4 * s),
                 y: fmt(h.y - 4 * s),
@@ -402,6 +521,32 @@ wpd.annotationView = (function() {
         if (o.type === 'scalebar') {
             return [];
         }
+        if (o.type === 'path') {
+            // nodes and control points first (they win over the corners)
+            const out = [];
+            (o.n || []).forEach((nd, k) => {
+                for (const [key, kind] of [
+                        ['i', 'in'],
+                        ['o', 'out']
+                    ]) {
+                    if (nd[key]) {
+                        out.push({
+                            x: nd[key][0],
+                            y: nd[key][1],
+                            kind: kind,
+                            k: k
+                        });
+                    }
+                }
+            });
+            (o.n || []).forEach((nd, k) => out.push({
+                x: nd.p[0],
+                y: nd.p[1],
+                kind: 'node',
+                k: k
+            }));
+            return out.concat(boxHandles(o));
+        }
         if (o.type === 'text') {
             return o.target ? [{
                 x: o.target[0],
@@ -409,6 +554,10 @@ wpd.annotationView = (function() {
                 kind: 'target'
             }] : [];
         }
+        return boxHandles(o);
+    }
+
+    function boxHandles(o) {
         const b = getBounds(o);
         return [{
             x: b.x,
@@ -525,6 +674,7 @@ wpd.annotationView = (function() {
         init: init,
         updateTransform: updateTransform,
         render: render,
+        setOverlay: setOverlay,
         setAssetResolver: setAssetResolver,
         handles: handles,
         getBounds: getBounds,

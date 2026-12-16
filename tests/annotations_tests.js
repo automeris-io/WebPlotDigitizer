@@ -252,3 +252,114 @@ QUnit.test("the selection is dropped when another image is shown", function(asse
     A.refresh();
     assert.equal(A.getSelected(), -1, "page 2 has no object 1");
 });
+
+function box(x, y, w, h) {
+    return wpd.annotationModel.create('rect', {
+        p: [
+            [x, y],
+            [x + w, y],
+            [x + w, y + h],
+            [x, y + h]
+        ]
+    }, {});
+}
+
+const boxX = (o) => o.p[0][0];
+const boxY = (o) => o.p[0][1];
+
+QUnit.test("multi-select: toggle, delete, duplicate, reorder, restyle", function(assert) {
+    const A = wpd.annotations;
+    A.addMany([box(0, 0, 10, 10), box(20, 0, 10, 10), box(40, 0, 10, 10)]);
+    assert.deepEqual(A.getSelection(), [0, 1, 2], "added objects are selected");
+    assert.equal(this.undo._actions.length, 1, "one undo step");
+    A.select(0);
+    A.toggleSelect(2);
+    assert.deepEqual(A.getSelection(), [0, 2]);
+    assert.equal(A.getSelected(), 2, "the last picked is the primary");
+    A.toggleSelect(0);
+    assert.deepEqual(A.getSelection(), [2]);
+    A.setSelection([0, 2]);
+
+    sinon.stub(wpd.annotationView, 'getScale').returns(1);
+    A.duplicateSelected();
+    assert.equal(A.getObjects().length, 5);
+    assert.deepEqual(A.getSelection(), [3, 4], "the copies are selected");
+    assert.deepEqual([boxX(A.getObjects()[3]), boxX(A.getObjects()[4])], [10, 50], "copies offset");
+    this.undo.undo();
+    assert.equal(A.getObjects().length, 3);
+
+    A.setSelection([0, 2]);
+    A.reorder(true);
+    assert.deepEqual(A.getObjects().map(boxX), [20, 0, 40], "brought to front, in order");
+    assert.deepEqual(A.getSelection(), [1, 2]);
+    A.reorder(false);
+    assert.deepEqual(A.getObjects().map(boxX), [0, 40, 20]);
+
+    A.setSelection([0, 1]);
+    document.body.insertAdjacentHTML('beforeend', '<input type="color" id="annotation-color" value="#00ff00" />');
+    A.changeProperty('color');
+    document.getElementById('annotation-color').remove();
+    assert.deepEqual(A.getObjects().map(o => o.color), ['#00ff00', '#00ff00', '#e00000'], "both restyled");
+
+    A.deleteSelected();
+    assert.deepEqual(A.getObjects().map(boxX), [20]);
+    assert.deepEqual(A.getSelection(), []);
+});
+
+QUnit.test("align and distribute", function(assert) {
+    const A = wpd.annotations;
+    sinon.stub(wpd.graphicsWidget, 'getImageSize').returns({
+        width: 200,
+        height: 100
+    });
+    A.addMany([box(10, 5, 10, 10), box(50, 30, 20, 10), box(100, 60, 10, 30)]);
+    A.align('left');
+    assert.deepEqual(A.getObjects().map(boxX), [10, 10, 10]);
+    this.undo.undo();
+    A.align('right');
+    assert.deepEqual(A.getObjects().map(o => o.p[1][0]), [110, 110, 110]);
+    this.undo.undo();
+    A.align('vcenter');
+    assert.deepEqual(A.getObjects().map(o => boxY(o) + (o.p[2][1] - o.p[0][1]) / 2), [47.5, 47.5, 47.5]);
+    this.undo.undo();
+    A.distribute('h');
+    // span 10..110, widths 40: gaps of 30
+    assert.deepEqual(A.getObjects().map(boxX), [10, 50, 100]);
+    A.setSelection([0, 1, 2]);
+    A.distribute('v');
+    // span 5..90, heights 50: gaps of 17.5
+    assert.deepEqual(A.getObjects().map(boxY), [5, 32.5, 60]);
+
+    // one object: to the page
+    A.select(1);
+    A.align('hcenter');
+    assert.equal(boxX(A.getObjects()[1]), 90);
+    A.align('bottom');
+    assert.equal(A.getObjects()[1].p[2][1], 100);
+});
+
+QUnit.test("copy, cut and paste objects with their pictures", function(assert) {
+    const A = wpd.annotations;
+    sinon.stub(wpd.annotationView, 'getScale').returns(2);
+    const ref = A.addAsset('data:image/png;base64,AAAA');
+    A.addMany([box(0, 0, 10, 10), Object.assign(box(20, 0, 10, 10), {
+        type: 'image',
+        ref: ref
+    })]);
+    const text = A.copyText();
+    assert.ok(text.indexOf('wpd-annotations:') === 0);
+    assert.ok(A.pasteText(text));
+    assert.equal(A.getObjects().length, 4);
+    assert.deepEqual(A.getSelection(), [2, 3]);
+    assert.equal(boxX(A.getObjects()[2]), 5, "offset over the originals (10 screen px)");
+    const pasted = A.getObjects()[3];
+    assert.notEqual(pasted.ref, ref, "the picture gets its own asset");
+    assert.equal(A.assetURL(pasted.ref), 'data:image/png;base64,AAAA');
+
+    A.select(0);
+    const cut = A.cutText();
+    assert.equal(A.getObjects().length, 3);
+    assert.ok(A.pasteText(cut));
+    assert.equal(boxX(A.getObjects()[3]), 0, "nothing in the way: pasted in place");
+    assert.notOk(A.pasteText('hello'), "other text is not ours");
+});

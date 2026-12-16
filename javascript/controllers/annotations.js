@@ -24,7 +24,7 @@ var wpd = wpd || {};
 wpd.annotations = (function() {
     let _docs = {}; // file index -> page -> [objects]
     let _assets = {}; // image object ref -> data URL
-    let _selected = -1;
+    let _sel = []; // selected indices; the last one is the primary
     let _tool = 'select';
     let _style = null; // for new objects; see style()
 
@@ -58,9 +58,7 @@ wpd.annotations = (function() {
         key = key || imageKey();
         _docs[key.file] = _docs[key.file] || {};
         _docs[key.file][key.page] = objects;
-        if (_selected >= getObjects().length) {
-            _selected = -1;
-        }
+        clampSelection();
         refresh();
     }
 
@@ -79,9 +77,7 @@ wpd.annotations = (function() {
             return;
         }
         // e.g. another image is now shown
-        if (_selected >= getObjects().length) {
-            _selected = -1;
-        }
+        clampSelection();
         let axes = [];
         try {
             axes = scaleAxes();
@@ -89,7 +85,7 @@ wpd.annotations = (function() {
             // no image yet
         }
         wpd.annotationView.setAssetResolver(assetURL);
-        wpd.annotationView.render(getObjects(), axes, _selected);
+        wpd.annotationView.render(getObjects(), axes, _sel);
         updateSidebar();
     }
 
@@ -102,7 +98,7 @@ wpd.annotations = (function() {
             axes = [];
         }
         const objects = getObjects();
-        _selected = -1;
+        _sel = [];
         wpd.annotationView.render(draft ? objects.concat([draft]) : objects, axes, -1);
     }
 
@@ -128,7 +124,30 @@ wpd.annotations = (function() {
         const before = clone(getObjects());
         const objects = getObjects().slice();
         objects.push(obj);
-        _selected = objects.length - 1;
+        _sel = [objects.length - 1];
+        setObjects(objects);
+        commit(before);
+    }
+
+    // Add several objects in one undo step; they become the selection.
+    function addMany(list) {
+        if (list.length === 0) {
+            return;
+        }
+        const before = clone(getObjects());
+        const objects = getObjects().concat(list);
+        _sel = list.map((o, k) => objects.length - list.length + k);
+        setObjects(objects);
+        commit(before);
+    }
+
+    // Replace several objects ({index: object}) in one undo step.
+    function updateMany(changes) {
+        const before = clone(getObjects());
+        const objects = getObjects().slice();
+        for (const i in changes) {
+            objects[i] = changes[i];
+        }
         setObjects(objects);
         commit(before);
     }
@@ -139,55 +158,83 @@ wpd.annotations = (function() {
         commit(before);
     }
 
+    function clampSelection() {
+        const n = getObjects().length;
+        _sel = _sel.filter(i => i >= 0 && i < n);
+    }
+
+    // Select object i only (-1: nothing).
     function select(i) {
-        _selected = i;
+        _sel = i >= 0 ? [i] : [];
         refresh();
     }
 
+    // Add object i to the selection, or take it out.
+    function toggleSelect(i) {
+        const k = _sel.indexOf(i);
+        if (k >= 0) {
+            _sel.splice(k, 1);
+        } else if (i >= 0) {
+            _sel.push(i);
+        }
+        refresh();
+    }
+
+    function setSelection(list) {
+        _sel = Array.from(new Set(list)).filter(i => i >= 0 && i < getObjects().length);
+        refresh();
+    }
+
+    // The primary selected object (the last selected), or -1.
     function getSelected() {
-        return _selected;
+        return _sel.length ? _sel[_sel.length - 1] : -1;
+    }
+
+    function getSelection() {
+        return _sel.slice();
     }
 
     function deleteSelected() {
-        if (_selected < 0) {
+        if (_sel.length === 0) {
             return;
         }
         const before = clone(getObjects());
-        const objects = getObjects().slice();
-        objects.splice(_selected, 1);
-        _selected = -1;
-        setObjects(objects);
+        const gone = new Set(_sel);
+        _sel = [];
+        setObjects(getObjects().filter((o, i) => !gone.has(i)));
         commit(before);
     }
 
     function duplicateSelected() {
-        if (_selected < 0) {
+        if (_sel.length === 0) {
             return;
         }
-        const o = getObjects()[_selected];
         const shift = 10 / wpd.annotationView.getScale();
-        const copy = wpd.annotationModel.translate(o, shift, shift);
-        if (copy.type === 'callout') {
-            copy.text = wpd.annotationModel.nextCalloutNumber(getObjects());
+        const objects = getObjects();
+        const copies = [];
+        for (const i of _sel.slice().sort((a, b) => a - b)) {
+            const copy = wpd.annotationModel.translate(objects[i], shift, shift);
+            if (copy.type === 'callout') {
+                copy.text = wpd.annotationModel.nextCalloutNumber(objects.concat(copies));
+            }
+            copies.push(copy);
         }
-        add(copy);
+        addMany(copies);
     }
 
+    // Bring the selection to the front or send it to the back, keeping its order.
     function reorder(toFront) {
-        if (_selected < 0) {
+        if (_sel.length === 0) {
             return;
         }
         const before = clone(getObjects());
-        const objects = getObjects().slice();
-        const [o] = objects.splice(_selected, 1);
-        if (toFront) {
-            objects.push(o);
-            _selected = objects.length - 1;
-        } else {
-            objects.unshift(o);
-            _selected = 0;
-        }
-        setObjects(objects);
+        const objects = getObjects();
+        const chosen = new Set(_sel);
+        const picked = objects.filter((o, i) => chosen.has(i));
+        const rest = objects.filter((o, i) => !chosen.has(i));
+        const out = toFront ? rest.concat(picked) : picked.concat(rest);
+        _sel = picked.map((o, k) => toFront ? rest.length + k : k);
+        setObjects(out);
         commit(before);
     }
 
@@ -222,7 +269,7 @@ wpd.annotations = (function() {
     function clear() {
         _docs = {};
         _assets = {};
-        _selected = -1;
+        _sel = [];
         wpd.annotationView.setVisible(true);
     }
 
@@ -262,7 +309,7 @@ wpd.annotations = (function() {
             ]
         });
         setTool('select');
-        _selected = getObjects().length - 1;
+        _sel = [getObjects().length - 1];
         refresh();
     }
 
@@ -381,7 +428,9 @@ wpd.annotations = (function() {
         polygon: () => new wpd.AnnotationPolygonTool(),
         callout: () => new wpd.AnnotationClickTool('callout'),
         panel: () => new wpd.AnnotationClickTool('panel'),
-        scalebar: () => new wpd.AnnotationClickTool('scalebar')
+        scalebar: () => new wpd.AnnotationClickTool('scalebar'),
+        pen: () => new wpd.AnnotationPenTool(),
+        pencil: () => new wpd.AnnotationPencilTool()
     };
 
     function start() {
@@ -396,7 +445,7 @@ wpd.annotations = (function() {
         }
         _tool = name;
         if (name !== 'select') {
-            _selected = -1;
+            _sel = [];
         }
         wpd.graphicsWidget.setTool(TOOLS[name]());
         for (const t in TOOLS) {
@@ -410,8 +459,8 @@ wpd.annotations = (function() {
 
     // called when leaving the sidebar
     function stop() {
-        if (_selected >= 0) {
-            _selected = -1;
+        if (_sel.length) {
+            _sel = [];
             refresh();
         }
     }
@@ -433,7 +482,8 @@ wpd.annotations = (function() {
         text: ['color', 'size', 'text', 'bg'],
         callout: ['color', 'size', 'text'],
         scalebar: ['color', 'size', 'length', 'labelPos'],
-        image: []
+        image: [],
+        path: ['color', 'width', 'dash', 'fill', 'head']
     };
 
     function updateSidebar() {
@@ -442,11 +492,14 @@ wpd.annotations = (function() {
             return;
         }
         const objects = getObjects();
-        const o = _selected >= 0 ? objects[_selected] : null;
+        const primary = getSelected();
+        const o = primary >= 0 ? objects[primary] : null;
         const type = o ? o.type : ({
             arrow: 'line',
             line: 'line',
-            panel: 'text'
+            panel: 'text',
+            pen: 'path',
+            pencil: 'path'
         } [_tool] || _tool);
         const fields = FIELDS[type] || ['color', 'width', 'dash', 'fill', 'size'];
         const src = o || style();
@@ -469,10 +522,16 @@ wpd.annotations = (function() {
         }
         $('annotation-length').value = o && o.length != null ? o.length : '';
         $('annotation-labelpos').value = o && o.labelPos ? o.labelPos : style().labelPos;
-        $('annotation-delete').disabled = o == null;
-        $('annotation-duplicate').disabled = o == null;
-        $('annotation-front').disabled = o == null;
-        $('annotation-back').disabled = o == null;
+        const none = _sel.length === 0;
+        $('annotation-delete').disabled = none;
+        $('annotation-duplicate').disabled = none;
+        $('annotation-front').disabled = none;
+        $('annotation-back').disabled = none;
+        for (const m of ['left', 'hcenter', 'right', 'top', 'vcenter', 'bottom']) {
+            $('annotation-align-' + m).disabled = none;
+        }
+        $('annotation-distribute-h').disabled = _sel.length < 3;
+        $('annotation-distribute-v').disabled = _sel.length < 3;
         $('annotation-visible').classList.toggle('pressed-button', !wpd.annotationView.isVisible());
         $('annotation-visible').innerHTML = wpd.annotationView.isVisible() ?
             '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
@@ -494,7 +553,7 @@ wpd.annotations = (function() {
         if ($info == null) {
             return;
         }
-        const show = _tool === 'scalebar' || (_selected >= 0 && getObjects()[_selected].type === 'scalebar');
+        const show = _tool === 'scalebar' || (getSelected() >= 0 && getObjects()[getSelected()].type === 'scalebar');
         $('annotation-scale-row').style.display = show ? '' : 'none';
         if (!show) {
             return;
@@ -563,23 +622,31 @@ wpd.annotations = (function() {
         if (field === 'labelPos') {
             style().labelPos = value;
         }
-        if (_selected < 0) {
+        // every selected object that has the field (text: the primary only)
+        const targets = field === 'text' || field === 'length' ? [getSelected()].filter(i => i >= 0) : _sel;
+        const objects = getObjects().slice();
+        let changed = false;
+        for (const i of targets) {
+            if (FIELDS[objects[i].type].indexOf(field) < 0) {
+                continue;
+            }
+            const o = clone(objects[i]);
+            o[field] = value;
+            objects[i] = o;
+            changed = true;
+        }
+        if (!changed) {
             return;
         }
-        const o = clone(getObjects()[_selected]);
-        if (FIELDS[o.type].indexOf(field) < 0) {
-            return;
-        }
-        o[field] = value;
         if (live) {
             if (_textEditBefore == null) {
                 _textEditBefore = clone(getObjects());
             }
-            preview(_selected, o);
+            setObjects(objects);
         } else {
             const before = _textEditBefore || clone(getObjects());
             _textEditBefore = null;
-            preview(_selected, o);
+            setObjects(objects);
             commit(before);
         }
     }
@@ -728,7 +795,8 @@ wpd.annotations = (function() {
         text: 'bi-fonts',
         callout: 'bi-1-circle',
         scalebar: 'bi-rulers',
-        image: 'bi-image'
+        image: 'bi-image',
+        path: 'bi-bezier2'
     };
 
     function objectLabel(o) {
@@ -756,7 +824,7 @@ wpd.annotations = (function() {
         for (let i = objects.length - 1; i >= 0; i--) {
             const o = objects[i];
             const $row = document.createElement('div');
-            $row.className = 'annotation-object' + (i === _selected ? ' selected' : '') +
+            $row.className = 'annotation-object' + (_sel.indexOf(i) >= 0 ? ' selected' : '') +
                 (o.hidden ? ' hidden-object' : '');
             $row.dataset.index = i;
             const $icon = document.createElement('i');
@@ -764,11 +832,15 @@ wpd.annotations = (function() {
             const $label = document.createElement('span');
             $label.className = 'annotation-object-label';
             $label.textContent = objectLabel(o);
-            $label.onclick = () => {
+            $label.onclick = (ev) => {
                 if (_tool !== 'select') {
                     setTool('select');
                 }
-                select(i);
+                if (ev.shiftKey || ev.ctrlKey || ev.metaKey) {
+                    toggleSelect(i);
+                } else {
+                    select(i);
+                }
             };
             const $eye = document.createElement('i');
             $eye.className = 'bi annotation-object-toggle ' + (o.hidden ? 'bi-eye-slash' : 'bi-eye');
@@ -782,6 +854,203 @@ wpd.annotations = (function() {
             $list.appendChild($row);
         }
         $('annotation-objects-empty').style.display = objects.length ? 'none' : '';
+    }
+
+    // ------------------------------------------------------------ arrange
+
+    function boundsOf(i) {
+        return wpd.annotationView.getBounds(getObjects()[i]);
+    }
+
+    // Align the selection's boxes: 'left', 'hcenter', 'right', 'top',
+    // 'vcenter', 'bottom'. One object aligns to the page.
+    function align(mode) {
+        if (_sel.length === 0) {
+            return;
+        }
+        const boxes = _sel.map(boundsOf);
+        let ref;
+        if (_sel.length === 1) {
+            const size = wpd.graphicsWidget.getImageSize();
+            ref = {
+                x: 0,
+                y: 0,
+                width: size.width,
+                height: size.height
+            };
+        } else {
+            const x0 = Math.min.apply(null, boxes.map(b => b.x)),
+                y0 = Math.min.apply(null, boxes.map(b => b.y));
+            const x1 = Math.max.apply(null, boxes.map(b => b.x + b.width)),
+                y1 = Math.max.apply(null, boxes.map(b => b.y + b.height));
+            ref = {
+                x: x0,
+                y: y0,
+                width: x1 - x0,
+                height: y1 - y0
+            };
+        }
+        const changes = {};
+        _sel.forEach((i, k) => {
+            const b = boxes[k];
+            let dx = 0,
+                dy = 0;
+            switch (mode) {
+                case 'left':
+                    dx = ref.x - b.x;
+                    break;
+                case 'hcenter':
+                    dx = ref.x + ref.width / 2 - (b.x + b.width / 2);
+                    break;
+                case 'right':
+                    dx = ref.x + ref.width - (b.x + b.width);
+                    break;
+                case 'top':
+                    dy = ref.y - b.y;
+                    break;
+                case 'vcenter':
+                    dy = ref.y + ref.height / 2 - (b.y + b.height / 2);
+                    break;
+                case 'bottom':
+                    dy = ref.y + ref.height - (b.y + b.height);
+                    break;
+            }
+            if (dx || dy) {
+                changes[i] = wpd.annotationModel.translate(getObjects()[i], dx, dy);
+            }
+        });
+        updateMany(changes);
+    }
+
+    // Equal gaps between the selected boxes along 'h' or 'v' (3 or more);
+    // the outermost stay put.
+    function distribute(axis) {
+        if (_sel.length < 3) {
+            return;
+        }
+        const h = axis === 'h';
+        const items = _sel.map(i => ({
+            i: i,
+            b: boundsOf(i)
+        })).sort((p, q) => h ? p.b.x - q.b.x : p.b.y - q.b.y);
+        const start = h ? items[0].b.x : items[0].b.y;
+        const last = items[items.length - 1].b;
+        const end = h ? last.x + last.width : last.y + last.height;
+        const total = items.reduce((sum, it) => sum + (h ? it.b.width : it.b.height), 0);
+        const gap = (end - start - total) / (items.length - 1);
+        let pos = start;
+        const changes = {};
+        for (const it of items) {
+            const d = pos - (h ? it.b.x : it.b.y);
+            if (Math.abs(d) > 1e-9) {
+                changes[it.i] = wpd.annotationModel.translate(getObjects()[it.i], h ? d : 0, h ? 0 : d);
+            }
+            pos += (h ? it.b.width : it.b.height) + gap;
+        }
+        updateMany(changes);
+    }
+
+    // ------------------------------------------------------------ clipboard
+
+    const CLIP_PREFIX = 'wpd-annotations:';
+    let _clipboard = null; // the last copied text
+
+    // The selection as clipboard text (with the data of placed images).
+    function copyText() {
+        if (_sel.length === 0) {
+            return null;
+        }
+        const objects = _sel.slice().sort((a, b) => a - b).map(i => clone(getObjects()[i]));
+        const assets = {};
+        for (const o of objects) {
+            if (o.ref && _assets[o.ref]) {
+                assets[o.ref] = _assets[o.ref];
+            }
+        }
+        _clipboard = CLIP_PREFIX + JSON.stringify({
+            objects: objects,
+            assets: assets
+        });
+        return _clipboard;
+    }
+
+    function cutText() {
+        const text = copyText();
+        deleteSelected();
+        return text;
+    }
+
+    // Paste objects copied from WPD (this or another tab); false if `text`
+    // is not such a copy. Pasted objects are offset if the originals are
+    // still where they were.
+    function pasteText(text) {
+        if (typeof text !== 'string' || text.indexOf(CLIP_PREFIX) !== 0) {
+            return false;
+        }
+        let data;
+        try {
+            data = JSON.parse(text.substr(CLIP_PREFIX.length));
+        } catch (e) {
+            return false;
+        }
+        const present = new Set(getObjects().map(o => JSON.stringify(o)));
+        const overlap = data.objects.some(o => present.has(JSON.stringify(o)));
+        const shift = overlap ? 10 / wpd.annotationView.getScale() : 0;
+        const copies = data.objects.map(o => {
+            if (o.ref && data.assets && data.assets[o.ref]) {
+                o = Object.assign({}, o, {
+                    ref: addAsset(data.assets[o.ref])
+                });
+            }
+            return shift ? wpd.annotationModel.translate(o, shift, shift) : o;
+        });
+        if (_tool !== 'select') {
+            setTool('select');
+        }
+        addMany(copies);
+        return true;
+    }
+
+    function lastCopied() {
+        return _clipboard;
+    }
+
+    function typingInField() {
+        const a = document.activeElement;
+        return a != null && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable);
+    }
+
+    // Ctrl+C / Ctrl+X / Ctrl+V while annotating (not while typing in a field)
+    function onClipboard(ev) {
+        if (!isActive() || typingInField() || ev.clipboardData == null) {
+            return;
+        }
+        if (ev.type === 'paste') {
+            const text = ev.clipboardData.getData('text/plain');
+            if (pasteText(text)) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                return;
+            }
+            const svg = ev.clipboardData.getData('image/svg+xml') || (/^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(text) ? text : '');
+            if (svg && wpd.svgImport) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                wpd.svgImport.importText(svg);
+            }
+            return;
+        }
+        const text = ev.type === 'cut' ? cutText() : copyText();
+        if (text) {
+            ev.clipboardData.setData('text/plain', text);
+            ev.preventDefault();
+        }
+    }
+    if (typeof window !== 'undefined') {
+        // capture, so a pasted copy is not also taken as an image to load
+        window.addEventListener('copy', onClipboard, true);
+        window.addEventListener('cut', onClipboard, true);
+        window.addEventListener('paste', onClipboard, true);
     }
 
     // hide/show or lock/unlock object i (undoable)
@@ -813,6 +1082,18 @@ wpd.annotations = (function() {
     }
 
     return {
+        addAsset: addAsset,
+        addMany: addMany,
+        updateMany: updateMany,
+        toggleSelect: toggleSelect,
+        setSelection: setSelection,
+        getSelection: getSelection,
+        align: align,
+        distribute: distribute,
+        copyText: copyText,
+        cutText: cutText,
+        pasteText: pasteText,
+        lastCopied: lastCopied,
         imageKey: imageKey,
         undo: undo,
         redo: redo,
