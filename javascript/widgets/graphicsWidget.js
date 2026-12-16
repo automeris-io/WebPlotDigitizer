@@ -448,6 +448,11 @@ wpd.graphicsWidget = (function() {
             }
         }
 
+        // the annotation layer follows the zoom and rotation
+        if (wpd.annotationView) {
+            wpd.annotationView.updateTransform();
+        }
+
         // fire rotation event if image has been rotated
         if (deltaDegrees !== 0) {
             wpd.events.dispatch("wpd.image.rotate", {
@@ -1041,6 +1046,11 @@ wpd.graphicsWidget = (function() {
         return $oriImageCanvas.toDataURL();
     }
 
+    // the data layer (digitized points, masks) at image resolution
+    function getBase64DataLayer() {
+        return $oriDataCanvas.toDataURL();
+    }
+
     function setTool(tool) {
         if (activeTool != null && activeTool.onRemove != undefined) {
             activeTool.onRemove();
@@ -1224,6 +1234,7 @@ wpd.graphicsWidget = (function() {
         loadImage: loadImage,
 
         getBase64Image: getBase64Image,
+        getBase64DataLayer: getBase64DataLayer,
         getImageFiles: getImageFiles
     };
 })();

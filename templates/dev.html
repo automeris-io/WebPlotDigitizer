@@ -21,8 +21,11 @@
 {% set app_mode = 'local' %}
 {% block scripts %}
 <!-- Individual, uncompressed javascript files -->
+<script src="javascript/core/reversibleAction.js"></script>
+<script src="javascript/controllers/annotations.js"></script>
 <script src="javascript/controllers/appData.js"></script>
 <script src="javascript/controllers/autoDetection.js"></script>
+<script src="javascript/controllers/axesCalibClasses.js"></script>
 <script src="javascript/controllers/axesCalibration.js"></script>
 <script src="javascript/controllers/browserInfo.js"></script>
 <script src="javascript/controllers/colorPicker.js"></script>
@@ -37,6 +40,7 @@
 <script src="javascript/controllers/pageManager.js"></script>
 <script src="javascript/controllers/undoManager.js"></script>
 <script src="javascript/controllers/utils.js"></script>
+<script src="javascript/core/annotationModel.js"></script>
 <script src="javascript/core/autoDetection.js"></script>
 <script src="javascript/core/axes/bar.js"></script>
 <script src="javascript/core/axes/circularChartRecorder.js"></script>
@@ -46,6 +50,8 @@
 <script src="javascript/core/axes/ternary.js"></script>
 <script src="javascript/core/axes/xy.js"></script>
 <script src="javascript/core/calibration.js"></script>
+<script src="javascript/core/imagePipeline.js"></script>
+<script src="javascript/core/imageTransform.js"></script>
 <script src="javascript/core/color.js"></script>
 <script src="javascript/core/colorAnalysis.js"></script>
 <script src="javascript/core/connectedPoints.js"></script>
@@ -85,6 +91,7 @@
 <script src="javascript/services/zipWriter.js"></script>
 <script src="javascript/tools/base/boundingBoxTool.js"></script>
 <script src="javascript/tools/algoInputTools.js"></script>
+<script src="javascript/tools/annotationTools.js"></script>
 <script src="javascript/tools/axesCalibrationTools.js"></script>
 <script src="javascript/tools/colorPickerTools.js"></script>
 <script src="javascript/tools/graphicsHelper.js"></script>
@@ -96,6 +103,7 @@
 <script src="javascript/tools/maskTools.js"></script>
 <script src="javascript/tools/measurementTools.js"></script>
 <script src="javascript/widgets/calibrateAxesDialog.js"></script>
+<script src="javascript/widgets/annotationView.js"></script>
 <script src="javascript/widgets/dataTable.js"></script>
 <script src="javascript/widgets/graphicsWidget.js"></script>
 <script src="javascript/widgets/layoutManager.js"></script>

@@ -217,6 +217,116 @@
 </div>
 
 <!-- image editing sidebar -->
+<div id="annotations-sidebar" class="sidebar">
+    <p class="sidebar-title">{{ _("Annotations") }}</p>
+    <div class="image-editing-toolbar">
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-select" onclick="wpd.annotations.setTool('select');" data-tooltip="{{ _("Select, move and resize") }}"><i class="bi bi-cursor"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-arrow" onclick="wpd.annotations.setTool('arrow');" data-tooltip="{{ _("Arrow") }}"><i class="bi bi-arrow-up-right"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-line" onclick="wpd.annotations.setTool('line');" data-tooltip="{{ _("Line") }}"><i class="bi bi-slash-lg"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-rect" onclick="wpd.annotations.setTool('rect');" data-tooltip="{{ _("Rectangle") }}"><i class="bi bi-square"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-ellipse" onclick="wpd.annotations.setTool('ellipse');" data-tooltip="{{ _("Ellipse") }}"><i class="bi bi-circle"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-polygon" onclick="wpd.annotations.setTool('polygon');" data-tooltip="{{ _("Polygon") }}"><i class="bi bi-pentagon"></i></button>
+    </div>
+    <div class="image-editing-toolbar">
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-text" onclick="wpd.annotations.setTool('text');" data-tooltip="{{ _("Text label") }}"><i class="bi bi-fonts"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-callout" onclick="wpd.annotations.setTool('callout');" data-tooltip="{{ _("Numbered marker") }}"><i class="bi bi-1-circle"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-panel" onclick="wpd.annotations.setTool('panel');" data-tooltip="{{ _("Panel label") }}"><i class="bi bi-alphabet-uppercase"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-scalebar" onclick="wpd.annotations.setTool('scalebar');" data-tooltip="{{ _("Scale bar") }}"><i class="bi bi-rulers"></i></button>
+        <span class="image-editing-separator"></span>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-visible" onclick="wpd.annotations.toggleVisible();" data-tooltip="{{ _("Show or hide annotations") }}"><i class="bi bi-eye"></i></button>
+    </div>
+    <p class="image-editing-hint" id="annotation-hint"></p>
+
+    <table id="annotation-properties" class="image-adjust-table annotation-properties">
+        <tr id="annotation-row-text">
+            <td>{{ _("Text") }}</td>
+            <td><textarea id="annotation-text" rows="2" oninput="wpd.annotations.changeProperty('text', true);" onchange="wpd.annotations.changeProperty('text');"></textarea></td>
+        </tr>
+        <tr id="annotation-row-color">
+            <td>{{ _("Color") }}</td>
+            <td><input type="color" id="annotation-color" oninput="wpd.annotations.changeProperty('color', true);" onchange="wpd.annotations.changeProperty('color');" /></td>
+        </tr>
+        <tr id="annotation-row-width">
+            <td>{{ _("Line width") }}</td>
+            <td><input type="number" id="annotation-width" min="0.5" max="50" step="0.5" onchange="wpd.annotations.changeProperty('width');" /></td>
+        </tr>
+        <tr id="annotation-row-size">
+            <td>{{ _("Size") }}</td>
+            <td><input type="number" id="annotation-size" min="4" max="400" step="1" onchange="wpd.annotations.changeProperty('size');" /></td>
+        </tr>
+        <tr id="annotation-row-dash">
+            <td>{{ _("Dashed") }}</td>
+            <td><input type="checkbox" id="annotation-dash" onchange="wpd.annotations.changeProperty('dash');" /></td>
+        </tr>
+        <tr id="annotation-row-head">
+            <td>{{ _("Arrowheads") }}</td>
+            <td><select id="annotation-head" onchange="wpd.annotations.changeProperty('head');">
+                    <option value="none">{{ _("None") }}</option>
+                    <option value="end">{{ _("End") }}</option>
+                    <option value="both">{{ _("Both ends") }}</option>
+                </select></td>
+        </tr>
+        <tr id="annotation-row-fill">
+            <td>{{ _("Fill") }}</td>
+            <td><input type="checkbox" id="annotation-fill-on" onchange="wpd.annotations.changeProperty('fill');" /> <input type="color" id="annotation-fill" value="#ffff00" onchange="wpd.annotations.changeProperty('fill');" /></td>
+        </tr>
+        <tr id="annotation-row-bg">
+            <td>{{ _("Background") }}</td>
+            <td><input type="checkbox" id="annotation-bg-on" onchange="wpd.annotations.changeProperty('bg');" /></td>
+        </tr>
+        <tr id="annotation-row-length">
+            <td>{{ _("Length") }}</td>
+            <td><input type="number" id="annotation-length" min="0" step="any" onchange="wpd.annotations.changeProperty('length');" /></td>
+        </tr>
+        <tr id="annotation-row-labelPos">
+            <td>{{ _("Label") }}</td>
+            <td><select id="annotation-labelpos" onchange="wpd.annotations.changeProperty('labelPos');">
+                    <option value="above">{{ _("Above") }}</option>
+                    <option value="below">{{ _("Below") }}</option>
+                </select></td>
+        </tr>
+    </table>
+
+    <p id="annotation-panel-style">{{ _("Labels") }}
+        <select id="annotation-panel-style-select" onchange="wpd.annotations.changeProperty('panelStyle');">
+            <option value="A">A, B, C</option>
+            <option value="a">a, b, c</option>
+            <option value="1">1, 2, 3</option>
+        </select>
+    </p>
+
+    <div id="annotation-scale-row">
+        <p class="image-editing-hint" id="annotation-scale-info"></p>
+        <p><input type="button" value="{{ _("Set Scale") }}" id="annotation-set-scale" onclick="wpd.annotations.setScale();" /></p>
+    </div>
+
+    <div class="image-editing-toolbar">
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-duplicate" onclick="wpd.annotations.duplicateSelected();" data-tooltip="{{ _("Duplicate (Ctrl+D)") }}"><i class="bi bi-copy"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-front" onclick="wpd.annotations.reorder(true);" data-tooltip="{{ _("Bring to front") }}"><i class="bi bi-front"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-back" onclick="wpd.annotations.reorder(false);" data-tooltip="{{ _("Send to back") }}"><i class="bi bi-back"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-delete" onclick="wpd.annotations.deleteSelected();" data-tooltip="{{ _("Delete (Del)") }}"><i class="bi bi-trash3"></i></button>
+        <span class="image-editing-separator"></span>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-undo" onclick="wpd.annotations.undo();" data-tooltip="{{ _("Undo") }}"><i class="bi bi-arrow-90deg-left"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-redo" onclick="wpd.annotations.redo();" data-tooltip="{{ _("Redo") }}"><i class="bi bi-arrow-90deg-right"></i></button>
+    </div>
+
+    <div class="image-editing-log-header">
+        <span>{{ _("Export") }}</span>
+        <span>
+            <select id="annotation-export-scale" class="has-tooltip" data-tooltip="{{ _("PNG resolution") }}">
+                <option value="1">1×</option>
+                <option value="2">2×</option>
+                <option value="3">3×</option>
+                <option value="4">4×</option>
+            </select>
+            <button type="button" class="toolbar-button has-tooltip" id="annotation-export-png" onclick="wpd.annotations.exportPNG();" data-tooltip="{{ _("Save as PNG") }}"><i class="bi bi-filetype-png"></i></button>
+            <button type="button" class="toolbar-button has-tooltip" id="annotation-export-svg" onclick="wpd.annotations.exportSVG();" data-tooltip="{{ _("Save as SVG") }}"><i class="bi bi-filetype-svg"></i></button>
+            <button type="button" class="toolbar-button has-tooltip" id="annotation-copy-png" onclick="wpd.annotations.copyPNG();" data-tooltip="{{ _("Copy image to clipboard") }}"><i class="bi bi-clipboard"></i></button>
+        </span>
+    </div>
+    <p class="image-editing-hint"><label><input type="checkbox" id="annotation-export-data" /> {{ _("Include digitized points") }}</label></p>
+</div>
+
 <div id="image-editing-sidebar" class="sidebar">
     <p class="sidebar-title">{{ _("Image Editing") }}</p>
     <div class="image-editing-toolbar">
