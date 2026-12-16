@@ -1057,6 +1057,26 @@ wpd.dataMask = (function() {
                 hints.push([p.px, p.py]);
             }
         }
+        // a multi-panel figure: the panel holding the calibration points
+        if (hints.length > 0) {
+            const panels = wpd.plotFrame.panels(imageData);
+            if (panels.length >= 2) {
+                const pad = 0.15;
+                const count = (p) => hints.filter(([x, y]) => {
+                    const r = p.rect,
+                        w = r.x1 - r.x0,
+                        h = r.y1 - r.y0;
+                    return x >= r.x0 - pad * w && x <= r.x1 + pad * w && y >= r.y0 - pad * h && y <= r.y1 + pad * h;
+                }).length;
+                const best = panels.map((p) => ({
+                    p: p,
+                    n: count(p)
+                })).sort((a, b) => b.n - a.n);
+                if (best[0].n === hints.length && (best.length < 2 || best[1].n < best[0].n)) {
+                    return best[0].p;
+                }
+            }
+        }
         return wpd.plotFrame.detect(imageData, {
             hints: hints
         });

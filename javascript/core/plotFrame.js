@@ -238,8 +238,226 @@ wpd.plotFrame = (function() {
         return m;
     }
 
+    // Every plot of a multi-panel figure, in reading order (rows top to
+    // bottom, left to right in a row): closed boxes and bottom-left axes of
+    // dark lines down to minSize (0.08) of the image side. A box around
+    // several panels (a figure border) is left out, and so is a small box
+    // inside a plot (an inset) or a box made of a plot's own lines (grid).
+    // opts: minLength (share of the image side for lines, 0.1), minSize,
+    // maxSide (1400: larger images are searched at a reduced size, an
+    // integer factor, and the results scaled back).
+    // Returns [{kind, rect: {x0, y0, x1, y1} (on the lines), box, corners,
+    // contains}] like detect's.
+    function panels(imageData, opts) {
+        opts = opts || {};
+        const maxSide = opts.maxSide || 1400;
+        const f = Math.ceil(Math.max(imageData.width, imageData.height) / maxSide);
+        if (f > 1) {
+            const small = panelsAt(reduce(imageData, f), opts);
+            const up = (r) => ({
+                x0: r.x0 * f,
+                y0: r.y0 * f,
+                x1: r.x1 * f,
+                y1: r.y1 * f
+            });
+            return small.map((p) => ({
+                kind: p.kind,
+                rect: up(p.rect),
+                box: up(p.box),
+                corners: p.corners.map(c => [c[0] * f, c[1] * f]),
+                contains: (x, y) => p.contains(x / f, y / f)
+            }));
+        }
+        return panelsAt(imageData, opts);
+    }
+
+    // the image reduced by an integer factor (block averages)
+    function reduce(imageData, f) {
+        const W = imageData.width,
+            H = imageData.height,
+            src = imageData.data;
+        const w = Math.floor(W / f),
+            h = Math.floor(H / f);
+        const out = new Uint8ClampedArray(w * h * 4);
+        const n = f * f;
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                let r = 0,
+                    g = 0,
+                    b = 0,
+                    a = 0;
+                for (let dy = 0; dy < f; dy++) {
+                    let i = ((y * f + dy) * W + x * f) * 4;
+                    for (let dx = 0; dx < f; dx++, i += 4) {
+                        r += src[i];
+                        g += src[i + 1];
+                        b += src[i + 2];
+                        a += src[i + 3];
+                    }
+                }
+                const o = (y * w + x) * 4;
+                out[o] = r / n;
+                out[o + 1] = g / n;
+                out[o + 2] = b / n;
+                out[o + 3] = a / n;
+            }
+        }
+        return {
+            data: out,
+            width: w,
+            height: h
+        };
+    }
+
+    function panelsAt(imageData, opts) {
+        const W = imageData.width,
+            H = imageData.height;
+        const found = wpd.lineDetection.detect(imageData, {
+            minLength: opts.minLength != null ? opts.minLength : 0.1
+        });
+        const minSize = opts.minSize != null ? opts.minSize : 0.08;
+        const dark = (l) => l.style === 'dark';
+        const hs = found.horizontal.filter(dark),
+            vs = found.vertical.filter(dark);
+        const tol = Math.max(4, 0.01 * Math.max(W, H));
+        let cands = [];
+        for (const t of hs) {
+            for (const b of hs) {
+                if (b.y - t.y < minSize * H) {
+                    continue;
+                }
+                for (const l of vs) {
+                    for (const r of vs) {
+                        if (r.x - l.x < minSize * W) {
+                            continue;
+                        }
+                        const near = Math.min(25, tol + 0.05 * Math.min(r.x - l.x, b.y - t.y));
+                        const spans = (h) => h.x0 <= xAt(l, h.y) + tol && h.x1 >= xAt(r, h.y) - tol &&
+                            h.x0 >= xAt(l, h.y) - near - tol && h.x1 <= xAt(r, h.y) + near + tol;
+                        const reaches = (v) => v.y0 <= yAt(t, v.x) + tol && v.y1 >= yAt(b, v.x) - tol &&
+                            v.y0 >= yAt(t, v.x) - near - tol && v.y1 <= yAt(b, v.x) + near + tol;
+                        if (spans(t) && spans(b) && reaches(l) && reaches(r)) {
+                            cands.push({
+                                kind: 'box',
+                                top: t,
+                                bottom: b,
+                                left: l,
+                                right: r
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        for (const b of hs) {
+            for (const l of vs) {
+                const cornerX = xAt(l, b.y),
+                    cornerY = yAt(b, l.x);
+                if (Math.abs(b.x0 - cornerX) <= 2 * tol + 6 && Math.abs(l.y1 - cornerY) <= 2 * tol + 6 &&
+                    b.x1 - cornerX >= minSize * W && cornerY - l.y0 >= minSize * H) {
+                    cands.push({
+                        kind: 'axes',
+                        top: null,
+                        bottom: b,
+                        left: l,
+                        right: null
+                    });
+                }
+            }
+        }
+        for (const c of cands) {
+            c.rect = {
+                x0: c.left.x,
+                y0: c.top ? c.top.y : c.left.y0,
+                x1: c.right ? c.right.x : c.bottom.x1,
+                y1: c.bottom.y
+            };
+            c.area = (c.rect.x1 - c.rect.x0) * (c.rect.y1 - c.rect.y0);
+        }
+        const inter = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) *
+            Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+        const inside = (a, b) => a.x0 >= b.x0 - tol && a.x1 <= b.x1 + tol && a.y0 >= b.y0 - tol && a.y1 <= b.y1 + tol;
+        const lines = (c) => [c.top, c.bottom, c.left, c.right].filter(Boolean);
+        const shares = (a, b) => lines(a).some(l => lines(b).indexOf(l) >= 0);
+        // the axes of a box (its own bottom and left lines) go with the box
+        cands = cands.filter(c => c.kind === 'box' || !cands.some(o => o.kind === 'box' &&
+            inter(o.rect, c.rect) > 0.5 * c.area && (shares(o, c) || inside(c.rect, o.rect))));
+        // an image border hugging the image
+        const m = Math.max(8, 0.015 * Math.min(W, H));
+        cands = cands.filter(c => !(c.rect.x0 < m && c.rect.y0 < m && c.rect.x1 > W - m && c.rect.y1 > H - m));
+        // nesting: a frame holding two or more separate frames is a border;
+        // one holding a single frame: a border if that frame is most of it,
+        // else the inner one is an inset
+        const drop = new Set();
+        for (const c of cands) {
+            const kids = cands.filter(o => o !== c && o.area < c.area && inside(o.rect, c.rect) && !shares(o, c));
+            const separate = kids.filter(o => kids.every(p => p === o || inter(o.rect, p.rect) < 0.2 * Math.min(o.area, p.area)));
+            const big = kids.filter(o => o.area >= 0.5 * c.area);
+            if (separate.length >= 2 || big.length > 0) {
+                drop.add(c);
+            } else {
+                kids.forEach(o => drop.add(o));
+            }
+        }
+        cands = cands.filter(c => !drop.has(c));
+        // the largest first, none overlapping another
+        cands.sort((a, b) => (b.kind === 'box') - (a.kind === 'box') || b.area - a.area);
+        const chosen = [];
+        for (const c of cands) {
+            if (chosen.every(o => inter(o.rect, c.rect) < 0.1 * Math.min(o.area, c.area))) {
+                chosen.push(c);
+            }
+        }
+        // reading order: rows by vertical overlap, then left to right
+        chosen.sort((a, b) => a.rect.y0 - b.rect.y0);
+        const rows = [];
+        for (const c of chosen) {
+            const cy = (c.rect.y0 + c.rect.y1) / 2;
+            const row = rows.find(r => cy >= r.y0 && cy <= r.y1);
+            if (row) {
+                row.items.push(c);
+            } else {
+                rows.push({
+                    y0: c.rect.y0,
+                    y1: c.rect.y1,
+                    items: [c]
+                });
+            }
+        }
+        const out = [];
+        for (const r of rows) {
+            r.items.sort((a, b) => a.rect.x0 - b.rect.x0);
+            for (const c of r.items) {
+                const area = areaOf(c, W, H);
+                out.push({
+                    kind: c.kind,
+                    rect: c.rect,
+                    box: area.box,
+                    corners: area.corners,
+                    contains: area.contains
+                });
+            }
+        }
+        return out;
+    }
+
+    // a panel with room for its tick labels and title (left, below, above):
+    // what to zoom to, outline or crop
+    function labelRegion(rect) {
+        const w = rect.x1 - rect.x0,
+            h = rect.y1 - rect.y0;
+        return {
+            x0: rect.x0 - 0.16 * w,
+            y0: rect.y0 - 0.13 * h,
+            x1: rect.x1 + 0.06 * w,
+            y1: rect.y1 + 0.16 * h
+        };
+    }
+
     return {
         detect: detect,
+        panels: panels,
+        labelRegion: labelRegion,
         areaMask: areaMask
     };
 })();

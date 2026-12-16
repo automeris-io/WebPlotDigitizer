@@ -22,6 +22,9 @@ var wpd = wpd || {};
 wpd.alignAxes = (function() {
     let calibration = null;
     let calibrator = null;
+    // calibrating a multi-panel figure one panel at a time:
+    // {type, panels (wpd.plotFrame.panels), index}
+    let panelRun = null;
 
     const ALL_CALIBRATORS = [
         wpd.XYAxesCalibrator, wpd.BarAxesCalibrator, wpd.PolarAxesCalibrator,
@@ -31,7 +34,10 @@ wpd.alignAxes = (function() {
     const BY_TYPE = Object.fromEntries(ALL_CALIBRATORS.map(C => [C.typeString, C]));
     const BY_AXES_CLASS = ALL_CALIBRATORS.map(C => [C.axesClass, C]);
 
-    function initiatePlotAlignment(axesTypeString) {
+    function initiatePlotAlignment(axesTypeString, keepPanels) {
+        if (keepPanels !== true) {
+            endPanels();
+        }
         if (axesTypeString === "image") {
             calibration = null;
             calibrator = null;
@@ -70,6 +76,86 @@ wpd.alignAxes = (function() {
         } else {
             wpd.graphicsWidget.setRepainter(new wpd.AlignmentCornersRepainter(calibration, axesTypeString));
         }
+    }
+
+    // One axes per panel: calibrate the panels in reading order, each
+    // zoomed into view with the others outlined, named "Panel 1", ... with a
+    // dataset of the same name
+    function startPanels(axesTypeString, panels) {
+        if (!Array.isArray(panels) || panels.length === 0) {
+            initiatePlotAlignment(axesTypeString);
+            return;
+        }
+        panelRun = {
+            type: axesTypeString,
+            panels: panels,
+            index: 0
+        };
+        startPanel();
+    }
+
+    function startPanel() {
+        const run = panelRun;
+        const panel = run.panels[run.index];
+        initiatePlotAlignment(run.type, true);
+        calibrator._panel = run;
+        calibration.panels = {
+            list: run.panels,
+            index: run.index
+        };
+        const $name = getAxesNameInput();
+        if ($name != null) {
+            $name.value = makePanelName(run.index);
+        }
+        const status = wpd.gettext('panel-status').replace('{k}', run.index + 1).replace('{n}', run.panels.length);
+        document.querySelectorAll('.sidebar p.panel-status').forEach(($p) => {
+            $p.textContent = status;
+            $p.hidden = false;
+        });
+        // the panel with its tick labels
+        const r = wpd.plotFrame.labelRegion(panel.rect);
+        wpd.graphicsWidget.zoomToImageRect(r.x0, r.y0, r.x1, r.y1, 0.03);
+        wpd.graphicsWidget.forceHandlerRepaint();
+    }
+
+    function endPanels() {
+        panelRun = null;
+        document.querySelectorAll('.sidebar p.panel-status').forEach(($p) => {
+            $p.textContent = '';
+            $p.hidden = true;
+        });
+    }
+
+    // "Panel k", or "Panel k (2)" when taken
+    function makePanelName(index) {
+        const base = wpd.gettext('panel-name') + ' ' + (index + 1);
+        const taken = wpd.appData.getPlotData().getAxesNames();
+        let name = base,
+            k = 2;
+        while (taken.indexOf(name) >= 0) {
+            name = base + ' (' + k + ')';
+            k++;
+        }
+        return name;
+    }
+
+    // the panel's axes gets a dataset of its name (the default dataset made
+    // for the first axes is renamed)
+    function panelDataset(axes) {
+        const plotData = wpd.appData.getPlotData();
+        const own = plotData.getDatasets().filter((ds) => plotData.getAxesForDataset(ds) === axes);
+        let name = axes.name;
+        if (wpd.dataSeriesManagement.getDatasetWithNameCount(name) > 0) {
+            name += ' ' + wpd.gettext('panel-data');
+        }
+        if (own.length === 1 && own[0].getCount() === 0 && own[0].name.indexOf('Default Dataset') === 0) {
+            own[0].name = name;
+            return;
+        }
+        if (own.length > 0) {
+            return;
+        }
+        addDatasetForAxes(axes, name);
     }
 
     // Names of the datasets shown in the tree: those of the current file and,
@@ -188,6 +274,20 @@ wpd.alignAxes = (function() {
         if (calibrator._isEditing) {
             applyEditedAxesName();
         }
+        // the panels are drawn only while calibrating them
+        delete calibration.panels;
+        if (calibrator._panel != null && calibrator._panel === panelRun) {
+            const axesColl = wpd.appData.getPlotData().getAxesColl();
+            panelDataset(axesColl[axesColl.length - 1]);
+            if (panelRun.index + 1 < panelRun.panels.length) {
+                panelRun.index++;
+                wpd.tree.refresh();
+                startPanel();
+                return;
+            }
+            endPanels();
+            wpd.graphicsWidget.zoomFit();
+        }
         wpd.sidebar.clear();
         wpd.tree.refresh();
         let dsNameColl = getCurrentDatasetNames();
@@ -213,6 +313,7 @@ wpd.alignAxes = (function() {
     // a break in the active XY axes' X or Y axis: two ticks of the other
     // part (wpd.XYBreakCalibrator)
     function addAxisBreak() {
+        endPanels();
         const axes = wpd.tree.getActiveAxes();
         if (!(axes instanceof wpd.XYAxes) || !axes.isCalibrated()) {
             return;
@@ -241,6 +342,7 @@ wpd.alignAxes = (function() {
     // a secondary Y axis for the active XY axes: two clicks on the other Y
     // axis (wpd.XYSecondaryYCalibrator)
     function addSecondaryY() {
+        endPanels();
         const primary = wpd.tree.getActiveAxes();
         if (!(primary instanceof wpd.XYAxes) || !primary.isCalibrated()) {
             return;
@@ -260,6 +362,7 @@ wpd.alignAxes = (function() {
     }
 
     function reloadCalibrationForEditing() {
+        endPanels();
         wpd.popup.close('edit-or-reset-calibration-popup');
         calibrator = null;
         const axes = wpd.tree.getActiveAxes();
@@ -422,28 +525,34 @@ wpd.alignAxes = (function() {
         // create a default dataset and associate it with the axes if this is the first
         // axes (in the file and/or page) and datasets do not yet exist
         if (axesColl.length === 1 && datasetColl.length === 0 && suppressDatasetCreation != true) {
-            let dataset = new wpd.Dataset();
-            dataset.name = 'Default Dataset';
-            const count = wpd.dataSeriesManagement.getDatasetWithNameCount(dataset.name);
-            if (count > 0) dataset.name += ' ' + (count + 1);
-
-            plotData.addDataset(dataset);
-            plotData.setAxesForDataset(dataset, axes);
-            fileManager.addDatasetsToCurrentFile([dataset]);
-
-            if (wpd.appData.isMultipage()) {
-                pageManager.addDatasetsToCurrentPage([dataset]);
-            }
-
-            // dispatch dataset add event
-            wpd.events.dispatch("wpd.dataset.add", {
-                dataset: dataset
-            });
+            let name = 'Default Dataset';
+            const count = wpd.dataSeriesManagement.getDatasetWithNameCount(name);
+            if (count > 0) name += ' ' + (count + 1);
+            addDatasetForAxes(axes, name);
         }
+    }
+
+    // a new dataset read against axes, in the current file/page
+    function addDatasetForAxes(axes, name) {
+        const plotData = wpd.appData.getPlotData();
+        const dataset = new wpd.Dataset();
+        dataset.name = name;
+        plotData.addDataset(dataset);
+        plotData.setAxesForDataset(dataset, axes);
+        wpd.appData.getFileManager().addDatasetsToCurrentFile([dataset]);
+        if (wpd.appData.isMultipage()) {
+            wpd.appData.getPageManager().addDatasetsToCurrentPage([dataset]);
+        }
+        // dispatch dataset add event
+        wpd.events.dispatch("wpd.dataset.add", {
+            dataset: dataset
+        });
+        return dataset;
     }
 
     return {
         start: initiatePlotAlignment,
+        startPanels: startPanels,
         calibrationCompleted: calibrationCompleted,
         zoomCalPoint: zoomCalPoint,
         getCornerValues: getCornerValues,

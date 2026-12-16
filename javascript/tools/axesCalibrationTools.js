@@ -182,6 +182,33 @@ wpd.AlignmentCornersRepainter = class {
     }
 
     drawAxes() {
+        // one axes per panel: the panels outlined, the one being calibrated
+        // in orange, each with its number
+        const panels = this._calibration.panels;
+        if (panels != null) {
+            panels.list.forEach((p, k) => {
+                // around the panel and its tick labels, clear of its lines
+                const r = wpd.plotFrame.labelRegion(p.rect);
+                const current = k === panels.index;
+                wpd.graphicsHelper.drawPolyline([{
+                    x: r.x0,
+                    y: r.y0
+                }, {
+                    x: r.x1,
+                    y: r.y0
+                }, {
+                    x: r.x1,
+                    y: r.y1
+                }, {
+                    x: r.x0,
+                    y: r.y1
+                }], current ? 'rgba(255,120,0,0.9)' : 'rgba(0,120,200,0.6)', current ? 2.5 : 1.5, true, current ? null : [6, 4]);
+                wpd.graphicsHelper.drawLabel({
+                    x: r.x1 - 12,
+                    y: r.y0 + 12
+                }, String(k + 1), current ? 'rgba(220,90,0,1)' : 'rgba(0,100,180,1)');
+            });
+        }
         // a broken XY axes being edited: where its parts meet and their ticks
         const brokenAxes = this._calibration.breakAxes;
         if (brokenAxes != null && brokenAxes.hasBreaks()) {

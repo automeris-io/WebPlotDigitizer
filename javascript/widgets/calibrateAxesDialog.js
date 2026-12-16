@@ -64,6 +64,63 @@ wpd.calibrateAxesDialog = (function() {
         const $infoItem = _getInfoElement($item.id);
         $infoItem.style.display = "inline";
         $selectedItem = $item;
+        _showPanels();
+    }
+
+    // multi-panel figures: the panels of the image (found when the dialog
+    // opens) and "One axes per panel" for the axes types with a frame
+    let panels = [];
+    const PANEL_TYPES = ['xy', 'bar'];
+
+    // after the popup is shown (a large image takes a moment); the same
+    // image is not searched again
+    let panelsOf = null;
+
+    function _findPanels() {
+        document.getElementById('calibrate-axes-panels').checked = false;
+        let imageData = null;
+        try {
+            imageData = wpd.graphicsWidget.getImageData();
+        } catch (e) {
+            imageData = null;
+        }
+        if (imageData == null) {
+            panels = [];
+            return;
+        }
+        const key = imageData.width + 'x' + imageData.height + ':' + sample(imageData);
+        if (key === panelsOf) {
+            return;
+        }
+        panels = [];
+        setTimeout(() => {
+            try {
+                panels = wpd.plotFrame.panels(imageData);
+            } catch (e) {
+                panels = [];
+            }
+            panelsOf = key;
+            const $text = document.getElementById('calibrate-axes-panels-text');
+            $text.textContent = wpd.gettext('panels-found').replace('{n}', panels.length);
+            _showPanels();
+        }, 0);
+    }
+
+    // a cheap fingerprint of the image: a few hundred pixels
+    function sample(imageData) {
+        const d = imageData.data;
+        let h = 0;
+        const step = Math.max(4, Math.floor(d.length / 997 / 4) * 4);
+        for (let i = 0; i < d.length; i += step) {
+            h = (h * 31 + d[i] + 7 * d[i + 1] + 13 * d[i + 2]) % 1000000007;
+        }
+        return h;
+    }
+
+    function _showPanels() {
+        const $row = document.getElementById('calibrate-axes-panels-row');
+        const type = $selectedItem ? _getChartType($selectedItem.id) : null;
+        $row.hidden = !(panels.length >= 2 && PANEL_TYPES.indexOf(type) >= 0);
     }
 
     function open() {
@@ -76,6 +133,8 @@ wpd.calibrateAxesDialog = (function() {
             $infoItem.style.display = "inline";
             $selectedItem = $item;
         }
+        _findPanels();
+        _showPanels();
         wpd.popup.show(dialogId);
     }
 
@@ -87,7 +146,13 @@ wpd.calibrateAxesDialog = (function() {
         // do something
         wpd.popup.close(dialogId);
         const chartType = _getChartType($selectedItem.id);
-        wpd.alignAxes.start(chartType);
+        const perPanel = !document.getElementById('calibrate-axes-panels-row').hidden &&
+            document.getElementById('calibrate-axes-panels').checked;
+        if (perPanel) {
+            wpd.alignAxes.startPanels(chartType, panels);
+        } else {
+            wpd.alignAxes.start(chartType);
+        }
     }
 
     return {

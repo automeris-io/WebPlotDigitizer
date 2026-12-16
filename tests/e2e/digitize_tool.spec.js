@@ -30,6 +30,7 @@ const {
     test,
     expect,
     makeChart,
+    makePng,
     CHART,
 } = require('./helpers');
 
@@ -538,6 +539,48 @@ test('series: frame, legend, and what each color draws', async ({
     const json = JSON.parse(cli('series', image, '--json'));
     expect(json.frame.kind).toBe('box');
     expect(json.legend.entries.length).toBe(4);
+});
+
+test('panels: the plots of a multi-panel figure in reading order', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-panels');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    const png = await makePng(page, 900, 420, `(ctx) => {
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1.5;
+        ctx.font = '12px sans-serif';
+        ctx.fillStyle = '#000';
+        for (const x0 of [70, 360, 650]) {
+            ctx.beginPath();
+            ctx.moveTo(x0, 40);
+            ctx.lineTo(x0, 340);
+            ctx.lineTo(x0 + 220, 340);
+            ctx.stroke();
+            for (let k = 0; k <= 4; k++) {
+                ctx.fillText(String(k * 5), x0 + k * 55 - 4, 358);
+                ctx.fillText(String(k * 25), x0 - 28, 344 - k * 75);
+            }
+        }
+    }`);
+    const image = path.join(dir, 'panels.png');
+    fs.writeFileSync(image, png);
+    const out = cli('panels', image);
+    expect(out).toMatch(/^3 panels \(reading order\)/);
+    const res = JSON.parse(cli('panels', image, '--json'));
+    expect(res.map((p) => p.kind)).toEqual(['axes', 'axes', 'axes']);
+    res.forEach((p, k) => {
+        const x0 = [70, 360, 650][k];
+        expect(Math.abs(p.frame[0] - x0)).toBeLessThan(2);
+        expect(Math.abs(p.frame[3] - 340)).toBeLessThan(2);
+        // the crop keeps the tick labels
+        expect(p.crop[0]).toBeLessThan(x0 - 28);
+        expect(p.crop[3]).toBeGreaterThan(358);
+    });
 });
 
 test('axes: ticks, log spacing, label montage and a spec fragment', async ({
