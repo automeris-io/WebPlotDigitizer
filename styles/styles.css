@@ -468,6 +468,16 @@ label {
     width: 56px;
 }
 
+.annotation-chart-datasets label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.annotation-properties input.annotation-chart-title {
+    width: 95%;
+}
+
 .annotation-dpi-low,
 .annotation-dpi-warning {
     color: #b36b00;
@@ -608,4 +618,18 @@ td.new-canvas-info {
     border: 1px solid #999;
     cursor: pointer;
     vertical-align: middle;
+}
+
+.annotation-chart-datasets .image-clean-swatch {
+    width: 10px;
+    height: 10px;
+    cursor: default;
+}
+
+.annotation-chart-range td:last-child {
+    white-space: nowrap;
+}
+
+.annotation-properties .annotation-chart-range input.annotation-range-input {
+    width: 48px;
 }

@@ -246,6 +246,7 @@
         <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-bracket" onclick="wpd.annotations.setTool('bracket');" data-tooltip="{{ _("Significance bracket") }}"><i class="bi bi-asterisk"></i></button>
         <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-inset" onclick="wpd.annotations.setTool('inset');" data-tooltip="{{ _("Inset (magnified region)") }}"><i class="bi bi-zoom-in"></i></button>
         <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-colorbar" onclick="wpd.annotations.setTool('colorbar');" data-tooltip="{{ _("Color bar") }}"><i class="bi bi-rainbow"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-chart" onclick="wpd.annotations.setTool('chart');" data-tooltip="{{ _("Chart of digitized data") }}"><i class="bi bi-graph-up"></i></button>
     </div>
     <p class="image-editing-hint" id="annotation-hint"></p>
 
@@ -341,6 +342,58 @@
             <td>{{ _("Resolution") }}</td>
             <td><span id="annotation-dpi"></span></td>
         </tr>
+        <tbody id="annotation-row-chart">
+            <tr>
+                <td>{{ _("Axes") }}</td>
+                <td><select id="annotation-chart-axes" onchange="wpd.annotations.changeChart('axes');"></select></td>
+            </tr>
+            <tr>
+                <td>{{ _("Data") }}</td>
+                <td>
+                    <div id="annotation-chart-datasets" class="annotation-chart-datasets"></div>
+                </td>
+            </tr>
+            <tr class="annotation-chart-range">
+                <td>X</td>
+                <td><input type="number" id="annotation-chart-xmin" step="any" class="annotation-range-input" onchange="wpd.annotations.changeChart('xmin');" /> –
+                    <input type="number" id="annotation-chart-xmax" step="any" class="annotation-range-input" onchange="wpd.annotations.changeChart('xmax');" />
+                    <label class="has-tooltip" data-tooltip="{{ _("Log scale") }}"><input type="checkbox" id="annotation-chart-xlog" onchange="wpd.annotations.changeChart('xlog');" /> log</label>
+                </td>
+            </tr>
+            <tr class="annotation-chart-range">
+                <td>Y</td>
+                <td><input type="number" id="annotation-chart-ymin" step="any" class="annotation-range-input" onchange="wpd.annotations.changeChart('ymin');" /> –
+                    <input type="number" id="annotation-chart-ymax" step="any" class="annotation-range-input" onchange="wpd.annotations.changeChart('ymax');" />
+                    <label class="has-tooltip" data-tooltip="{{ _("Log scale") }}"><input type="checkbox" id="annotation-chart-ylog" onchange="wpd.annotations.changeChart('ylog');" /> log</label>
+                </td>
+            </tr>
+            <tr>
+                <td>{{ _("X title") }}</td>
+                <td><input type="text" id="annotation-chart-xtitle" class="annotation-chart-title" onchange="wpd.annotations.changeChart('xtitle');" /></td>
+            </tr>
+            <tr>
+                <td>{{ _("Y title") }}</td>
+                <td><input type="text" id="annotation-chart-ytitle" class="annotation-chart-title" onchange="wpd.annotations.changeChart('ytitle');" /></td>
+            </tr>
+            <tr>
+                <td>{{ _("Show") }}</td>
+                <td><select id="annotation-chart-show" onchange="wpd.annotations.changeChart('show');">
+                        <option value="markers">{{ _("Points") }}</option>
+                        <option value="lines">{{ _("Lines") }}</option>
+                        <option value="both">{{ _("Points and lines") }}</option>
+                    </select></td>
+            </tr>
+            <tr>
+                <td>{{ _("Legend") }}</td>
+                <td><input type="checkbox" id="annotation-chart-legend" onchange="wpd.annotations.changeChart('legend');" /></td>
+            </tr>
+            <tr>
+                <td></td>
+                <td><button type="button" class="toolbar-button has-tooltip" id="annotation-chart-auto" onclick="wpd.annotations.changeChart('auto');" data-tooltip="{{ _("Fit the ranges to the data") }}"><i class="bi bi-arrows-angle-expand"></i></button>
+                    <button type="button" class="toolbar-button has-tooltip" id="annotation-chart-fit" onclick="wpd.annotations.fitChartToPlot();" data-tooltip="{{ _("Lay over the original plot (to check the extraction)") }}"><i class="bi bi-layers"></i></button>
+                </td>
+            </tr>
+        </tbody>
     </table>
 
     <p id="annotation-panel-style">{{ _("Labels") }}

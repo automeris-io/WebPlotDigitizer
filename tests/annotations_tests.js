@@ -363,3 +363,40 @@ QUnit.test("copy, cut and paste objects with their pictures", function(assert) {
     assert.equal(boxX(A.getObjects()[3]), 0, "nothing in the way: pasted in place");
     assert.notOk(A.pasteText('hello'), "other text is not ours");
 });
+
+QUnit.test("renaming a dataset or axes keeps data labels and charts", function(assert) {
+    const A = wpd.annotations;
+    sinon.stub(A, 'refresh');
+    A.addMany([Object.assign(label('(1, 2)'), {
+        data: {
+            ds: 'Run',
+            i: 0,
+            show: 'xy',
+            digits: 3
+        }
+    }), {
+        type: 'chart',
+        axes: 'XY',
+        datasets: ['Run', 'Other'],
+        p: [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 1]
+        ],
+        x: {
+            min: 0,
+            max: 1
+        },
+        y: {
+            min: 0,
+            max: 1
+        }
+    }]);
+    A.renameDataset('Run', 'Run 1');
+    A.renameAxes('XY', 'Plot A');
+    const [lab, chart] = A.getObjects();
+    assert.equal(lab.data.ds, 'Run 1');
+    assert.deepEqual(chart.datasets, ['Run 1', 'Other']);
+    assert.equal(chart.axes, 'Plot A');
+});

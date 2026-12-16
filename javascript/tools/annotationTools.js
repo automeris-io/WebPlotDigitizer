@@ -227,6 +227,18 @@ wpd.annotationToolUtils = {
                     dash: true
                 }));
             }
+            case 'chart': {
+                const x0 = Math.min(a.x, b.x),
+                    x1 = Math.max(a.x, b.x),
+                    y0 = Math.min(a.y, b.y),
+                    y1 = Math.max(a.y, b.y);
+                return wpd.annotations.newChart([
+                    [x0, y0],
+                    [x1, y0],
+                    [x1, y1],
+                    [x0, y1]
+                ], style);
+            }
             case 'colorbar': {
                 const x0 = Math.min(a.x, b.x),
                     x1 = Math.max(a.x, b.x),
@@ -351,7 +363,10 @@ wpd.AnnotationDragTool = class {
         if (this._start == null) {
             return;
         }
-        wpd.annotations.showDraft(this._current(ev, imagePos));
+        const draft = this._current(ev, imagePos);
+        if (draft != null) {
+            wpd.annotations.showDraft(draft);
+        }
     }
 
     onMouseUp(ev, pos, imagePos) {
@@ -373,6 +388,12 @@ wpd.AnnotationDragTool = class {
         this._start = null;
         // computing the shape snapped (and showed guides) once more
         wpd.annotationToolUtils.clearGuides();
+        if (obj == null) {
+            // a chart with no data to plot
+            wpd.annotations.refresh();
+            wpd.messagePopup.show(wpd.gettext('annotation-type-chart'), wpd.gettext('annotation-chart-no-data'));
+            return;
+        }
         wpd.annotations.add(obj);
     }
 
