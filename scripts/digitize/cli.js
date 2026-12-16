@@ -48,6 +48,14 @@
 //       legend left out (line, dashed, dotted, markers, line+markers, bars,
 //       area, mixed), stroke width or marker size and shape, x coverage, the
 //       suggested color distance and its legend entry. Start here.
+//   axes <image> [--out <png>] [--labels "x:0,2,4 y:0.1,1,10"] [--min-length 0.25] [--json]
+//       The XY calibration: the plot frame, the major/minor tick marks on its
+//       bottom and left lines (grid lines when there are none), their even
+//       spacing, log spacing of minor ticks, and one numbered montage of the
+//       tick labels (default <image>-labels.png). Read the labels, then
+//       --labels with one value per major tick (x left to right, y bottom to
+//       top; _ skips a tick) prints an axes spec fragment: the end ticks
+//       calibrate, the others are checks.
 //   profile <image> --color C (--x 101,215 | --y 300) [--distance D] [--box B] [--json]
 //       Runs of a color down columns (--x) or along rows (--y): where a line
 //       crosses, how thick it is, which of two crossing lines is where. One
@@ -465,6 +473,54 @@ async function cmdImageOp(args, op) {
             }
             console.log(pad + ones);
             res.rows.forEach((r) => console.log(String(r.y).padStart(6) + ' ' + r.text));
+        } else if (op === 'axes') {
+            const labels = args.labels ? parseLabels(args.labels) : null;
+            const res = await call('axes', img.b64, {
+                labels: labels,
+                montage: !labels,
+                minLength: args.minLength ? +args.minLength : 0.25
+            });
+            if (!res.x) {
+                fail(res.frame ? `found a ${res.frame.kind} but no bottom and left lines; read the axes off a grid view` :
+                    'no plot frame or axes lines found; read the axes off a grid view');
+            }
+            let montageOut = null;
+            if (res.montage) {
+                montageOut = args.out || file.replace(/\.[^./]+$/, '') + '-labels.png';
+                writeB64(montageOut, res.montage.png);
+                delete res.montage.png;
+            }
+            if (args.json) {
+                console.log(JSON.stringify(res));
+                return;
+            }
+            if (labels) {
+                if (res.spec.errors) {
+                    fail(res.spec.errors.join('; '));
+                }
+                const r = res.spec.residual;
+                console.log(`fit residual (labeled ticks against a straight fit of their values): x ${r.x} px, y ${r.y} px` +
+                    (Math.max(r.x || 0, r.y || 0) > 1.5 ? '  CHECK the values (a skipped or shifted label?)' : ''));
+                console.log(JSON.stringify(res.spec.axes));
+                return;
+            }
+            console.log(`frame ${res.frame.kind} ${JSON.stringify(res.frame.box)}` +
+                (Math.abs(res.frame.angle) >= 0.05 ? ` tilted ${res.frame.angle}° (set noRotation false)` : ''));
+            for (const [name, a] of [
+                    ['x', res.x],
+                    ['y', res.y]
+                ]) {
+                console.log(axisText(name, a));
+            }
+            if (montageOut) {
+                console.log(`labels: ${montageOut} (${res.montage.width}x${res.montage.height}; tags x1.. left to right, y1.. bottom to top)`);
+            }
+            const count = (a) => (a.anchors || []).length;
+            if (!count(res.x) || !count(res.y)) {
+                console.log('next: read the missing axis off a grid view (labels and their pixel positions)');
+                return;
+            }
+            console.log(`next: axes ${file} --labels "x:${Array(count(res.x)).fill('?').join(',')} y:${Array(count(res.y)).fill('?').join(',')}"`);
         } else if (op === 'series') {
             const res = await call('series', img.b64, {
                 box: parseBox(args.box),
@@ -542,6 +598,38 @@ function axisAligned(list) {
 function colorText(c) {
     const edges = c.edgePercent ? ` (+${c.edgePercent}% edges)` : '';
     return `${c.hex}  rgb(${c.rgb.join(',')})  ${c.percent}%${edges}  distance ${c.distance}${c.gray ? '  gray' : ''}`;
+}
+
+// `--labels "x:0,2,4 y:0.1,1,10"`: values per major tick; _ skips one;
+// numbers, else text (dates).
+function parseLabels(text) {
+    const out = {};
+    for (const part of String(text).trim().split(/\s+/)) {
+        const m = /^([xy]):(.*)$/.exec(part);
+        if (!m) {
+            fail(`--labels: expected x:v1,v2,... y:v1,v2,... (got ${part})`);
+        }
+        out[m[1]] = m[2].split(',').map((v) => v === '_' || v === '' ? null : Number.isFinite(+v) ? +v : v);
+    }
+    return out;
+}
+
+// One axis of `axes`: the line, the ticks and what their spacing says.
+function axisText(name, a) {
+    const major = a.anchors || [];
+    const minor = (a.ticks || []).filter((t) => !t.major).length;
+    if (!major.length) {
+        return `${name} axis (${name === 'x' ? 'y' : 'x'} ${a.line}): no ticks or grid lines found`;
+    }
+    const what = a.source === 'grid' ? 'grid lines' : 'major ticks';
+    const spacing = a.step ? `every ${a.step} px (rms ${a.rms})` + (a.outliers ? `, ${a.outliers} off the spacing` : '') +
+        (a.offSpacing ? ` (${a.offSpacing} mark(s) off it left out)` : '') : 'uneven';
+    const scale = a.log ? 'log (minor ticks at 2..9)' : minor && a.minorPerInterval ? `minor ${a.minorPerInterval} per interval` : '';
+    const at = major.map((t) => `${name}${t.n} ${name === 'x' ? t.px[0] : t.px[1]}${t.label ? '' : ' (no label)'}`).join('  ');
+    const majors = (a.ticks || []).filter((t) => t.major).length;
+    return `${name} axis (${name === 'x' ? 'y' : 'x'} ${a.line}): ${majors} ${what} ${spacing}` +
+        (scale ? `, ${scale}` : '') + (a.between ? `; labels between the ticks (categories), ${major.length} positions:` : '') +
+        `\n  ${at}`;
 }
 
 // One color of `series` in one compact line.
@@ -721,7 +809,7 @@ async function main() {
     const args = parseArgs(rest);
     if (cmd === 'prepare') {
         await cmdPrepare(args);
-    } else if (['crop', 'grid', 'lines', 'colors', 'series', 'profile', 'pixels'].includes(cmd)) {
+    } else if (['crop', 'grid', 'lines', 'colors', 'series', 'axes', 'profile', 'pixels'].includes(cmd)) {
         await cmdImageOp(args, cmd);
     } else if (cmd === 'run') {
         await cmdRun(args);

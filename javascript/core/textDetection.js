@@ -97,6 +97,10 @@ wpd.textDetection = (function() {
             (c.w <= 0.35 * c.h || c.fill <= 0.85);
         const glyphs = comps.filter(glyphLike).sort((a, b) => a.bbox.x0 - b.bbox.x0);
 
+        // the same ink: close colors, or both gray (a thin glyph between pixel
+        // columns is lighter than its neighbors)
+        const chroma = (c) => Math.max(...c) - Math.min(...c);
+        const sameInk = (a, b) => dist(a, b) <= 60 || (chroma(a) < 40 && chroma(b) < 40 && dist(a, b) <= 110);
         // group side by side glyphs (union-find over a sweep along x)
         const parent = glyphs.map((g, i) => i);
         const root = (i) => {
@@ -117,7 +121,7 @@ wpd.textDetection = (function() {
                 const gap = b.bbox.x0 - a.bbox.x1 - 1;
                 const overlapY = Math.min(a.bbox.y1, b.bbox.y1) - Math.max(a.bbox.y0, b.bbox.y0) + 1;
                 if (gap <= 0.9 * hm && gap >= -0.3 * hm && overlapY >= 0.4 * Math.min(a.h, b.h) &&
-                    hm <= 2.5 * Math.min(a.h, b.h) && dist(a.color, b.color) <= 60) {
+                    hm <= 2.5 * Math.min(a.h, b.h) && sameInk(a.color, b.color)) {
                     parent[root(j)] = root(i);
                 }
             }

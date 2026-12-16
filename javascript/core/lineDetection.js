@@ -249,7 +249,8 @@ wpd.lineDetection = (function() {
                 }
             }
 
-            // ticks: short dark marks sticking out of a dark line
+            // ticks: short marks sticking out of a dark line (faint pixels
+            // count: thin ticks are often anti-aliased gray)
             // line centre at pixel-centre coordinate u
             const vAt = (f, u) => f.b + (u - uc) * f.slope;
 
@@ -260,7 +261,7 @@ wpd.lineDetection = (function() {
                     const edge = side > 0 ? Math.ceil(centre + f.thickness / 2) - 1 : Math.floor(centre - f.thickness / 2);
                     let n = 0;
                     for (let k = 1; k <= 25; k++) {
-                        if (at(u, edge + side * k) !== 2) {
+                        if (at(u, edge + side * k) === 0) {
                             break;
                         }
                         n++;

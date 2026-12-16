@@ -180,3 +180,24 @@ QUnit.test("no frame", function(assert) {
     });
     assert.equal(wpd.plotFrame.detect(im), null);
 });
+
+QUnit.test("an axes L inside a border around the image", function(assert) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 600;
+    canvas.height = 400;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 600, 400);
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(6.5, 6.5, 587, 387);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(80, 30);
+    ctx.lineTo(80, 340);
+    ctx.lineTo(570, 340);
+    ctx.stroke();
+    const f = wpd.plotFrame.detect(ctx.getImageData(0, 0, 600, 400));
+    assert.equal(f.kind, 'axes', "the axes, not the border");
+    assert.ok(Math.abs(f.left.x - 80) <= 1 && Math.abs(f.bottom.y - 340) <= 1, "at the axes lines");
+});
