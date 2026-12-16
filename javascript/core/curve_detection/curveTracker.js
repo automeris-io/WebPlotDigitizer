@@ -237,8 +237,48 @@ wpd.curveTracker = (function() {
         return COLORS[k % COLORS.length].slice();
     }
 
+    // "swap curves here": the points of datasets a and b from pixel x on
+    // (x included) change places, e.g. where the tracker followed the wrong
+    // branch at a crossing. Swapping again at the same x undoes it.
+    function swapFrom(a, b, x) {
+        const split = (ds) => {
+            const pts = ds.getAllPixels();
+            return [pts.filter(p => p.x < x), pts.filter(p => p.x >= x)];
+        };
+        const [a0, a1] = split(a),
+            [b0, b1] = split(b);
+        const byX = (p, q) => p.x - q.x;
+        a.setAllPixels(a0.concat(b1).sort(byX));
+        b.setAllPixels(b0.concat(a1).sort(byX));
+        return {
+            moved: [a1.length, b1.length]
+        };
+    }
+
+    // the dataset (other than ds) with a point nearest to pixel p, within
+    // maxDistance px: the curve crossing ds there
+    function crossingPartner(ds, datasets, p, maxDistance) {
+        let best = null,
+            bestD = maxDistance == null ? 15 : maxDistance;
+        for (const other of datasets) {
+            if (other === ds) {
+                continue;
+            }
+            for (const q of other.getAllPixels()) {
+                const d = Math.hypot(q.x - p.x, q.y - p.y);
+                if (d <= bestD) {
+                    bestD = d;
+                    best = other;
+                }
+            }
+        }
+        return best;
+    }
+
     return {
         track: track,
-        trackColor: trackColor
+        trackColor: trackColor,
+        swapFrom: swapFrom,
+        crossingPartner: crossingPartner
     };
 })();
