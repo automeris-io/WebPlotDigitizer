@@ -71,7 +71,8 @@ wpd.strokeClass = (function() {
                 if (prev && cur && next) {
                     const slope = ((next[0] + next[1]) - (prev[0] + prev[1])) / 4;
                     // a stroke runs on across: the run through the middle the
-                    // other way is at least twice as long (not a marker)
+                    // other way is longer, by 1/slope on a sloped stroke (a
+                    // round marker's is about as long)
                     const mid = (cur[0] + cur[1]) >> 1;
                     let across = 1;
                     for (let d = 1; d <= 2 * (cur[1] - cur[0] + 1) && k - d >= 0 && mask.has(at(k - d, mid)); d++) {
@@ -80,7 +81,8 @@ wpd.strokeClass = (function() {
                     for (let d = 1; d <= 2 * (cur[1] - cur[0] + 1) && k + d < n && mask.has(at(k + d, mid)); d++) {
                         across++;
                     }
-                    if (Math.abs(slope) <= 1 && across >= 2 * (cur[1] - cur[0] + 1)) {
+                    const need = Math.min(2, 0.8 / Math.max(Math.abs(slope), 0.01));
+                    if (Math.abs(slope) <= 1 && across >= need * (cur[1] - cur[0] + 1)) {
                         est.push((cur[1] - cur[0] + 1) / Math.sqrt(1 + slope * slope));
                     }
                 }

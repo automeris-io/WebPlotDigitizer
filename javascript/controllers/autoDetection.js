@@ -37,6 +37,7 @@ wpd.algoManager = (function() {
 
         dataset = wpd.tree.getActiveDataset();
         hideQualityNote();
+        hideSuggestion();
         axes = wpd.appData.getPlotData().getAxesForDataset(dataset);
 
         let innerHTML = '';
@@ -295,6 +296,166 @@ wpd.algoManager = (function() {
         kept.points.forEach((q) => ds.setManual(ds.addPixel(q.x, q.y, q.metadata), true));
     }
 
+    // ---- suggestion: what the picked color draws (wpd.strokeClass) and the
+    // algorithm and settings for it, applied only on the user's click
+    let pendingSuggestion = null;
+
+    // where the color's ink is looked at: the dataset's mask, else the plot
+    // area without the legend and text
+    function checkArea(imageData, autoDetector) {
+        const W = imageData.width,
+            H = imageData.height;
+        if (autoDetector.mask != null && autoDetector.mask.size > 0) {
+            return {
+                area: autoDetector.mask,
+                exclude: null,
+                box: null
+            };
+        }
+        const frame = wpd.dataMask.detectFrame(imageData);
+        const text = wpd.textDetection.find(imageData, {
+            frame: frame
+        });
+        return {
+            area: frame ? wpd.plotFrame.areaMask(frame, W, H) : null,
+            exclude: wpd.legendDetection.exclusionMask(text, wpd.legendDetection.find(imageData, {
+                text: text,
+                frame: frame
+            }), W, H),
+            box: frame ? frame.box : null
+        };
+    }
+
+    function hideSuggestion() {
+        pendingSuggestion = null;
+        const $s = document.getElementById('algo-suggestion');
+        if ($s) {
+            $s.hidden = true;
+        }
+    }
+
+    // the algorithm (an option of the menu) and parameters for a stroke class
+    function suggestionFor(cls) {
+        const has = (v) => Array.from(document.getElementById('auto-extract-algo-name').options).some((o) => o.value === v);
+        const step = Math.max(3, Math.min(20, Math.round(2.5 * (cls.strokeWidth || 2))));
+        if ((cls.kind === 'line' || cls.kind === 'dashed' || cls.kind === 'area') && has('averagingWindow')) {
+            return {
+                algo: 'averagingWindow',
+                params: {
+                    xStep: step,
+                    yStep: step
+                }
+            };
+        }
+        if (cls.kind === 'dotted' && has('averagingWindow')) {
+            return {
+                algo: 'averagingWindow',
+                params: {
+                    xStep: 10,
+                    yStep: 10
+                }
+            };
+        }
+        if (cls.kind === 'markers' && cls.markerSize > 0 && has('blobDetector')) {
+            return {
+                algo: 'blobDetector',
+                params: {
+                    minDia: Math.max(1, Math.floor(0.6 * cls.markerSize)),
+                    maxDia: Math.ceil(1.6 * cls.markerSize)
+                }
+            };
+        }
+        if (cls.kind === 'line+markers' && has('templateMatcher')) {
+            return {
+                algo: 'templateMatcher',
+                params: {}
+            };
+        }
+        if (cls.kind === 'bars') {
+            if (has('barExtraction')) {
+                return {
+                    algo: 'barExtraction',
+                    params: {}
+                };
+            }
+            if (has('histogram')) {
+                return {
+                    algo: 'histogram',
+                    params: {}
+                };
+            }
+        }
+        return null;
+    }
+
+    const ALGO_NAMES = {
+        averagingWindow: 'averaging-window',
+        blobDetector: 'blob-detector',
+        templateMatcher: 'template-matcher',
+        barExtraction: 'bar-extraction',
+        histogram: 'histogram'
+    };
+
+    function updateSuggestion() {
+        const $s = document.getElementById('algo-suggestion');
+        const autoDetector = getAutoDetectionData();
+        if ($s == null || autoDetector.colorDetectionMode !== 'fg' || autoDetector.fgColor == null) {
+            hideSuggestion();
+            return;
+        }
+        const imageData = wpd.graphicsWidget.getImageData();
+        const W = imageData.width,
+            H = imageData.height;
+        const where = checkArea(imageData, autoDetector);
+        const ink = wpd.inkCheck.inkMask(imageData, autoDetector.fgColor, autoDetector.colorDistance, where.area, where.exclude);
+        const cls = wpd.strokeClass.classify(ink, W, H, where.box ? {
+            box: where.box
+        } : {});
+        const sug = suggestionFor(cls);
+        if (sug == null) {
+            hideSuggestion();
+            return;
+        }
+        pendingSuggestion = sug;
+        let what = wpd.gettext('stroke-' + cls.kind.replace('+', '-'));
+        if (cls.kind === 'markers' && cls.markerSize) {
+            what += ' (' + Math.round(cls.markerSize) + ' px)';
+        } else if (cls.strokeWidth && cls.kind !== 'bars' && cls.kind !== 'area') {
+            what += ' (' + (+cls.strokeWidth.toFixed(1)) + ' px)';
+        }
+        const params = Object.entries(sug.params).filter(([k]) => k !== 'yStep').map(([k, v]) => {
+            const label = {
+                xStep: 'ΔX',
+                minDia: '⌀',
+                maxDia: '–'
+            } [k];
+            return k === 'maxDia' ? `${label}${v} px` : `${label} ${v}${k === 'minDia' ? '' : ' px'}`;
+        }).join('');
+        document.getElementById('algo-suggestion-text').textContent =
+            wpd.gettext('suggest-looks-like').replace('{what}', what) + ' → ' + wpd.gettext(ALGO_NAMES[sug.algo]) +
+            (params ? ', ' + params : '');
+        $s.hidden = false;
+    }
+
+    function applySuggestion() {
+        const sug = pendingSuggestion;
+        if (sug == null) {
+            return;
+        }
+        document.getElementById('auto-extract-algo-name').value = sug.algo;
+        applyAlgoSelection();
+        const algo = getAutoDetectionData().algorithm;
+        if (Object.keys(sug.params).length) {
+            const params = {};
+            for (const [k, v] of Object.entries(algo.getParamList(axes))) {
+                params[k] = v[2];
+            }
+            algo.setParams(Object.assign(params, sug.params));
+            renderParameters(algo);
+        }
+        hideSuggestion();
+    }
+
     // ---- quality note: the points drawn back over the ink of the color
     // (wpd.inkCheck), in one line under Run
     let lastCheck = null;
@@ -306,20 +467,10 @@ wpd.algoManager = (function() {
         }
         const W = imageData.width,
             H = imageData.height;
-        // the dataset's mask, else the plot area without the legend and text
-        let area = autoDetector.mask != null && autoDetector.mask.size > 0 ? autoDetector.mask : null;
-        let exclude = null;
-        if (area == null) {
-            const frame = wpd.dataMask.detectFrame(imageData);
-            area = frame ? wpd.plotFrame.areaMask(frame, W, H) : null;
-            const text = wpd.textDetection.find(imageData, {
-                frame: frame
-            });
-            exclude = wpd.legendDetection.exclusionMask(text, wpd.legendDetection.find(imageData, {
-                text: text,
-                frame: frame
-            }), W, H);
-        }
+        const {
+            area,
+            exclude
+        } = checkArea(imageData, autoDetector);
         // the algorithm's points (points placed by hand may sit where the
         // curve is hidden)
         const pts = [];
@@ -541,6 +692,8 @@ wpd.algoManager = (function() {
         run: run,
         runAllColors: runAllColors,
         toggleUnexplainedInk: toggleUnexplainedInk,
+        updateSuggestion: updateSuggestion,
+        applySuggestion: applySuggestion,
         getLastCheck: getLastCheck,
         selectTemplate: selectTemplate,
         getCustomXValues: getCustomXValues,

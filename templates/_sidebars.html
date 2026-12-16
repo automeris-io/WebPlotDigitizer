@@ -65,6 +65,11 @@
     <p>{{ _("Algorithm") }}
         <select id="auto-extract-algo-name" onchange="wpd.algoManager.applyAlgoSelection();"></select>
     </p>
+    <p id="algo-suggestion" class="algo-suggestion" hidden>
+        <i class="bi bi-lightbulb"></i>
+        <span id="algo-suggestion-text"></span>
+        <button id="algo-suggestion-apply" class="has-tooltip" data-tooltip="{{ _("Use the suggested algorithm and settings") }}" onclick="wpd.algoManager.applySuggestion();">{{ _("Apply") }}</button>
+    </p>
     <div id="algo-parameter-container" style="margin-left: 10px; margin-top: 5px;"></div>
     <div id="template-matcher-controls" class="algo-controls">
         <p>

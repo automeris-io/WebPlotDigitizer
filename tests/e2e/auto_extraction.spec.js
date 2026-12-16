@@ -408,3 +408,47 @@ test('running again keeps the points placed by hand', async ({
     await page.locator('#ok-cancel-popup-ok-button').click();
     await expect.poll(async () => (await datasetValues(page)).length).toBe(0);
 });
+
+test('a suggestion of the algorithm for the picked color, applied on click', async ({
+    page
+}) => {
+    await setupCurve(page);
+    // the 4 px red line
+    const s = page.locator('#algo-suggestion');
+    await expect(s).toBeVisible();
+    await expect(page.locator('#algo-suggestion-text')).toHaveText(/^Looks like a line \([345](\.\d)? px\) → Averaging Window, ΔX (8|9|10|11|12|13) px$/);
+    // nothing changes before Apply
+    await page.locator('#algo-param-xStep').fill('25');
+    await page.locator('#algo-suggestion-apply').click();
+    await expect(s).toBeHidden();
+    await expect(page.locator('#auto-extract-algo-name')).toHaveValue('averagingWindow');
+    const step = +(await page.locator('#algo-param-xStep').inputValue());
+    expect(step).toBeGreaterThanOrEqual(8);
+    expect(step).toBeLessThanOrEqual(13);
+    expect(await page.locator('#algo-param-yStep').inputValue()).toBe(String(step));
+});
+
+test('markers are suggested the blob detector with their size', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await makeChart(page, (ctx) => {
+        ctx.fillStyle = 'rgb(148,103,189)';
+        for (let k = 0; k < 9; k++) {
+            ctx.beginPath();
+            ctx.arc(150 + 60 * k, 450 - 35 * k, 5, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+    }));
+    await calibrateXY(page);
+    await page.locator('#color-button').click();
+    await page.locator('#color-picker-dominant-colors .colorOptionBox[style*="rgb(148, 103, 189)"]').click();
+    await page.locator('#color-picker-widget button', {
+        hasText: 'X'
+    }).click();
+    await expect(page.locator('#algo-suggestion-text')).toHaveText(/^Looks like markers \((9|10|11) px\) → Blob Detector, ⌀ \d+–\d+ px$/);
+    await page.locator('#algo-suggestion-apply').click();
+    await expect(page.locator('#auto-extract-algo-name')).toHaveValue('blobDetector');
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBe(9);
+});
