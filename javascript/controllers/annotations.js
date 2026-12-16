@@ -480,6 +480,9 @@ wpd.annotations = (function() {
         updateScaleInfo();
         $('annotation-hint').textContent = wpd.gettext('annotation-hint-' + _tool);
         renderObjectList();
+        if (wpd.analysis) {
+            wpd.analysis.updateButtons();
+        }
     }
 
     function round2(v) {

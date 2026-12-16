@@ -313,6 +313,17 @@
     </div>
 
     <div class="image-editing-log-header">
+        <span>{{ _("Analyze") }}</span>
+        <span>
+            <button type="button" class="toolbar-button has-tooltip" id="analysis-profile" onclick="wpd.analysis.run('profile');" data-tooltip="{{ _("Intensity profile along the selected line") }}"><i class="bi bi-graph-up"></i></button>
+            <button type="button" class="toolbar-button has-tooltip" id="analysis-stats" onclick="wpd.analysis.run('stats');" data-tooltip="{{ _("Statistics of the selected region") }}"><i class="bi bi-calculator"></i></button>
+            <button type="button" class="toolbar-button has-tooltip" id="analysis-particles" onclick="wpd.analysis.run('particles');" data-tooltip="{{ _("Analyze particles (in the selected region or the whole image)") }}"><i class="bi bi-circle-square"></i></button>
+            <button type="button" class="toolbar-button has-tooltip" id="analysis-counts" onclick="wpd.analysis.run('counts');" data-tooltip="{{ _("Count numbered markers by color") }}"><i class="bi bi-123"></i></button>
+            <button type="button" class="toolbar-button has-tooltip" id="analysis-find-scalebar" onclick="wpd.analysis.findScaleBar();" data-tooltip="{{ _("Find a scale bar in the image and set the scale") }}"><i class="bi bi-rulers"></i></button>
+        </span>
+    </div>
+
+    <div class="image-editing-log-header">
         <span>{{ _("Objects") }}</span>
     </div>
     <div id="annotation-objects" class="annotation-objects"></div>

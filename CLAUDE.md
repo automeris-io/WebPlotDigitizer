@@ -118,6 +118,7 @@ Services
 - `mathFunctions.js` - Numerical utilities
 - `imagePipeline.js` - Non-destructive image edits: ops (crop, rotate, flip, perspective, resample, grid-removal paint) replayed on the original pixels, with forward/inverse coordinate maps; tone adjustments; deskew estimate. DOM-free
 - `annotationModel.js` - Annotation objects (line/arrow, rect, ellipse, polygon, text with leader, numbered marker, scale bar) as JSON in image pixels: hit testing, transforms through image edits, panel-label and scale-bar-length helpers. DOM-free
+- `imageAnalysis.js` - Pixel measurements for the analysis tools: bilinear intensity profiles, region statistics, Otsu threshold, connected components with sub-pixel outlines, Feret diameters, particle analysis, solid scale-bar detection. DOM-free
 - `reversibleAction.js` - `wpd.ReversibleAction`, base class of undoable actions (in core so controllers can extend it whatever their file order)
 - `imageTransform.js` - Moves calibration points, data points, measurements and masks through an image edit and recalibrates axes
 
@@ -171,6 +172,7 @@ Services
 - `measurements.js` - Measurement tools management
 - `fileManager.js` - Image/project file loading
 - `imageEditing.js` - Image edits per image/page (`wpd.imageEdits`, saved in `misc.imageEdits` of the project and reapplied on load), undoable actions, and the Image Editing sidebar
+- `analysis.js` - Analyze row of the Annotations sidebar (`wpd.analysis`): intensity profile of the selected line, statistics of the selected region, particle analysis (outlines can be drawn as polygons), marker counts by color, Find scale bar (creates map axes); results popup with copy/CSV/XLSX/MAT/Python export, in physical units when the image has a scale
 - `annotations.js` - Annotations per image/page (`wpd.annotations`, saved in `misc.annotations` and moved by image edits), placed images (data in `misc.annotationAssets`, objects hold a `ref`), the Annotations tree item and sidebar with its objects list (hide/lock), undo, Set Scale (map axes), SVG/PNG (1–4×)/clipboard/print-to-PDF export
 - `canvasDocs.js` - Canvases (File → New Canvas…): blank pages drawn at 96 px/in, added to the project as generated PNG files so all image features apply; size/unit/background saved in `misc.canvases`; SVG/print export at the physical size
 - `datasetManagement.js` - Dataset operations (add, delete, configure)
@@ -230,7 +232,7 @@ http://localhost:9876/debug    # Interactive debugging (after starting Karma)
 - Use the installed Google Chrome by default; set `WPD_E2E_BROWSER=chromium` to use Playwright's Chromium (`npx playwright install chromium`)
 - Drive real workflows through the UI (menus, popups, clicks on the canvas) on chart images drawn at test time, then check results through the `wpd` data model; any uncaught page error fails the test
 - `tests/e2e/helpers.js` has the shared steps: `openApp`, `loadImage`, `calibrateXY`, `addPoints`, `clickImage` (image pixel → screen), `menu`, `download`, `makeChart`, `makePdf`
-- Covered: XY/log calibration and manual extraction, adding datasets, averaging window / box mask / X step extraction, project (.tar.gz and JSON) save → reload → load, Export All (CSV/MAT/XLSX/Python), crop with undo/redo, image editing, annotations (tools, scale bar, SVG/PNG export, image edits, save/load), every edit and annotation kept through .tar.gz/JSON/server projects per image and PDF page (`persistence.spec.js`), canvases (`canvas.spec.js`), multi-page PDF and multi-image projects, language switching
+- Covered: XY/log calibration and manual extraction, adding datasets, averaging window / box mask / X step extraction, project (.tar.gz and JSON) save → reload → load, Export All (CSV/MAT/XLSX/Python), crop with undo/redo, image editing, annotations (tools, scale bar, SVG/PNG export, image edits, save/load), every edit and annotation kept through .tar.gz/JSON/server projects per image and PDF page (`persistence.spec.js`), canvases (`canvas.spec.js`), analysis tools (`analysis.spec.js`), multi-page PDF and multi-image projects, language switching
 
 `tests/e2e/server_projects.spec.js` covers the projects folder; `playwright.config.js` starts two `server.js` instances: a read-only one on the repo (with the example projects) and a writable one on a temporary folder.
 
