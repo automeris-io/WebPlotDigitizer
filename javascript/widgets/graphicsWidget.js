@@ -75,7 +75,6 @@ wpd.graphicsWidget = (function() {
     let hoverTimer = null;
     let activeTool = null;
     let repaintHandler = null;
-    let isCanvasInFocus = false;
     let rotation = 0;
     let dpRatio = 1;
 
@@ -917,7 +916,7 @@ wpd.graphicsWidget = (function() {
 
         // Extended crosshair
         document.addEventListener('keydown', function(ev) {
-            if (isCanvasInFocus) {
+            if (keysGoToCanvas(ev)) {
                 toggleExtendedCrosshair(ev);
             }
         }, false);
@@ -941,15 +940,8 @@ wpd.graphicsWidget = (function() {
         $topCanvas.addEventListener("mouseout", onMouseOut, true);
         document.addEventListener("mouseup", onDocumentMouseUp, false);
 
-        document.addEventListener("mousedown", function(ev) {
-            if (ev.target === $topCanvas) {
-                isCanvasInFocus = true;
-            } else {
-                isCanvasInFocus = false;
-            }
-        }, false);
         document.addEventListener("keydown", function(ev) {
-            if (isCanvasInFocus) {
+            if (keysGoToCanvas(ev)) {
                 onKeyDown(ev);
             }
         }, true);
@@ -1150,7 +1142,31 @@ wpd.graphicsWidget = (function() {
         }
     }
 
+    // Keys go to the canvas (the active tool's shortcuts, nudging) wherever
+    // the focus is, except while typing in a field, with a popup open, or
+    // Enter/Space on a focused button (which press it). Ctrl/Cmd shortcuts
+    // are left to the browser unless the tool handles them.
+    function keysGoToCanvas(ev) {
+        const $shadow = document.getElementById('shadow');
+        if ($shadow != null && $shadow.style.visibility === 'visible') {
+            return false;
+        }
+        const t = ev.target;
+        if (t != null && t.closest != null) {
+            if (t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], .popup')) {
+                return false;
+            }
+            if ((ev.key === 'Enter' || ev.key === ' ') && t.closest('button, a, [role="button"]')) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     function onKeyDown(ev) {
+        if ((ev.ctrlKey || ev.metaKey) && !(activeTool != null && activeTool.handlesModifierKeys)) {
+            return;
+        }
         if (activeTool != null && activeTool.onKeyDown != undefined) {
             activeTool.onKeyDown(ev);
         }

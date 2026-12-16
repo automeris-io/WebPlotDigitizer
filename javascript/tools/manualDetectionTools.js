@@ -133,9 +133,24 @@ wpd.ManualSelectionTool = class {
     }
 
     onKeyDown(ev) {
+        if (wpd.keyCodes.isComma(ev.keyCode)) {
+            wpd.pointGroups.previousGroup();
+            return;
+        } else if (wpd.keyCodes.isPeriod(ev.keyCode)) {
+            wpd.pointGroups.nextGroup();
+            return;
+        } else if (wpd.acquireData.isToolSwitchKey(ev.keyCode)) {
+            wpd.acquireData.switchToolOnKeyPress(String.fromCharCode(ev.keyCode).toLowerCase());
+            return;
+        }
+
+        // the arrows nudge the last point added (Shift: faster)
         const lastPtIndex = this._dataset.getCount() - 1;
+        if (lastPtIndex < 0) {
+            return;
+        }
         const lastPt = this._dataset.getPixel(lastPtIndex);
-        const stepSize = 0.5 / wpd.graphicsWidget.getZoomRatio();
+        const stepSize = (ev.shiftKey === true ? 5 : 0.5) / wpd.graphicsWidget.getZoomRatio();
 
         // rotate to current rotation
         const currentRotation = wpd.graphicsWidget.getRotation();
@@ -152,15 +167,6 @@ wpd.ManualSelectionTool = class {
             x = x - stepSize;
         } else if (wpd.keyCodes.isRight(ev.keyCode)) {
             x = x + stepSize;
-        } else if (wpd.keyCodes.isComma(ev.keyCode)) {
-            wpd.pointGroups.previousGroup();
-            return;
-        } else if (wpd.keyCodes.isPeriod(ev.keyCode)) {
-            wpd.pointGroups.nextGroup();
-            return;
-        } else if (wpd.acquireData.isToolSwitchKey(ev.keyCode)) {
-            wpd.acquireData.switchToolOnKeyPress(String.fromCharCode(ev.keyCode).toLowerCase());
-            return;
         } else {
             return;
         }
@@ -531,12 +537,22 @@ wpd.AdjustDataPointTool = class {
     }
 
     onKeyDown(ev) {
+        const selIndexes = this._dataset.getSelectedPixels();
+
+        // E edits the label of the selected point (bar charts); with no
+        // point selected it switches to Edit Labels like the other tool keys
+        if (wpd.keyCodes.isAlphabet(ev.keyCode, 'e') && selIndexes.length === 1 &&
+            this._axes.dataPointsHaveLabels) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            wpd.dataPointLabelEditor.show(this._dataset, selIndexes[0], this);
+            return;
+        }
+
         if (wpd.acquireData.isToolSwitchKey(ev.keyCode)) {
             wpd.acquireData.switchToolOnKeyPress(String.fromCharCode(ev.keyCode).toLowerCase());
             return;
         }
-
-        const selIndexes = this._dataset.getSelectedPixels();
 
         if (selIndexes.length < 1) {
             return;
@@ -603,14 +619,6 @@ wpd.AdjustDataPointTool = class {
                         x,
                         y
                     } = wpd.graphicsWidget.getRotatedCoordinates(0, currentRotation, pointPx, pointPy));
-                } else if (wpd.keyCodes.isAlphabet(ev.keyCode, 'e')) {
-                    if (this._axes.dataPointsHaveLabels) {
-                        selIndex = this._dataset.getSelectedPixels()[0];
-                        ev.preventDefault();
-                        ev.stopPropagation();
-                        wpd.dataPointLabelEditor.show(this._dataset, selIndex, this);
-                        return;
-                    }
                 } else if (wpd.keyCodes.isDel(ev.keyCode) || wpd.keyCodes.isBackspace(ev.keyCode)) {
                     this._dataset.removePixelAtIndex(selIndex);
                     this._dataset.unselectAll();

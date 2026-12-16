@@ -73,7 +73,7 @@
                     </div>
                 </div>
 
-                <div style="display: inline-block; width: 220px; text-align: right; padding-top: 9px;">
+                <div style="display: inline-block; width: 290px; text-align: right; padding-top: 9px;">
                     <button type="button" onclick="wpd.graphicsWidget.rotateCounterClockwise();" class="toolbar-button has-tooltip" data-tooltip="{{ _('Rotate 90° counter-clockwise') }}">
                         <i class="bi bi-arrow-counterclockwise"></i>
                     </button>
@@ -85,6 +85,8 @@
                     <button type="button" onclick="wpd.graphicsWidget.zoom100perc();" class="toolbar-button has-tooltip" data-tooltip="{{ _('View actual size') }}">100%</button>
                     <button type="button" onclick="wpd.graphicsWidget.zoomFit();" class="toolbar-button has-tooltip" data-tooltip="{{ _('Fit image to screen') }}">{{ _("Fit") }}</button>
                     <button onclick="wpd.graphicsWidget.toggleExtendedCrosshairBtn();" class="toolbar-button has-tooltip" style="background-image: url('images/crosshair.png'); background-repeat: no-repeat; background-position: center;" id="extended-crosshair-btn" data-tooltip="{{ _('Toggle extended crosshair') }}">&nbsp;</button>
+                    <button type="button" onclick="wpd.clickSnap.toggle();" class="toolbar-button has-tooltip" id="snap-clicks-btn" data-tooltip="{{ _('Snap clicks to markers, lines and corners') }}. {{ _('Hold Alt to click exactly') }}"><i class="bi bi-magnet"></i></button>
+                    <button type="button" onclick="wpd.zoomView.toggleShown();" class="toolbar-button has-tooltip" id="magnified-view-btn" data-tooltip="{{ _('Show or hide the magnified view') }}"><i class="bi bi-search"></i></button>
                 </div>
 
             </div>

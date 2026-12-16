@@ -334,6 +334,11 @@ wpd.annotationToolUtils = {
 
 // Draws a shape by dragging from corner to corner (or end to end).
 wpd.AnnotationDragTool = class {
+    // Ctrl/Cmd shortcuts (undo, select all, duplicate) come to this tool
+    get handlesModifierKeys() {
+        return true;
+    }
+
     constructor(kind) {
         this._kind = kind;
         this._start = null;
@@ -877,6 +882,11 @@ wpd.annotationToolUtils.nearestOnPath = function(obj, x, y) {
 // make it a corner or smooth, double-click the outline to add a node; Del
 // with a node picked removes it) and delete.
 wpd.AnnotationSelectTool = class {
+    // Ctrl/Cmd shortcuts (undo, select all, duplicate) come to this tool
+    get handlesModifierKeys() {
+        return true;
+    }
+
     constructor() {
         this._drag = null;
         this._node = null; // {index, k}: the path node last picked

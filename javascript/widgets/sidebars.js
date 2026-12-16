@@ -23,7 +23,7 @@ wpd.sidebar = (function() {
         clear();
         let sb = document.getElementById(sbid);
         sb.style.display = "inline-block";
-        sb.style.height = parseInt(document.body.offsetHeight, 10) - 280 + 'px';
+        sb.style.height = parseInt(document.body.offsetHeight, 10) - wpd.zoomView.reservedHeight() + 'px';
     }
 
     function clear() { // Clears all open sidebars
@@ -40,7 +40,7 @@ wpd.sidebar = (function() {
         for (let ii = 0; ii < sidebarList.length; ii++) {
             if (sidebarList[ii].style.display === "inline-block") {
                 sidebarList[ii].style.height =
-                    parseInt(document.body.offsetHeight, 10) - 280 + 'px';
+                    parseInt(document.body.offsetHeight, 10) - wpd.zoomView.reservedHeight() + 'px';
             }
         }
     }

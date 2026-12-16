@@ -163,7 +163,6 @@ wpd.zoomView = (function() {
         document.getElementById('zoom-magnification-value').value = zoomRatio;
         document.getElementById('zoom-crosshair-color-value').value = crosshairColorText;
         document.getElementById('zoom-crosshair-ticks-value').checked = showTicks;
-        document.getElementById('snap-clicks-value').checked = wpd.clickSnap.isOn();
         wpd.popup.show('zoom-settings-popup');
     }
 
@@ -171,13 +170,66 @@ wpd.zoomView = (function() {
         zoomRatio = document.getElementById('zoom-magnification-value').value;
         crosshairColorText = document.getElementById('zoom-crosshair-color-value').value;
         showTicks = document.getElementById('zoom-crosshair-ticks-value').checked;
-        wpd.clickSnap.setOn(document.getElementById('snap-clicks-value').checked);
         drawCrosshair();
         wpd.popup.close('zoom-settings-popup');
     }
 
+    // the magnified view can be hidden (toolbar button) to give the sidebar
+    // more room; the choice is kept between sessions
+    const shownKey = 'wpd.magnifiedView';
+    let shown = null;
+
+    function isShown() {
+        if (shown == null) {
+            shown = true;
+            try {
+                shown = window.localStorage.getItem(shownKey) !== 'hidden';
+            } catch (e) {}
+        }
+        return shown;
+    }
+
+    function setShown(value) {
+        shown = !!value;
+        try {
+            window.localStorage.setItem(shownKey, shown ? 'shown' : 'hidden');
+        } catch (e) {}
+        applyShown();
+    }
+
+    function toggleShown() {
+        setShown(!isShown());
+    }
+
+    function applyShown() {
+        const on = isShown();
+        const $zoomDiv = document.getElementById('zoomDiv');
+        if ($zoomDiv == null) {
+            return;
+        }
+        $zoomDiv.style.display = on ? '' : 'none';
+        document.getElementById('zoom-settings-container').style.display = on ? '' : 'none';
+        const $btn = document.getElementById('magnified-view-btn');
+        if ($btn != null) {
+            $btn.classList.toggle('pressed-button', on);
+        }
+        if (wpd.layoutManager.adjustLayout != null) {
+            wpd.layoutManager.adjustLayout();
+        }
+    }
+
+    // height of the sidebar column taken by the magnified view
+    function reservedHeight() {
+        return isShown() ? 280 : 5;
+    }
+
     return {
         initZoom: init,
+        isShown: isShown,
+        setShown: setShown,
+        toggleShown: toggleShown,
+        applyShown: applyShown,
+        reservedHeight: reservedHeight,
         setZoomImage: setZoomImage,
         setCoords: setCoords,
         setZoomRatio: setZoomRatio,

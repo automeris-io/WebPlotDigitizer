@@ -235,6 +235,7 @@ wpd.dataPointLabelEditor = (function() {
         const $labelField = document.getElementById('data-point-label-field');
         $labelField.value = originalLabel;
         $labelField.focus();
+        $labelField.select();
     }
 
     function ok() {
@@ -258,14 +259,23 @@ wpd.dataPointLabelEditor = (function() {
             wpd.graphicsWidget.forceHandlerRepaint();
         }
 
-        wpd.popup.close('data-point-label-editor');
-        wpd.graphicsWidget.setTool(tool);
+        restoreTool();
     }
 
     function cancel() {
         // just close the popup
+        restoreTool();
+    }
+
+    // back to the tool, with the point still selected in Adjust Point (so
+    // the arrow keys, Q/W and E carry on from it)
+    function restoreTool() {
         wpd.popup.close('data-point-label-editor');
         wpd.graphicsWidget.setTool(tool);
+        if (tool instanceof wpd.AdjustDataPointTool) {
+            ds.selectPixels([ptIndex]);
+            wpd.graphicsWidget.forceHandlerRepaint();
+        }
     }
 
     function keydown(ev) {
