@@ -71,7 +71,8 @@ wpd.curveTracker = (function() {
     // columns to scan), maxGap (columns without ink before a track ends, 12),
     // hist (points in the prediction, 10), minLength (columns, 15), xStep
     // (output spacing in px, 1). Returns tracks, longest first: {points:
-    // [[x, y, interpolated]], x0, x1, interpolated (share)}.
+    // [[x, y, interpolated]], crossings: [[x0, x1]] (the stretches followed
+    // by prediction), x0, x1, interpolated (share)}.
     function track(mask, width, height, opts) {
         opts = opts || {};
         const maxGap = opts.maxGap != null ? opts.maxGap : 12;
@@ -212,8 +213,24 @@ wpd.curveTracker = (function() {
                     next = p[0] + xStep;
                 }
             });
+            // the stretches followed by prediction (crossings), at full
+            // resolution: [[x0, x1]]
+            const crossings = [];
+            let run = null;
+            t.pts.forEach((p, k) => {
+                if (p[2] && run == null) {
+                    run = [p[0], p[0]];
+                } else if (p[2]) {
+                    run[1] = p[0];
+                }
+                if ((!p[2] || k === n - 1) && run != null) {
+                    crossings.push(run);
+                    run = null;
+                }
+            });
             return {
                 points: out,
+                crossings: crossings,
                 columns: n,
                 x0: t.pts[0][0],
                 x1: t.pts[n - 1][0],

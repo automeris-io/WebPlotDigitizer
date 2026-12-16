@@ -124,3 +124,38 @@ QUnit.test("a jump between two curves, and the same ink twice", function(assert)
     assert.equal(twice[0].sameInkAs, null, "the first keeps it");
     assert.equal(twice[1].sameInkAs, 'a', "the second is a duplicate");
 });
+
+QUnit.test("ordered: a traced loop is linked in its own order", function(assert) {
+    const W = 400,
+        H = 300;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#d62728';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(200, 150, 120, 60, 0, 0, 2 * Math.PI);
+    ctx.stroke();
+    const im = ctx.getImageData(0, 0, W, H);
+    const pts = [];
+    for (let a = 0; a <= 360; a += 5) {
+        pts.push([200 + 120 * Math.cos(a * Math.PI / 180), 150 + 60 * Math.sin(a * Math.PI / 180)]);
+    }
+    const series = (ordered) => [{
+        name: 'Loop',
+        points: pts,
+        color: [214, 39, 40],
+        distance: 60,
+        kind: 'line',
+        strokeWidth: 2,
+        ordered: ordered
+    }];
+    const inX = wpd.inkCheck.check(im, series(false))[0];
+    const inOrder = wpd.inkCheck.check(im, series(true))[0];
+    assert.ok(inX.jumps.length > 0, "in x order: the two halves make jumps");
+    assert.equal(inOrder.jumps.length, 0, "in order: no jumps");
+    assert.ok(inOrder.explained > 0.97, `in order: ${(100 * inOrder.explained).toFixed(0)}% explained`);
+});

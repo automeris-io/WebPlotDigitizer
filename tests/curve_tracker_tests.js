@@ -88,6 +88,10 @@ QUnit.test("two curves of one color crossing five times", function(assert) {
         assert.ok(interp.every(p => Math.abs(curves[0](p[0]) - curves[1](p[0])) < 12), "interpolated at the crossings");
         // and they still lie on the right curve
         assert.ok(interp.every(q => Math.abs(q[1] - curves[p[k].curve](q[0])) < 3), "interpolated points on the curve");
+        // the crossings at full resolution (x = 50π k: 157, 314, 471)
+        const at = tracks[k].crossings.map(([a, b]) => (a + b) / 2);
+        assert.equal(at.length, 3, "three crossings");
+        assert.ok(at.every((x, n) => Math.abs(x - 50 * Math.PI * (n + 1)) < 6), `crossings at ${at.map(Math.round)}`);
     }
 });
 

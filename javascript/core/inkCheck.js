@@ -93,7 +93,8 @@ wpd.inkCheck = (function() {
 
     // series: [{name, points: [[x, y]] (image pixels), color: [r, g, b],
     // distance, area (wpd.Mask or null), kind: 'line' or 'markers',
-    // strokeWidth, markerSize (measured when missing)}]; opts.exclude: a Mask
+    // strokeWidth, markerSize (measured when missing), ordered (a line
+    // through the points in their order, not in x order)}]; opts.exclude: a Mask
     // of pixels to leave out (text, legend). Returns one result per series:
     // {name, kind, sparse (points far apart: only offInk is checked),
     // inkPixels, explained (0..1), unexplained: [[x0, y0, x1,
@@ -125,12 +126,16 @@ wpd.inkCheck = (function() {
             if (kind === 'markers') {
                 pts.forEach((p) => drawSegment(redraw, W, H, p[0], p[1], p[0], p[1], r));
             } else {
-                // a line through the points in x order; neighbors farther
+                // a line through the points in x order (or in their own
+                // order: a traced path, loops included); neighbors farther
                 // apart than the usual spacing are not joined
-                order.sort((a, b) => pts[a][0] - pts[b][0] || pts[a][1] - pts[b][1]);
+                const gap = s.ordered ? (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]) : (a, b) => b[0] - a[0];
+                if (!s.ordered) {
+                    order.sort((a, b) => pts[a][0] - pts[b][0] || pts[a][1] - pts[b][1]);
+                }
                 const steps = [];
                 for (let k = 1; k < order.length; k++) {
-                    steps.push(pts[order[k]][0] - pts[order[k - 1]][0]);
+                    steps.push(gap(pts[order[k - 1]], pts[order[k]]));
                 }
                 const spacing = median(steps.filter((v) => v > 0.25));
                 // points far apart (chosen x values): a straight line between
@@ -141,7 +146,7 @@ wpd.inkCheck = (function() {
                 for (let k = 1; k < order.length && !sparse; k++) {
                     const a = pts[order[k - 1]],
                         b = pts[order[k]];
-                    if (b[0] - a[0] > link) {
+                    if (gap(a, b) > link) {
                         continue;
                     }
                     // a jump: a tall step whose middle is off the ink
