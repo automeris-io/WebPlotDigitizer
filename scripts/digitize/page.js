@@ -726,6 +726,19 @@ window.wpdAgent = (function() {
         'markers': null,
     };
 
+    // labels for the points from index `before` on, keeping the algorithm's
+    // other columns (stacked bars: base, segment)
+    function applyLabels(ds, before, labels) {
+        if (!ds.getMetadataKeys().includes('label')) {
+            ds.setMetadataKeys(['label'].concat(ds.getMetadataKeys()));
+        }
+        for (let i = before; i < ds.getCount() && i - before < labels.length; i++) {
+            ds.setMetadataAt(i, Object.assign({}, ds.getPixel(i).metadata, {
+                label: String(labels[i - before])
+            }));
+        }
+    }
+
     function calibration(labels, labelPositions, points) {
         const cal = new wpd.Calibration(2);
         cal.labels = labels;
@@ -1010,11 +1023,7 @@ window.wpdAgent = (function() {
             expected = ex.xvals.length;
         }
         if (Array.isArray(ex.labels)) {
-            for (let i = before; i < ds.getCount() && i - before < ex.labels.length; i++) {
-                ds.setMetadataAt(i, {
-                    label: String(ex.labels[i - before])
-                });
-            }
+            applyLabels(ds, before, ex.labels);
         }
         return {
             matchedPixels: ad.binaryData.size,
@@ -1061,11 +1070,7 @@ window.wpdAgent = (function() {
             ds.addPixel(x + xo, y + yo);
         }
         if (Array.isArray(ex.labels)) {
-            for (let i = before; i < ds.getCount() && i - before < ex.labels.length; i++) {
-                ds.setMetadataAt(i, {
-                    label: String(ex.labels[i - before])
-                });
-            }
+            applyLabels(ds, before, ex.labels);
         }
         return {
             matchedPixels: ad.binaryData.size,

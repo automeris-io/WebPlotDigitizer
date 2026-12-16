@@ -35,6 +35,9 @@
 //  5. histograms (most neighbors touch): the bin width is the period that
 //     best aligns all bar sides; every bin is reported, empty ones and
 //     equal neighbors included
+// findAll runs it for every color of the palette: grouped bars (a series
+// per color, side by side) and stacked bars (a color on top of another),
+// with the bars of all series assigned to category slots.
 var wpd = wpd || {};
 
 wpd.barFinder = (function() {
@@ -475,8 +478,145 @@ wpd.barFinder = (function() {
         return out;
     }
 
+    // Category slots across series: bars in order along u; a bar joins the
+    // current slot when its series has no bar there yet and it starts at most
+    // half a bar width after the slot's end (side by side or stacked);
+    // otherwise it opens the next slot. Sets bar.slot; returns the count.
+    function assignSlots(series) {
+        const all = [];
+        series.forEach((s, k) => s.bars.forEach(b => all.push({
+            bar: b,
+            series: k
+        })));
+        all.sort((a, b) => a.bar.u0 - b.bar.u0 || a.series - b.series);
+        let slot = -1,
+            end = -Infinity,
+            members = new Set();
+        for (const item of all) {
+            const b = item.bar;
+            if (slot < 0 || members.has(item.series) || b.u0 > end + 0.5 * b.width) {
+                slot++;
+                members = new Set();
+                end = -Infinity;
+            }
+            members.add(item.series);
+            end = Math.max(end, b.u1);
+            b.slot = slot;
+        }
+        return slot + 1;
+    }
+
+    // Every series of bars in an image: opts as for find, plus imageData,
+    // palette (wpd.colorAnalyzer.getPalette), userMask (a Set or Mask the
+    // search is limited to, optional), minShare (0.2% of the pixels). A
+    // color is a series when at least two of its bars stand on the baseline,
+    // or when most of its bars sit on the bars of a series (a stack layer).
+    // Returns [{color: [r, g, b], distance, bars, layer, mask}] with the
+    // bars' slot (category) set; stack layers carry bar.base (the near end).
+    function findAll(opts) {
+        const W = opts.width,
+            H = opts.height;
+        const data = opts.imageData.data;
+        const total = W * H;
+        const userMask = opts.userMask && opts.userMask.size > 0 ? opts.userMask : null;
+        const candidates = (opts.palette || []).filter(c => c.kind !== 'background' &&
+            (c.pixels + (c.aaPixels || 0)) >= (opts.minShare != null ? opts.minShare : 0.002) * total);
+        const found = [];
+        for (const c of candidates) {
+            const rgb = [c.r, c.g, c.b];
+            const dist = c.distance || 60;
+            const m = new wpd.Mask(W, H);
+            const visit = (i) => {
+                const k = i * 4;
+                const dr = data[k] - rgb[0],
+                    dg = data[k + 1] - rgb[1],
+                    db = data[k + 2] - rgb[2];
+                if (dr * dr + dg * dg + db * db <= dist * dist) {
+                    m.add(i);
+                }
+            };
+            if (userMask) {
+                for (const i of userMask) {
+                    visit(i);
+                }
+            } else {
+                for (let i = 0; i < total; i++) {
+                    visit(i);
+                }
+            }
+            const res = find(Object.assign({}, opts, {
+                mask: m,
+                // frame sides and grid lines are 1-2 px wide
+                minWidth: Math.max(3, opts.minWidth || 0)
+            }));
+            if (res.bars.length > 0) {
+                found.push({
+                    color: rgb,
+                    distance: dist,
+                    bars: res.bars,
+                    baseline: res.baseline,
+                    mask: m,
+                    layer: null
+                });
+            }
+        }
+        // layer 0: series standing on the baseline, with bars of about the
+        // others' width (not a frame or grid of the axes' color)
+        const series = [];
+        const typical = median([].concat(...found.map(f => f.bars.filter(b => b.touchesBaseline).map(b => b.width))));
+        for (const f of found) {
+            const own = f.bars.filter(b => b.touchesBaseline);
+            if (own.length >= 2 && median(own.map(b => b.width)) >= 0.4 * typical) {
+                f.bars = f.bars.filter(b => b.touchesBaseline || !b.empty);
+                f.layer = 0;
+                series.push(f);
+            }
+        }
+        // stack layers: most bars sit on a bar of an accepted series
+        const sitsOn = (b, below) => below.bars.some(a => Math.min(a.u1, b.u1) - Math.max(a.u0, b.u0) >= 0.6 *
+            Math.min(a.width, b.width) && Math.abs(a.far - b.near) <= 2.5);
+        let added = true;
+        while (added) {
+            added = false;
+            for (const f of found) {
+                if (f.layer != null || f.bars.length === 0) {
+                    continue;
+                }
+                const on = series.filter(sr => f.bars.filter(b => sitsOn(b, sr)).length >= 0.6 * f.bars.length);
+                if (on.length) {
+                    f.layer = Math.max(...on.map(sr => sr.layer)) + 1;
+                    f.bars = f.bars.filter(b => series.some(sr => sitsOn(b, sr)));
+                    for (const b of f.bars) {
+                        b.base = b.near;
+                    }
+                    series.push(f);
+                    added = true;
+                }
+            }
+        }
+        // duplicates (a color that is another's shade): bars that coincide
+        const same = (a, b) => a.bars.length === b.bars.length && a.bars.every((x, i) =>
+            Math.abs(x.u0 - b.bars[i].u0) <= 2 && Math.abs(x.u1 - b.bars[i].u1) <= 2 && Math.abs(x.far - b.bars[i].far) <= 2);
+        const out = [];
+        for (const s of series) {
+            const dup = out.find(o => same(o, s));
+            if (dup == null) {
+                out.push(s);
+            } else if (s.mask.size > dup.mask.size) {
+                out[out.indexOf(dup)] = s;
+            }
+        }
+        // in order along u (first bar), then by layer
+        out.sort((a, b) => a.layer - b.layer || a.bars[0].u0 - b.bars[0].u0);
+        const slots = assignSlots(out);
+        out.slots = slots;
+        return out;
+    }
+
     return {
         find: find,
+        findAll: findAll,
+        assignSlots: assignSlots,
         median: median
     };
 })();

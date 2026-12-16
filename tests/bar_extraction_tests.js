@@ -318,3 +318,147 @@ QUnit.test("bar extraction: old projects' settings and log axes", function(asser
     again.run(ad, ds, axes);
     assert.deepEqual([0, 1].map(i => Math.round(axes.pixelToData(ds.getPixel(i).x, ds.getPixel(i).y)[0])), [10, 100]);
 });
+
+// a bar chart with its frame, gray grid lines, black text and a legend
+function barChartImage(drawBars) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 500;
+    canvas.height = 350;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 500, 350);
+    ctx.strokeStyle = '#ccc';
+    ctx.lineWidth = 1;
+    for (let y = 60; y < 300; y += 60) {
+        ctx.beginPath();
+        ctx.moveTo(50, y + 0.5);
+        ctx.lineTo(470, y + 0.5);
+        ctx.stroke();
+    }
+    for (let x = 110; x < 470; x += 120) {
+        ctx.beginPath();
+        ctx.moveTo(x + 0.5, 30);
+        ctx.lineTo(x + 0.5, 300);
+        ctx.stroke();
+    }
+    drawBars(ctx);
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(50, 30, 420, 270);
+    ctx.fillStyle = '#000';
+    ctx.font = '13px sans-serif';
+    ['Q1', 'Q2', 'Q3'].forEach((t, i) => ctx.fillText(t, 105 + i * 140, 318));
+    return ctx.getImageData(0, 0, 500, 350);
+}
+
+function barAxes0to100() {
+    // value 0 at y = 300, 100 at y = 30
+    const calib = new wpd.Calibration(2);
+    calib.addPoint(50, 300, "0", "0");
+    calib.addPoint(50, 30, "0", "100");
+    const axes = new wpd.BarAxes();
+    axes.calibrate(calib, false, false);
+    return axes;
+}
+
+function findAllOn(im, axes) {
+    return wpd.barFinder.findAll({
+        width: im.width,
+        height: im.height,
+        vertical: true,
+        baseline: wpd.BarExtractionAlgo.baselineOf(axes, true, im.width, im.height),
+        baseSide: 1,
+        imageData: im,
+        palette: wpd.colorAnalyzer.getPalette(im)
+    });
+}
+
+QUnit.test("all colors: grouped bars, without a mask", function(assert) {
+    const colors = ['#4c72b0', '#dd8452', '#55a868'];
+    const values = [
+        [40, 70, 55],
+        [60, 30, 80],
+        [25, 45, 35]
+    ];
+    const im = barChartImage((ctx) => {
+        values.forEach((vals, k) => {
+            ctx.fillStyle = colors[k];
+            vals.forEach((v, c) => ctx.fillRect(80 + c * 140 + k * 27, 300 - 2.7 * v, 27, 2.7 * v));
+            // a legend swatch
+            ctx.fillRect(400, 40 + k * 14, 12, 8);
+        });
+    });
+    const axes = barAxes0to100();
+    const series = findAllOn(im, axes);
+    assert.equal(series.length, 3, "three series (not the frame, grid or text)");
+    assert.equal(series.slots, 3, "three categories");
+    series.forEach((s, k) => {
+        const ds = new wpd.Dataset();
+        wpd.BarExtractionAlgo.writeBars(ds, axes, s.bars, true, s.baseline);
+        const got = [0, 1, 2].map(i => Math.round(axes.pixelToData(ds.getPixel(i).x, ds.getPixel(i).y)[0] * 10) / 10);
+        assert.deepEqual(got, values[k], colors[k]);
+        assert.deepEqual([0, 1, 2].map(i => ds.getPixel(i).metadata.label), ['Bar0', 'Bar1', 'Bar2'],
+            "labels by category, the same in every series");
+        assert.deepEqual(ds.getMetadataKeys(), ['label'], "standing bars: no base/segment");
+    });
+});
+
+QUnit.test("all colors: stacked bars get base and segment", function(assert) {
+    const colors = ['#4c72b0', '#dd8452', '#55a868'];
+    const segs = [
+        [20, 30, 15],
+        [25, 10, 30],
+        [15, 35, 20]
+    ];
+    const im = barChartImage((ctx) => {
+        const tops = [0, 0, 0];
+        segs.forEach((vals, k) => {
+            ctx.fillStyle = colors[k];
+            vals.forEach((v, c) => {
+                ctx.fillRect(90 + c * 140, 300 - 2.7 * (tops[c] + v), 60, 2.7 * v);
+                tops[c] += v;
+            });
+        });
+    });
+    const axes = barAxes0to100();
+    const meta = axes.getMetadata();
+    meta.categories = ['Q1', 'Q2', 'Q3'];
+    axes.setMetadata(meta);
+    const series = findAllOn(im, axes);
+    assert.deepEqual(series.map(s => s.layer), [0, 1, 2], "layers in order");
+    series.forEach((s, k) => {
+        const ds = new wpd.Dataset();
+        wpd.BarExtractionAlgo.writeBars(ds, axes, s.bars, true, s.baseline);
+        const rows = [0, 1, 2].map(i => ds.getPixel(i).metadata);
+        assert.deepEqual(rows.map(m => m.label), ['Q1', 'Q2', 'Q3'], "category names");
+        if (k === 0) {
+            assert.deepEqual(ds.getMetadataKeys(), ['label'], "the bottom layer stands on the baseline");
+        } else {
+            assert.deepEqual(ds.getMetadataKeys(), ['label', 'base', 'segment']);
+            assert.deepEqual(rows.map(m => Math.round(m.segment * 10) / 10), segs[k], "segments of " + colors[k]);
+            assert.ok(rows.every(m => m.base > 0));
+        }
+    });
+});
+
+QUnit.test("category slots across series", function(assert) {
+    const bar = (u0, u1) => ({
+        u0: u0,
+        u1: u1,
+        width: u1 - u0
+    });
+    // two series side by side per category, then a lone bar of series 0
+    const series = [{
+        bars: [bar(10, 20), bar(50, 60), bar(90, 100)]
+    }, {
+        bars: [bar(20, 30), bar(60, 70)]
+    }];
+    assert.equal(wpd.barFinder.assignSlots(series), 3);
+    assert.deepEqual(series[0].bars.map(b => b.slot), [0, 1, 2]);
+    assert.deepEqual(series[1].bars.map(b => b.slot), [0, 1]);
+    // one series with narrow gaps: every bar its own category
+    const one = [{
+        bars: [bar(10, 20), bar(21, 31), bar(32, 42)]
+    }];
+    assert.equal(wpd.barFinder.assignSlots(one), 3);
+});

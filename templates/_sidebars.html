@@ -72,6 +72,11 @@
             <button id="template-selection-box-btn" onclick="wpd.algoManager.selectTemplate('box');">{{ _("Box") }}</button>
         </p>
     </div>
+    <div id="bar-extraction-controls" class="algo-controls">
+        <p>
+            <button id="bar-all-colors-btn" onclick="wpd.algoManager.runAllColors();" class="has-tooltip" data-tooltip="{{ _("One dataset per bar color, for grouped and stacked bars") }}"><i class="bi bi-bar-chart-steps"></i> {{ _("All Colors") }}</button>
+        </p>
+    </div>
     <div id="custom-indeps-controls" class="algo-controls">
         <p>
             <button onclick="wpd.algoManager.getCustomXValues();">{{ _("Set Custom X Values") }}</button>
@@ -741,6 +746,10 @@
             <td colspan="2">
                 <p><label><input type="checkbox" id="bar-axes-rotated"> {{ _("Rotated axes (not exactly vertical or horizontal)") }}</label></p>
             </td>
+        </tr>
+        <tr>
+            <td style="text-align: right;">{{ _("Categories") }}</td>
+            <td style="padding-left: 10px;"><input type="text" style="width:120px;" id="bar-axes-categories" placeholder="{{ _("optional: A, B, C") }}" class="has-tooltip" data-tooltip="{{ _("Bar labels in order, separated by commas") }}" /></td>
         </tr>
     </table>
     <p>{{ _("Name") }}: <input type="text" style="width:140px;" id="bar-axes-name" /></p>

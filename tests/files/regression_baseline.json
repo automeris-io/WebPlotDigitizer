@@ -271,5 +271,29 @@
   "missed": 0,
   "extra": 0,
   "error": 0
+ },
+ "grouped bars: 3 colors": {
+  "points": 12,
+  "found": 3,
+  "missed": 0,
+  "extra": 0,
+  "error": 0,
+  "slots": 1
+ },
+ "grouped bars: 3 colors, legend": {
+  "points": 12,
+  "found": 3,
+  "missed": 0,
+  "extra": 0,
+  "error": 0,
+  "slots": 1
+ },
+ "stacked bars: 3 layers": {
+  "points": 12,
+  "found": 3,
+  "missed": 0,
+  "extra": 0,
+  "error": 0,
+  "slots": 1
  }
 }

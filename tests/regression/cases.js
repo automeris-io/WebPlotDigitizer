@@ -537,6 +537,98 @@ var wpdRegression = (function() {
         ], 42)
     );
 
+    // several bar series (grouped side by side, or stacked): truth per series
+    // [color, [[category, value (segment for stack layers)], ...]]
+    function multiBarCase(name, series, opts) {
+        const o = Object.assign({
+            kind: 'multibars',
+            name: name,
+            base: 0,
+            width: 30,
+            stacked: false,
+            truth: series
+        }, opts || {});
+        o.draw = (ctx) => {
+            frame(ctx);
+            const n = series.length;
+            const tops = {};
+            series.forEach(([color, bars], k) => {
+                ctx.fillStyle = color;
+                for (const [cat, v] of bars) {
+                    let x0, from;
+                    if (o.stacked) {
+                        x0 = px(cat) - o.width / 2;
+                        from = tops[cat] || 0;
+                    } else {
+                        x0 = px(cat) - n * o.width / 2 + k * o.width;
+                        from = 0;
+                    }
+                    const a = py(o.base + from),
+                        b = py(o.base + from + v);
+                    ctx.fillRect(x0, Math.min(a, b), o.width, Math.abs(a - b));
+                    tops[cat] = from + v;
+                }
+            });
+            if (o.legend) {
+                series.forEach(([color], k) => {
+                    ctx.fillStyle = color;
+                    ctx.fillRect(px(8.2), py(96 - 6 * k), 14, 8);
+                });
+            }
+        };
+        return o;
+    }
+
+    const GROUPS = [
+        ['#4c72b0', [
+            [1.5, 40],
+            [4, 62],
+            [6.5, 35],
+            [9, 80]
+        ]],
+        ['#dd8452', [
+            [1.5, 55],
+            [4, 30],
+            [6.5, 48],
+            [9, 66]
+        ]],
+        ['#55a868', [
+            [1.5, 20],
+            [4, 45],
+            [6.5, 72],
+            [9, 25]
+        ]]
+    ];
+    CASES.push(
+        multiBarCase('grouped bars: 3 colors', GROUPS),
+        multiBarCase('grouped bars: 3 colors, legend', GROUPS, {
+            legend: true
+        }),
+        multiBarCase('stacked bars: 3 layers', [
+            ['#4c72b0', [
+                [1.5, 20],
+                [4, 30],
+                [6.5, 15],
+                [9, 25]
+            ]],
+            ['#dd8452', [
+                [1.5, 25],
+                [4, 10],
+                [6.5, 30],
+                [9, 20]
+            ]],
+            ['#55a868', [
+                [1.5, 15],
+                [4, 35],
+                [6.5, 20],
+                [9, 30]
+            ]]
+        ], {
+            stacked: true,
+            width: 60
+        })
+    );
+
     // ------------------------------------------------------------ running
 
     function calibration(points) {
@@ -594,6 +686,37 @@ var wpdRegression = (function() {
 
     // extracted points (image px) of a case
     function extract(c, imageData) {
+        if (c.kind === 'multibars') {
+            const axes = barAxes(c.base);
+            const series = wpd.barFinder.findAll({
+                width: W,
+                height: H,
+                vertical: true,
+                baseline: wpd.BarExtractionAlgo.baselineOf(axes, true, W, H),
+                baseSide: 1,
+                imageData: imageData,
+                palette: wpd.colorAnalyzer.getPalette(imageData),
+                userMask: plotMask()
+            });
+            return series.map(s => {
+                const ds = new wpd.Dataset();
+                wpd.BarExtractionAlgo.writeBars(ds, axes, s.bars, true, s.baseline);
+                const rows = [];
+                for (let i = 0; i < ds.getCount(); i++) {
+                    const p = ds.getPixel(i);
+                    const m = p.metadata || {};
+                    rows.push({
+                        x: p.x,
+                        slot: s.bars[i].slot,
+                        value: m.segment != null ? m.segment : axes.pixelToData(p.x, p.y)[0]
+                    });
+                }
+                return {
+                    color: s.color,
+                    rows: rows
+                };
+            });
+        }
         const axes = c.kind === 'bars' ? barAxes(c.base) : xyAxes();
         const ad = new wpd.AutoDetectionData();
         ad.fgColor = hex(c.color);
@@ -760,10 +883,51 @@ var wpdRegression = (function() {
         };
     }
 
+    // series found/missed/extra (by color), bars per series, worst relative
+    // error of the values (segments for stack layers), and whether the
+    // category slots line up across series
+    function scoreMultiBars(c, series) {
+        const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 30;
+        let found = 0,
+            worst = 0,
+            barsOK = true;
+        const used = new Set();
+        const slotsBy = [];
+        for (const [color, bars] of c.truth) {
+            const rgb = hex(color);
+            const k = series.findIndex((s, j) => !used.has(j) && near(s.color, rgb));
+            if (k < 0) {
+                barsOK = false;
+                continue;
+            }
+            used.add(k);
+            found++;
+            const rows = series[k].rows.slice().sort((a, b) => a.x - b.x);
+            if (rows.length !== bars.length) {
+                barsOK = false;
+            }
+            bars.forEach(([, v], i) => {
+                if (rows[i]) {
+                    worst = Math.max(worst, Math.abs(rows[i].value - v) / Math.max(10, Math.abs(v)));
+                }
+            });
+            slotsBy.push(rows.map(r => r.slot));
+        }
+        const slotsAgree = slotsBy.every(sl => JSON.stringify(sl) === JSON.stringify(slotsBy[0]));
+        return {
+            points: series.reduce((n, s) => n + s.rows.length, 0),
+            found: found,
+            missed: c.truth.length - found,
+            extra: series.length - found,
+            error: r3(worst),
+            slots: slotsAgree && barsOK ? 1 : 0
+        };
+    }
+
     function runCase(c) {
         const pts = extract(c, image(c));
         const m = c.kind === 'curve' ? scoreCurve(c, pts) : c.kind === 'markers' ? scoreMarkers(c, pts) :
-            scoreBars(c, pts);
+            c.kind === 'multibars' ? scoreMultiBars(c, pts) : scoreBars(c, pts);
         return Object.assign({
             name: c.name
         }, m);
@@ -783,7 +947,8 @@ var wpdRegression = (function() {
         f1: (b, n) => n < b - 0.02,
         error: (b, n) => n > b * 1.1 + 0.05,
         missed: (b, n) => n > b,
-        extra: (b, n) => n > b
+        extra: (b, n) => n > b,
+        slots: (b, n) => n < b
     };
 
     function compare(baseline, results) {
