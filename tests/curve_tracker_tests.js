@@ -195,3 +195,65 @@ QUnit.test("swap curves from a point on, and back", function(assert) {
     wpd.curveTracker.swapFrom(a, b, 50);
     assert.deepEqual([JSON.stringify(a.getAllPixels()), JSON.stringify(b.getAllPixels())], before, "swapping again undoes it");
 });
+
+QUnit.test("v2: touching curves turn back, very shallow crossings go on (fits from both sides)", function(assert) {
+    const cases = [
+        // tangent: an arch over a bowl, touching at x = 300
+        [x => 200 - 0.003 * (x - 300) * (x - 300), x => 200 + 0.003 * (x - 300) * (x - 300)],
+        // a bowl touching a line
+        [x => 200 + 0.002 * (x - 280) * (x - 280), x => 200],
+        // a 3° crossing
+        [x => 200 + 0.026 * (x - 300), x => 200 - 0.026 * (x - 300)],
+        // curved lines crossing shallowly
+        [x => 200 + 30 * Math.sin(x / 90), x => 200 + 30 * Math.sin(x / 90 + 0.5) + 0.03 * (x - 300)]
+    ];
+    cases.forEach((curves, c) => {
+        const {
+            mask,
+            W,
+            H
+        } = trackerMask(curves);
+        const tracks = wpd.curveTracker.track(mask, W, H);
+        assert.equal(tracks.length, 2, `case ${c}: two tracks`);
+        const p = tracks.map(t => trackerPurity(t, curves));
+        assert.notEqual(p[0].curve, p[1].curve, `case ${c}: one track per curve`);
+        for (const k of [0, 1]) {
+            assert.ok(p[k].purity > 0.97, `case ${c} track ${k}: ${(100 * p[k].purity).toFixed(1)}% on its curve`);
+            // inside the merged stretch the points follow the curve
+            const off = Math.max(...tracks[k].points.map(q => Math.abs(q[1] - curves[p[k].curve](q[0]))));
+            assert.ok(off < 2.5, `case ${c} track ${k}: at most ${off.toFixed(2)} px off its curve`);
+        }
+    });
+});
+
+QUnit.test("v2: specks over the image and beside the curves start no shadow tracks", function(assert) {
+    const curves = [0, 1, 2].map(i => x => 200 + 120 * Math.sin(x / (80 + 25 * i) + 1.4 * i));
+    for (const [uniform, near] of [
+            [500, 60],
+            [1000, 100],
+            [300, 150]
+        ]) {
+        const {
+            mask,
+            W,
+            H
+        } = trackerMask(curves);
+        let s = 7;
+        const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+        for (let k = 0; k < uniform; k++) {
+            mask.add(Math.floor(rnd() * W * H));
+        }
+        // single pixels 4 px above or below a curve
+        for (let k = 0; k < near; k++) {
+            const x = 20 + Math.floor(rnd() * 560);
+            mask.add(Math.round(curves[k % 3](x) + (rnd() < 0.5 ? 4 : -4)) * W + x);
+        }
+        const tracks = wpd.curveTracker.track(mask, W, H);
+        const what = `${uniform} specks, ${near} beside the curves`;
+        assert.equal(tracks.length, 3, `${what}: three tracks`);
+        const p = tracks.map(t => trackerPurity(t, curves));
+        assert.equal(new Set(p.map(q => q.curve)).size, 3, `${what}: one per curve`);
+        p.forEach((q, k) => assert.ok(q.purity > 0.97 && tracks[k].x1 - tracks[k].x0 > 540,
+            `${what}: track ${k} ${(100 * q.purity).toFixed(1)}%, ${Math.round(tracks[k].x1 - tracks[k].x0)} px`));
+    }
+});
