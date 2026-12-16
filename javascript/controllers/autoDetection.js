@@ -89,9 +89,10 @@ wpd.algoManager = (function() {
         }
 
 
-        // Histogram
+        // Histogram, Area Fill
         if (axes instanceof wpd.XYAxes) {
             innerHTML += '<option value="histogram">' + wpd.gettext('histogram') + '</option>';
+            innerHTML += '<option value="areaFill">' + wpd.gettext('area-fill') + '</option>';
         }
 
         $algoOptions.innerHTML = innerHTML;
@@ -110,6 +111,8 @@ wpd.algoManager = (function() {
                 $algoOptions.value = "blobDetector";
             } else if (autoDetector.algorithm instanceof wpd.MarkerFinderAlgo) {
                 $algoOptions.value = "markerFinder";
+            } else if (autoDetector.algorithm instanceof wpd.AreaFillAlgo) {
+                $algoOptions.value = "areaFill";
             } else if (autoDetector.algorithm instanceof wpd.BarExtractionAlgo) {
                 if (axes instanceof wpd.XYAxes) {
                     $algoOptions.value = "histogram";
@@ -147,6 +150,8 @@ wpd.algoManager = (function() {
             autoDetector.algorithm = new wpd.BlobDetectorAlgo();
         } else if (selectedValue === 'markerFinder') {
             autoDetector.algorithm = new wpd.MarkerFinderAlgo();
+        } else if (selectedValue === 'areaFill') {
+            autoDetector.algorithm = new wpd.AreaFillAlgo();
         } else if (selectedValue === 'pieWedges') {
             autoDetector.algorithm = new wpd.PieWedgesAlgo();
         } else if (selectedValue === 'barExtraction' || selectedValue === 'histogram') {
@@ -359,6 +364,12 @@ wpd.algoManager = (function() {
     function suggestionFor(cls) {
         const has = (v) => Array.from(document.getElementById('auto-extract-algo-name').options).some((o) => o.value === v);
         const step = Math.max(3, Math.min(20, Math.round(2.5 * (cls.strokeWidth || 2))));
+        if (cls.kind === 'area' && has('areaFill')) {
+            return {
+                algo: 'areaFill',
+                params: {}
+            };
+        }
         if ((cls.kind === 'line' || cls.kind === 'dashed' || cls.kind === 'area') && has('averagingWindow')) {
             return {
                 algo: 'averagingWindow',
@@ -408,7 +419,8 @@ wpd.algoManager = (function() {
         markerFinder: 'marker-finder',
         templateMatcher: 'template-matcher',
         barExtraction: 'bar-extraction',
-        histogram: 'histogram'
+        histogram: 'histogram',
+        areaFill: 'area-fill'
     };
 
     function updateSuggestion() {
@@ -477,7 +489,7 @@ wpd.algoManager = (function() {
 
     function qualityCheck(ds, autoDetector, imageData) {
         const algo = autoDetector.algorithm;
-        if (algo instanceof wpd.BarExtractionAlgo || algo instanceof wpd.PieWedgesAlgo || ds.getCount() === 0 || autoDetector.colorDetectionMode !== 'fg') {
+        if (algo instanceof wpd.BarExtractionAlgo || algo instanceof wpd.PieWedgesAlgo || algo instanceof wpd.AreaFillAlgo || ds.getCount() === 0 || autoDetector.colorDetectionMode !== 'fg') {
             return null;
         }
         const W = imageData.width,

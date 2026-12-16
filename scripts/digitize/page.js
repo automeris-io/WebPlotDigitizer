@@ -1122,6 +1122,8 @@ window.wpdAgent = (function() {
         // chart's own markers (overlaps, markers on a line of their color)
         'marker-finder': () => new wpd.MarkerFinderAlgo(),
         'bars': () => new wpd.BarExtractionAlgo(),
+        // the upper edge of a filled area (stacked: lower and height too)
+        'area': () => new wpd.AreaFillAlgo(),
         'custom-x': () => new wpd.CustomIndependents(),
         // the template matcher with a drawn marker shape (or a seed marker)
         'markers': null,
@@ -1807,7 +1809,7 @@ window.wpdAgent = (function() {
     // Render-and-compare check of an extracted dataset (wpd.inkCheck): its
     // points drawn back over the ink of its color inside its mask
     function inkCheckOf(ds, im, ad, ex, exclude) {
-        if (!ex || ex.algorithm === 'bars' || ds.getCount() === 0) {
+        if (!ex || ex.algorithm === 'bars' || ex.algorithm === 'area' || ds.getCount() === 0) {
             return null;
         }
         const pts = [];

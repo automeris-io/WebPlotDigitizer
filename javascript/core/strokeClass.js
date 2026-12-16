@@ -212,7 +212,7 @@ wpd.strokeClass = (function() {
                 return out;
             }
         }
-        const big = comps.filter(c => c.area >= 0.5 * total && c.fill >= 0.45 && c.w >= 20 && c.h >= 10);
+        const big = comps.filter(c => c.area >= 0.5 * total && c.fill >= 0.25 && c.w >= 20 && c.h >= 10);
         if (big.length) {
             const c = big[0];
             const tops = [],
@@ -234,7 +234,7 @@ wpd.strokeClass = (function() {
                 }
             }
             const mb = median(bottoms);
-            if (bottoms.filter(b => Math.abs(b - mb) <= 2).length >= 0.8 * bottoms.length) {
+            if (c.fill >= 0.45 && bottoms.filter(b => Math.abs(b - mb) <= 2).length >= 0.8 * bottoms.length) {
                 let steps = 0,
                     flat = 0;
                 for (let k = 1; k < tops.length; k++) {
@@ -246,6 +246,12 @@ wpd.strokeClass = (function() {
                     }
                 }
                 out.kind = flat >= 0.7 * (tops.length - 1) && steps >= 1 ? 'bars' : 'area';
+                return out;
+            }
+            // a layer of a stacked area: off the axis, but much thicker than
+            // a line all along
+            if (c.w >= 60 && median(tops.map((t, k) => bottoms[k] - t)) >= 12) {
+                out.kind = 'area';
                 return out;
             }
         }
