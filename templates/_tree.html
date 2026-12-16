@@ -40,11 +40,12 @@
         </center>
     </div>
 
-    <div id="axes-item-tree-widget" class="tree-widget" style="flex: 0 0 130px;">
+    <div id="axes-item-tree-widget" class="tree-widget" style="flex: 0 0 160px;">
         <p class="sidebar-title">{{ _("Axes") }}</p>
         <center>
             <p><input type="button" value="{{ _("Rename") }}" style="width:150px;" onclick="wpd.alignAxes.showRenameAxes();" /></p>
             <p><input type="button" value="{{ _("Delete") }}" style="width:150px;" onclick="wpd.alignAxes.deleteCalibration();" /></p>
+            <p id="axes-break-row"><button id="axes-break-btn" style="width:150px;" class="has-tooltip" data-tooltip="{{ _("A broken X or Y axis: another part with its own scale") }}" onclick="wpd.alignAxes.addAxisBreak();"><i class="bi bi-scissors"></i> {{ _("Add Axis Break") }}</button></p>
             <p id="axes-secondary-y-row"><button id="axes-secondary-y-btn" style="width:150px;" class="has-tooltip" data-tooltip="{{ _("A second Y scale (e.g. on the right) sharing this X axis") }}" onclick="wpd.alignAxes.addSecondaryY();"><i class="bi bi-distribute-vertical"></i> {{ _("Add Secondary Y") }}</button></p>
         </center>
     </div>

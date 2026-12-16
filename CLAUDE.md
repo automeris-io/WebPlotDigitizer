@@ -139,7 +139,7 @@ Services
 - `imageTransform.js` - Moves calibration points, data points, measurements and masks through an image edit and recalibrates axes
 
 **`javascript/core/axes/`** - Axis type definitions
-- `xy.js` - Standard Cartesian axes
+- `xy.js` - Standard Cartesian axes; broken axes (`addBreak`/`setBreaks`/`getBreaks`: other parts of the X or Y axis, each from two ticks with its own linear or log scale over the main calibration's positions; parts meet halfway between their nearest ticks, `getBreakLines` for drawing; saved as `breaks`, moved by image edits)
 - `bar.js` - Bar chart axes
 - `polar.js` - Polar coordinate axes
 - `ternary.js` - Ternary diagram axes
@@ -194,7 +194,7 @@ Services
 - `base/boundingBoxTool.js` - Selection rectangle tool
 
 **`javascript/controllers/`** - High-level workflow controllers
-- `axesCalibration.js` - Axis calibration workflow; "Add Secondary Y" on an XY axes item (`addSecondaryY`, `wpd.XYSecondaryYCalibrator` in `axesCalibClasses.js`): two clicks on the other Y axis make a new XY axes with the primary's X points (metadata `secondaryOf`); datasets read against it choose it as their axes
+- `axesCalibration.js` - Axis calibration workflow; "Add Secondary Y" on an XY axes item (`addSecondaryY`, `wpd.XYSecondaryYCalibrator` in `axesCalibClasses.js`): two clicks on the other Y axis make a new XY axes with the primary's X points (metadata `secondaryOf`); datasets read against it choose it as their axes. "Add Axis Break" (`addAxisBreak`, `wpd.XYBreakCalibrator`): two ticks of another part of the X or Y axis; Remove Breaks in its sidebar
 - `autoDetection.js` - Auto-extraction configuration and execution; after a color is picked, a suggestion line under the Algorithm menu (what the color draws by `wpd.strokeClass`, the algorithm and ΔX for it, the Marker Finder for markers; applied only with its Apply button); after a run, a one-line quality note under Run (`wpd.inkCheck`: ink explained, unexplained regions, points off the ink, jumps) with a toggle that paints the unexplained ink red (`wpd.UnexplainedInkRepainter`)
 - `manualDetection.js` - Manual point extraction workflow
 - `gridDetection.js` - Grid removal workflow
@@ -263,7 +263,7 @@ http://localhost:9876/debug    # Interactive debugging (after starting Karma)
 - Use the installed Google Chrome by default; set `WPD_E2E_BROWSER=chromium` to use Playwright's Chromium (`npx playwright install chromium`)
 - Drive real workflows through the UI (menus, popups, clicks on the canvas) on chart images drawn at test time, then check results through the `wpd` data model; any uncaught page error fails the test
 - `tests/e2e/helpers.js` has the shared steps: `openApp`, `loadImage`, `calibrateXY`, `addPoints`, `clickImage` (image pixel → screen), `menu`, `download`, `makeChart`, `makePdf`
-- Covered: XY/log calibration and manual extraction, pie and donut charts (`pie.spec.js`), radar charts (`radar.spec.js`), error bars (`error_bars.spec.js`), box plots (`box_plots.spec.js`), area charts (`area_charts.spec.js`), heatmaps (`heatmaps.spec.js`), secondary Y axes (`secondary_axis.spec.js`), adding datasets, averaging window / box mask / X step extraction, project (.tar.gz and JSON) save → reload → load, Export All (CSV/MAT/XLSX/Python), crop with undo/redo, image editing, annotations (tools, scale bar, SVG/PNG export, image edits, save/load), every edit and annotation kept through .tar.gz/JSON/server projects per image and PDF page (`persistence.spec.js`), canvases (`canvas.spec.js`), drawing tools, multi-select, snapping, align/distribute, copy/paste and SVG import (`canvas_tools.spec.js`), data labels, brackets, insets, color bars and the dpi check (`smart_objects.spec.js`), charts (`charts.spec.js`), analysis tools (`analysis.spec.js`), vector PDF export checked by rendering it with pdf.js (`pdf_export.spec.js`), cleaning (`cleaning.spec.js`), multi-page PDF and multi-image projects, language switching
+- Covered: XY/log calibration and manual extraction, pie and donut charts (`pie.spec.js`), radar charts (`radar.spec.js`), error bars (`error_bars.spec.js`), box plots (`box_plots.spec.js`), area charts (`area_charts.spec.js`), heatmaps (`heatmaps.spec.js`), secondary Y axes (`secondary_axis.spec.js`), broken axes (`axis_breaks.spec.js`), adding datasets, averaging window / box mask / X step extraction, project (.tar.gz and JSON) save → reload → load, Export All (CSV/MAT/XLSX/Python), crop with undo/redo, image editing, annotations (tools, scale bar, SVG/PNG export, image edits, save/load), every edit and annotation kept through .tar.gz/JSON/server projects per image and PDF page (`persistence.spec.js`), canvases (`canvas.spec.js`), drawing tools, multi-select, snapping, align/distribute, copy/paste and SVG import (`canvas_tools.spec.js`), data labels, brackets, insets, color bars and the dpi check (`smart_objects.spec.js`), charts (`charts.spec.js`), analysis tools (`analysis.spec.js`), vector PDF export checked by rendering it with pdf.js (`pdf_export.spec.js`), cleaning (`cleaning.spec.js`), multi-page PDF and multi-image projects, language switching
 
 `tests/e2e/server_projects.spec.js` covers the projects folder; `playwright.config.js` starts two `server.js` instances: a read-only one on the repo (with the example projects) and a writable one on a temporary folder.
 

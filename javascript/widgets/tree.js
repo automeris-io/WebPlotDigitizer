@@ -471,10 +471,12 @@ wpd.tree = (function() {
         const plotData = wpd.appData.getPlotData();
         const axIdx = plotData.getAxesNames().indexOf(axName);
         activeAxes = plotData.getAxesColl()[axIdx];
-        // a secondary Y axis: XY axes only
-        const $secondary = document.getElementById('axes-secondary-y-row');
-        if ($secondary) {
-            $secondary.hidden = !(activeAxes instanceof wpd.XYAxes);
+        // a secondary Y axis and axis breaks: XY axes only
+        for (const id of ['axes-secondary-y-row', 'axes-break-row']) {
+            const $row = document.getElementById(id);
+            if ($row) {
+                $row.hidden = !(activeAxes instanceof wpd.XYAxes);
+            }
         }
         const allowEdit = !(activeAxes instanceof wpd.ImageAxes);
         if (allowEdit) {

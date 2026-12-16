@@ -123,6 +123,17 @@ wpd.imageTransform = (function() {
                 const q = map(p.px, p.py);
                 cal.changePointPx(i, q.x, q.y);
             }
+            // the ticks of a broken axis' other parts
+            if (axes instanceof wpd.XYAxes && axes.hasBreaks()) {
+                const br = axes.getBreaks();
+                for (const axis of ['x', 'y']) {
+                    for (const b of br[axis]) {
+                        b.p1 = map(b.p1.x, b.p1.y);
+                        b.p2 = map(b.p2.x, b.p2.y);
+                    }
+                }
+                axes.setBreaks(br);
+            }
         }
         for (const ds of objects.datasets || []) {
             for (let i = 0; i < ds.getCount(); i++) {

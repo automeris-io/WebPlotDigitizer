@@ -40,6 +40,115 @@ wpd.XYAxes = (function() {
             a_inv_mat = [0, 0, 0, 0],
             c_vec = [0, 0],
 
+            // Broken axes: more parts of the X or Y axis, each with its own
+            // scale from two ticks ({p1: {x, y}, p2: {x, y}, v1, v2}: image
+            // pixels and values). Positions along the axis are the main
+            // calibration's (linear, or log10) values; a part maps them on
+            // with its own line. Parts meet halfway between their nearest
+            // ticks.
+            breaks = {
+                x: [],
+                y: []
+            },
+            parts = {
+                x: null,
+                y: null
+            },
+
+            // the main calibration's linear values at a pixel (before log)
+            rawAt = function(px, py) {
+                const d = wpd.mat.mult2x2Vec(a_mat, [px, py]);
+                return [d[0] + c_vec[0], d[1] + c_vec[1]];
+            },
+
+            // a value in an axis' linear space (log10 on a log axis)
+            toLinear = function(axis, v) {
+                const isLog = axis === 'x' ? isLogScaleX : isLogScaleY;
+                const isNeg = axis === 'x' ? isLogScaleXNegative : isLogScaleYNegative;
+                if (!isLog) {
+                    return v;
+                }
+                return isNeg ? Math.log(-v) / Math.log(10) : Math.log(v) / Math.log(10);
+            },
+
+            parseValue = function(v) {
+                if (typeof v === 'number') {
+                    return v;
+                }
+                const ip = new wpd.InputParser();
+                const n = ip.parse(String(v));
+                return ip.isValid ? n : NaN;
+            },
+
+            // the parts of each broken axis in order along it: {lo, hi (the
+            // range of main-calibration positions), alpha, beta (linear value
+            // = alpha + beta * position)}
+            prepareBreaks = function() {
+                for (const axis of ['x', 'y']) {
+                    parts[axis] = null;
+                    if (!breaks[axis].length) {
+                        continue;
+                    }
+                    const idx = axis === 'x' ? 0 : 1;
+                    const main = axis === 'x' ? [xmin, xmax] : [ymin, ymax];
+                    const list = [{
+                        alpha: 0,
+                        beta: 1,
+                        ticks: main.slice().sort((a, b) => a - b)
+                    }];
+                    for (const b of breaks[axis]) {
+                        const u1 = rawAt(b.p1.x, b.p1.y)[idx],
+                            u2 = rawAt(b.p2.x, b.p2.y)[idx];
+                        const l1 = toLinear(axis, parseValue(b.v1)),
+                            l2 = toLinear(axis, parseValue(b.v2));
+                        if (!(Number.isFinite(u1) && Number.isFinite(u2) && Number.isFinite(l1) && Number.isFinite(l2)) || u1 === u2) {
+                            continue;
+                        }
+                        const beta = (l2 - l1) / (u2 - u1);
+                        list.push({
+                            alpha: l1 - beta * u1,
+                            beta: beta,
+                            ticks: [u1, u2].sort((a, b) => a - b)
+                        });
+                    }
+                    if (list.length < 2) {
+                        continue;
+                    }
+                    list.sort((a, b) => a.ticks[0] + a.ticks[1] - b.ticks[0] - b.ticks[1]);
+                    for (let k = 0; k < list.length; k++) {
+                        list[k].lo = k === 0 ? -Infinity : (list[k - 1].ticks[1] + list[k].ticks[0]) / 2;
+                        list[k].hi = k === list.length - 1 ? Infinity : (list[k].ticks[1] + list[k + 1].ticks[0]) / 2;
+                    }
+                    parts[axis] = list;
+                }
+            },
+
+            partAt = function(axis, u) {
+                const list = parts[axis];
+                for (const p of list) {
+                    if (u >= p.lo && u < p.hi) {
+                        return p;
+                    }
+                }
+                return list[list.length - 1];
+            },
+
+            // the main-calibration position of a linear value: in the part
+            // whose range has it, else the nearest part
+            positionOf = function(axis, lin) {
+                let best = null,
+                    bestD = Infinity;
+                for (const p of parts[axis]) {
+                    const u = (lin - p.alpha) / p.beta;
+                    const d = u < p.lo ? p.lo - u : (u > p.hi ? u - p.hi : 0);
+                    if (d < bestD) {
+                        bestD = d;
+                        best = u;
+                    }
+                }
+                return best;
+            },
+
             processCalibration = function(cal, isLogX, isLogY, noRotationCorrection) {
                 if (cal.getCount() < 4) {
                     return false;
@@ -158,6 +267,7 @@ wpd.XYAxes = (function() {
                 c_vec[1] = ymin - a_mat[2] * x3 - a_mat[3] * y3;
 
                 calibration = cal;
+                prepareBreaks();
                 return true;
             };
 
@@ -196,6 +306,16 @@ wpd.XYAxes = (function() {
             xf = dat_vec[0];
             yf = dat_vec[1];
 
+            // broken axes: the part's own scale
+            if (parts.x != null) {
+                const p = partAt('x', xf);
+                xf = p.alpha + p.beta * xf;
+            }
+            if (parts.y != null) {
+                const p = partAt('y', yf);
+                yf = p.alpha + p.beta * yf;
+            }
+
             // if x-axis is log scale
             if (isLogScaleX === true) {
                 xf = isLogScaleXNegative ? -Math.pow(10, xf) : Math.pow(10, xf);
@@ -220,6 +340,12 @@ wpd.XYAxes = (function() {
             }
             if (isLogScaleY) {
                 y = isLogScaleYNegative ? Math.log(-y) / Math.log(10) : Math.log(y) / Math.log(10);
+            }
+            if (parts.x != null) {
+                x = positionOf('x', x);
+            }
+            if (parts.y != null) {
+                y = positionOf('y', y);
             }
 
             dat_vec = [x - c_vec[0], y - c_vec[1]];
@@ -296,6 +422,102 @@ wpd.XYAxes = (function() {
                 direction: 'increasing',
                 angle: 90
             };
+        };
+
+        // {x: [...], y: [...]}: the breaks (two ticks of another part each)
+        this.getBreaks = function() {
+            return JSON.parse(JSON.stringify(breaks));
+        };
+
+        this.hasBreaks = function() {
+            return breaks.x.length > 0 || breaks.y.length > 0;
+        };
+
+        this.setBreaks = function(obj) {
+            const clean = (list) => Array.isArray(list) ? list.filter((b) => b != null && b.p1 != null && b.p2 != null)
+                .map((b) => ({
+                    p1: {
+                        x: +b.p1.x,
+                        y: +b.p1.y
+                    },
+                    p2: {
+                        x: +b.p2.x,
+                        y: +b.p2.y
+                    },
+                    v1: b.v1,
+                    v2: b.v2
+                })) : [];
+            breaks = {
+                x: clean(obj && obj.x),
+                y: clean(obj && obj.y)
+            };
+            if (isCalibrated) {
+                prepareBreaks();
+            }
+        };
+
+        // Another part of the X or Y axis from two of its ticks; false when
+        // the ticks are not usable (same place, bad values, a log axis with
+        // values of the other sign) or overlap a part already there
+        this.addBreak = function(axis, b) {
+            if ((axis !== 'x' && axis !== 'y') || !isCalibrated) {
+                return false;
+            }
+            const idx = axis === 'x' ? 0 : 1;
+            const u1 = rawAt(b.p1.x, b.p1.y)[idx],
+                u2 = rawAt(b.p2.x, b.p2.y)[idx];
+            const l1 = toLinear(axis, parseValue(b.v1)),
+                l2 = toLinear(axis, parseValue(b.v2));
+            if (!(Number.isFinite(l1) && Number.isFinite(l2)) || l1 === l2 || !(Math.abs(u2 - u1) > 1e-9)) {
+                return false;
+            }
+            const lo = Math.min(u1, u2),
+                hi = Math.max(u1, u2);
+            const taken = [axis === 'x' ? [xmin, xmax] : [ymin, ymax]];
+            for (const o of breaks[axis]) {
+                taken.push([rawAt(o.p1.x, o.p1.y)[idx], rawAt(o.p2.x, o.p2.y)[idx]]);
+            }
+            for (const t of taken) {
+                if (lo < Math.max(t[0], t[1]) && hi > Math.min(t[0], t[1])) {
+                    return false;
+                }
+            }
+            const next = this.getBreaks();
+            next[axis].push(b);
+            this.setBreaks(next);
+            return true;
+        };
+
+        // Where the parts meet, as lines across the image (for drawing):
+        // [{axis, a: {x, y}, b: {x, y}}]
+        this.getBreakLines = function() {
+            const out = [];
+            for (const axis of ['x', 'y']) {
+                if (parts[axis] == null) {
+                    continue;
+                }
+                for (let k = 1; k < parts[axis].length; k++) {
+                    const u = parts[axis][k].lo;
+                    // the line u = const, from one end of the other axis to
+                    // the other (main calibration values) and a bit beyond
+                    const other = axis === 'x' ? [ymin, ymax] : [xmin, xmax];
+                    const span = other[1] - other[0];
+                    const ends = [other[0] - 0.05 * span, other[1] + 0.05 * span].map((w) => {
+                        const v = axis === 'x' ? [u - c_vec[0], w - c_vec[1]] : [w - c_vec[0], u - c_vec[1]];
+                        const q = wpd.mat.mult2x2Vec(a_inv_mat, v);
+                        return {
+                            x: q[0],
+                            y: q[1]
+                        };
+                    });
+                    out.push({
+                        axis: axis,
+                        a: ends[0],
+                        b: ends[1]
+                    });
+                }
+            }
+            return out;
         };
 
         this.getMetadata = function() {

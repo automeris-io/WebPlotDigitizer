@@ -1188,6 +1188,26 @@ window.wpdAgent = (function() {
             if (!axes.calibrate(cal, !!spec.xLog, !!spec.yLog, spec.noRotation !== false)) {
                 throw new Error(`axes "${name}": XY calibration failed (check values; log axes need values of one sign)`);
             }
+            // broken axes: {"y": [{"p1": [px, py, value], "p2": [px, py, value]}]}
+            for (const axis of ['x', 'y']) {
+                for (const b of (spec.breaks && spec.breaks[axis]) || []) {
+                    const ok = Array.isArray(b.p1) && Array.isArray(b.p2) && axes.addBreak(axis, {
+                        p1: {
+                            x: b.p1[0],
+                            y: b.p1[1]
+                        },
+                        p2: {
+                            x: b.p2[0],
+                            y: b.p2[1]
+                        },
+                        v1: String(b.p1[2]),
+                        v2: String(b.p2[2])
+                    });
+                    if (!ok) {
+                        throw new Error(`axes "${name}": a ${axis} break needs p1 and p2 [px, py, value] on another part of the axis than its calibration points (and other breaks)`);
+                    }
+                }
+            }
         } else if (type === 'bar') {
             const p1 = pt(c, 'p1', name),
                 p2 = pt(c, 'p2', name);

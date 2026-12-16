@@ -182,6 +182,20 @@ wpd.AlignmentCornersRepainter = class {
     }
 
     drawAxes() {
+        // a broken XY axes being edited: where its parts meet and their ticks
+        const brokenAxes = this._calibration.breakAxes;
+        if (brokenAxes != null && brokenAxes.hasBreaks()) {
+            for (const line of brokenAxes.getBreakLines()) {
+                wpd.graphicsHelper.drawPolyline([line.a, line.b], 'rgba(0,120,200,0.7)', 1.5, false, [6, 4]);
+            }
+            const br = brokenAxes.getBreaks();
+            for (const axis of ['x', 'y']) {
+                for (const b of br[axis]) {
+                    wpd.graphicsHelper.drawPoint(b.p1, 'rgba(0,120,200,1)', String(b.v1), axis === 'x' ? 'N' : 'E');
+                    wpd.graphicsHelper.drawPoint(b.p2, 'rgba(0,120,200,1)', String(b.v2), axis === 'x' ? 'N' : 'E');
+                }
+            }
+        }
         if (this._axesTypeString === "xy") {
             if (this._calibration.getCount() === 4) {
                 let x1 = this._calibration.getPoint(0);

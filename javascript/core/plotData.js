@@ -352,6 +352,9 @@ wpd.PlotData = class {
                     calibration.labelPositions = ['N', 'N', 'E', 'E'];
                     calibration.maxPointCount = 4;
                     axes.calibrate(calibration, axData.isLogX, axData.isLogY, axData.noRotation);
+                    if (axData.breaks != null) {
+                        axes.setBreaks(axData.breaks);
+                    }
                 } else if (axData.type === "BarAxes") {
                     axes = new wpd.BarAxes();
                     calibration.labels = ['P1', 'P2'];
@@ -619,6 +622,9 @@ wpd.PlotData = class {
                 axData.isLogX = axes.isLogX();
                 axData.isLogY = axes.isLogY();
                 axData.noRotation = axes.noRotation();
+                if (axes.hasBreaks()) {
+                    axData.breaks = axes.getBreaks();
+                }
             } else if (axes instanceof wpd.BarAxes) {
                 axData.type = "BarAxes";
                 axData.isLog = axes.isLog();

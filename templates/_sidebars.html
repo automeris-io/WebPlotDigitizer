@@ -776,6 +776,37 @@
     <p class="footnote">{{ _("Refer to the expected <a href=\"/docs/digitize/#input-format-for-calibration-values\" target=\"_blank\">input format for calibration values</a>, especially for dates and exponentials.") }}</p>
 </div>
 
+<div id="xy-break-sidebar" class="sidebar">
+    <p class="sidebar-title">{{ _("Axis Break") }}</p>
+    <p>{{ _("Click two labeled ticks on the other part of the broken axis, then type their values.") }}</p>
+    <table style="padding: 10px;">
+        <tr>
+            <td style="text-align: right;">{{ _("Axis") }}</td>
+            <td style="padding-left: 10px;">
+                <select style="width:120px;" id="xy-break-axis">
+                    <option value="y">{{ _("Y-Axis") }}</option>
+                    <option value="x">{{ _("X-Axis") }}</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td style="text-align: right;">P1</td>
+            <td style="padding-left: 10px;"><input type="text" style="width:120px;" id="xy-break-v1" /></td>
+        </tr>
+        <tr>
+            <td style="text-align: right;">P2</td>
+            <td style="padding-left: 10px;"><input type="text" style="width:120px;" id="xy-break-v2" /></td>
+        </tr>
+    </table>
+    <p align="center">
+        <button id="xy-break-apply" onclick="wpd.alignAxes.align();">{{ _("Add Break") }}</button>
+    </p>
+    <p id="xy-break-list" class="radar-status"></p>
+    <p align="center"><button type="button" id="xy-break-remove" onclick="wpd.alignAxes.removeAxisBreaks();" hidden><i class="bi bi-trash"></i> {{ _("Remove Breaks") }}</button></p>
+    <hr>
+    <p class="footnote">{{ _("The parts meet halfway between their nearest ticks (dashed line); each part reads with its own scale. The axes' log setting applies to all parts.") }}</p>
+</div>
+
 <div id="xy2-axes-sidebar" class="sidebar">
     <p class="sidebar-title">{{ _("Secondary Y Axis") }}</p>
     <p>{{ _("Click two points on the second Y axis: Y1 and Y2.") }}</p>
