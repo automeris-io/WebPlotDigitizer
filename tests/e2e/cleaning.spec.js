@@ -158,14 +158,21 @@ test('flatten, remove noise, remove a color and erase: preview, apply, undo, sav
     // erase the frame's top-left corner with a box
     await page.locator('#image-editing-clean').click();
     await clean(page, 'erase');
+    // the tool stays on through the panel's preview and for a second box
+    // (redrawing the image used to drop it)
+    await page.waitForTimeout(400);
     await dragImage(page, [80, 80], [140, 140]);
     await expect.poll(async () => (await extractPixel(page, 100, 120))[0]).toBeGreaterThan(240);
+    await dragImage(page, [660, 460], [740, 540]);
+    await expect.poll(async () => (await extractPixel(page, 700, 480))[0]).toBeGreaterThan(240);
     const log = await editLog(page);
-    expect(log).toHaveLength(4);
+    expect(log).toHaveLength(5);
     expect(log[2]).toMatch(/^remove color #/);
     expect(log[3]).toMatch(/^erase \d+×\d+ px at/);
 
-    // undo the erase; then save and load the project
+    // undo the erases; then save and load the project
+    await page.locator('#image-editing-undo').click();
+    expect((await extractPixel(page, 700, 480))[0]).toBeLessThan(60);
     await page.locator('#image-editing-undo').click();
     expect((await extractPixel(page, 100, 120))[0]).toBeLessThan(60);
     await closeStartPopup(page);
