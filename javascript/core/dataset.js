@@ -103,6 +103,54 @@ wpd.Dataset = class {
         return index >= 0 && index < this._dataPoints.length && this._dataPoints[index].interpolated === true;
     }
 
+    // Error bars of a point along dir ('y': vertical, 'x': horizontal): its
+    // two ends in image pixels, [{x, y}, {x, y}] (toward smaller, then
+    // larger image coordinates; an end copied from the other side has
+    // mirrored: true), saved on the point as errorBars: {y: [...], x: [...]};
+    // null removes them
+    setErrorBar(index, dir, ends) {
+        const pt = this._dataPoints[index];
+        if (pt == null) {
+            return;
+        }
+        if (ends == null) {
+            if (pt.errorBars != null) {
+                delete pt.errorBars[dir];
+                if (Object.keys(pt.errorBars).length === 0) {
+                    delete pt.errorBars;
+                }
+            }
+            return;
+        }
+        pt.errorBars = pt.errorBars || {};
+        pt.errorBars[dir] = ends.map(e => {
+            const end = {
+                x: e.x,
+                y: e.y
+            };
+            if (e.mirrored) {
+                end.mirrored = true;
+            }
+            return end;
+        });
+    }
+
+    getErrorBar(index, dir) {
+        const pt = this._dataPoints[index];
+        return pt != null && pt.errorBars != null && pt.errorBars[dir] != null ? pt.errorBars[dir] : null;
+    }
+
+    // the directions ('y', 'x') any point has error bars in
+    errorBarDirections() {
+        const dirs = [];
+        for (const dir of ['y', 'x']) {
+            if (this._dataPoints.some(p => p.errorBars != null && p.errorBars[dir] != null)) {
+                dirs.push(dir);
+            }
+        }
+        return dirs;
+    }
+
     getAllPixels() {
         return this._dataPoints;
     }

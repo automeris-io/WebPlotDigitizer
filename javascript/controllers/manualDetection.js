@@ -69,6 +69,24 @@ wpd.acquireData = (function() {
         }
     }
 
+    // error bars: click a point (or Find All) to find its stem and caps
+    function errorBars() {
+        if (wpd.ErrorBarTool.isSupported(axes)) {
+            wpd.graphicsWidget.setTool(new wpd.ErrorBarTool(axes, dataset));
+        }
+    }
+
+    function findAllErrorBars() {
+        let tool = wpd.graphicsWidget.getActiveTool();
+        if (!(tool instanceof wpd.ErrorBarTool)) {
+            errorBars();
+            tool = wpd.graphicsWidget.getActiveTool();
+        }
+        if (tool instanceof wpd.ErrorBarTool) {
+            tool.findAll();
+        }
+    }
+
     function confirmedClearAll() {
         dataset.clearAll();
         wpd.pointGroups.hideControls();
@@ -103,6 +121,7 @@ wpd.acquireData = (function() {
     function updateControlVisibility() {
         const $editLabelsBtn = document.getElementById('edit-data-labels');
         const $traceBtn = document.getElementById('trace-button');
+        document.getElementById('error-bar-row').hidden = !wpd.ErrorBarTool.isSupported(axes);
         if (axes.dataPointsHaveLabels) {
             $editLabelsBtn.style.display = 'inline-block';
             $traceBtn.style.display = 'none';
@@ -140,6 +159,9 @@ wpd.acquireData = (function() {
             case 't':
                 trace();
                 break;
+            case 'b':
+                errorBars();
+                break;
             default:
                 break;
         }
@@ -148,7 +170,7 @@ wpd.acquireData = (function() {
     function isToolSwitchKey(keyCode) {
         if (wpd.keyCodes.isAlphabet(keyCode, 'a') || wpd.keyCodes.isAlphabet(keyCode, 's') ||
             wpd.keyCodes.isAlphabet(keyCode, 'd') || wpd.keyCodes.isAlphabet(keyCode, 'e') ||
-            wpd.keyCodes.isAlphabet(keyCode, 't')) {
+            wpd.keyCodes.isAlphabet(keyCode, 't') || wpd.keyCodes.isAlphabet(keyCode, 'b')) {
             return true;
         }
         return false;
@@ -208,6 +230,8 @@ wpd.acquireData = (function() {
         adjustPoints: adjustPoints,
         deletePoint: deletePoint,
         trace: trace,
+        errorBars: errorBars,
+        findAllErrorBars: findAllErrorBars,
         clearAll: clearAll,
         undo: undo,
         showSidebar: showSidebar,

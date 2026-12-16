@@ -469,6 +469,14 @@ wpd.PlotData = class {
                     if (dsData.data[pxIdx].interpolated === true) {
                         ds.setInterpolated(added, true);
                     }
+                    const errorBars = dsData.data[pxIdx].errorBars;
+                    if (errorBars != null) {
+                        for (const dir of ['y', 'x']) {
+                            if (Array.isArray(errorBars[dir]) && errorBars[dir].length === 2) {
+                                ds.setErrorBar(added, dir, errorBars[dir]);
+                            }
+                        }
+                    }
                 }
                 this._datasetColl.push(ds);
 
