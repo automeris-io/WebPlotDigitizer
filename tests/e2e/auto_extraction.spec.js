@@ -239,3 +239,81 @@ test('Limit to plot area masks inside the frame, keeping the mask drawn so far',
         wpd.appData.getPlotData().getAutoDetectionDataForDataset(wpd.tree.getActiveDataset()).mask.size);
     expect(Math.abs(size - (400 - 102) * (300 - 102))).toBeLessThan(800);
 });
+
+// a blue curve y = 40 + 25 sin(x / 1.5); a legend inside the plot (a blue
+// line and a red marker with dark labels) and a blue note by the curve
+const drawWithLegend = (ctx) => {
+    const P = (x, y) => [100 + 60 * x, 500 - 4 * y];
+    ctx.strokeStyle = 'rgb(31,119,180)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x = 0; x <= 10; x += 0.05) {
+        const p = P(x, 40 + 25 * Math.sin(x / 1.5));
+        x ? ctx.lineTo(...p) : ctx.moveTo(...p);
+    }
+    ctx.stroke();
+    ctx.font = '15px sans-serif';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(540, 130);
+    ctx.lineTo(570, 130);
+    ctx.stroke();
+    ctx.fillStyle = '#222';
+    ctx.fillText('Measured', 580, 135);
+    ctx.fillStyle = 'rgb(214,39,40)';
+    ctx.beginPath();
+    ctx.arc(555, 156, 5, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.fillStyle = '#222';
+    ctx.fillText('Model', 580, 161);
+    ctx.fillStyle = 'rgb(31,119,180)';
+    ctx.font = 'italic 16px sans-serif';
+    ctx.fillText('peak here', 230, 170);
+};
+
+test('Legend/Text leaves the legend and text out of the mask', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await makeChart(page, drawWithLegend));
+    await calibrateXY(page);
+    await page.locator('#color-button').click();
+    await page.locator('#color-picker-dominant-colors .colorOptionBox[style*="rgb(31, 119, 180)"]').click();
+    await page.locator('#color-picker-widget button', {
+        hasText: 'X'
+    }).click();
+    await expect.poll(() => page.evaluate(() =>
+        wpd.appData.getPlotData().getAutoDetectionDataForDataset(wpd.tree.getActiveDataset()).fgColor
+    )).toEqual([31, 119, 180]);
+
+    await page.locator('#legend-text-mask').click();
+    await expect(page.locator('#view-mask')).toHaveClass(/pressed-button/);
+    const masked = await page.evaluate(() => {
+        const mask = wpd.appData.getPlotData().getAutoDetectionDataForDataset(wpd.tree.getActiveDataset()).mask;
+        const W = wpd.graphicsWidget.getImageSize().width;
+        const at = (x, y) => mask.has(y * W + x);
+        return {
+            swatch: at(555, 130),
+            label: at(600, 130),
+            note: at(250, 165),
+            curve: at(400, 500 - 4 * Math.round(40 + 25 * Math.sin(5 / 1.5))),
+            frame: at(100, 300),
+            outside: at(50, 50)
+        };
+    });
+    expect(masked).toEqual({
+        swatch: false,
+        label: false,
+        note: false,
+        curve: true,
+        // without a mask drawn, it starts from the plot area
+        frame: false,
+        outside: false
+    });
+
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBeGreaterThan(30);
+    for (const [x, y] of await datasetValues(page)) {
+        expect(Math.abs(y - (40 + 25 * Math.sin(x / 1.5))), `(${x}, ${y}) is on the curve`).toBeLessThan(1.5);
+    }
+});

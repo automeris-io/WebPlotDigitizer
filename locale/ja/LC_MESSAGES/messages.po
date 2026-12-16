@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 01:01-0800\n"
+"POT-Creation-Date: 2026-12-16 01:12-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: ja\n"
@@ -191,7 +191,7 @@ msgstr "読み込み"
 #: templates/_popups.html:454 templates/_popups.html:503
 #: templates/_popups.html:535 templates/_popups.html:585
 #: templates/_popups.html:656 templates/_popups.html:682
-#: templates/_strings.html:196
+#: templates/_strings.html:198
 msgid "Cancel"
 msgstr "キャンセル"
 
@@ -256,7 +256,7 @@ msgstr "WebPlotDigitizerリポジトリ"
 msgid "Run"
 msgstr "実行"
 
-#: templates/_popups.html:98 templates/_strings.html:41
+#: templates/_popups.html:98 templates/_strings.html:43
 msgid "Webcam Capture"
 msgstr "ウェブカメラキャプチャ"
 
@@ -266,7 +266,7 @@ msgstr "キャプチャ"
 
 #: templates/_popups.html:110 templates/_popups.html:302
 #: templates/_popups.html:315 templates/_popups.html:515
-#: templates/_popups.html:667 templates/_strings.html:195
+#: templates/_popups.html:667 templates/_strings.html:197
 msgid "OK"
 msgstr "OK"
 
@@ -275,7 +275,7 @@ msgid "Acquired Data"
 msgstr "取得したデータ"
 
 #: templates/_popups.html:133 templates/_popups.html:388
-#: templates/_strings.html:78 templates/_tree.html:72
+#: templates/_strings.html:80 templates/_tree.html:72
 msgid "Dataset"
 msgstr "データセット"
 
@@ -468,7 +468,7 @@ msgstr "（注意：現在のプロットの未保存データは消去されま
 msgid "There are no projects on this server."
 msgstr "このサーバーにはプロジェクトがありません。"
 
-#: templates/_popups.html:239 templates/_strings.html:29
+#: templates/_popups.html:239 templates/_strings.html:31
 msgid "Import JSON/Project"
 msgstr "JSON/プロジェクトをインポート"
 
@@ -544,7 +544,7 @@ msgid "Edit Label"
 msgstr "ラベルを編集"
 
 #: templates/_popups.html:299 templates/_sidebars.html:301
-#: templates/_strings.html:138
+#: templates/_strings.html:140
 msgid "Label"
 msgstr "ラベル"
 
@@ -613,7 +613,7 @@ msgstr "新しいデータセット"
 msgid "Add Single Dataset"
 msgstr "単一のデータセットを追加"
 
-#: templates/_popups.html:378 templates/_strings.html:137
+#: templates/_popups.html:378 templates/_strings.html:139
 msgid "Count"
 msgstr "個数"
 
@@ -635,7 +635,7 @@ msgid "Rename Axes"
 msgstr "軸名を変更"
 
 #: templates/_popups.html:399 templates/_sidebars.html:353
-#: templates/_strings.html:81 templates/_tree.html:34 templates/_tree.html:44
+#: templates/_strings.html:83 templates/_tree.html:34 templates/_tree.html:44
 #: templates/_tree.html:74 templates/_tree.html:89 templates/_tree.html:106
 msgid "Axes"
 msgstr "軸"
@@ -661,7 +661,7 @@ msgstr "青"
 msgid "Line width"
 msgstr "線の太さ"
 
-#: templates/_popups.html:421 templates/_strings.html:115
+#: templates/_popups.html:421 templates/_strings.html:117
 msgid "Particles"
 msgstr "粒子"
 
@@ -710,8 +710,8 @@ msgid "Draw outlines"
 msgstr "輪郭を描画"
 
 #: templates/_popups.html:448 templates/_sidebars.html:242
-#: templates/_strings.html:147 templates/_strings.html:175
-#: templates/_strings.html:179
+#: templates/_strings.html:149 templates/_strings.html:177
+#: templates/_strings.html:181
 msgid "Scale bar"
 msgstr "スケールバー"
 
@@ -861,11 +861,11 @@ msgid ""
 "-1. The process would repeat for the next set of points."
 msgstr "例：中央値、標準誤差+1、標準誤差-1という3つの点グループが定義されているとします。点は右の画像に示す順序で入力されます。各点のセットについて、まず中央値、次に標準誤差+1、最後に標準誤差-1の順に記録されます。このプロセスが次の点のセットについて繰り返されます。"
 
-#: templates/_popups.html:570 templates/_strings.html:203
+#: templates/_popups.html:570 templates/_strings.html:205
 msgid "Group"
 msgstr "グループ"
 
-#: templates/_popups.html:573 templates/_strings.html:205
+#: templates/_popups.html:573 templates/_strings.html:207
 msgid "Primary Group"
 msgstr "主グループ"
 
@@ -901,8 +901,8 @@ msgstr "三角図"
 msgid "Map (Scale Bar)"
 msgstr "地図（縮尺バー）"
 
-#: templates/_popups.html:599 templates/_strings.html:86
-#: templates/_strings.html:109 templates/_strings.html:176
+#: templates/_popups.html:599 templates/_strings.html:88
+#: templates/_strings.html:111 templates/_strings.html:178
 #: templates/_tree.html:27
 msgid "Image"
 msgstr "画像"
@@ -1054,18 +1054,26 @@ msgstr "プロット領域に限定（枠または軸の内側）"
 msgid "Plot Area"
 msgstr "プロット領域"
 
+#: templates/_sidebars.html:41
+msgid "Leave the legend and text out of the mask"
+msgstr "凡例と文字をマスクから除外"
+
+#: templates/_sidebars.html:41
+msgid "Legend/Text"
+msgstr "凡例/文字"
+
 #: templates/_sidebars.html:43 templates/_sidebars.html:47
-#: templates/_strings.html:143
+#: templates/_strings.html:145
 msgid "Width"
 msgstr "幅"
 
-#: templates/_sidebars.html:44 templates/_strings.html:193
+#: templates/_sidebars.html:44 templates/_strings.html:195
 msgid "Erase All"
 msgstr "すべて消去"
 
 #: templates/_sidebars.html:50 templates/_sidebars.html:181
 #: templates/_sidebars.html:265 templates/_sidebars.html:586
-#: templates/_sidebars.html:634 templates/_strings.html:136
+#: templates/_sidebars.html:634 templates/_strings.html:138
 msgid "Color"
 msgstr "色"
 
@@ -1077,8 +1085,8 @@ msgstr "画像から色を選択"
 msgid "Foreground"
 msgstr "前景"
 
-#: templates/_sidebars.html:61 templates/_strings.html:82
-#: templates/_strings.html:117 templates/_tree.html:65 templates/_tree.html:87
+#: templates/_sidebars.html:61 templates/_strings.html:84
+#: templates/_strings.html:119 templates/_tree.html:65 templates/_tree.html:87
 msgid "Distance"
 msgstr "距離"
 
@@ -1102,7 +1110,7 @@ msgstr "点"
 msgid "One dataset per bar color, for grouped and stacked bars"
 msgstr "棒の色ごとに 1 つのデータセット（グループ化・積み上げ棒グラフ用）"
 
-#: templates/_sidebars.html:78 templates/_strings.html:27
+#: templates/_sidebars.html:78 templates/_strings.html:29
 msgid "All Colors"
 msgstr "すべての色"
 
@@ -1238,7 +1246,7 @@ msgstr "検出"
 msgid "Load Image"
 msgstr "画像を読み込む"
 
-#: templates/_sidebars.html:227 templates/_strings.html:110
+#: templates/_sidebars.html:227 templates/_strings.html:112
 msgid "Annotations"
 msgstr "注釈"
 
@@ -1246,23 +1254,23 @@ msgstr "注釈"
 msgid "Select, move and resize"
 msgstr "選択・移動・サイズ変更"
 
-#: templates/_sidebars.html:230 templates/_strings.html:169
+#: templates/_sidebars.html:230 templates/_strings.html:171
 msgid "Arrow"
 msgstr "矢印"
 
-#: templates/_sidebars.html:231 templates/_strings.html:168
+#: templates/_sidebars.html:231 templates/_strings.html:170
 msgid "Line"
 msgstr "直線"
 
-#: templates/_sidebars.html:232 templates/_strings.html:170
+#: templates/_sidebars.html:232 templates/_strings.html:172
 msgid "Rectangle"
 msgstr "矩形"
 
-#: templates/_sidebars.html:233 templates/_strings.html:171
+#: templates/_sidebars.html:233 templates/_strings.html:173
 msgid "Ellipse"
 msgstr "楕円"
 
-#: templates/_sidebars.html:234 templates/_strings.html:172
+#: templates/_sidebars.html:234 templates/_strings.html:174
 msgid "Polygon"
 msgstr "多角形"
 
@@ -1278,7 +1286,7 @@ msgstr "フリーハンド"
 msgid "Text label"
 msgstr "テキストラベル"
 
-#: templates/_sidebars.html:240 templates/_strings.html:174
+#: templates/_sidebars.html:240 templates/_strings.html:176
 msgid "Numbered marker"
 msgstr "番号付きマーカー"
 
@@ -1302,7 +1310,7 @@ msgstr "注釈の表示/非表示"
 msgid "Data label (value of a digitized point)"
 msgstr "データラベル（デジタル化した点の値）"
 
-#: templates/_sidebars.html:252 templates/_strings.html:152
+#: templates/_sidebars.html:252 templates/_strings.html:154
 msgid "Significance bracket"
 msgstr "有意差ブラケット"
 
@@ -1310,7 +1318,7 @@ msgstr "有意差ブラケット"
 msgid "Inset (magnified region)"
 msgstr "インセット（拡大領域）"
 
-#: templates/_sidebars.html:254 templates/_strings.html:154
+#: templates/_sidebars.html:254 templates/_strings.html:156
 msgid "Color bar"
 msgstr "カラーバー"
 
@@ -1318,8 +1326,8 @@ msgstr "カラーバー"
 msgid "Chart of digitized data"
 msgstr "デジタル化したデータのグラフ"
 
-#: templates/_sidebars.html:261 templates/_strings.html:111
-#: templates/_strings.html:173
+#: templates/_sidebars.html:261 templates/_strings.html:113
+#: templates/_strings.html:175
 msgid "Text"
 msgstr "テキスト"
 
@@ -1347,7 +1355,7 @@ msgstr "両端"
 msgid "Fill"
 msgstr "塗りつぶし"
 
-#: templates/_sidebars.html:297 templates/_strings.html:145
+#: templates/_sidebars.html:297 templates/_strings.html:147
 msgid "Length"
 msgstr "長さ"
 
@@ -1527,7 +1535,7 @@ msgstr "すべてのオブジェクトの表：位置、サイズ、長さ、面
 msgid "Find a scale bar in the image and set the scale"
 msgstr "画像内のスケールバーを探してスケールを設定"
 
-#: templates/_sidebars.html:452 templates/_strings.html:139
+#: templates/_sidebars.html:452 templates/_strings.html:141
 msgid "Objects"
 msgstr "オブジェクト"
 
@@ -1999,112 +2007,120 @@ msgid "distance"
 msgstr "距離"
 
 #: templates/_strings.html:25
+msgid "Legend and text"
+msgstr "凡例と文字"
+
+#: templates/_strings.html:26
+msgid "No legend or text was found."
+msgstr "凡例も文字も見つかりませんでした。"
+
+#: templates/_strings.html:27
 msgid "Limit to plot area"
 msgstr "プロット領域に限定"
 
-#: templates/_strings.html:26
+#: templates/_strings.html:28
 msgid ""
 "No plot frame, axes or grid lines were found. Draw the mask with Box or "
 "Pen."
 msgstr "プロットの枠、軸、グリッド線が見つかりませんでした。「ボックス」または「ペン」でマスクを描いてください。"
 
-#: templates/_strings.html:28
+#: templates/_strings.html:30
 msgid ""
 "No bars of any color stand on the baseline. Check the calibration (P1 and"
 " P2 on the value axis) and the mask."
 msgstr "どの色の棒もベースライン上にありません。キャリブレーション（値軸の P1 と P2）とマスクを確認してください。"
 
-#: templates/_strings.html:30
+#: templates/_strings.html:32
 msgid "JSON/Project data has been loaded!"
 msgstr "JSON/プロジェクトデータが読み込まれました！"
 
-#: templates/_strings.html:31
+#: templates/_strings.html:33
 msgid "Invalid Inputs"
 msgstr "無効な入力"
 
-#: templates/_strings.html:32
+#: templates/_strings.html:34
 msgid "Please enter valid values for calibration."
 msgstr "較正のために有効な値を入力してください。"
 
-#: templates/_strings.html:33
+#: templates/_strings.html:35
 msgid "Invalid Log Scale Value"
 msgstr "無効な対数スケール値"
 
-#: templates/_strings.html:34
+#: templates/_strings.html:36
 msgid ""
 "Values on a log scale axis can not be zero as log(0) is undefined. Please"
 " enter a non-zero value."
 msgstr "log(0)は定義されないため、対数スケール軸の値をゼロにすることはできません。ゼロ以外の値を入力してください。"
 
-#: templates/_strings.html:35
+#: templates/_strings.html:37
 msgid "Acquire Data"
 msgstr "データを取得"
 
-#: templates/_strings.html:36
+#: templates/_strings.html:38
 msgid "Please calibrate the axes before acquiring data."
 msgstr "データを取得する前に軸を較正してください。"
 
-#: templates/_strings.html:37
+#: templates/_strings.html:39
 msgid "Clear data points?"
 msgstr "データ点をクリアしますか？"
 
-#: templates/_strings.html:38
+#: templates/_strings.html:40
 msgid "Clear all datasets?"
 msgstr "すべてのデータセットを空にしますか？"
 
-#: templates/_strings.html:39
+#: templates/_strings.html:41
 msgid ""
 "This will delete all data points and point group definitions from every "
 "dataset on this image. The datasets themselves are kept."
 msgstr "この画像のすべてのデータセットから、すべてのデータ点とポイントグループの定義を削除します。データセット自体は残ります。"
 
-#: templates/_strings.html:40
+#: templates/_strings.html:42
 msgid ""
 "This will delete all data points and point group definitions from this "
 "dataset"
 msgstr "このデータセットのすべてのデータ点と点グループの定義が削除されます"
 
-#: templates/_strings.html:42
+#: templates/_strings.html:44
 msgid ""
 "Your browser does not support webcam capture using HTML5 APIs. A recent "
 "version of Google Chrome is recommended."
 msgstr "お使いのブラウザはHTML5 APIによるウェブカメラキャプチャに対応していません。最新版のGoogle Chromeを推奨します。"
 
-#: templates/_strings.html:43
+#: templates/_strings.html:45
 msgid "Transformation Equations"
 msgstr "変換方程式"
 
-#: templates/_strings.html:44
+#: templates/_strings.html:46
 msgid ""
 "Transformation equations are available only after axes have been "
 "calibrated."
 msgstr "変換方程式は、軸が較正された後にのみ利用できます。"
 
-#: templates/_strings.html:45
+#: templates/_strings.html:47
 msgid "Unsupported Feature!"
 msgstr "未対応の機能！"
 
-#: templates/_strings.html:46
+#: templates/_strings.html:48
 msgid ""
 "This feature has not been implemented in the current version. This may be"
 " available in a future release."
 msgstr "この機能は現在のバージョンには実装されていません。将来のリリースで利用可能になる場合があります。"
 
-#: templates/_strings.html:47
+#: templates/_strings.html:49
 msgid "Processing"
 msgstr "処理中"
 
-#: templates/_strings.html:48
+#: templates/_strings.html:50
 msgid "ERROR: Invalid File!"
 msgstr "エラー：無効なファイルです！"
 
-#: templates/_strings.html:49
+#: templates/_strings.html:51
 msgid ""
 "Please load a valid image file. Common image formats such as JPG, PNG, "
 "BMP, GIF etc. should work. Word documents are not accepted."
 msgstr "有効な画像ファイルを読み込んでください。JPG、PNG、BMP、GIFなどの一般的な画像形式が使用できます。Word文書は使用できません。"
 
-#: templates/_strings.html:50
+#: templates/_strings.html:52
 msgid ""
 "This file could not be opened. Your browser may not support this image "
 "format (for example, TIFF images only open in Safari). Please convert it "
@@ -2113,392 +2129,392 @@ msgstr ""
 "このファイルを開けませんでした。お使いのブラウザーはこの画像形式に対応していない可能性があります（例: TIFF 画像は Safari "
 "でのみ開けます）。PNG または JPG に変換してから、もう一度お試しください。"
 
-#: templates/_strings.html:51
+#: templates/_strings.html:53
 msgid "Raw"
 msgstr "生データ"
 
-#: templates/_strings.html:52
+#: templates/_strings.html:54
 msgid "Nearest Neighbor"
 msgstr "最近傍法"
 
-#: templates/_strings.html:53
+#: templates/_strings.html:55
 msgid "Manage Datasets"
 msgstr "データセットを管理"
 
-#: templates/_strings.html:54
+#: templates/_strings.html:56
 msgid "Please calibrate the axes before managing datasets."
 msgstr "データセットを管理する前に軸を較正してください。"
 
-#: templates/_strings.html:55 templates/_tree.html:78
+#: templates/_strings.html:57 templates/_tree.html:78
 msgid "Delete Dataset"
 msgstr "データセットを削除"
 
-#: templates/_strings.html:56
+#: templates/_strings.html:58
 msgid "Are you sure you want to delete this dataset?"
 msgstr "このデータセットを削除してもよろしいですか？"
 
-#: templates/_strings.html:57
+#: templates/_strings.html:59
 msgid "Delete Associated Datasets"
 msgstr "関連するデータセットを削除"
 
-#: templates/_strings.html:58
+#: templates/_strings.html:60
 msgid "Delete all datasets associated with this axes?"
 msgstr "この軸に関連付けられたすべてのデータセットを削除しますか？"
 
-#: templates/_strings.html:59
+#: templates/_strings.html:61
 msgid "Delete Axes"
 msgstr "軸を削除"
 
-#: templates/_strings.html:60
+#: templates/_strings.html:62
 msgid "Are you sure you want to delete this axes?"
 msgstr "この軸を削除してもよろしいですか？"
 
-#: templates/_strings.html:61
+#: templates/_strings.html:63
 msgid "Averaging Window"
 msgstr "平均化ウィンドウ"
 
-#: templates/_strings.html:62
+#: templates/_strings.html:64
 msgid "X Step w/ Interpolation"
 msgstr "補間付きXステップ"
 
-#: templates/_strings.html:63
+#: templates/_strings.html:65
 msgid "Custom Independents"
 msgstr "カスタム独立変数"
 
-#: templates/_strings.html:64
+#: templates/_strings.html:66
 msgid "X Step"
 msgstr "Xステップ"
 
-#: templates/_strings.html:65
+#: templates/_strings.html:67
 msgid "Blob Detector"
 msgstr "ブロブ検出"
 
-#: templates/_strings.html:66
+#: templates/_strings.html:68
 msgid "Bar Extraction"
 msgstr "棒グラフ抽出"
 
-#: templates/_strings.html:67
+#: templates/_strings.html:69
 msgid "Histogram"
 msgstr "ヒストグラム"
 
-#: templates/_strings.html:68
+#: templates/_strings.html:70
 msgid "Specify Plot (Foreground) Color"
 msgstr "プロット（前景）の色を指定"
 
-#: templates/_strings.html:69
+#: templates/_strings.html:71
 msgid "Specify Background Color"
 msgstr "背景色を指定"
 
-#: templates/_strings.html:70
+#: templates/_strings.html:72
 msgid "Please add some data before exporting."
 msgstr "エクスポートする前にデータを追加してください。"
 
-#: templates/_strings.html:71
+#: templates/_strings.html:73
 msgid "Error: No datasets to export!"
 msgstr "エラー：エクスポートするデータセットがありません！"
 
-#: templates/_strings.html:72
+#: templates/_strings.html:74
 msgid "Add Dataset Error!"
 msgstr "データセット追加エラー！"
 
-#: templates/_strings.html:73
+#: templates/_strings.html:75
 msgid "Rename Dataset Error!"
 msgstr "データセット名変更エラー！"
 
-#: templates/_strings.html:74
+#: templates/_strings.html:76
 msgid "Dataset with this name already exists. Please pick a different name."
 msgstr "この名前のデータセットは既に存在します。別の名前を選択してください。"
 
-#: templates/_strings.html:75
+#: templates/_strings.html:77
 msgid "Rename Axes Error!"
 msgstr "軸名変更エラー！"
 
-#: templates/_strings.html:76
+#: templates/_strings.html:78
 msgid "Axes with this name already exists. Please pick a different name."
 msgstr "この名前の軸は既に存在します。別の名前を選択してください。"
 
-#: templates/_strings.html:77
+#: templates/_strings.html:79
 msgid "Specify a valid number of datasets to add!"
 msgstr "追加するデータセットの有効な数を指定してください！"
 
-#: templates/_strings.html:79 templates/_tree.html:52
+#: templates/_strings.html:81 templates/_tree.html:52
 msgid "Datasets"
 msgstr "データセット"
 
-#: templates/_strings.html:80 templates/_tree.html:63
+#: templates/_strings.html:82 templates/_tree.html:63
 msgid "Measurements"
 msgstr "測定"
 
-#: templates/_strings.html:83 templates/_strings.html:146
+#: templates/_strings.html:85 templates/_strings.html:148
 #: templates/_tree.html:66 templates/_tree.html:96
 msgid "Angle"
 msgstr "角度"
 
-#: templates/_strings.html:84 templates/_tree.html:67 templates/_tree.html:104
+#: templates/_strings.html:86 templates/_tree.html:67 templates/_tree.html:104
 msgid "Area/Perimeter"
 msgstr "面積/周囲長"
 
-#: templates/_strings.html:85
+#: templates/_strings.html:87
 msgid "XY"
 msgstr "XY"
 
-#: templates/_strings.html:87
+#: templates/_strings.html:89
 msgid "Bar"
 msgstr "棒"
 
-#: templates/_strings.html:88
+#: templates/_strings.html:90
 msgid "Polar"
 msgstr "極座標"
 
-#: templates/_strings.html:89
+#: templates/_strings.html:91
 msgid "Ternary"
 msgstr "三角"
 
-#: templates/_strings.html:90
+#: templates/_strings.html:92
 msgid "Map"
 msgstr "地図"
 
-#: templates/_strings.html:91
+#: templates/_strings.html:93
 msgid "Circular Chart"
 msgstr "円形チャート"
 
-#: templates/_strings.html:92
+#: templates/_strings.html:94
 msgid "Project"
 msgstr "プロジェクト"
 
-#: templates/_strings.html:93
+#: templates/_strings.html:95
 msgid "Distance Measurements"
 msgstr "距離測定"
 
-#: templates/_strings.html:94
+#: templates/_strings.html:96
 msgid "Angle Measurements"
 msgstr "角度測定"
 
-#: templates/_strings.html:95
+#: templates/_strings.html:97
 msgid "Area Measurements"
 msgstr "面積測定"
 
-#: templates/_strings.html:96
+#: templates/_strings.html:98
 msgid "Uncalibrated Dataset!"
 msgstr "未較正のデータセット！"
 
-#: templates/_strings.html:97
+#: templates/_strings.html:99
 msgid "Assign an axes calibration to this dataset!"
 msgstr "このデータセットに軸較正を割り当ててください！"
 
-#: templates/_strings.html:98
+#: templates/_strings.html:100
 msgid "Invalid Project!"
 msgstr "無効なプロジェクト！"
 
-#: templates/_strings.html:99
+#: templates/_strings.html:101
 msgid "Not a valid project file format!"
 msgstr "有効なプロジェクトファイル形式ではありません！"
 
-#: templates/_strings.html:100
+#: templates/_strings.html:102
 msgid "Could not load this project from the server:"
 msgstr "このプロジェクトをサーバーから読み込めませんでした："
 
-#: templates/_strings.html:101
+#: templates/_strings.html:103
 msgid "not found"
 msgstr "見つかりません"
 
-#: templates/_strings.html:102
+#: templates/_strings.html:104
 msgid "Project Saved"
 msgstr "プロジェクトを保存しました"
 
-#: templates/_strings.html:103
+#: templates/_strings.html:105
 msgid "The project was saved on the server:"
 msgstr "プロジェクトをサーバーに保存しました："
 
-#: templates/_strings.html:104
+#: templates/_strings.html:106
 msgid "Project Not Saved"
 msgstr "プロジェクトを保存できませんでした"
 
-#: templates/_strings.html:105
+#: templates/_strings.html:107
 msgid ""
 "The project could not be saved on the server. You can still download it "
 "with 'Download Project File'."
 msgstr "プロジェクトをサーバーに保存できませんでした。「プロジェクトファイルをダウンロード」でダウンロードすることはできます。"
 
-#: templates/_strings.html:106
+#: templates/_strings.html:108
 msgid "Project Exists"
 msgstr "プロジェクトは既に存在します"
 
-#: templates/_strings.html:107
+#: templates/_strings.html:109
 msgid "A project with this name is already on the server. Replace it?"
 msgstr "この名前のプロジェクトは既にサーバーにあります。置き換えますか？"
 
-#: templates/_strings.html:108
+#: templates/_strings.html:110
 msgid "Replace"
 msgstr "置き換える"
 
-#: templates/_strings.html:112
+#: templates/_strings.html:114
 msgid "Canvas"
 msgstr "キャンバス"
 
-#: templates/_strings.html:113
+#: templates/_strings.html:115
 msgid "Intensity profile"
 msgstr "輝度プロファイル"
 
-#: templates/_strings.html:114
+#: templates/_strings.html:116
 msgid "Region statistics"
 msgstr "領域の統計"
 
-#: templates/_strings.html:116
+#: templates/_strings.html:118
 msgid "Marker counts"
 msgstr "マーカーの数"
 
-#: templates/_strings.html:118
+#: templates/_strings.html:120
 msgid "Intensity"
 msgstr "輝度"
 
-#: templates/_strings.html:119
+#: templates/_strings.html:121
 msgid "Quantity"
 msgstr "項目"
 
-#: templates/_strings.html:120
+#: templates/_strings.html:122
 msgid "Value"
 msgstr "値"
 
-#: templates/_strings.html:121
+#: templates/_strings.html:123
 msgid "Area"
 msgstr "面積"
 
-#: templates/_strings.html:122
+#: templates/_strings.html:124
 msgid "Perimeter"
 msgstr "周囲長"
 
-#: templates/_strings.html:123
+#: templates/_strings.html:125
 msgid "Pixels"
 msgstr "ピクセル数"
 
-#: templates/_strings.html:124
+#: templates/_strings.html:126
 msgid "Mean"
 msgstr "平均"
 
-#: templates/_strings.html:125
+#: templates/_strings.html:127
 msgid "Standard deviation"
 msgstr "標準偏差"
 
-#: templates/_strings.html:126
+#: templates/_strings.html:128
 msgid "Minimum"
 msgstr "最小"
 
-#: templates/_strings.html:127
+#: templates/_strings.html:129
 msgid "Maximum"
 msgstr "最大"
 
-#: templates/_strings.html:128
+#: templates/_strings.html:130
 msgid "Integrated intensity"
 msgstr "積分輝度"
 
-#: templates/_strings.html:129
+#: templates/_strings.html:131
 msgid "Circularity"
 msgstr "円形度"
 
-#: templates/_strings.html:130
+#: templates/_strings.html:132
 msgid "Equivalent diameter"
 msgstr "等価直径"
 
-#: templates/_strings.html:131
+#: templates/_strings.html:133
 msgid "Feret max"
 msgstr "最大フェレ径"
 
-#: templates/_strings.html:132
+#: templates/_strings.html:134
 msgid "Feret min"
 msgstr "最小フェレ径"
 
-#: templates/_strings.html:133
+#: templates/_strings.html:135
 msgid "particles"
 msgstr "個の粒子"
 
-#: templates/_strings.html:134
+#: templates/_strings.html:136
 msgid "mean area"
 msgstr "平均面積"
 
-#: templates/_strings.html:135
+#: templates/_strings.html:137
 msgid "markers"
 msgstr "個のマーカー"
 
-#: templates/_strings.html:140
+#: templates/_strings.html:142
 msgid "objects"
 msgstr "個のオブジェクト"
 
-#: templates/_strings.html:141
+#: templates/_strings.html:143
 msgid "in pixels (no scale set)"
 msgstr "ピクセル単位（スケール未設定）"
 
-#: templates/_strings.html:142
+#: templates/_strings.html:144
 msgid "Type"
 msgstr "種類"
 
-#: templates/_strings.html:144
+#: templates/_strings.html:146
 msgid "Height"
 msgstr "高さ"
 
-#: templates/_strings.html:148
+#: templates/_strings.html:150
 msgid "No scale bar found. Draw a line along it and use Set Scale instead."
 msgstr "スケールバーが見つかりません。バーに沿って線を引き、「スケールを設定」を使ってください。"
 
-#: templates/_strings.html:149
+#: templates/_strings.html:151
 msgid "Chart"
 msgstr "グラフ"
 
-#: templates/_strings.html:150
+#: templates/_strings.html:152
 msgid ""
 "Drag the plot frame. The chart re-plots the data of XY axes; choose the "
 "axes, datasets, ranges and titles below."
 msgstr "グラフの枠をドラッグします。XY 軸のデータを描き直します。軸、データセット、範囲、タイトルは下で選びます。"
 
-#: templates/_strings.html:151
+#: templates/_strings.html:153
 msgid "There is no digitized data on XY axes to plot yet."
 msgstr "XY 軸上にデジタル化したデータがまだありません。"
 
-#: templates/_strings.html:153
+#: templates/_strings.html:155
 msgid "Inset"
 msgstr "インセット"
 
-#: templates/_strings.html:155
+#: templates/_strings.html:157
 msgid "Data label"
 msgstr "データラベル"
 
-#: templates/_strings.html:156
+#: templates/_strings.html:158
 msgid ""
 "Click a digitized point to label it with its value. The label follows the"
 " point."
 msgstr "デジタル化した点をクリックすると、その値でラベルを付けます。ラベルは点に追従します。"
 
-#: templates/_strings.html:157
+#: templates/_strings.html:159
 msgid ""
 "Drag from one bar or group to another; the mark goes above (or, dragged "
 "vertically, to the right)."
 msgstr "一方のバーやグループからもう一方へドラッグします。マークは上に付きます（縦にドラッグすると右側）。"
 
-#: templates/_strings.html:158
+#: templates/_strings.html:160
 msgid ""
 "Drag a box around the region to magnify. Drag the copy to place it, or "
 "the source box to move it."
 msgstr "拡大する領域を矩形で囲みます。コピーをドラッグして配置し、元の枠をドラッグして移動します。"
 
-#: templates/_strings.html:159
+#: templates/_strings.html:161
 msgid ""
 "Drag the bar: taller than wide for a vertical bar. Set its colors, range "
 "and title below."
 msgstr "バーをドラッグします。幅より高さが大きいと縦向きになります。色、範囲、タイトルは下で設定します。"
 
-#: templates/_strings.html:160
+#: templates/_strings.html:162
 msgid "Click a digitized data point to label it."
 msgstr "ラベルを付けるデジタル化したデータ点をクリックしてください。"
 
-#: templates/_strings.html:161
+#: templates/_strings.html:163
 msgid "Below 300 dpi: may look blurry in print."
 msgstr "300 dpi 未満：印刷でぼやける可能性があります。"
 
-#: templates/_strings.html:162
+#: templates/_strings.html:164
 msgid "Path"
 msgstr "パス"
 
-#: templates/_strings.html:163
+#: templates/_strings.html:165
 msgid ""
 "Click for corners, drag for curves. Click the first node to close, "
 "double-click or Enter to finish. Shift: 45° steps, Alt: no snapping."
@@ -2506,39 +2522,39 @@ msgstr ""
 "クリックで角、ドラッグで曲線。最初のノードをクリックで閉じ、ダブルクリックまたは Enter で終了。Shift：45° "
 "刻み、Alt：スナップなし。"
 
-#: templates/_strings.html:164
+#: templates/_strings.html:166
 msgid ""
 "Draw freehand; the stroke is smoothed into curves. End at the start to "
 "close it."
 msgstr "フリーハンドで描きます。線は滑らかな曲線になります。始点で終えると閉じます。"
 
-#: templates/_strings.html:165
+#: templates/_strings.html:167
 msgid "Import SVG"
 msgstr "SVG を読み込む"
 
-#: templates/_strings.html:166
+#: templates/_strings.html:168
 msgid "This is not an SVG file."
 msgstr "SVG ファイルではありません。"
 
-#: templates/_strings.html:167
+#: templates/_strings.html:169
 msgid "Nothing in this SVG could be imported."
 msgstr "この SVG から読み込めるものはありませんでした。"
 
-#: templates/_strings.html:177
+#: templates/_strings.html:179
 msgid "Show or hide"
 msgstr "表示/非表示"
 
-#: templates/_strings.html:178
+#: templates/_strings.html:180
 msgid "Lock or unlock"
 msgstr "ロック/ロック解除"
 
-#: templates/_strings.html:180
+#: templates/_strings.html:182
 msgid ""
 "Set the image scale first: click Set Scale, then click the two ends of a "
 "known length."
 msgstr "先に画像のスケールを設定してください：「スケールを設定」をクリックし、長さが分かっている区間の両端をクリックします。"
 
-#: templates/_strings.html:181
+#: templates/_strings.html:183
 msgid ""
 "Click to select; Shift+click or drag a box to select several. Drag to "
 "move (it snaps to the page and other objects; Alt: no snapping), drag the"
@@ -2548,95 +2564,95 @@ msgstr ""
 "クリックで選択。Shift+クリックまたは枠をドラッグで複数選択。ドラッグで移動（ページや他のオブジェクトにスナップ。Alt：スナップなし）、ハンドルをドラッグでサイズ変更。パスをダブルクリックでノードを追加。矢印キーで微調整、Del"
 " で削除。"
 
-#: templates/_strings.html:182
+#: templates/_strings.html:184
 msgid "Drag from the tail to the tip. Hold Shift for 45° steps."
 msgstr "矢の根元から先端へドラッグします。Shift キーで 45° 単位になります。"
 
-#: templates/_strings.html:183
+#: templates/_strings.html:185
 msgid "Drag from one end to the other. Hold Shift for 45° steps."
 msgstr "一方の端からもう一方の端へドラッグします。Shift キーで 45° 単位になります。"
 
-#: templates/_strings.html:184
+#: templates/_strings.html:186
 msgid "Drag from corner to corner. Hold Shift for a square."
 msgstr "角から対角へドラッグします。Shift キーで正方形になります。"
 
-#: templates/_strings.html:185
+#: templates/_strings.html:187
 msgid "Drag from corner to corner. Hold Shift for a circle."
 msgstr "角から対角へドラッグします。Shift キーで円になります。"
 
-#: templates/_strings.html:186
+#: templates/_strings.html:188
 msgid "Click the corners. Double-click or press Enter to finish, Esc to cancel."
 msgstr "頂点をクリックします。ダブルクリックまたは Enter で完了、Esc でキャンセルします。"
 
-#: templates/_strings.html:187
+#: templates/_strings.html:189
 msgid ""
 "Click to place a label, or drag from a feature to the label position to "
 "add a leader arrow."
 msgstr "クリックしてラベルを配置するか、対象からラベルの位置までドラッグして引き出し線の矢印を付けます。"
 
-#: templates/_strings.html:188
+#: templates/_strings.html:190
 msgid "Click to place numbered markers 1, 2, 3..."
 msgstr "クリックして番号付きマーカー 1、2、3… を配置します。"
 
-#: templates/_strings.html:189
+#: templates/_strings.html:191
 msgid "Click to place the next panel label."
 msgstr "クリックして次のパネルラベルを配置します。"
 
-#: templates/_strings.html:190
+#: templates/_strings.html:192
 msgid ""
 "Click to place a scale bar. Its length and units come from the image "
 "scale."
 msgstr "クリックしてスケールバーを配置します。長さと単位は画像のスケールから決まります。"
 
-#: templates/_strings.html:191
+#: templates/_strings.html:193
 msgid "of"
 msgstr "／"
 
-#: templates/_strings.html:192
+#: templates/_strings.html:194
 msgid "Page"
 msgstr "ページ"
 
-#: templates/_strings.html:194
+#: templates/_strings.html:196
 msgid "Erase the whole mask? This can't be undone."
 msgstr "マスク全体を消去しますか？この操作は元に戻せません。"
 
-#: templates/_strings.html:197
+#: templates/_strings.html:199
 msgid "Yes"
 msgstr "はい"
 
-#: templates/_strings.html:198
+#: templates/_strings.html:200
 msgid "No"
 msgstr "いいえ"
 
-#: templates/_strings.html:199
+#: templates/_strings.html:201
 msgid "Delete Point Tuple"
 msgstr "点タプルを削除"
 
-#: templates/_strings.html:200
+#: templates/_strings.html:202
 msgid "Delete all points in the tuple?"
 msgstr "このタプル内のすべての点を削除しますか？"
 
-#: templates/_strings.html:201 templates/_strings.html:204
+#: templates/_strings.html:203 templates/_strings.html:206
 msgid "Delete Group"
 msgstr "グループを削除"
 
-#: templates/_strings.html:202
+#: templates/_strings.html:204
 msgid "Delete all points in deleted groups?"
 msgstr "削除されたグループ内のすべての点を削除しますか？"
 
-#: templates/_strings.html:206
+#: templates/_strings.html:208
 msgid "new tuple"
 msgstr "新しいタプル"
 
-#: templates/_strings.html:207
+#: templates/_strings.html:209
 msgid "Template Matching"
 msgstr "テンプレートマッチング"
 
-#: templates/_strings.html:208
+#: templates/_strings.html:210
 msgid "No clear tilt found."
 msgstr "はっきりした傾きは見つかりませんでした。"
 
-#: templates/_strings.html:209
+#: templates/_strings.html:211
 #, python-format
 msgid "Tilted by %s°: the angle above straightens it."
 msgstr "%s° 傾いています。上の角度で補正できます。"

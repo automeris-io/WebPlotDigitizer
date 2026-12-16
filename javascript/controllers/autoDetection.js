@@ -425,10 +425,9 @@ wpd.dataMask = (function() {
         grabMask();
     }
 
-    // Limit the mask to the plot area (inside the detected frame: box,
-    // axes or outer grid lines; the one holding the calibration points
-    // first): the mask drawn so far is cut to it, or it becomes the mask.
-    function limitToPlotArea() {
+    // the plot frame of the image, the one holding the calibration points of
+    // the active dataset's axes first
+    function detectFrame(imageData) {
         const plotData = wpd.appData.getPlotData();
         const axes = plotData.getAxesForDataset(wpd.tree.getActiveDataset());
         const hints = [];
@@ -438,10 +437,17 @@ wpd.dataMask = (function() {
                 hints.push([p.px, p.py]);
             }
         }
-        const imageData = wpd.graphicsWidget.getImageData();
-        const frame = wpd.plotFrame.detect(imageData, {
+        return wpd.plotFrame.detect(imageData, {
             hints: hints
         });
+    }
+
+    // Limit the mask to the plot area (inside the detected frame: box,
+    // axes or outer grid lines; the one holding the calibration points
+    // first): the mask drawn so far is cut to it, or it becomes the mask.
+    function limitToPlotArea() {
+        const imageData = wpd.graphicsWidget.getImageData();
+        const frame = detectFrame(imageData);
         if (frame == null) {
             wpd.messagePopup.show(wpd.gettext('plot-area-mask'), wpd.gettext('plot-area-none'));
             return;
@@ -460,6 +466,52 @@ wpd.dataMask = (function() {
             }
         } else {
             mask = new Set(area);
+        }
+        autoDetector.setMask(mask);
+        viewMask();
+    }
+
+    // Leave the legend (entries and the frame around them) and text (titles,
+    // labels, annotations) out of the mask. Without a mask, start from the
+    // plot area (or the whole image).
+    function excludeLegendText() {
+        const imageData = wpd.graphicsWidget.getImageData();
+        const W = imageData.width,
+            H = imageData.height;
+        const frame = detectFrame(imageData);
+        const text = wpd.textDetection.find(imageData, {
+            frame: frame
+        });
+        const legend = wpd.legendDetection.find(imageData, {
+            text: text,
+            frame: frame
+        });
+        const excluded = wpd.legendDetection.exclusionMask(text, legend, W, H);
+        if (excluded.size === 0) {
+            wpd.messagePopup.show(wpd.gettext('legend-text-mask'), wpd.gettext('legend-text-none'));
+            return;
+        }
+        wpd.graphicsWidget.removeTool();
+        const autoDetector = getAutoDetectionData();
+        let base;
+        if (autoDetector.mask != null && autoDetector.mask.size > 0) {
+            base = autoDetector.mask;
+        } else if (frame != null) {
+            base = wpd.plotFrame.areaMask(frame, W, H);
+        } else {
+            base = {
+                [Symbol.iterator]: function*() {
+                    for (let i = 0; i < W * H; i++) {
+                        yield i;
+                    }
+                }
+            };
+        }
+        const mask = new Set();
+        for (const i of base) {
+            if (!excluded.has(i)) {
+                mask.add(i);
+            }
         }
         autoDetector.setMask(mask);
         viewMask();
@@ -487,6 +539,7 @@ wpd.dataMask = (function() {
         viewMask: viewMask,
         clearMask: clearMask,
         limitToPlotArea: limitToPlotArea,
+        excludeLegendText: excludeLegendText,
         confirmClearMask: confirmClearMask,
         setStrokeWidth: setStrokeWidth
     };
