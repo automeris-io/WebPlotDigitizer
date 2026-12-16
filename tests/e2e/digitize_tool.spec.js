@@ -273,8 +273,21 @@ test('probes (profile, pixels) and the markers algorithm on markers joined by a 
     const rowProf = JSON.parse(cli('profile', image, '--color', '#ff0000', '--y', '420', '--json'));
     expect(rowProf.rows[0].runs.length).toBeGreaterThan(0);
 
-    // pixels: a marker at (1, 20) -> px (160, 420), as characters
     const [mx, my] = CHART.toPixel(1, 20);
+    // snap: approximate pixels -> the marker center (on its line), the
+    // frame corner, nothing on blank paper
+    const sn = cli('snap', image, '--at', `${mx + 2},${my - 3};97,503;300,150`);
+    const snapLines = sn.trim().split('\n');
+    const sm = /^[\d.]+,[\d.]+ -> ([\d.]+),([\d.]+)  marker, moved [\d.]+ px$/.exec(snapLines[0]);
+    expect(sm, sn).not.toBeNull();
+    // (the line leaving this end marker pulls the center a little)
+    expect(Math.hypot(+sm[1] - mx, +sm[2] - my)).toBeLessThan(0.5);
+    expect(snapLines[1]).toMatch(/^97,503 -> 100,500  crossing, moved 4\.24 px$/);
+    expect(snapLines[2]).toBe('300,150 -> nothing within 8 px');
+    const snapJson = JSON.parse(cli('snap', image, '--at', '97,503', '--json'));
+    expect(snapJson[0].snap.kind).toBe('crossing');
+
+    // pixels: a marker at (1, 20) -> px (160, 420), as characters
     const pix = cli('pixels', image, '--box', `${mx - 8},${my - 8},${mx + 9},${my + 9}`, '--color', '#ff0000');
     const rows = pix.trim().split('\n');
     expect(rows[0]).toMatch(/^'#' #ff0000 \(distance \d+\), '\+' edges, '\.' other$/);
@@ -330,6 +343,20 @@ test('probes (profile, pixels) and the markers algorithm on markers joined by a 
                 color: '#ff0000',
                 box: [103, 103, 698, 498]
             }
+        }, {
+            // approximate points snapped onto the markers
+            name: 'Snapped',
+            axes: 'Chart',
+            points: MARKERS.map(([x, y]) => {
+                const [px, py] = CHART.toPixel(x, y);
+                return {
+                    px: [px + 2, py - 2],
+                    snap: true
+                };
+            }).concat([{
+                px: [300, 150],
+                snap: 5
+            }])
         }]
     };
     fs.writeFileSync(path.join(dir, 'spec.json'), JSON.stringify(spec));
@@ -357,6 +384,12 @@ test('probes (profile, pixels) and the markers algorithm on markers joined by a 
         expect(Math.abs(x - MARKERS[k][0]), `x of marker ${k}`).toBeLessThan(0.02);
         expect(Math.abs(y - MARKERS[k][1]), `y of marker ${k}`).toBeLessThan(0.15);
     });
+    const snapped = results.datasets.find((d) => d.name === 'Snapped');
+    snapped.rows.slice(0, MARKERS.length).forEach((r, k) => {
+        expect(Math.abs(+r[0] - MARKERS[k][0]), `x of snapped point ${k}`).toBeLessThan(0.01);
+        expect(Math.abs(+r[1] - MARKERS[k][1]), `y of snapped point ${k}`).toBeLessThan(0.1);
+    });
+    expect(out).toMatch(/dataset "Snapped": point \[300,150\]: nothing to snap to within 5 px \(kept as given\)/);
     expect(found.extraction.params.foundSize).toBeGreaterThanOrEqual(7);
     expect(found.extraction.params.foundSize).toBeLessThan(12);
     // a spec mistake is explained

@@ -29,6 +29,11 @@ wpd.AddMeasurementTool = class {
         this._dpr = 1;
     }
 
+    // measurement points snap to the feature under the click
+    snapsClicks() {
+        return this._isCapturing;
+    }
+
     onAttach() {
         document.getElementById(this._mode.addButtonId).classList.add('pressed-button');
         if (this._mode.connectivity < 0) { // area/perimeter

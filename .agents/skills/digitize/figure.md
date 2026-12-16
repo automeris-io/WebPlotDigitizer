@@ -95,7 +95,7 @@ sample densely.
 | Black/gray series (same color as axes and text) | tight include areas; `exclude` labels and other marks |
 | Dashed line with markers on it | `averaging-window` with an `exclude` box around each marker |
 | Hollow markers | `markers` with `hollow: true` and the outline's `stroke` |
-| Anything the algorithms can't separate (markers on the frame, error bars, line ends hidden by an axis) | explicit `points` with `px` from `pixels` or a zoomed `grid` view |
+| Anything the algorithms can't separate (markers on the frame, error bars, line ends hidden by an axis) | explicit `points` with `px` from `pixels` or a zoomed `grid` view; `"snap": true` (or `snap --at`) makes an approximate `px` exact on a marker, line, corner or bar top |
 | Values printed on the chart | explicit `points` with `data` (XY axes; dates allowed) |
 
 Start with `node scripts/digitize/cli.js series <image>`: the plot frame, the legend
@@ -120,7 +120,8 @@ the legend are left out of what each color draws, but not of the extraction area
 For exact positions and sizes, ask the tool instead of writing a script or viewing a zoom:
 `profile --color C --x 412,530` gives the runs of a color down those columns (where a line
 is, how thick, which line is above at a crossing), and `pixels --box B [--color C]` prints a
-small box as characters (marker size and shape, a line end, a tick).
+small box as characters (marker size and shape, a line end, a tick). `snap --at x,y` turns
+an approximate pixel into the exact marker center, line, crossing, bar top or corner.
 
 Every extraction area should:
 

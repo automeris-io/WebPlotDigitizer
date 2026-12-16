@@ -36,6 +36,11 @@ wpd.ManualSelectionTool = class {
         }
     }
 
+    // added points snap to the feature under the click
+    get snapsClicks() {
+        return true;
+    }
+
     onMouseClick(ev, pos, imagePos) {
         const addPixelArgs = [imagePos.x, imagePos.y];
         const hasPointGroups = this._dataset.hasPointGroups();

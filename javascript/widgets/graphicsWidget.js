@@ -1062,6 +1062,7 @@ wpd.graphicsWidget = (function() {
         if (activeTool != null && activeTool.onRemove != undefined) {
             activeTool.onRemove();
         }
+        wpd.clickSnap.hidePreview();
         activeTool = tool;
         if (activeTool != null && activeTool.onAttach != undefined) {
             activeTool.onAttach();
@@ -1076,22 +1077,43 @@ wpd.graphicsWidget = (function() {
         if (activeTool != null && activeTool.onRemove != undefined) {
             activeTool.onRemove();
         }
+        wpd.clickSnap.hidePreview();
         activeTool = null;
     }
 
+    // the image position of a mouse event; for tools that place points, on
+    // the feature under the cursor (snap on click, Alt for the exact spot)
+    function eventImagePx(ev, pos) {
+        const imagePos = screenToImagePx(pos.x, pos.y);
+        if (wpd.clickSnap.wants(activeTool)) {
+            const s = wpd.clickSnap.find(ev, imagePos);
+            if (s != null) {
+                return {
+                    x: s.x,
+                    y: s.y
+                };
+            }
+        }
+        return imagePos;
+    }
+
     function onMouseMove(ev) {
-        if (activeTool != null && activeTool.onMouseMove != undefined) {
-            const pos = posn(ev);
-            const imagePos = screenToImagePx(pos.x, pos.y);
-            activeTool.onMouseMove(ev, pos, imagePos);
+        if (activeTool == null) {
+            return;
+        }
+        const pos = posn(ev);
+        if (wpd.clickSnap.wants(activeTool)) {
+            wpd.clickSnap.preview(ev, screenToImagePx(pos.x, pos.y));
+        }
+        if (activeTool.onMouseMove != undefined) {
+            activeTool.onMouseMove(ev, pos, eventImagePx(ev, pos));
         }
     }
 
     function onMouseClick(ev) {
         if (activeTool != null && activeTool.onMouseClick != undefined) {
             const pos = posn(ev);
-            const imagePos = screenToImagePx(pos.x, pos.y);
-            activeTool.onMouseClick(ev, pos, imagePos);
+            activeTool.onMouseClick(ev, pos, eventImagePx(ev, pos));
         }
     }
 
@@ -1120,6 +1142,7 @@ wpd.graphicsWidget = (function() {
     }
 
     function onMouseOut(ev) {
+        wpd.clickSnap.hidePreview();
         if (activeTool != null && activeTool.onMouseOut != undefined) {
             const pos = posn(ev);
             const imagePos = screenToImagePx(pos.x, pos.y);

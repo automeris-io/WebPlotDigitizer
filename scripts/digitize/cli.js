@@ -64,6 +64,11 @@
 //       A small box (at most 160x100 px) as characters, one per pixel: with
 //       --color, '#' the color, '+' its edges, '.' other; without, a letter
 //       per palette color ('.' background, ':' blends).
+//   snap <image> --at x,y[;x,y...] [--radius 8] [--color C] [--distance D] [--json]
+//       The exact position of what is near each approximate pixel: a marker
+//       center, a point on a line's middle, a crossing (tick on an axis,
+//       grid corner), a bar's edge at half coverage or its corner. With
+//       --color only ink of that color. Points of a spec take "snap": true.
 //   run <spec.json> [--out <dir>] [--project] [--projects-dir <dir>]
 //                   [--export csv,xlsx,mat,python,json] [--overwrite] [--hide-masks]
 //                   [--quiet] [--issue-views] [--set path=value ...]
@@ -447,6 +452,23 @@ async function cmdImageOp(args, op) {
                 'none';
             res.columns.forEach((c) => console.log(`  x ${c.x}: ${runText(c.runs)}`));
             res.rows.forEach((r) => console.log(`  y ${r.y}: ${runText(r.runs)}`));
+        } else if (op === 'snap') {
+            const at = String(args.at || '').split(';').filter(Boolean).map((s) => s.split(',').map(Number));
+            if (at.length === 0 || at.some((p) => p.length !== 2 || !p.every(Number.isFinite))) {
+                fail('usage: snap <image> --at x,y[;x,y...] [--radius 8] [--color C] [--distance D] [--json]');
+            }
+            const res = await call('snap', img.b64, {
+                points: at,
+                radius: args.radius != null ? +args.radius : 8,
+                color: args.color || null,
+                distance: args.distance != null ? +args.distance : null
+            });
+            if (args.json) {
+                console.log(JSON.stringify(res));
+                return;
+            }
+            res.forEach((r) => console.log(`${r.at.join(',')} -> ` + (r.snap ? `${r.snap.px.join(',')}  ${r.snap.kind}, moved ${r.snap.moved} px` :
+                `nothing within ${args.radius || 8} px`)));
         } else if (op === 'pixels') {
             if (!args.box) {
                 fail('usage: pixels <image> --box x0,y0,x1,y1 [--color C] [--distance D]');
@@ -825,7 +847,7 @@ async function main() {
     const args = parseArgs(rest);
     if (cmd === 'prepare') {
         await cmdPrepare(args);
-    } else if (['crop', 'grid', 'lines', 'colors', 'series', 'axes', 'profile', 'pixels'].includes(cmd)) {
+    } else if (['crop', 'grid', 'lines', 'colors', 'series', 'axes', 'profile', 'pixels', 'snap'].includes(cmd)) {
         await cmdImageOp(args, cmd);
     } else if (cmd === 'run') {
         await cmdRun(args);

@@ -708,3 +708,16 @@ td.new-canvas-info {
     font-size: 11px;
     color: #666;
 }
+
+/* snap on click: where the click will land */
+#click-snap-ring {
+    position: absolute;
+    z-index: 6;
+    width: 11px;
+    height: 11px;
+    margin: -7px 0 0 -7px;
+    border: 1.5px solid #FF6A2B;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+    pointer-events: none;
+}
