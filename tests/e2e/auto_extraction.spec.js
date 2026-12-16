@@ -173,3 +173,69 @@ test('template matching finds every marker like the clicked one (in a worker)', 
     });
     await expect(page.locator('#algo-run-btn')).toBeEnabled();
 });
+
+test('Limit to plot area masks inside the frame, keeping the mask drawn so far', async ({
+    page
+}) => {
+    // a black curve y = 5 + 8x inside the black frame, black text outside
+    await openApp(page);
+    await loadImage(page, await makeChart(page, (ctx) => {
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(100, 480);
+        ctx.lineTo(700, 160);
+        ctx.stroke();
+        ctx.fillStyle = '#000';
+        ctx.font = '28px sans-serif';
+        ctx.fillText('Title of the chart', 250, 70);
+        ctx.fillText('Legend', 710, 300);
+    }));
+    await calibrateXY(page);
+    await page.locator('#color-button').click();
+    await clickImage(page, ...CHART.toPixel(5, 45));
+    // black (the palette may snap to a dark gray, by browser)
+    await expect.poll(() => page.evaluate(() =>
+        Math.max(...wpd.appData.getPlotData().getAutoDetectionDataForDataset(wpd.tree.getActiveDataset()).fgColor)
+    )).toBeLessThan(60);
+
+    await page.locator('#plot-area-mask').click();
+    await expect(page.locator('#view-mask')).toHaveClass(/pressed-button/);
+    const box = await page.evaluate(() => {
+        const mask = wpd.appData.getPlotData().getAutoDetectionDataForDataset(wpd.tree.getActiveDataset()).mask;
+        const W = wpd.graphicsWidget.getImageSize().width;
+        let x0 = Infinity,
+            y0 = Infinity,
+            x1 = -Infinity,
+            y1 = -Infinity;
+        for (const i of mask) {
+            const x = i % W,
+                y = Math.floor(i / W);
+            x0 = Math.min(x0, x);
+            y0 = Math.min(y0, y);
+            x1 = Math.max(x1, x);
+            y1 = Math.max(y1, y);
+        }
+        return [x0, y0, x1, y1, mask.size];
+    });
+    // the frame's lines (2 px, centered on 100/700 and 100/500) are left out
+    expect(box.slice(0, 4)).toEqual([102, 102, 697, 497]);
+    expect(box[4]).toBe(596 * 396);
+
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBeGreaterThan(40);
+    for (const [x, y] of await datasetValues(page)) {
+        expect(Math.abs(y - (5 + 8 * x)), `(${x}, ${y}) is on the curve`).toBeLessThan(1);
+    }
+
+    // a box drawn first is cut to the plot area
+    await page.locator('#erase-mask').click();
+    await page.locator('#clearMaskBtn').click();
+    await page.locator('#okCancelPopup input[value="OK"]').click();
+    await page.locator('#box-mask').click();
+    await dragImage(page, [50, 50], [400, 300]);
+    await page.locator('#plot-area-mask').click();
+    const size = await page.evaluate(() =>
+        wpd.appData.getPlotData().getAutoDetectionDataForDataset(wpd.tree.getActiveDataset()).mask.size);
+    expect(Math.abs(size - (400 - 102) * (300 - 102))).toBeLessThan(800);
+});

@@ -425,6 +425,46 @@ wpd.dataMask = (function() {
         grabMask();
     }
 
+    // Limit the mask to the plot area (inside the detected frame: box,
+    // axes or outer grid lines; the one holding the calibration points
+    // first): the mask drawn so far is cut to it, or it becomes the mask.
+    function limitToPlotArea() {
+        const plotData = wpd.appData.getPlotData();
+        const axes = plotData.getAxesForDataset(wpd.tree.getActiveDataset());
+        const hints = [];
+        if (axes && axes.calibration) {
+            for (let i = 0; i < axes.calibration.getCount(); i++) {
+                const p = axes.calibration.getPoint(i);
+                hints.push([p.px, p.py]);
+            }
+        }
+        const imageData = wpd.graphicsWidget.getImageData();
+        const frame = wpd.plotFrame.detect(imageData, {
+            hints: hints
+        });
+        if (frame == null) {
+            wpd.messagePopup.show(wpd.gettext('plot-area-mask'), wpd.gettext('plot-area-none'));
+            return;
+        }
+        const area = wpd.plotFrame.areaMask(frame, imageData.width, imageData.height);
+        // the tool in use keeps the mask drawn so far
+        wpd.graphicsWidget.removeTool();
+        const autoDetector = getAutoDetectionData();
+        let mask;
+        if (autoDetector.mask != null && autoDetector.mask.size > 0) {
+            mask = new Set();
+            for (const i of autoDetector.mask) {
+                if (area.has(i)) {
+                    mask.add(i);
+                }
+            }
+        } else {
+            mask = new Set(area);
+        }
+        autoDetector.setMask(mask);
+        viewMask();
+    }
+
     // "Erase All" sits next to the other mask buttons, so ask first (#289)
     function confirmClearMask() {
         wpd.okCancelPopup.show(wpd.gettext('erase-mask-confirm-title'),
@@ -446,6 +486,7 @@ wpd.dataMask = (function() {
         eraseMarks: eraseMarks,
         viewMask: viewMask,
         clearMask: clearMask,
+        limitToPlotArea: limitToPlotArea,
         confirmClearMask: confirmClearMask,
         setStrokeWidth: setStrokeWidth
     };
