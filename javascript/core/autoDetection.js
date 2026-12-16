@@ -132,7 +132,8 @@ wpd.AutoDetectionData = class {
     generateBinaryDataUsingFullImage(imageData) {
         this.binaryData = new Set();
         let refColor = this.colorDetectionMode === 'fg' ? this.fgColor : this.bgColor;
-        for (let imageIdx = 0; imageIdx < imageData.data.length; imageIdx++) {
+        const pixelCount = imageData.data.length / 4;
+        for (let imageIdx = 0; imageIdx < pixelCount; imageIdx++) {
             let ir = imageData.data[imageIdx * 4];
             let ig = imageData.data[imageIdx * 4 + 1];
             let ib = imageData.data[imageIdx * 4 + 2];
@@ -191,7 +192,6 @@ wpd.GridDetectionData = class {
         this.binaryData = new Set();
         this.imageWidth = 0;
         this.imageHeight = 0;
-        this.backupImageData = null;
         this.gridBackgroundMode = true;
     }
 

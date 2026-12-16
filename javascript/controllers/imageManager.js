@@ -22,10 +22,6 @@ var wpd = wpd || {};
 wpd.imageManager = (function() {
     let _firstLoad = true;
     let _newLoad = false;
-    let _imageInfo = {
-        width: 0,
-        height: 0
-    };
 
     function saveImage() {
         wpd.graphicsWidget.saveImage();
@@ -123,6 +119,8 @@ wpd.imageManager = (function() {
             wpd.graphicsWidget.setRotation(pageManager.getRotation());
         }
         let imageData = wpd.graphicsWidget.loadImage(image);
+        // apply this image's saved edits (crop, rotation, ...)
+        imageData = wpd.imageEdits.onImageLoaded(imageData);
         wpd.appData.plotLoaded(imageData);
         wpd.busyNote.close();
         if (_newLoad) {
@@ -137,19 +135,17 @@ wpd.imageManager = (function() {
         }
         _firstLoad = false;
         _newLoad = false;
-        _imageInfo = {
-            width: imageData.width,
-            height: imageData.height
-        };
     }
 
+    // size of the current (edited) image
     function getImageInfo() {
-        return _imageInfo;
+        return wpd.graphicsWidget.getImageSize();
     }
 
     function initializeFileManager(files) {
         const fileManager = wpd.appData.getFileManager();
         fileManager.reset();
+        wpd.imageEdits.clear();
         fileManager.set(files);
     }
 

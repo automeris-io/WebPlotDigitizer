@@ -95,7 +95,7 @@ wpd.appData = (function() {
 
     function plotLoaded(imageData) {
         getPlotData().setTopColors(wpd.colorAnalyzer.getTopColors(imageData));
-        getUndoManager().reapply();
+        getUndoManager().updateUI();
     }
 
     return {

@@ -1020,6 +1020,13 @@ wpd.graphicsWidget = (function() {
         }, 'image/png');
     }
 
+    // Show `view` and use `extract` for extraction (they differ when a tone
+    // adjustment is display-only). Both must have the same size.
+    function setImageData(extract, view, keepZoom) {
+        loadImageFromData(view, view.width, view.height, keepZoom);
+        originalImageData = extract;
+    }
+
     // run an external operation on the image data. this would normally mean a reset.
     function runImageOp(operFn) {
         let opResult = operFn(originalImageData, originalWidth, originalHeight);
@@ -1042,6 +1049,10 @@ wpd.graphicsWidget = (function() {
         if (activeTool != null && activeTool.onAttach != undefined) {
             activeTool.onAttach();
         }
+    }
+
+    function getActiveTool() {
+        return activeTool;
     }
 
     function removeTool() {
@@ -1179,9 +1190,12 @@ wpd.graphicsWidget = (function() {
         getRotatedCoordinates: getRotatedCoordinates,
 
         runImageOp: runImageOp,
+        setImageData: setImageData,
+        getImageData: getImageData,
 
         setTool: setTool,
         removeTool: removeTool,
+        getActiveTool: getActiveTool,
 
         getAllContexts: getAllContexts,
         resetData: resetData,

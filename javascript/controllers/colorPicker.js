@@ -240,7 +240,7 @@ wpd.colorPicker = (function() {
         let autoDetector = getAutoDetectionData();
         let imageSize = wpd.graphicsWidget.getImageSize();
 
-        let imageData = ctx.oriImageCtx.getImageData(0, 0, imageSize.width, imageSize.height);
+        let imageData = wpd.graphicsWidget.getImageData();
         autoDetector.generateBinaryData(imageData);
         wpd.graphicsWidget.setRepainter(new wpd.ColorFilterRepainter());
     }

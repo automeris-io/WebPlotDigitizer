@@ -42,6 +42,11 @@ wpd.saveResume = (function() {
     function generateJSON() {
         const plotData = wpd.appData.getPlotData();
         const metadata = wpd.appData.getFileManager().getMetadata();
+        const imageEdits = wpd.imageEdits.serialize();
+        if (imageEdits != null) {
+            metadata.misc = metadata.misc || {};
+            metadata.misc.imageEdits = imageEdits;
+        }
         return JSON.stringify(plotData.serialize(metadata));
     }
 
@@ -51,6 +56,8 @@ wpd.saveResume = (function() {
             data = metadata;
         }
         wpd.appData.getFileManager().loadMetadata(data);
+        // the objects just loaded are placed on the edited images
+        wpd.imageEdits.load(data.misc ? data.misc.imageEdits : null);
     }
 
     function stripIllegalCharacters(filename) {

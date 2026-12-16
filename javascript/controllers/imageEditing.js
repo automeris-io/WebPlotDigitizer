@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -19,8 +19,355 @@
 
 var wpd = wpd || {};
 
-wpd.imageEditing = {
-    showImageInfo: function() {
+// Image edits of each image (file, and page of a PDF): a list of operations
+// replayed on the original pixels (see wpd.imagePipeline), plus grid removal
+// and a tone adjustment. The edits are saved in projects, so the original
+// image file is kept and the edits are applied again when it is loaded.
+wpd.imageEdits = (function() {
+    let _edits = {}; // file index -> page -> {ops, grid, adjust}
+    let _source = null; // unedited pixels of the current image
+    let _cache = {};
+
+    function imageKey() {
+        const fileManager = wpd.appData.getFileManager();
+        const pageManager = wpd.appData.getPageManager();
+        return {
+            file: String(fileManager.currentFileIndex()),
+            page: String(pageManager ? pageManager.currentPage() : 1)
+        };
+    }
+
+    function isEmpty(edits) {
+        return edits == null || (edits.ops.length === 0 && edits.grid == null &&
+            wpd.imagePipeline.isIdentityAdjust(edits.adjust));
+    }
+
+    // Edits of the current image; `create` adds an empty entry when missing.
+    function getEdits(create) {
+        const key = imageKey();
+        const byPage = _edits[key.file];
+        if (byPage != null && byPage[key.page] != null) {
+            return byPage[key.page];
+        }
+        const edits = {
+            ops: [],
+            grid: null,
+            adjust: null
+        };
+        if (create) {
+            _edits[key.file] = _edits[key.file] || {};
+            _edits[key.file][key.page] = edits;
+        }
+        return edits;
+    }
+
+    function hasSource() {
+        return _source != null;
+    }
+
+    function getSourceSize() {
+        return {
+            width: _source.width,
+            height: _source.height
+        };
+    }
+
+    // Everything placed on the current image.
+    function currentObjects() {
+        const plotData = wpd.appData.getPlotData();
+        const fileManager = wpd.appData.getFileManager();
+        let axes = fileManager.filterToCurrentFileAxes(plotData.getAxesColl());
+        let datasets = fileManager.filterToCurrentFileDatasets(plotData.getDatasets());
+        let measurements = fileManager.filterToCurrentFileMeasurements(plotData.getMeasurementColl());
+        if (wpd.appData.isMultipage()) {
+            const pageManager = wpd.appData.getPageManager();
+            axes = pageManager.filterToCurrentPageAxes(axes);
+            datasets = pageManager.filterToCurrentPageDatasets(datasets);
+            measurements = pageManager.filterToCurrentPageMeasurements(measurements);
+        }
+        return {
+            axes: axes,
+            datasets: datasets,
+            measurements: measurements,
+            detectionData: datasets.map(ds => plotData.getAutoDetectionDataForDataset(ds))
+                .filter(dd => dd != null),
+            gridData: plotData.getGridDetectionData()
+        };
+    }
+
+    // Called with the unedited pixels whenever an image (or PDF page) is
+    // loaded; returns the image to use for extraction.
+    function onImageLoaded(imageData) {
+        _source = imageData;
+        _cache = {};
+        const edits = getEdits(false);
+        if (isEmpty(edits)) {
+            return imageData;
+        }
+        return show(false);
+    }
+
+    // Render the current edits and put them on screen.
+    function show(keepZoom) {
+        if (_source == null) {
+            return null;
+        }
+        const out = wpd.imagePipeline.render(_source, getEdits(false), _cache);
+        wpd.graphicsWidget.setImageData(out.extract, out.view, keepZoom);
+        wpd.appData.getPlotData().setTopColors(wpd.colorAnalyzer.getTopColors(out.extract));
+        wpd.graphicsWidget.forceHandlerRepaint();
+        wpd.imageEditing.updateUI();
+        return out.extract;
+    }
+
+    // Show `adjust` without recording it (live preview while editing tones);
+    // extraction keeps using the recorded edits until the preview is applied.
+    function preview(adjust) {
+        if (_source == null) {
+            return;
+        }
+        const edits = getEdits(false);
+        const recorded = wpd.imagePipeline.render(_source, edits, _cache);
+        const previewed = wpd.imagePipeline.render(_source, Object.assign({}, edits, {
+            adjust: adjust
+        }), _cache);
+        wpd.graphicsWidget.setImageData(recorded.extract, previewed.view, true);
+    }
+
+    // The geometric result before tone adjustment (for histograms, deskew).
+    function getUnadjustedImage() {
+        if (_source == null) {
+            return null;
+        }
+        const edits = getEdits(false);
+        return wpd.imagePipeline.render(_source, Object.assign({}, edits, {
+            adjust: null
+        }), _cache).extract;
+    }
+
+    // Move grid removal pixels through geometry g.
+    function transformGrid(grid, g) {
+        if (grid == null) {
+            return null;
+        }
+        const pixels = new Set(wpd.rle.decode(grid.pixels));
+        const moved = wpd.imageTransform.transformMask(pixels, g.inputWidth, g.inputHeight,
+            g.inverse, g.forward, g.width, g.height);
+        return {
+            pixels: wpd.rle.encode(Array.from(moved).sort((a, b) => a - b)),
+            fill: grid.fill
+        };
+    }
+
+    // Grid removal: `pixels` (a Set of pixel indices of the current image),
+    // painted with `fill` ([r, g, b]); null removes it.
+    function setGridRemoval(pixels, fill) {
+        const edits = getEdits(true);
+        if (pixels == null || pixels.size === 0) {
+            edits.grid = null;
+        } else {
+            edits.grid = {
+                pixels: wpd.rle.encode(Array.from(pixels).sort((a, b) => a - b)),
+                fill: [fill[0], fill[1], fill[2], 255]
+            };
+        }
+        return show(true);
+    }
+
+    function clear() {
+        _edits = {};
+        _source = null;
+        _cache = {};
+    }
+
+    // For saving: only images that have edits.
+    function serialize() {
+        const out = {};
+        for (const file in _edits) {
+            for (const page in _edits[file]) {
+                const edits = _edits[file][page];
+                if (!isEmpty(edits)) {
+                    out[file] = out[file] || {};
+                    out[file][page] = JSON.parse(JSON.stringify(edits));
+                }
+            }
+        }
+        return Object.keys(out).length ? out : null;
+    }
+
+    // From a saved project. Objects in the project are already placed on
+    // the edited images, so only the current image is redrawn.
+    function load(saved) {
+        _edits = {};
+        if (saved != null) {
+            for (const file in saved) {
+                _edits[file] = {};
+                for (const page in saved[file]) {
+                    const e = saved[file][page] || {};
+                    _edits[file][page] = {
+                        ops: Array.isArray(e.ops) ? e.ops : [],
+                        grid: e.grid || null,
+                        adjust: e.adjust || null
+                    };
+                }
+            }
+        }
+        if (_source != null) {
+            show(false);
+        }
+    }
+
+    // One line per edit, for the edit log.
+    function describe() {
+        const edits = getEdits(false);
+        const lines = edits.ops.map(op => wpd.imagePipeline.describeOp(op));
+        if (edits.grid != null) {
+            lines.push(wpd.imagePipeline.describeOp({
+                type: 'paint',
+                reason: 'grid'
+            }));
+        }
+        const adjust = wpd.imagePipeline.describeAdjust(edits.adjust);
+        if (adjust != null) {
+            lines.push(adjust);
+        }
+        return lines;
+    }
+
+    return {
+        getEdits: getEdits,
+        hasSource: hasSource,
+        getSourceSize: getSourceSize,
+        currentObjects: currentObjects,
+        onImageLoaded: onImageLoaded,
+        show: show,
+        preview: preview,
+        getUnadjustedImage: getUnadjustedImage,
+        transformGrid: transformGrid,
+        setGridRemoval: setGridRemoval,
+        clear: clear,
+        serialize: serialize,
+        load: load,
+        describe: describe
+    };
+})();
+
+wpd.ReversibleAction = class {
+    constructor() {}
+    execute() {}
+    undo() {}
+};
+
+// Add one image op (crop, rotate, flip, perspective, resample) to the
+// current image and move everything on the image with it.
+wpd.ImageOpAction = class extends wpd.ReversibleAction {
+    constructor(op) {
+        super();
+        this._op = op;
+    }
+
+    execute() {
+        const edits = wpd.imageEdits.getEdits(true);
+        const size = wpd.graphicsWidget.getImageSize();
+        const g = Object.assign({
+            inputWidth: size.width,
+            inputHeight: size.height
+        }, wpd.imagePipeline.opGeometry(this._op, size.width, size.height));
+        const objects = wpd.imageEdits.currentObjects();
+        this._masksBefore = wpd.imageTransform.snapshotMasks(objects);
+        wpd.imageTransform.apply(objects, g);
+        this._masksAfter = wpd.imageTransform.snapshotMasks(objects);
+        this._gridBefore = edits.grid;
+        edits.grid = wpd.imageEdits.transformGrid(edits.grid, g);
+        this._gridAfter = edits.grid;
+        edits.ops.push(this._op);
+        this._geometry = g;
+        wpd.imageEdits.show(this._op.type === 'crop');
+    }
+
+    undo() {
+        const edits = wpd.imageEdits.getEdits(false);
+        const index = edits.ops.lastIndexOf(this._op);
+        if (index < 0) {
+            return;
+        }
+        edits.ops.splice(index, 1);
+        const g = this._geometry;
+        wpd.imageTransform.unapply(wpd.imageEdits.currentObjects(), g, this._masksBefore,
+            this._masksAfter);
+        if (edits.grid === this._gridAfter) {
+            edits.grid = this._gridBefore;
+        } else {
+            edits.grid = wpd.imageEdits.transformGrid(edits.grid,
+                wpd.imageTransform.invertGeometry(g));
+        }
+        wpd.imageEdits.show(this._op.type === 'crop');
+    }
+};
+
+// Change the tone adjustment of the current image.
+wpd.ImageAdjustAction = class extends wpd.ReversibleAction {
+    constructor(before, after) {
+        super();
+        this._before = before;
+        this._after = after;
+    }
+
+    execute() {
+        wpd.imageEdits.getEdits(true).adjust = this._after;
+        wpd.imageEdits.show(true);
+    }
+
+    undo() {
+        wpd.imageEdits.getEdits(true).adjust = this._before;
+        wpd.imageEdits.show(true);
+    }
+};
+
+// Remove all edits of the current image (back to the original pixels).
+wpd.ImageRevertAction = class extends wpd.ReversibleAction {
+    execute() {
+        const edits = wpd.imageEdits.getEdits(true);
+        const src = wpd.imageEdits.getSourceSize();
+        this._saved = {
+            ops: edits.ops.slice(),
+            grid: edits.grid,
+            adjust: edits.adjust
+        };
+        this._geometry = Object.assign({
+            inputWidth: src.width,
+            inputHeight: src.height
+        }, wpd.imagePipeline.composeGeometry(edits.ops, src.width, src.height));
+        const objects = wpd.imageEdits.currentObjects();
+        const inverse = wpd.imageTransform.invertGeometry(this._geometry);
+        this._masksBefore = wpd.imageTransform.snapshotMasks(objects);
+        wpd.imageTransform.apply(objects, inverse);
+        this._masksAfter = wpd.imageTransform.snapshotMasks(objects);
+        edits.ops = [];
+        edits.grid = null;
+        edits.adjust = null;
+        wpd.imageEdits.show(false);
+    }
+
+    undo() {
+        const edits = wpd.imageEdits.getEdits(true);
+        const inverse = wpd.imageTransform.invertGeometry(this._geometry);
+        wpd.imageTransform.unapply(wpd.imageEdits.currentObjects(), inverse, this._masksBefore,
+            this._masksAfter);
+        edits.ops = this._saved.ops.slice();
+        edits.grid = this._saved.grid;
+        edits.adjust = this._saved.adjust;
+        wpd.imageEdits.show(false);
+    }
+};
+
+// Image Editing sidebar
+wpd.imageEditing = (function() {
+    let _panel = null; // open tool panel: rotate | resize | adjust | perspective | crop
+    let _adjust = null; // tone adjustment being edited
+    let _previewTimer = null;
+
+    function showImageInfo() {
         let $imageDimensions = document.getElementById('image-info-dimensions');
         let imageInfo = wpd.imageManager.getImageInfo();
         $imageDimensions.innerHTML = '(' + imageInfo.width + 'x' + imageInfo.height + ')';
@@ -30,84 +377,421 @@ wpd.imageEditing = {
             $imagePages.innerHTML = wpd.appData.getPageManager().pageCount();
         }
         wpd.popup.show('image-info-popup');
-    },
+    }
 
-    startImageCrop: function() {
-        wpd.graphicsWidget.setTool(new wpd.CropTool());
-    },
+    function insert(action) {
+        wpd.appData.getUndoManager().insertAction(action);
+        action.execute();
+    }
 
-    startPerspective: function() {
-        wpd.popup.show('perspective-info');
-    },
+    function applyOp(op) {
+        insert(new wpd.ImageOpAction(op));
+    }
 
-    startPerspectiveConfirmed: function() {
+    // ------------------------------------------------------------ panels
 
-    },
+    function showPanel(name) {
+        const wasAdjusting = _panel === 'adjust';
+        if (_panel === name) {
+            name = null; // clicking the active tool closes it
+        }
+        _panel = name;
+        if (wasAdjusting && name !== 'adjust') {
+            // discard an unapplied preview
+            _adjust = null;
+            wpd.imageEdits.show(true);
+        }
+        const tool = wpd.graphicsWidget.getActiveTool ? wpd.graphicsWidget.getActiveTool() : null;
+        if ((tool instanceof wpd.CropTool && name !== 'crop') ||
+            (tool instanceof wpd.PerspectiveTool && name !== 'perspective')) {
+            wpd.graphicsWidget.removeTool();
+        }
+        updatePanels();
+    }
 
-    undo: function() {
+    function updatePanels() {
+        const panels = ['crop', 'rotate', 'perspective', 'resize', 'adjust'];
+        for (const p of panels) {
+            const $panel = document.getElementById('image-editing-panel-' + p);
+            const $button = document.getElementById('image-editing-' + p);
+            if ($panel) {
+                $panel.style.display = _panel === p ? 'block' : 'none';
+            }
+            if ($button) {
+                $button.classList.toggle('pressed-button', _panel === p);
+            }
+        }
+    }
+
+    function closePanel() {
+        _panel = null;
+        updatePanels();
+    }
+
+    function startImageCrop() {
+        showPanel('crop');
+        if (_panel === 'crop') {
+            wpd.graphicsWidget.setTool(new wpd.CropTool());
+        }
+    }
+
+    // crop box from two corners (image pixels, rounded to the nearest pixel
+    // edge), clamped to the image
+    function crop(x0, y0, x1, y1) {
+        const size = wpd.graphicsWidget.getImageSize();
+        const xmin = Math.max(0, Math.round(Math.min(x0, x1))),
+            ymin = Math.max(0, Math.round(Math.min(y0, y1)));
+        const xmax = Math.min(size.width, Math.round(Math.max(x0, x1))),
+            ymax = Math.min(size.height, Math.round(Math.max(y0, y1)));
+        if (xmax - xmin < 2 || ymax - ymin < 2) {
+            return;
+        }
+        closePanel();
+        applyOp({
+            type: 'crop',
+            x: xmin,
+            y: ymin,
+            width: xmax - xmin,
+            height: ymax - ymin
+        });
+    }
+
+    function startRotate() {
+        showPanel('rotate');
+        if (_panel === 'rotate') {
+            document.getElementById('image-editing-tilt-info').textContent = '';
+        }
+    }
+
+    function rotate(degrees) {
+        if (!isFinite(degrees) || degrees === 0) {
+            return;
+        }
+        applyOp({
+            type: 'rotate',
+            degrees: degrees
+        });
+    }
+
+    function applyRotate() {
+        const $angle = document.getElementById('image-editing-angle');
+        const degrees = parseFloat($angle.value);
+        if (!isFinite(degrees) || degrees === 0) {
+            return;
+        }
+        rotate(degrees);
+        $angle.value = 0;
+        document.getElementById('image-editing-tilt-info').textContent = '';
+    }
+
+    // Measure the tilt of the image and put the correcting angle in the box.
+    function detectTilt() {
+        const img = wpd.imageEdits.getUnadjustedImage();
+        if (img == null) {
+            return;
+        }
+        const est = wpd.imagePipeline.estimateSkew(img);
+        const $info = document.getElementById('image-editing-tilt-info');
+        if (est.confidence < 1.5 || est.degrees === 0) {
+            document.getElementById('image-editing-angle').value = 0;
+            $info.textContent = wpd.gettext('image-editing-no-tilt');
+        } else {
+            document.getElementById('image-editing-angle').value = (-est.degrees).toFixed(2);
+            $info.textContent = wpd.gettext('image-editing-tilt-found').replace('%s',
+                Math.abs(est.degrees).toFixed(2));
+        }
+    }
+
+    function flip(axis) {
+        applyOp({
+            type: 'flip',
+            axis: axis
+        });
+    }
+
+    function startPerspective() {
+        showPanel('perspective');
+        if (_panel === 'perspective') {
+            wpd.graphicsWidget.setTool(new wpd.PerspectiveTool());
+        }
+    }
+
+    function applyPerspective(corners) {
+        if (corners == null) {
+            const tool = wpd.graphicsWidget.getActiveTool();
+            if (!(tool instanceof wpd.PerspectiveTool)) {
+                return;
+            }
+            corners = tool.getCorners();
+        }
+        const ordered = orderCorners(corners);
+        const size = wpd.imagePipeline.perspectiveOutputSize(ordered);
+        closePanel();
+        wpd.graphicsWidget.removeTool();
+        applyOp({
+            type: 'perspective',
+            corners: ordered,
+            width: size.width,
+            height: size.height
+        });
+    }
+
+    // Order four points as top-left, top-right, bottom-right, bottom-left.
+    function orderCorners(points) {
+        const cx = points.reduce((s, p) => s + p[0], 0) / 4,
+            cy = points.reduce((s, p) => s + p[1], 0) / 4;
+        const sorted = points.slice().sort((a, b) =>
+            Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+        // sorted clockwise on screen (y down) starting near -180°; start at top-left
+        let start = 0;
+        for (let i = 1; i < 4; i++) {
+            if (sorted[i][0] + sorted[i][1] < sorted[start][0] + sorted[start][1]) {
+                start = i;
+            }
+        }
+        return [0, 1, 2, 3].map(k => sorted[(start + k) % 4].map(v => Math.round(v * 100) / 100));
+    }
+
+    function startResize() {
+        showPanel('resize');
+        if (_panel === 'resize') {
+            updateResizeInfo();
+        }
+    }
+
+    function updateResizeInfo() {
+        const scale = parseFloat(document.getElementById('image-editing-scale').value);
+        const size = wpd.graphicsWidget.getImageSize();
+        const $info = document.getElementById('image-editing-resize-info');
+        if (isFinite(scale) && scale > 0) {
+            $info.textContent = size.width + '×' + size.height + ' → ' +
+                Math.max(1, Math.round(size.width * scale)) + '×' +
+                Math.max(1, Math.round(size.height * scale)) + ' px';
+        } else {
+            $info.textContent = '';
+        }
+    }
+
+    function applyResize() {
+        const scale = parseFloat(document.getElementById('image-editing-scale').value);
+        const method = document.getElementById('image-editing-resample-method').value;
+        const size = wpd.graphicsWidget.getImageSize();
+        if (!isFinite(scale) || scale <= 0 || scale === 1 ||
+            size.width * size.height * scale * scale > 64e6) {
+            return;
+        }
+        closePanel();
+        applyOp({
+            type: 'resample',
+            scale: scale,
+            method: method
+        });
+    }
+
+    // ------------------------------------------------------------ tones
+
+    const ADJUST_FIELDS = ['brightness', 'contrast', 'gamma', 'black', 'white'];
+
+    function startAdjust() {
+        showPanel('adjust');
+        if (_panel !== 'adjust') {
+            return;
+        }
+        const current = wpd.imageEdits.getEdits(false).adjust;
+        _adjust = Object.assign(wpd.imagePipeline.defaultAdjust(), current || {});
+        syncAdjustInputs();
+        drawHistogram();
+    }
+
+    function syncAdjustInputs() {
+        for (const f of ADJUST_FIELDS) {
+            document.getElementById('image-adjust-' + f).value = _adjust[f];
+            document.getElementById('image-adjust-' + f + '-value').textContent = _adjust[f];
+        }
+        document.getElementById('image-adjust-channel').value = _adjust.channel;
+        document.getElementById('image-adjust-invert').checked = _adjust.invert;
+        document.getElementById('image-adjust-polarity').checked = _adjust.polarity;
+        document.getElementById('image-adjust-extract').checked = _adjust.use === 'extract';
+    }
+
+    function changeAdjust() {
+        if (_adjust == null) {
+            return;
+        }
+        for (const f of ADJUST_FIELDS) {
+            const v = parseFloat(document.getElementById('image-adjust-' + f).value);
+            _adjust[f] = v;
+            document.getElementById('image-adjust-' + f + '-value').textContent = v;
+        }
+        _adjust.channel = document.getElementById('image-adjust-channel').value;
+        _adjust.invert = document.getElementById('image-adjust-invert').checked;
+        _adjust.polarity = document.getElementById('image-adjust-polarity').checked;
+        _adjust.use = document.getElementById('image-adjust-extract').checked ? 'extract' : 'view';
+        // coalesce slider drags into one redraw per frame
+        if (_previewTimer == null) {
+            _previewTimer = setTimeout(() => {
+                _previewTimer = null;
+                if (_adjust != null) {
+                    wpd.imageEdits.preview(Object.assign({}, _adjust));
+                    drawHistogram();
+                }
+            }, 30);
+        }
+    }
+
+    function resetAdjust() {
+        _adjust = wpd.imagePipeline.defaultAdjust();
+        syncAdjustInputs();
+        wpd.imageEdits.preview(null);
+        drawHistogram();
+    }
+
+    function applyAdjust() {
+        if (_adjust == null) {
+            return;
+        }
+        const before = wpd.imageEdits.getEdits(false).adjust;
+        const after = wpd.imagePipeline.isIdentityAdjust(_adjust) ? null : Object.assign({}, _adjust);
+        _adjust = null;
+        _panel = null;
+        updatePanels();
+        if (JSON.stringify(before) === JSON.stringify(after)) {
+            wpd.imageEdits.show(true);
+            return;
+        }
+        insert(new wpd.ImageAdjustAction(before, after));
+    }
+
+    // Luminance histogram of the unadjusted image, with the levels marked.
+    function drawHistogram() {
+        const $canvas = document.getElementById('image-adjust-histogram');
+        const img = wpd.imageEdits.getUnadjustedImage();
+        if ($canvas == null || img == null) {
+            return;
+        }
+        const hist = new Float64Array(256);
+        const d = img.data,
+            step = Math.max(1, Math.floor(d.length / 4 / 200000)) * 4;
+        for (let i = 0; i < d.length; i += step) {
+            hist[Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2])]++;
+        }
+        // log scale so paper white does not flatten everything else
+        let max = 0;
+        for (let v = 0; v < 256; v++) {
+            hist[v] = Math.log1p(hist[v]);
+            max = Math.max(max, hist[v]);
+        }
+        const ctx = $canvas.getContext('2d'),
+            w = $canvas.width,
+            h = $canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#f4f4f4';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#888';
+        for (let v = 0; v < 256; v++) {
+            const bh = max > 0 ? hist[v] / max * (h - 2) : 0;
+            const x = v / 256 * w;
+            ctx.fillRect(x, h - bh, Math.max(1, w / 256), bh);
+        }
+        if (_adjust != null) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+            ctx.fillRect(0, 0, _adjust.black / 256 * w, h);
+            ctx.fillRect(_adjust.white / 256 * w, 0, w - _adjust.white / 256 * w, h);
+        }
+    }
+
+    // ------------------------------------------------------------ edit log
+
+    function revert() {
+        const edits = wpd.imageEdits.getEdits(false);
+        if (edits.ops.length === 0 && edits.grid == null && edits.adjust == null) {
+            return;
+        }
+        closePanel();
+        insert(new wpd.ImageRevertAction());
+    }
+
+    function copyLog() {
+        const text = wpd.imageEdits.describe().map((line, i) => (i + 1) + '. ' + line).join('\n');
+        if (navigator.clipboard && text) {
+            navigator.clipboard.writeText(text).catch(() => {});
+        }
+    }
+
+    function updateUI() {
+        const $log = document.getElementById('image-editing-log');
+        if ($log == null) {
+            return;
+        }
+        const lines = wpd.imageEdits.describe();
+        $log.innerHTML = '';
+        for (const line of lines) {
+            const $li = document.createElement('li');
+            $li.textContent = line;
+            $log.appendChild($li);
+        }
+        document.getElementById('image-editing-log-empty').style.display = lines.length ? 'none' : 'block';
+        document.getElementById('image-editing-revert').disabled = lines.length === 0;
+        document.getElementById('image-editing-copy-log').disabled = lines.length === 0;
+        if (_panel === 'resize') {
+            updateResizeInfo();
+        }
+    }
+
+    // drop an unapplied tone preview (when leaving the sidebar)
+    function discardPreview() {
+        if (_adjust != null) {
+            _adjust = null;
+            _panel = null;
+            wpd.imageEdits.show(true);
+        }
+    }
+
+    // called when the sidebar is shown
+    function init() {
+        _panel = null;
+        _adjust = null;
+        updatePanels();
+        updateUI();
+    }
+
+    function undo() {
+        closePanel();
         wpd.appData.getUndoManager().undo();
-    },
+    }
 
-    redo: function() {
+    function redo() {
+        closePanel();
         wpd.appData.getUndoManager().redo();
     }
-};
 
-wpd.ReversibleAction = class {
-    constructor() {}
-    execute() {}
-    undo() {}
-};
-
-wpd.CropImageAction = class extends wpd.ReversibleAction {
-    constructor(x0, y0, x1, y1) {
-        super();
-        this._x0 = x0;
-        this._y0 = y0;
-        this._x1 = x1;
-        this._y1 = y1;
-        this._originalImage = null;
-    }
-
-    execute() {
-        // store current image for undo
-        let ctx = wpd.graphicsWidget.getAllContexts();
-        let imageSize = wpd.graphicsWidget.getImageSize();
-        this._originalImage = ctx.oriImageCtx.getImageData(0, 0, imageSize.width, imageSize.height);
-
-        const width = Math.floor(this._x1 - this._x0);
-        const height = Math.floor(this._y1 - this._y0);
-
-        // crop image
-        let croppedImage = ctx.oriImageCtx.getImageData(this._x0, this._y0, width, height);
-        let croppedWidth = Math.abs(width);
-        let croppedHeight = Math.abs(height);
-
-        // replace current image with cropped image
-        let imageOp = function(imageData, width, height) {
-            return {
-                imageData: croppedImage,
-                width: croppedWidth,
-                height: croppedHeight,
-                keepZoom: true
-            };
-        };
-
-        wpd.graphicsWidget.runImageOp(imageOp);
-    }
-
-    undo() {
-        // set the saved image
-        let originalImage = this._originalImage;
-        let imageOp = function(imageData, width, height) {
-            return {
-                imageData: originalImage,
-                width: originalImage.width,
-                height: originalImage.height
-            };
-        };
-
-        // call all dependent UI elements
-        wpd.graphicsWidget.runImageOp(imageOp);
-    }
-};
+    return {
+        showImageInfo: showImageInfo,
+        init: init,
+        discardPreview: discardPreview,
+        showPanel: showPanel,
+        closePanel: closePanel,
+        startImageCrop: startImageCrop,
+        crop: crop,
+        startRotate: startRotate,
+        rotate: rotate,
+        applyRotate: applyRotate,
+        detectTilt: detectTilt,
+        flip: flip,
+        startPerspective: startPerspective,
+        applyPerspective: applyPerspective,
+        orderCorners: orderCorners,
+        startResize: startResize,
+        updateResizeInfo: updateResizeInfo,
+        applyResize: applyResize,
+        startAdjust: startAdjust,
+        changeAdjust: changeAdjust,
+        resetAdjust: resetAdjust,
+        applyAdjust: applyAdjust,
+        revert: revert,
+        copyLog: copyLog,
+        updateUI: updateUI,
+        undo: undo,
+        redo: redo
+    };
+})();

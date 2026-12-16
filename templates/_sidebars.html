@@ -115,15 +115,6 @@
     <div id="color-picker-dominant-colors"></div>
 </div>
 
-<!-- edit image -->
-<div id="editImageToolbar" class="sidebar">
-    <p align="center"><b>{{ _("Edit Image") }}</b></p>
-    <p align="center"><input type="button" value="{{ _("H. Flip") }}" style="width: 75px;" onclick="hflip();"><input type="button" value="{{ _("V. Flip") }}" style="width: 75px;" onClick="vflip();"></p>
-    <p align="center"><input type="button" value="{{ _("Crop") }}" style="width: 150px;" onclick="cropPlot();"></p>
-    <p align="center"><input type="button" value="{{ _("Restore") }}" style="width: 150px;" onclick="restoreOriginalImage();"></p>
-    <p align="center"><input type="button" value="{{ _("Save .PNG") }}" style="width: 150px;" onclick="savePNG();"></p>
-</div>
-
 <!-- distance measurement -->
 <div id="measure-distances-sidebar" class="sidebar">
     <p class="sidebar-title">{{ _("Measure Distances") }}</p>
@@ -228,25 +219,111 @@
 <!-- image editing sidebar -->
 <div id="image-editing-sidebar" class="sidebar">
     <p class="sidebar-title">{{ _("Image Editing") }}</p>
-    <br />
-    <center>
-        <p align="center">
-            <input type="button" value="{{ _("Undo") }}" style="width: 120px;" onclick="wpd.imageEditing.undo()" id="image-editing-undo" />
-            <input type="button" value="{{ _("Redo") }}" style="width: 120px;" onclick="wpd.imageEditing.redo()" id="image-editing-redo" />
+    <div class="image-editing-toolbar">
+        <button type="button" class="toolbar-button has-tooltip" id="image-editing-crop" onclick="wpd.imageEditing.startImageCrop();" data-tooltip="{{ _("Crop") }}"><i class="bi bi-crop"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="image-editing-rotate" onclick="wpd.imageEditing.startRotate();" data-tooltip="{{ _("Rotate or straighten") }}"><i class="bi bi-arrow-repeat"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="image-editing-flip-h" onclick="wpd.imageEditing.flip('h');" data-tooltip="{{ _("Flip horizontally") }}"><i class="bi bi-symmetry-vertical"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="image-editing-flip-v" onclick="wpd.imageEditing.flip('v');" data-tooltip="{{ _("Flip vertically") }}"><i class="bi bi-symmetry-horizontal"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="image-editing-perspective" onclick="wpd.imageEditing.startPerspective();" data-tooltip="{{ _("Fix perspective") }}"><i class="bi bi-bounding-box-circles"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="image-editing-resize" onclick="wpd.imageEditing.startResize();" data-tooltip="{{ _("Resize") }}"><i class="bi bi-aspect-ratio"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="image-editing-adjust" onclick="wpd.imageEditing.startAdjust();" data-tooltip="{{ _("Adjust tones") }}"><i class="bi bi-sliders"></i></button>
+    </div>
+
+    <div id="image-editing-panel-crop" class="image-editing-panel">
+        <p>{{ _("Click and drag to mark the crop region. Press Enter to complete cropping, Esc to cancel") }}</p>
+    </div>
+
+    <div id="image-editing-panel-rotate" class="image-editing-panel">
+        <p>
+            <button type="button" class="toolbar-button has-tooltip" id="image-editing-rotate-ccw" onclick="wpd.imageEditing.rotate(-90);" data-tooltip="{{ _("Rotate image 90° counter-clockwise") }}"><i class="bi bi-arrow-counterclockwise"></i></button>
+            <button type="button" class="toolbar-button has-tooltip" id="image-editing-rotate-cw" onclick="wpd.imageEditing.rotate(90);" data-tooltip="{{ _("Rotate image 90° clockwise") }}"><i class="bi bi-arrow-clockwise"></i></button>
+            <span class="image-editing-separator"></span>
+            <input type="number" id="image-editing-angle" value="0" step="0.1" min="-360" max="360" style="width: 60px;" onkeydown="if (event.key === 'Enter') wpd.imageEditing.applyRotate();" />°
+            <button type="button" class="toolbar-button has-tooltip" id="image-editing-detect-tilt" onclick="wpd.imageEditing.detectTilt();" data-tooltip="{{ _("Measure the tilt of the axes and text") }}"><i class="bi bi-magic"></i></button>
+            <input type="button" value="{{ _("Apply") }}" id="image-editing-rotate-apply" onclick="wpd.imageEditing.applyRotate();" />
         </p>
-        <br />
-        <p align="center">
-            <input type="button" value="{{ _("Crop") }}" style="width: 120px;" onclick="wpd.imageEditing.startImageCrop()" id="image-editing-crop" />
-            <!-- <input type="button" value="{{ _("Fix Perspective") }}" style="width: 120px;" onclick="wpd.imageEditing.startPerspective()" id="image-editing-perspective" /> -->
+        <p class="image-editing-hint" id="image-editing-tilt-info"></p>
+        <p class="image-editing-hint">{{ _("Positive angles rotate clockwise.") }}</p>
+    </div>
+
+    <div id="image-editing-panel-perspective" class="image-editing-panel">
+        <p>{{ _("Drag the four red corners onto the corners of the plot area. Press Enter to straighten it, Esc to cancel.") }}</p>
+        <p style="text-align: right; padding-right: 8px;"><input type="button" value="{{ _("Apply") }}" id="image-editing-perspective-apply" onclick="wpd.imageEditing.applyPerspective();" /></p>
+    </div>
+
+    <div id="image-editing-panel-resize" class="image-editing-panel">
+        <p>{{ _("Scale") }} <input type="number" id="image-editing-scale" value="2" step="0.25" min="0.1" max="8" style="width: 50px;" oninput="wpd.imageEditing.updateResizeInfo();" />×
+            <select id="image-editing-resample-method">
+                <option value="bicubic">{{ _("Bicubic") }}</option>
+                <option value="lanczos">{{ _("Lanczos") }}</option>
+                <option value="bilinear">{{ _("Bilinear") }}</option>
+                <option value="nearest">{{ _("Nearest") }}</option>
+            </select>
+            <input type="button" value="{{ _("Apply") }}" id="image-editing-resize-apply" onclick="wpd.imageEditing.applyResize();" />
         </p>
-        <!--
-        <p align="center">
-            <input type="button" value="{{ _("Rotate") }}" style="width: 120px;" onclick="" id="image-editing-rotate" />
-            <input type="button" value="{{ _("?") }}" style="width: 120px;" onclick="" id="image-editing-misc" />
+        <p class="image-editing-hint" id="image-editing-resize-info"></p>
+    </div>
+
+    <div id="image-editing-panel-adjust" class="image-editing-panel">
+        <canvas id="image-adjust-histogram" width="232" height="40"></canvas>
+        <table class="image-adjust-table">
+            <tr>
+                <td>{{ _("Black") }}</td>
+                <td><input type="range" id="image-adjust-black" min="0" max="254" value="0" oninput="wpd.imageEditing.changeAdjust();" /></td>
+                <td id="image-adjust-black-value">0</td>
+            </tr>
+            <tr>
+                <td>{{ _("White") }}</td>
+                <td><input type="range" id="image-adjust-white" min="1" max="255" value="255" oninput="wpd.imageEditing.changeAdjust();" /></td>
+                <td id="image-adjust-white-value">255</td>
+            </tr>
+            <tr>
+                <td>{{ _("Gamma") }}</td>
+                <td><input type="range" id="image-adjust-gamma" min="0.2" max="5" step="0.05" value="1" oninput="wpd.imageEditing.changeAdjust();" /></td>
+                <td id="image-adjust-gamma-value">1</td>
+            </tr>
+            <tr>
+                <td>{{ _("Brightness") }}</td>
+                <td><input type="range" id="image-adjust-brightness" min="-100" max="100" value="0" oninput="wpd.imageEditing.changeAdjust();" /></td>
+                <td id="image-adjust-brightness-value">0</td>
+            </tr>
+            <tr>
+                <td>{{ _("Contrast") }}</td>
+                <td><input type="range" id="image-adjust-contrast" min="-100" max="100" value="0" oninput="wpd.imageEditing.changeAdjust();" /></td>
+                <td id="image-adjust-contrast-value">0</td>
+            </tr>
+        </table>
+        <p>{{ _("Channel") }}
+            <select id="image-adjust-channel" onchange="wpd.imageEditing.changeAdjust();">
+                <option value="rgb">{{ _("Color") }}</option>
+                <option value="l">{{ _("Gray") }}</option>
+                <option value="r">{{ _("Red") }}</option>
+                <option value="g">{{ _("Green") }}</option>
+                <option value="b">{{ _("Blue") }}</option>
+            </select>
         </p>
-        -->
-        <p><span id="image-editing-crop-info">{{ _("Click and drag to mark the crop region. Press Enter to complete cropping, Esc to cancel") }}</span></p>
-    </center>
+        <p><label><input type="checkbox" id="image-adjust-invert" onchange="wpd.imageEditing.changeAdjust();" /> {{ _("Invert") }}</label>
+            <label class="has-tooltip" data-tooltip="{{ _("Make a dark-background chart light, keeping its colors") }}"><input type="checkbox" id="image-adjust-polarity" onchange="wpd.imageEditing.changeAdjust();" /> {{ _("Dark background") }}</label>
+        </p>
+        <p><label class="has-tooltip" data-tooltip="{{ _("Otherwise the adjustment only changes what you see") }}"><input type="checkbox" id="image-adjust-extract" onchange="wpd.imageEditing.changeAdjust();" /> {{ _("Use for automatic extraction") }}</label></p>
+        <p style="text-align: right; padding-right: 8px;">
+            <input type="button" value="{{ _("Reset") }}" id="image-adjust-reset" onclick="wpd.imageEditing.resetAdjust();" />
+            <input type="button" value="{{ _("Apply") }}" id="image-adjust-apply" onclick="wpd.imageEditing.applyAdjust();" />
+        </p>
+    </div>
+
+    <div class="image-editing-log-header">
+        <span>{{ _("Edits") }}</span>
+        <span>
+            <button type="button" class="toolbar-button has-tooltip" id="image-editing-undo" onclick="wpd.imageEditing.undo();" data-tooltip="{{ _("Undo") }}"><i class="bi bi-arrow-90deg-left"></i></button>
+            <button type="button" class="toolbar-button has-tooltip" id="image-editing-redo" onclick="wpd.imageEditing.redo();" data-tooltip="{{ _("Redo") }}"><i class="bi bi-arrow-90deg-right"></i></button>
+            <span class="image-editing-separator"></span>
+            <button type="button" class="toolbar-button has-tooltip" id="image-editing-copy-log" onclick="wpd.imageEditing.copyLog();" data-tooltip="{{ _("Copy the list of edits") }}"><i class="bi bi-copy"></i></button>
+            <button type="button" class="toolbar-button has-tooltip" id="image-editing-revert" onclick="wpd.imageEditing.revert();" data-tooltip="{{ _("Remove all edits (back to the original image)") }}"><i class="bi bi-trash3"></i></button>
+        </span>
+    </div>
+    <ol id="image-editing-log"></ol>
+    <p class="image-editing-hint" id="image-editing-log-empty">{{ _("No edits. The original image is kept, and edits are saved with the project.") }}</p>
 </div>
 
 <div id="xy-axes-sidebar" class="sidebar">

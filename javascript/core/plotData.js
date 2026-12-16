@@ -586,7 +586,7 @@ wpd.PlotData = class {
             } else if (axes instanceof wpd.TernaryAxes) {
                 axData.type = "TernaryAxes";
                 axData.isRange100 = axes.isRange100();
-                axData.isNormalOrientation = axes.isNormalOrientation;
+                axData.isNormalOrientation = axes.isNormalOrientation();
             } else if (axes instanceof wpd.MapAxes) {
                 axData.type = "MapAxes";
                 axData.scaleLength = axes.getScaleLength();

@@ -116,6 +116,8 @@ Services
 - `dataProviders.js` - Format-specific data retrieval
 - `calibration.js` - Axis calibration helpers
 - `mathFunctions.js` - Numerical utilities
+- `imagePipeline.js` - Non-destructive image edits: ops (crop, rotate, flip, perspective, resample, grid-removal paint) replayed on the original pixels, with forward/inverse coordinate maps; tone adjustments; deskew estimate. DOM-free
+- `imageTransform.js` - Moves calibration points, data points, measurements and masks through an image edit and recalibrates axes
 
 **`javascript/core/axes/`** - Axis type definitions
 - `xy.js` - Standard Cartesian axes
@@ -151,7 +153,7 @@ Services
 - `manualDetectionTools.js` - Click-based point detection
 - `axesCalibrationTools.js` - Axis calibration interface
 - `measurementTools.js` - Distance/angle measurement tools
-- `imageEditingTools.js` - Image transformation (crop, rotate, mask)
+- `imageEditingTools.js` - Crop and perspective (four corner handles) tools
 - `colorPickerTools.js` - Color selection for detection
 - `gridDetectionTools.js` - Grid removal tools
 - `imageOps.js` - Image pixel manipulation
@@ -164,7 +166,7 @@ Services
 - `gridDetection.js` - Grid removal workflow
 - `measurements.js` - Measurement tools management
 - `fileManager.js` - Image/project file loading
-- `imageEditing.js` - Image transformation tools
+- `imageEditing.js` - Image edits per image/page (`wpd.imageEdits`, saved in `misc.imageEdits` of the project and reapplied on load), undoable actions, and the Image Editing sidebar
 - `datasetManagement.js` - Dataset operations (add, delete, configure)
 - `pageManager.js` - Multi-page navigation (if document has multiple images)
 - `undoManager.js` - Undo/redo state management
