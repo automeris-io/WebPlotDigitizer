@@ -176,13 +176,65 @@ function matchTemplate(templ, matchThreshold, binaryData, imageWidth, imageHeigh
     return filterMatches(matches, w, h, W);
 }
 
-onmessage = function(m) {
-    const data = m.data;
-    postMessage(matchTemplate(
-        data.templ,
-        data.matchThreshold,
-        data.binaryData,
-        data.imageWidth,
-        data.imageHeight
-    ));
+// Sub-pixel positions for matches of matchTemplate: a parabola through the
+// scores one pixel to each side, in x and in y (shifts of at most half a
+// pixel). Returns new [x, y, score] entries.
+function refineMatches(templ, matches, binaryData, imageWidth, imageHeight) {
+    const w = templ.boundingBox.xmax - templ.boundingBox.xmin;
+    const h = templ.boundingBox.ymax - templ.boundingBox.ymin;
+    const W = imageWidth,
+        H = imageHeight;
+    const M = maskBytes(binaryData, W, H);
+    const tx = [],
+        ty = [];
+    for (const bi of templ.data) {
+        if (bi >= 0 && bi < w * h) {
+            tx.push(bi % w);
+            ty.push(Math.floor(bi / w));
+        }
+    }
+    const n = tx.length;
+    // the score of the window with its top left corner at (x, y)
+    const score = (x, y) => {
+        let t1 = 0,
+            count = 0;
+        for (let yy = Math.max(0, y); yy < Math.min(H, y + h); yy++) {
+            for (let xx = Math.max(0, x); xx < Math.min(W, x + w); xx++) {
+                count += M[yy * W + xx];
+            }
+        }
+        if (count === 0) {
+            return 0;
+        }
+        for (let k = 0; k < n; k++) {
+            const px = x + tx[k],
+                py = y + ty[k];
+            if (px >= 0 && py >= 0 && px < W && py < H) {
+                t1 += M[py * W + px];
+            }
+        }
+        return t1 / Math.sqrt(n * count);
+    };
+    const vertex = (a, b, c) => {
+        const d = a - 2 * b + c;
+        return d < 0 ? Math.max(-0.5, Math.min(0.5, (a - c) / (2 * d))) : 0;
+    };
+    return matches.map(([cx, cy, sc]) => {
+        const x = Math.round(cx - w / 2),
+            y = Math.round(cy - h / 2);
+        const s0 = score(x, y);
+        return [cx + vertex(score(x - 1, y), s0, score(x + 1, y)), cy + vertex(score(x, y - 1), s0, score(x, y + 1)), sc];
+    });
+}
+
+// as a worker: match on request (the page and the unit tests load this file
+// as a plain script for matchTemplate)
+if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
+    onmessage = function(m) {
+        const data = m.data;
+        const matches = matchTemplate(data.templ, data.matchThreshold, data.binaryData, data.imageWidth,
+            data.imageHeight);
+        postMessage(matches == null ? null : refineMatches(data.templ, matches, data.binaryData, data.imageWidth,
+            data.imageHeight));
+    };
 }

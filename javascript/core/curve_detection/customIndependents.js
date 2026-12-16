@@ -21,6 +21,25 @@ var wpd = wpd || {};
 
 // Simple curve extraction with interpolation, but at user provided independents (x, theta etc.)
 wpd.CustomIndependents = class {
+    // y at x beyond the ends of the knots (xs, ys), along the end segment, when x
+    // is within the range where ink was found (inkXs); null otherwise
+    static extendEnd(inkXs, xs, ys, x) {
+        const n = xs.length;
+        const lo = Math.min(inkXs[0], inkXs[inkXs.length - 1]),
+            hi = Math.max(inkXs[0], inkXs[inkXs.length - 1]);
+        if (n === 0 || x < lo || x > hi) {
+            return null;
+        }
+        const first = xs[0] < xs[n - 1] ? 0 : n - 1,
+            last = n - 1 - first;
+        const end = Math.abs(x - xs[first]) < Math.abs(x - xs[last]) ? first : last;
+        const other = end === 0 ? Math.min(1, n - 1) : n - 2;
+        if (n < 2 || xs[end] === xs[other]) {
+            return ys[end];
+        }
+        return ys[end] + (x - xs[end]) * (ys[end] - ys[other]) / (xs[end] - xs[other]);
+    }
+
     constructor() {
         this._xvals = [];
         this._ymin = 0;
@@ -216,9 +235,17 @@ wpd.CustomIndependents = class {
                 continue;
             }
 
-            let yinterp = wpd.cspline_interp(cs, isLogX ? Math.log10(logXFactor * pVal) : pVal);
+            const scaledX = isLogX ? Math.log10(logXFactor * pVal) : pVal;
+            let yinterp = wpd.cspline_interp(cs, scaledX);
             if (yinterp == null) {
-                continue;
+                // averaging over the curve width pulls the first and last knots
+                // inward, so a value at the very end of the line (where ink
+                // was found) falls just outside the spline: extend the end
+                // segment linearly
+                yinterp = wpd.CustomIndependents.extendEnd(xpoints, xpointsMean, ypointsMean, scaledX);
+                if (yinterp == null) {
+                    continue;
+                }
             }
 
             let px = axes.dataToPixel(pVal, isLogY ? logYFactor * Math.pow(10, yinterp) : yinterp);

@@ -227,3 +227,119 @@ test('the digitize tool calibrates, extracts and writes a project the app opens'
         });
     }
 });
+
+test('probes (profile, pixels) and the markers algorithm on markers joined by a same-color line', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-markers');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    // red circles (10 px) joined by a red line: one blob, so blobs can't
+    // separate them; a blue line y = 90 - 8 x crosses
+    await page.goto('/index.html');
+    const png = await makeChart(page, `(ctx) => {
+        const P = ${CHART.toPixel.toString()};
+        const M = ${JSON.stringify(MARKERS)};
+        ctx.strokeStyle = 'rgb(255,0,0)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        M.forEach(([x, y], k) => k ? ctx.lineTo(...P(x, y)) : ctx.moveTo(...P(x, y)));
+        ctx.stroke();
+        ctx.fillStyle = 'rgb(255,0,0)';
+        for (const [x, y] of M) {
+            ctx.beginPath();
+            ctx.arc(...P(x, y), 5, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+        ctx.strokeStyle = 'rgb(0,0,255)';
+        ctx.beginPath();
+        ctx.moveTo(...P(0, 90));
+        ctx.lineTo(...P(10, 10));
+        ctx.stroke();
+    }`);
+    const image = path.join(dir, 'chart.png');
+    fs.writeFileSync(image, png);
+
+    // profile: the blue line crosses column x=400 (x = 5) at y = 50 -> py 300
+    const prof = cli('profile', image, '--color', '#0000ff', '--x', '400,100000');
+    const m = /^  x 400: (\d+)\.\.(\d+) \(([\d.]+), (\d+)\)$/m.exec(prof);
+    expect(m, prof).not.toBeNull();
+    expect(Math.abs(+m[3] - 300)).toBeLessThan(1);
+    expect(+m[4]).toBeLessThanOrEqual(4);
+    expect(prof.split('\n').filter((l) => l.startsWith('  x ')).length, 'columns off the image are left out').toBe(1);
+    const rowProf = JSON.parse(cli('profile', image, '--color', '#ff0000', '--y', '420', '--json'));
+    expect(rowProf.rows[0].runs.length).toBeGreaterThan(0);
+
+    // pixels: a marker at (1, 20) -> px (160, 420), as characters
+    const [mx, my] = CHART.toPixel(1, 20);
+    const pix = cli('pixels', image, '--box', `${mx - 8},${my - 8},${mx + 9},${my + 9}`, '--color', '#ff0000');
+    const rows = pix.trim().split('\n');
+    expect(rows[0]).toMatch(/^'#' #ff0000 \(distance \d+\), '\+' edges, '\.' other$/);
+    expect(rows[2].trim()).toMatch(/^\d{17}$/);
+    const grid = rows.slice(3).map((r) => r.slice(7));
+    expect(grid.length).toBe(17);
+    expect(grid[8][8], 'the marker center').toBe('#');
+    expect(grid[0][0]).toBe('.');
+    expect(cli('pixels', image, '--box', '100,100,180,140')).toMatch(/^'\.' background, ':' blends\/other, a #/);
+    expect(() => cli('pixels', image, '--box', '0,0,500,500')).toThrow(/too large/);
+
+    const spec = {
+        name: 'markers',
+        images: ['chart.png'],
+        axes: [{
+            name: 'Chart',
+            calibration: {
+                x1: [100, 500, 0],
+                x2: [700, 500, 10],
+                y1: [100, 500, 0],
+                y2: [100, 100, 100]
+            }
+        }],
+        datasets: [{
+            name: 'Circles',
+            axes: 'Chart',
+            extract: {
+                algorithm: 'markers',
+                color: '#ff0000',
+                box: [103, 103, 698, 498],
+                params: {
+                    shape: 'circle',
+                    size: 10
+                }
+            }
+        }, {
+            name: 'Seeded',
+            axes: 'Chart',
+            extract: {
+                algorithm: 'markers',
+                color: '#ff0000',
+                box: [103, 103, 698, 498],
+                params: {
+                    seed: CHART.toPixel(9, 80),
+                    threshold: 0.7
+                }
+            }
+        }]
+    };
+    fs.writeFileSync(path.join(dir, 'spec.json'), JSON.stringify(spec));
+    const out = cli('run', path.join(dir, 'spec.json'), '--quiet');
+    expect(out).toMatch(/^  Circles \[axes Chart\]: 5 points$/m);
+    const results = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+    const circles = results.datasets.find((d) => d.name === 'Circles');
+    const sorted = circles.rows.map((r) => [+r[0], +r[1]]).sort((a, b) => a[0] - b[0]);
+    sorted.forEach(([x, y], k) => {
+        // 0.05 x units = 3 px, 0.5 y units = 2 px
+        expect(Math.abs(x - MARKERS[k][0]), `x of marker ${k}`).toBeLessThan(0.02);
+        expect(Math.abs(y - MARKERS[k][1]), `y of marker ${k}`).toBeLessThan(0.15);
+    });
+    // the seed marker is cut out of the line, so it only matches itself well
+    const seeded = results.datasets.find((d) => d.name === 'Seeded');
+    expect(seeded.count).toBeGreaterThanOrEqual(1);
+    // a spec mistake is explained
+    spec.datasets = [spec.datasets[0]];
+    delete spec.datasets[0].extract.params.size;
+    fs.writeFileSync(path.join(dir, 'spec.json'), JSON.stringify(spec));
+    expect(() => cli('run', path.join(dir, 'spec.json'), '--quiet')).toThrow(/markers needs params.shape and params.size/);
+});

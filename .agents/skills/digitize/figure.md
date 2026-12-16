@@ -64,19 +64,25 @@ sample densely.
 | Solid colored line (continuous curve) | `averaging-window` (xStep/yStep 3–10 px) |
 | Curve where you want regular X steps | `x-step-interp` |
 | Line through samples at known X (dates, categories), with or without markers | `custom-x` with those `xvals`; the tool warns if some X values found no line |
-| Separate markers (dots, squares, triangles) | `blobs`, with minDia/maxDia around the marker size |
-| Markers joined by a line of the same color | `custom-x` at the markers' X values; `blobs` finds nothing, because line and markers form one blob |
+| Separate markers (dots, squares, triangles) | `blobs`, with minDia/maxDia around the marker size, or `markers` |
+| Markers joined by a line of the same color, or touching markers | `markers` with the shape and size (measure with `pixels`); `blobs` finds nothing, because line and markers form one blob |
 | Bars | `bars`, with `labels` for the categories (bar.md) |
 | Two or more curves of the same color (e.g. both black) | one dataset per curve, each with a `band` include along its own curve (a polyline through a few points read from a `grid` view), excluding the crossings |
 | Black/gray series (same color as axes and text) | tight include areas; `exclude` labels and other marks |
 | Dashed line with markers on it | `averaging-window` with an `exclude` box around each marker |
-| Anything the algorithms can't separate (markers on the frame, hollow markers, error bars, line ends hidden by an axis) | explicit `points` with `px` from a zoomed `grid` view |
+| Hollow markers | `markers` with `hollow: true` and the outline's `stroke` |
+| Anything the algorithms can't separate (markers on the frame, error bars, line ends hidden by an axis) | explicit `points` with `px` from `pixels` or a zoomed `grid` view |
 | Values printed on the chart | explicit `points` with `data` (XY axes; dates allowed) |
 
 Get series colors from `node scripts/digitize/cli.js colors <image> --box <plot area>`, one
 line per color (series colors first, anti-aliased edges folded in). Use the printed
 `distance`: it is half the gap to the nearest other color, so the series is in and its
 neighbors are out.
+
+For exact positions and sizes, ask the tool instead of writing a script or viewing a zoom:
+`profile --color C --x 412,530` gives the runs of a color down those columns (where a line
+is, how thick, which line is above at a crossing), and `pixels --box B [--color C]` prints a
+small box as characters (marker size and shape, a line end, a tick).
 
 Every extraction area should:
 

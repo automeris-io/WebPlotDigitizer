@@ -57,7 +57,7 @@ async function main() {
         page.on('pageerror', (err) => errors.push(err.message));
         await page.goto(`http://127.0.0.1:${server.address().port}/scripts/digitize/page.html`);
         const scripts = wpdScripts().filter((s) => !s.startsWith('scripts/'));
-        scripts.push('javascript/core/point_detection/templateMatcherWorker.js', 'tests/regression/cases.js');
+        scripts.push('tests/regression/cases.js');
         for (const src of scripts) {
             await page.addScriptTag({
                 url: '/' + src

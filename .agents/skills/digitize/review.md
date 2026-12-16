@@ -20,6 +20,7 @@ Look up only the warnings `run` printed, or the problem you see in the overlay.
 | Points jump to another series at crossings | A `band` include along each curve, excluding the crossing; or a smaller `distance` |
 | Gaps in a curve | Larger `distance` (anti-aliased or JPEG); smaller `xStep`; a dashed line needs nothing more if the gaps are the dashes |
 | Points on grid lines | Grid lines of a similar color: lower `distance`, or `exclude` them with thin boxes |
-| Two points per marker, or markers merged | `blobs` with `minDia`/`maxDia`; for touching markers, explicit `points` |
+| Two points per marker, or markers merged | `blobs` with `minDia`/`maxDia`; for touching markers or markers on a line, `markers` with the shape and size |
+| `markers` misses some markers, or matches line pieces | measure `size` (and `stroke` if hollow) with `pixels`; lower `threshold` for misses, raise it for line pieces |
 | Too few points on steep parts | `averaging-window` with a smaller `yStep` |
 | Values disagree with numbers printed on the chart | Recheck the calibration first, then the series' area |

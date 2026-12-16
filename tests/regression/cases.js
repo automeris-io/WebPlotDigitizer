@@ -379,6 +379,46 @@ var wpdRegression = (function() {
             params: {
                 matchThreshold: 0.5
             }
+        }),
+        // the digitize tool's `markers`: the matcher with a drawn shape
+        markerCase('shape: circles 9 px', 'circle', 9, {
+            algorithm: 'markers',
+            params: {
+                shape: 'circle',
+                size: 9
+            }
+        }),
+        markerCase('shape: squares 8 px', 'square', 8, {
+            algorithm: 'markers',
+            params: {
+                shape: 'square',
+                size: 8
+            }
+        }),
+        markerCase('shape: triangles 10 px', 'triangle', 10, {
+            algorithm: 'markers',
+            params: {
+                shape: 'triangle',
+                size: 10
+            }
+        }),
+        markerCase('shape: hollow circles', 'circle', 10, {
+            algorithm: 'markers',
+            hollow: true,
+            params: {
+                shape: 'circle',
+                size: 11.5,
+                hollow: true,
+                stroke: 1.5
+            }
+        }),
+        markerCase('shape: circles on a same-color line', 'circle', 9, {
+            algorithm: 'markers',
+            line: '#9467bd',
+            params: {
+                shape: 'circle',
+                size: 9
+            }
         })
     );
 
@@ -530,6 +570,12 @@ var wpdRegression = (function() {
         ad.setMask(plotMask());
         ad.generateBinaryData(imageData);
         const ds = new wpd.Dataset();
+        if (c.algorithm === 'markers') {
+            const templ = wpd.TemplateMatcherAlgo.syntheticTemplate(c.params.shape, c.params.size, c.params);
+            const [xo, yo] = wpd.TemplateMatcherAlgo.matchOffset(templ);
+            const found = matchTemplate(templ, c.params.threshold || 0.6, ad.binaryData, W, H);
+            return refineMatches(templ, found, ad.binaryData, W, H).map(m => [m[0] + xo, m[1] + yo]);
+        }
         if (c.algorithm === 'template') {
             // seed on the first marker, then match as the worker does
             const algo = new wpd.TemplateMatcherAlgo();
@@ -541,11 +587,9 @@ var wpdRegression = (function() {
             if (templ == null) {
                 return [];
             }
-            const xo = -(templ.boundingBox.xmin + templ.boundingBox.xmax) / 2 + (templ.originalBoundingBox.xmin +
-                templ.originalBoundingBox.xmax) / 2;
-            const yo = -(templ.boundingBox.ymin + templ.boundingBox.ymax) / 2 + (templ.originalBoundingBox.ymin +
-                templ.originalBoundingBox.ymax) / 2;
-            return matchTemplate(templ, c.params.matchThreshold, ad.binaryData, W, H).map(m => [m[0] + xo, m[1] + yo]);
+            const [xo, yo] = wpd.TemplateMatcherAlgo.matchOffset(templ);
+            const found = matchTemplate(templ, c.params.matchThreshold, ad.binaryData, W, H);
+            return refineMatches(templ, found, ad.binaryData, W, H).map(m => [m[0] + xo, m[1] + yo]);
         }
         const algo = {
             'averaging-window': () => new wpd.AveragingWindowAlgo(),
