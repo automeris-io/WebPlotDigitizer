@@ -29,7 +29,7 @@ wpd.layoutManager = (function() {
         let windowHeight = parseInt(document.body.offsetHeight, 10);
 
         $sidebarContainer.style.height = windowHeight + 'px';
-        $sidebarControlsContainer.style.height = windowHeight - 280 + 'px';
+        $sidebarControlsContainer.style.height = windowHeight - wpd.zoomView.reservedHeight() + 'px';
         $mainContainer.style.width = windowWidth - $sidebarContainer.offsetWidth - 5 + 'px';
         $mainContainer.style.height = windowHeight + 'px';
         $graphicsContainer.style.height = windowHeight - 85 + 'px';
@@ -58,6 +58,8 @@ wpd.layoutManager = (function() {
         $sidebarControlsContainer = document.getElementById('sidebarControlsContainer');
         $mainContainer = document.getElementById('mainContainer');
         $treeContainer = document.getElementById('left-side-container');
+        wpd.zoomView.applyShown();
+        wpd.clickSnap.syncButton();
         adjustLayout();
 
         window.addEventListener('resize', adjustLayoutOnResize, false);
@@ -69,6 +71,7 @@ wpd.layoutManager = (function() {
 
     return {
         initialLayout: initialLayout,
+        adjustLayout: adjustLayout,
         getGraphicsViewportSize: getGraphicsViewportSize
     };
 })();

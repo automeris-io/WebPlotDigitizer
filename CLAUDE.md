@@ -158,14 +158,14 @@ Services
 
 **`javascript/widgets/`** - UI widgets and layouts
 - `annotationView.js` - SVG layer (`#annotationLayer`, inside `#canvasDiv`) that draws annotations over the image following zoom/rotation; also builds the standalone SVG export
-- `graphicsWidget.js` - Central canvas system (8 layers: main, data, draw, hover, top + rotated versions)
-- `clickSnap.js` - Snap on click (`wpd.clickSnap`): clicks of tools with `snapsClicks` (calibration, Add Point, Add Measurement) land on the feature under the cursor (`wpd.featureSnap`, within 8 screen px), a ring previews it, Alt clicks exactly; on/off in the Magnified View settings (kept in localStorage)
+- `graphicsWidget.js` - Central canvas system (8 layers: main, data, draw, hover, top + rotated versions); keys go to the active tool wherever the focus is, except in fields, popups, Enter/Space on a focused button, and Ctrl/Cmd shortcuts unless the tool has `handlesModifierKeys` (annotation tools)
+- `clickSnap.js` - Snap on click (`wpd.clickSnap`): clicks of tools with `snapsClicks` (calibration, Add Point, Add Measurement) land on the feature under the cursor (`wpd.featureSnap`, within 8 screen px), a ring previews it, Alt clicks exactly; on/off with the magnet button in the top toolbar (kept in localStorage)
 - `dataTable.js` - Spreadsheet-like data view
 - `tree.js` - Hierarchical project tree (axes, datasets, measurements)
 - `pointGroups.js` - Point group management UI
 - `popups.js` - Modal dialog system
 - `layoutManager.js` - Page layout coordination
-- `zoom.js` - Zoom level management
+- `zoom.js` - Magnified view (zoom window beside the sidebar; hidden or shown with the toolbar button, kept in localStorage)
 
 **`javascript/tools/`** - User interaction tools
 - `manualDetectionTools.js` - Click-based point detection

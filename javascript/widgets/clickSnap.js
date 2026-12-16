@@ -25,7 +25,7 @@ var wpd = wpd || {};
 // Add Measurement) land on the marker center, line, crossing, edge or corner
 // under the cursor (wpd.featureSnap), within a few screen pixels. A ring
 // previews where the click will land; Alt clicks exactly. On by default, the
-// choice is kept between sessions (Magnified View Settings).
+// choice is kept between sessions (magnet button in the top toolbar).
 wpd.clickSnap = (function() {
     const storageKey = 'wpd.snapClicks';
     const radiusScreenPx = 8;
@@ -50,6 +50,19 @@ wpd.clickSnap = (function() {
         } catch (e) {}
         if (!on) {
             hidePreview();
+        }
+        syncButton();
+    }
+
+    function toggle() {
+        setOn(!isOn());
+    }
+
+    // the toolbar button shows pressed while snapping is on
+    function syncButton() {
+        const $btn = document.getElementById('snap-clicks-btn');
+        if ($btn != null) {
+            $btn.classList.toggle('pressed-button', isOn());
         }
     }
 
@@ -143,6 +156,8 @@ wpd.clickSnap = (function() {
     return {
         isOn: isOn,
         setOn: setOn,
+        toggle: toggle,
+        syncButton: syncButton,
         wants: wants,
         find: find,
         preview: preview,

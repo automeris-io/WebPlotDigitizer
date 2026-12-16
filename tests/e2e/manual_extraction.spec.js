@@ -34,6 +34,9 @@ const {
     expectClose,
     CHART,
     expectPopupVisible,
+    waitForAppReady,
+    closeStartPopup,
+    calibrateAxesDialogButton,
 } = require('./helpers');
 
 test('XY calibration and manual extraction, delete and view data', async ({
@@ -120,7 +123,7 @@ test('adding a dataset selects it, and new points go to it', async ({
     ], [0.05, 0.6]);
 });
 
-test('Snap on click: points land on markers, the ring previews, Alt and the setting click exactly', async ({
+test('Snap on click: points land on markers, the ring previews, Alt and the toolbar button click exactly', async ({
     page
 }) => {
     await openApp(page);
@@ -187,15 +190,186 @@ test('Snap on click: points land on markers, the ring previews, Alt and the sett
     got = await pixels();
     expect(Math.hypot(got[3][0] - marks[1][0] - 3, got[3][1] - marks[1][1])).toBeLessThan(1.5);
 
-    // off in the Magnified View settings (and kept)
-    await page.locator('#zoom-settings-button').click();
-    await expect(page.locator('#snap-clicks-value')).toBeChecked();
-    await page.locator('#snap-clicks-value').uncheck();
-    await page.locator('#zoom-settings-popup input[type="button"]').first().click();
+    // off with the magnet button in the toolbar (and kept)
+    const $snapBtn = page.locator('#snap-clicks-btn');
+    await expect($snapBtn).toHaveClass(/pressed-button/);
+    await $snapBtn.click();
+    await expect($snapBtn).not.toHaveClass(/pressed-button/);
     expect(await page.evaluate(() => window.localStorage.getItem('wpd.snapClicks'))).toBe('off');
     await clickImage(page, marks[2][0] + 3, marks[2][1]);
     got = await pixels();
     expect(Math.hypot(got[4][0] - marks[2][0] - 3, got[4][1] - marks[2][1])).toBeLessThan(1.5);
     await page.mouse.move(near.x, near.y);
     await expect(ring).toBeHidden();
+});
+
+test('the magnified view hides and shows from the toolbar, kept between sessions', async ({
+    page
+}) => {
+    await openApp(page);
+    await closeStartPopup(page);
+    const $zoom = page.locator('#zoomDiv');
+    const $btn = page.locator('#magnified-view-btn');
+    const sidebarHeight = () => page.evaluate(() => document.getElementById('sidebarControlsContainer').offsetHeight);
+    await expect($zoom).toBeVisible();
+    await expect($btn).toHaveClass(/pressed-button/);
+    const before = await sidebarHeight();
+
+    // hidden: the sidebar takes its room
+    await $btn.click();
+    await expect($zoom).toBeHidden();
+    await expect(page.locator('#zoom-settings-button')).toBeHidden();
+    await expect($btn).not.toHaveClass(/pressed-button/);
+    expect(await sidebarHeight()).toBeGreaterThan(before + 200);
+
+    await page.reload();
+    await waitForAppReady(page);
+    await closeStartPopup(page);
+    await expect($zoom).toBeHidden();
+    await page.locator('#magnified-view-btn').click();
+    await expect($zoom).toBeVisible();
+    expect(await sidebarHeight()).toBe(before);
+});
+
+test('keyboard: nudging and tool keys work after clicking outside the image, not while typing or with Ctrl/Cmd', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await makeChart(page, `(ctx) => {}`));
+    await calibrateXY(page);
+    // Add Point with no points yet: the arrows have nothing to nudge (used to
+    // throw), the tool keys still switch
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('d');
+    await expect(page.locator('#delete-point-button')).toHaveClass(/pressed-button/);
+    await addPoints(page, [
+        [200, 300],
+        [300, 250]
+    ]);
+    const pts = () => page.evaluate(() => {
+        const ds = wpd.tree.getActiveDataset();
+        const out = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            out.push([ds.getPixel(i).x, ds.getPixel(i).y]);
+        }
+        return {
+            pts: out,
+            sel: ds.getSelectedPixels(),
+            adjust: wpd.graphicsWidget.getActiveTool() instanceof wpd.AdjustDataPointTool
+        };
+    });
+    await page.keyboard.press('s');
+    expect((await pts()).adjust).toBe(true);
+    await clickImage(page, 300, 250);
+    expect((await pts()).sel).toEqual([1]);
+
+    // a click on the sidebar (or a toolbar button) no longer cuts the keys off
+    await page.locator('#acquireDataSidebar').click({
+        position: {
+            x: 5,
+            y: 5
+        }
+    });
+    let x0 = (await pts()).pts[1][0];
+    await page.keyboard.press('ArrowRight');
+    expect((await pts()).pts[1][0]).toBeGreaterThan(x0);
+    await page.locator('#extended-crosshair-btn').click();
+    x0 = (await pts()).pts[1][0];
+    await page.keyboard.press('ArrowLeft');
+    expect((await pts()).pts[1][0]).toBeLessThan(x0);
+
+    // Ctrl/Cmd+A is the browser's, not "Add Point"
+    await page.keyboard.press('Control+a');
+    await page.keyboard.press('Meta+a');
+    expect((await pts()).adjust).toBe(true);
+
+    // typing in a field doesn't move points or switch tools
+    const before = await pts();
+    const $field = page.locator('#acquireDataSidebar input[type="text"]:visible').first();
+    await $field.click();
+    await page.keyboard.type('ads');
+    await page.keyboard.press('ArrowRight');
+    expect(await pts()).toEqual(before);
+});
+
+test('bar charts: E edits the selected label, then W/Q/E and the arrows carry on', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await makeChart(page, `(ctx) => {
+        ctx.fillStyle = '#4c72b0';
+        for (const [x, v] of [[200, 40], [320, 75], [440, 55]]) ctx.fillRect(x - 30, 500 - 4 * v, 60, 4 * v);
+    }`));
+    await expectPopupVisible(page, 'calibrate-axes-options');
+    await page.locator('#calibrate-axes-option-bar').click();
+    await calibrateAxesDialogButton(page, 'calibrate').click();
+    await clickImage(page, 100, 500);
+    await clickImage(page, 100, 100);
+    await page.fill('#bar-axes-p1', '0');
+    await page.fill('#bar-axes-p2', '100');
+    await page.locator('#bar-axes-calibrate').click();
+    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await addPoints(page, [
+        [200, 340],
+        [320, 200],
+        [440, 280]
+    ]);
+    const state = () => page.evaluate(() => {
+        const ds = wpd.tree.getActiveDataset();
+        const out = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            out.push(ds.getPixel(i).metadata.label);
+        }
+        return {
+            labels: out,
+            sel: ds.getSelectedPixels(),
+            y2: ds.getPixel(2).y
+        };
+    });
+
+    await page.keyboard.press('s');
+    await clickImage(page, 200, 340);
+    expect((await state()).sel).toEqual([0]);
+
+    // E opens the editor on the selected bar (the label selected: typing replaces it)
+    await page.keyboard.press('e');
+    await expectPopupVisible(page, 'data-point-label-editor');
+    await page.keyboard.type('Alpha');
+    await page.keyboard.press('Enter');
+    await expectPopupVisible(page, 'data-point-label-editor', false);
+    let s = await state();
+    expect(s.labels[0]).toBe('Alpha');
+    expect(s.sel).toEqual([0]);
+
+    // W: next bar, E again, OK with the mouse
+    await page.keyboard.press('w');
+    expect((await state()).sel).toEqual([1]);
+    await page.keyboard.press('e');
+    await expectPopupVisible(page, 'data-point-label-editor');
+    await page.keyboard.type('Beta');
+    await page.locator('#data-point-label-editor input[type=button]').first().click();
+    await expectPopupVisible(page, 'data-point-label-editor', false);
+    expect((await state()).labels[1]).toBe('Beta');
+
+    // keys still reach the tool after the mouse OK
+    await page.keyboard.press('w');
+    expect((await state()).sel).toEqual([2]);
+    const y = (await state()).y2;
+    await page.keyboard.press('ArrowDown');
+    expect((await state()).y2).toBeGreaterThan(y);
+
+    // Escape cancels and keeps the label
+    await page.keyboard.press('e');
+    await expectPopupVisible(page, 'data-point-label-editor');
+    await page.keyboard.type('Gamma');
+    await page.keyboard.press('Escape');
+    await expectPopupVisible(page, 'data-point-label-editor', false);
+    s = await state();
+    expect(s.labels).toEqual(['Alpha', 'Beta', 'Bar2']);
+    expect(s.sel).toEqual([2]);
+
+    // with nothing selected, E switches to Edit Labels as before
+    await page.evaluate(() => wpd.tree.getActiveDataset().unselectAll());
+    await page.keyboard.press('e');
+    await expect(page.locator('#edit-data-labels')).toHaveClass(/pressed-button/);
 });

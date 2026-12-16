@@ -149,7 +149,11 @@ test('draw with each tool; select, move, resize, delete; undo and redo', async (
     await page.locator('#annotation-width').dispatchEvent('change');
     expect((await objects(page))[0].width).toBe(5);
 
-    // nudge with the arrow keys, then delete
+    // nudge with the arrow keys (once out of the field: keys typed in a
+    // field stay there), then delete
+    await page.keyboard.press('ArrowRight');
+    expect((await objects(page))[0].p[0][0]).toBeCloseTo(230, 0);
+    await page.locator('#annotation-width').blur();
     await page.keyboard.press('ArrowRight');
     expect((await objects(page))[0].p[0][0]).toBeGreaterThan(230);
     await page.keyboard.press('Delete');

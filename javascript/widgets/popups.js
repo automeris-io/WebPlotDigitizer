@@ -69,6 +69,12 @@ wpd.popup = (function() {
         let pWindow = document.getElementById(popupid);
         pWindow.style.visibility = "hidden";
 
+        // a hidden button or field keeping the focus would swallow the keys
+        // meant for the canvas
+        if (pWindow.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
+
         removeDragMask();
 
         window.removeEventListener("keydown", handleKeydown, false);
