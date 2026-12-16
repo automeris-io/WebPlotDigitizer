@@ -646,3 +646,30 @@ td.new-canvas-info {
 .annotation-properties .annotation-chart-range input.annotation-range-input {
     width: 48px;
 }
+
+/* quality note under the Run button of automatic extraction */
+.sidebar p.algo-quality-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #2e6b2e;
+}
+
+.sidebar p.algo-quality-note[hidden] {
+    display: none;
+}
+
+.sidebar p.algo-quality-note #algo-quality-text {
+    flex: 1;
+}
+
+.sidebar p.algo-quality-note.quality-issue {
+    color: #8a5a00;
+}
+
+.sidebar p.algo-quality-note button {
+    padding: 0 4px;
+    flex: none;
+}

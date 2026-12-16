@@ -36,6 +36,7 @@ wpd.algoManager = (function() {
     function updateAlgoList() {
 
         dataset = wpd.tree.getActiveDataset();
+        hideQualityNote();
         axes = wpd.appData.getPlotData().getAxesForDataset(dataset);
 
         let innerHTML = '';
@@ -230,6 +231,7 @@ wpd.algoManager = (function() {
                 wpd.dataPointCounter.setCount(dataset.getCount());
                 document.getElementById('algo-run-btn').disabled = false;
                 wpd.busyNote.close();
+                showQualityNote(qualityCheck(dataset, autoDetector, imageData));
             });
             algo.run(autoDetector, dataset, axes, imageData);
         } else {
@@ -238,8 +240,119 @@ wpd.algoManager = (function() {
             wpd.dataPointCounter.setCount(dataset.getCount());
             document.getElementById('algo-run-btn').disabled = false;
             wpd.busyNote.close();
+            showQualityNote(qualityCheck(dataset, autoDetector, imageData));
         }
         return true;
+    }
+
+    // ---- quality note: the points drawn back over the ink of the color
+    // (wpd.inkCheck), in one line under Run
+    let lastCheck = null;
+
+    function qualityCheck(ds, autoDetector, imageData) {
+        const algo = autoDetector.algorithm;
+        if (algo instanceof wpd.BarExtractionAlgo || ds.getCount() === 0 || autoDetector.colorDetectionMode !== 'fg') {
+            return null;
+        }
+        const W = imageData.width,
+            H = imageData.height;
+        // the dataset's mask, else the plot area without the legend and text
+        let area = autoDetector.mask != null && autoDetector.mask.size > 0 ? autoDetector.mask : null;
+        let exclude = null;
+        if (area == null) {
+            const frame = wpd.dataMask.detectFrame(imageData);
+            area = frame ? wpd.plotFrame.areaMask(frame, W, H) : null;
+            const text = wpd.textDetection.find(imageData, {
+                frame: frame
+            });
+            exclude = wpd.legendDetection.exclusionMask(text, wpd.legendDetection.find(imageData, {
+                text: text,
+                frame: frame
+            }), W, H);
+        }
+        const pts = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            const p = ds.getPixel(i);
+            pts.push([p.x, p.y]);
+        }
+        const markers = algo instanceof wpd.BlobDetectorAlgo || algo instanceof wpd.TemplateMatcherAlgo;
+        const res = wpd.inkCheck.check(imageData, [{
+            name: ds.name,
+            points: pts,
+            color: autoDetector.fgColor,
+            distance: autoDetector.colorDistance,
+            area: area,
+            kind: markers ? 'markers' : 'line'
+        }], {
+            exclude: exclude
+        })[0];
+        res.dataset = ds;
+        return res;
+    }
+
+    function hideQualityNote() {
+        lastCheck = null;
+        const $note = document.getElementById('algo-quality-note');
+        if ($note) {
+            $note.hidden = true;
+        }
+    }
+
+    function showQualityNote(res) {
+        const $note = document.getElementById('algo-quality-note');
+        if (!$note) {
+            return;
+        }
+        lastCheck = res;
+        if (res == null) {
+            $note.hidden = true;
+            return;
+        }
+        const sum = wpd.inkCheck.summary(res);
+        const parts = [];
+        if (!res.sparse) {
+            parts.push(wpd.gettext('quality-explained').replace('{p}', Math.round(100 * res.explained) + '%'));
+        }
+        if (res.unexplained.length) {
+            parts.push(wpd.gettext('quality-unexplained').replace('{n}', res.unexplained.length));
+        }
+        if (res.offInk.length) {
+            parts.push(wpd.gettext('quality-off-ink').replace('{n}', res.offInk.length));
+        }
+        if (res.jumps.length) {
+            parts.push(wpd.gettext('quality-jumps').replace('{n}', res.jumps.length));
+        }
+        if (res.sparse && parts.length === 0) {
+            parts.push(wpd.gettext('quality-points-on-ink'));
+        }
+        const $icon = document.getElementById('algo-quality-icon');
+        $icon.className = sum.ok ? 'bi bi-check-circle' : 'bi bi-exclamation-triangle';
+        $note.classList.toggle('quality-issue', !sum.ok);
+        document.getElementById('algo-quality-text').textContent = parts.join(' · ');
+        const $btn = document.getElementById('unexplained-ink-btn');
+        $btn.hidden = sum.ok || (res.unexplained.length === 0 && (res.explained >= 0.995 || res.sparse));
+        $btn.classList.remove('pressed-button');
+        $note.hidden = false;
+    }
+
+    // paints the ink the points leave unexplained in red over the image (with
+    // the points), or back to the points only
+    function toggleUnexplainedInk() {
+        const $btn = document.getElementById('unexplained-ink-btn');
+        if (lastCheck == null || lastCheck.dataset !== wpd.tree.getActiveDataset()) {
+            return;
+        }
+        const on = !$btn.classList.contains('pressed-button');
+        $btn.classList.toggle('pressed-button', on);
+        const ds = lastCheck.dataset;
+        const dsAxes = wpd.appData.getPlotData().getAxesForDataset(ds);
+        wpd.graphicsWidget.setRepainter(on ? new wpd.UnexplainedInkRepainter(dsAxes, ds, lastCheck) :
+            new wpd.DataPointsRepainter(dsAxes, ds));
+        wpd.graphicsWidget.forceHandlerRepaint();
+    }
+
+    function getLastCheck() {
+        return lastCheck;
     }
 
     function getCustomXValues() {
@@ -370,6 +483,8 @@ wpd.algoManager = (function() {
         applyAlgoSelection: applyAlgoSelection,
         run: run,
         runAllColors: runAllColors,
+        toggleUnexplainedInk: toggleUnexplainedInk,
+        getLastCheck: getLastCheck,
         selectTemplate: selectTemplate,
         getCustomXValues: getCustomXValues,
         setCustomXValues: setCustomXValues,
@@ -532,6 +647,7 @@ wpd.dataMask = (function() {
     }
 
     return {
+        detectFrame: detectFrame,
         grabMask: grabMask,
         markBox: markBox,
         markPen: markPen,
@@ -544,3 +660,30 @@ wpd.dataMask = (function() {
         setStrokeWidth: setStrokeWidth
     };
 })();
+
+// the points of a dataset, and the ink of its color that they leave
+// unexplained in red (from wpd.inkCheck)
+wpd.UnexplainedInkRepainter = class extends wpd.DataPointsRepainter {
+    constructor(axes, dataset, check) {
+        super(axes, dataset);
+        this._check = check;
+        this.painterName = 'unexplainedInkRepainter';
+    }
+
+    drawPoints() {
+        const ctx = wpd.graphicsWidget.getAllContexts();
+        const size = wpd.graphicsWidget.getImageSize();
+        const img = ctx.oriDataCtx.getImageData(0, 0, size.width, size.height);
+        for (const i of this._check.ink) {
+            if (!this._check.redraw.has(i)) {
+                img.data[4 * i] = 230;
+                img.data[4 * i + 1] = 0;
+                img.data[4 * i + 2] = 0;
+                img.data[4 * i + 3] = 255;
+            }
+        }
+        ctx.oriDataCtx.putImageData(img, 0, 0);
+        wpd.graphicsWidget.copyImageDataLayerToScreen();
+        super.drawPoints();
+    }
+};

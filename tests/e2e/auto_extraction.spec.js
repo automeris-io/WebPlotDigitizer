@@ -317,3 +317,64 @@ test('Legend/Text leaves the legend and text out of the mask', async ({
         expect(Math.abs(y - (40 + 25 * Math.sin(x / 1.5))), `(${x}, ${y}) is on the curve`).toBeLessThan(1.5);
     }
 });
+
+test('a quality note after a run, and the unexplained ink shown in red', async ({
+    page
+}) => {
+    await setupCurve(page);
+    await expect(page.locator('#algo-quality-note')).toBeHidden();
+    await page.locator('#algo-run-btn').click();
+    // one clean line: all of its ink explained
+    const note = page.locator('#algo-quality-note');
+    await expect(note).toBeVisible();
+    await expect(page.locator('#algo-quality-text')).toHaveText(/^Ink explained: (9\d|100)%$/);
+    await expect(page.locator('#algo-quality-icon')).toHaveClass(/bi-check-circle/);
+    await expect(page.locator('#unexplained-ink-btn')).toBeHidden();
+    await expect(note).not.toHaveClass(/quality-issue/);
+});
+
+test('the quality note flags ink of the color left unexplained', async ({
+    page
+}) => {
+    await openApp(page);
+    // the red line, and a red note inside the plot
+    await loadImage(page, await makeChart(page, `(ctx) => {
+        (${drawLine.toString()})(ctx);
+        ctx.fillStyle = 'rgb(220,0,0)';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText('Peak load reached', 420, 420);
+    }`));
+    await calibrateXY(page);
+    await page.locator('#color-button').click();
+    await clickImage(page, ...CHART.toPixel(5, 45));
+    // a box mask over the whole plot (the note inside it)
+    await page.locator('#box-mask').click();
+    await dragImage(page, CHART.toPixel(0.1, 99), CHART.toPixel(9.9, 1));
+    await page.locator('#algo-run-btn').click();
+    const note = page.locator('#algo-quality-note');
+    await expect(note).toBeVisible();
+    await expect(note).toHaveClass(/quality-issue/);
+    await expect(page.locator('#algo-quality-icon')).toHaveClass(/bi-exclamation-triangle/);
+    await expect(page.locator('#algo-quality-text')).toContainText('Unexplained regions:');
+    const check = await page.evaluate(() => {
+        const c = wpd.algoManager.getLastCheck();
+        return {
+            unexplained: c.unexplained.map((u) => u.slice(0, 4))
+        };
+    });
+    // the note's letters, down at y 400..425
+    // (points on the note too make the series jump between it and the line
+    // over those columns, so pieces of the line there are unexplained too)
+    expect(check.unexplained.filter(([x0, y0]) => x0 > 400 && y0 > 395).length).toBeGreaterThan(2);
+
+    // shown in red over the image, and back
+    const btn = page.locator('#unexplained-ink-btn');
+    await expect(btn).toBeVisible();
+    await btn.click();
+    await expect(btn).toHaveClass(/pressed-button/);
+    const red = () => page.evaluate(() => wpd.graphicsWidget.getRepainter().painterName);
+    expect(await red()).toBe('unexplainedInkRepainter');
+    await btn.click();
+    await expect(btn).not.toHaveClass(/pressed-button/);
+    expect(await red()).toBe('dataPointsRepainter');
+});

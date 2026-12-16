@@ -86,6 +86,11 @@
     <p style="margin-top: 5px;">
         <input type="button" value="{{ _("Run") }}" id="algo-run-btn" style="width:40px;" onclick="wpd.algoManager.run();" />
     </p>
+    <p id="algo-quality-note" class="algo-quality-note has-tooltip" data-tooltip="{{ _("The extracted points drawn back over the pixels of the color: how much of them they explain") }}" hidden>
+        <i id="algo-quality-icon" class="bi bi-check-circle"></i>
+        <span id="algo-quality-text"></span>
+        <button id="unexplained-ink-btn" class="has-tooltip" data-tooltip="{{ _("Show unexplained ink") }}" onclick="wpd.algoManager.toggleUnexplainedInk();"><i class="bi bi-eye"></i></button>
+    </p>
     <div id="point-groups-controls" hidden>
         <br />
         <p class="sidebar-title">{{ _("Point Groups") }}</p>

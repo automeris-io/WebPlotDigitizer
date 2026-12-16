@@ -175,7 +175,7 @@ Services
 
 **`javascript/controllers/`** - High-level workflow controllers
 - `axesCalibration.js` - Axis calibration workflow
-- `autoDetection.js` - Auto-extraction configuration and execution
+- `autoDetection.js` - Auto-extraction configuration and execution; after a run, a one-line quality note under Run (`wpd.inkCheck`: ink explained, unexplained regions, points off the ink, jumps) with a toggle that paints the unexplained ink red (`wpd.UnexplainedInkRepainter`)
 - `manualDetection.js` - Manual point extraction workflow
 - `gridDetection.js` - Grid removal workflow
 - `measurements.js` - Measurement tools management
