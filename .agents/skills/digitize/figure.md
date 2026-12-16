@@ -88,8 +88,7 @@ sample densely.
 | Solid colored line (continuous curve) | `averaging-window` (xStep/yStep 3–10 px) |
 | Curve where you want regular X steps | `x-step-interp` |
 | Line through samples at known X (dates, categories), with or without markers | `custom-x` with those `xvals`; the tool warns if some X values found no line |
-| Separate markers (dots, squares, triangles) | `blobs`, with minDia/maxDia around the marker size, or `markers` |
-| Markers joined by a line of the same color, or touching markers | `markers` with the shape and size (measure with `pixels`); `blobs` finds nothing, because line and markers form one blob |
+| Markers (dots, squares, triangles, hollow), alone, overlapping or on a line of their color | `marker-finder` (no size needed); if it misses some, `markers` with the shape and size (measure with `pixels`). `blobs` finds nothing where markers touch a line or each other |
 | Bars | `bars`, with `labels` for the categories (bar.md) |
 | Two or more curves of the same color (e.g. both black) | `curves`: one dataset per curve, the same color and box, each with `near` on its own curve; check the warned crossings in the overlay. If one still takes the wrong branch, `trace` it with via points on both sides of that crossing |
 | A loop, hysteresis, a curve turning back, a curve hidden in clutter | `trace` with via points along it (every turn and both sides of each crossing) |

@@ -428,7 +428,7 @@ test('a suggestion of the algorithm for the picked color, applied on click', asy
     expect(await page.locator('#algo-param-yStep').inputValue()).toBe(String(step));
 });
 
-test('markers are suggested the blob detector with their size', async ({
+test('markers are suggested the marker finder, which finds them all', async ({
     page
 }) => {
     await openApp(page);
@@ -446,9 +446,9 @@ test('markers are suggested the blob detector with their size', async ({
     await page.locator('#color-picker-widget button', {
         hasText: 'X'
     }).click();
-    await expect(page.locator('#algo-suggestion-text')).toHaveText(/^Looks like markers \((9|10|11) px\) → Blob Detector, ⌀ \d+–\d+ px$/);
+    await expect(page.locator('#algo-suggestion-text')).toHaveText(/^Looks like markers \((9|10|11) px\) → Marker Finder$/);
     await page.locator('#algo-suggestion-apply').click();
-    await expect(page.locator('#auto-extract-algo-name')).toHaveValue('blobDetector');
+    await expect(page.locator('#auto-extract-algo-name')).toHaveValue('markerFinder');
     await page.locator('#algo-run-btn').click();
     await expect.poll(async () => (await datasetValues(page)).length).toBe(9);
 });
@@ -631,4 +631,62 @@ test('Trace: clicks along a curve, the path follows its ink', async ({
     await page.locator('#manual-select-button').click();
     await expect(page.locator('#trace-controls')).toBeHidden();
     expect((await datasetValues(page)).length).toBe(pts.length);
+});
+
+test('Marker Finder: markers on their own line and overlapping pairs, no size given', async ({
+    page
+}) => {
+    await openApp(page);
+    // 8 markers joined by a line of their color, two of them doubled (overlapping)
+    const truth = [
+        [1, 20],
+        [2, 45],
+        [3, 30],
+        [4, 70],
+        [5, 55],
+        [6, 80],
+        [7, 40],
+        [8, 60],
+        [3.1, 32.5],
+        [6.1, 82.5]
+    ];
+    await loadImage(page, await makeChart(page, `(ctx) => {
+        const truth = ${JSON.stringify(truth)};
+        const P = ([x, y]) => [100 + 60 * x, 500 - 4 * y];
+        ctx.strokeStyle = ctx.fillStyle = 'rgb(44,160,44)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        truth.slice(0, 8).forEach((p, k) => k ? ctx.lineTo(...P(p)) : ctx.moveTo(...P(p)));
+        ctx.stroke();
+        for (const p of truth) {
+            ctx.beginPath();
+            ctx.arc(...P(p), 5, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+    }`));
+    await calibrateXY(page);
+    await page.locator('#color-button').click();
+    await page.locator('#color-picker-dominant-colors .colorOptionBox[style*="rgb(44, 160, 44)"]').click();
+    await page.locator('#color-picker-widget button', {
+        hasText: 'X'
+    }).click();
+    await page.locator('#auto-extract-algo-name').selectOption('markerFinder');
+    await expect(page.locator('#algo-param-markerSize')).toHaveValue('auto');
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBe(truth.length);
+    const pts = await datasetValues(page);
+    // offsets in px from each drawn marker: the same for all (the
+    // calibration by clicks), and each marker within 0.5 px of the rest
+    const offs = truth.map(([x, y]) => {
+        const b = pts.reduce((q, p) => Math.hypot((p[0] - x) * 60, (p[1] - y) * 4) < Math.hypot((q[0] - x) * 60, (q[1] - y) * 4) ? p : q);
+        return [(b[0] - x) * 60, (b[1] - y) * 4];
+    });
+    const mean = [0, 1].map(k => offs.reduce((a, o) => a + o[k], 0) / offs.length);
+    expect(Math.hypot(...mean)).toBeLessThan(2);
+    offs.forEach((o, k) => expect(Math.hypot(o[0] - mean[0], o[1] - mean[1]), `marker ${truth[k]}`).toBeLessThan(0.5));
+    // saved with the project
+    expect(await page.evaluate(() => JSON.stringify(wpd.appData.getPlotData().serialize()).includes('"algoType":"MarkerFinderAlgo"'))).toBe(true);
+    // the quality check treats the points as markers: all explained
+    await expect(page.locator('#algo-quality-note')).toBeVisible();
+    await expect(page.locator('#algo-quality-text')).toHaveText(/^Ink explained: (9[5-9]|100)%/);
 });

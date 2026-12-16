@@ -322,6 +322,14 @@ test('probes (profile, pixels) and the markers algorithm on markers joined by a 
                     threshold: 0.7
                 }
             }
+        }, {
+            name: 'Found',
+            axes: 'Chart',
+            extract: {
+                algorithm: 'marker-finder',
+                color: '#ff0000',
+                box: [103, 103, 698, 498]
+            }
         }]
     };
     fs.writeFileSync(path.join(dir, 'spec.json'), JSON.stringify(spec));
@@ -342,6 +350,15 @@ test('probes (profile, pixels) and the markers algorithm on markers joined by a 
     if (!seeded.check.ok) {
         expect(out).toMatch(/dataset "Seeded": check: .*point\(s\) off the ink/);
     }
+    // the marker finder: no shape or size, the markers found on the line
+    expect(out).toMatch(/^  Found \[axes Chart\]: 5 points; check OK/m);
+    const found = results.datasets.find((d) => d.name === 'Found');
+    found.rows.map((r) => [+r[0], +r[1]]).sort((a, b) => a[0] - b[0]).forEach(([x, y], k) => {
+        expect(Math.abs(x - MARKERS[k][0]), `x of marker ${k}`).toBeLessThan(0.02);
+        expect(Math.abs(y - MARKERS[k][1]), `y of marker ${k}`).toBeLessThan(0.15);
+    });
+    expect(found.extraction.params.foundSize).toBeGreaterThanOrEqual(7);
+    expect(found.extraction.params.foundSize).toBeLessThan(12);
     // a spec mistake is explained
     spec.datasets = [spec.datasets[0]];
     delete spec.datasets[0].extract.params.size;
