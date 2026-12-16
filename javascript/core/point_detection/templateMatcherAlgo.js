@@ -42,6 +42,98 @@ wpd.TemplateMatcherAlgo = class {
         this._matchThreshold = parseFloat(params.matchThreshold);
     }
 
+    // A template drawn from a marker shape instead of taken from the image:
+    // shape circle, square, diamond, triangle, triangle-down, plus or cross;
+    // size its width and height in px; hollow (outline only) and stroke (the
+    // outline's or the plus/cross arms' width, default size / 5). The same
+    // form as extractTemplate's result, centered in its box with a 2 px
+    // margin.
+    static syntheticTemplate(shape, size, options) {
+        const opts = options || {};
+        const r = size / 2;
+        const t = opts.stroke != null ? opts.stroke : Math.max(1, size / 5);
+        const margin = 2;
+        const w = Math.ceil(size) + 2 * margin,
+            h = w;
+        const inside = (dx, dy, rr) => {
+            if (rr <= 0) {
+                return false;
+            }
+            switch (shape) {
+                case 'square':
+                    return Math.abs(dx) <= rr && Math.abs(dy) <= rr;
+                case 'diamond':
+                    return Math.abs(dx) + Math.abs(dy) <= rr;
+                case 'triangle':
+                case 'triangle-down': {
+                    // apex at the top (or bottom), base across the box
+                    const y = shape === 'triangle' ? dy : -dy;
+                    return y >= -rr && y <= rr && Math.abs(dx) <= (y + rr) / 2;
+                }
+                case 'plus':
+                    return (Math.abs(dx) <= t / 2 && Math.abs(dy) <= rr) || (Math.abs(dy) <= t / 2 && Math.abs(dx) <= rr);
+                case 'cross':
+                    return Math.abs(dx) <= rr && Math.abs(dy) <= rr &&
+                        (Math.abs(dx - dy) <= t / Math.SQRT2 || Math.abs(dx + dy) <= t / Math.SQRT2);
+                case 'circle':
+                    return dx * dx + dy * dy <= rr * rr;
+                default:
+                    throw new Error('unknown marker shape "' + shape +
+                        '" (circle, square, diamond, triangle, triangle-down, plus, cross)');
+            }
+        };
+        const hollow = !!opts.hollow && shape !== 'plus' && shape !== 'cross';
+        const data = new Set();
+        for (let j = 0; j < h; j++) {
+            for (let i = 0; i < w; i++) {
+                const dx = i + 0.5 - w / 2,
+                    dy = j + 0.5 - h / 2;
+                if (inside(dx, dy, r) && !(hollow && inside(dx, dy, r - t))) {
+                    data.add(j * w + i);
+                }
+            }
+        }
+        return {
+            boundingBox: {
+                xmin: 0,
+                ymin: 0,
+                xmax: w,
+                ymax: h
+            },
+            originalBoundingBox: {
+                xmin: 0.5,
+                ymin: 0.5,
+                xmax: w - 0.5,
+                ymax: h - 0.5
+            },
+            data: data
+        };
+    }
+
+    // What to add to a match position (the center of the template's box) to
+    // get the marker's position: the center of the tight box around the
+    // template's pixels, so a box with uneven margins doesn't shift markers
+    static matchOffset(templ) {
+        const w = templ.boundingBox.xmax - templ.boundingBox.xmin;
+        const h = templ.boundingBox.ymax - templ.boundingBox.ymin;
+        let x0 = Infinity,
+            x1 = -Infinity,
+            y0 = Infinity,
+            y1 = -Infinity;
+        for (const i of templ.data) {
+            const x = i % w,
+                y = Math.floor(i / w);
+            x0 = Math.min(x0, x);
+            x1 = Math.max(x1, x);
+            y0 = Math.min(y0, y);
+            y1 = Math.max(y1, y);
+        }
+        if (x0 === Infinity) {
+            return [0, 0];
+        }
+        return [(x0 + x1 + 1) / 2 - w / 2, (y0 + y1 + 1) / 2 - h / 2];
+    }
+
     setSeedPixel(seedPx) {
         this._seedPixel = {
             x: parseInt(seedPx.x, 10),
@@ -90,8 +182,7 @@ wpd.TemplateMatcherAlgo = class {
             return;
         }
 
-        const xOffset = -(templ.boundingBox.xmin + templ.boundingBox.xmax) / 2.0 + (templ.originalBoundingBox.xmin + templ.originalBoundingBox.xmax) / 2.0;
-        const yOffset = -(templ.boundingBox.ymin + templ.boundingBox.ymax) / 2.0 + (templ.originalBoundingBox.ymin + templ.originalBoundingBox.ymax) / 2.0;
+        const [xOffset, yOffset] = wpd.TemplateMatcherAlgo.matchOffset(templ);
         // match this template
         this.cancel();
         this._worker = new Worker("javascript/core/point_detection/templateMatcherWorker.js");

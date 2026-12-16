@@ -12,6 +12,8 @@
 | `grid <image> --out <png> [--box B] [--step px] [--zoom z]` | The image or a zoomed part with a labelled pixel grid; unsmoothed pixels when zoomed |
 | `lines <image> [--box B] [--min-length 0.2] [--raw]` | Straight lines within ±3° of horizontal/vertical, one per output line, as below |
 | `colors <image> [--box B] [--top 12] [--json]` | Colors in the box (background left out; series colors first, then black/gray), one per line: hex, rgb, % of the box, `(+N% edges)` for anti-aliased edge pixels folded in, a suggested `distance`, `gray` for black/gray |
+| `profile <image> --color C (--x 101,215 \| --y 300) [--distance D] [--box B] [--json]` | Runs of a color down columns or along rows, one line per column: `x 400: 298..301 (300, 4)` = first..last pixel (center, length). Where a line crosses, how thick it is, which of two lines is where, marker extents. The distance defaults to the palette's |
+| `pixels <image> --box B [--color C] [--distance D]` | A small box (at most 160×100 px) as characters, one per pixel, with an x ruler and y per row. With `--color`: `#` the color, `+` its anti-aliased edges, `.` other. Without: `.` background, a letter per palette color (legend printed), `:` blends. Read shapes and exact positions without an image |
 | `run <spec.json> [--project] [--projects-dir D] [--export csv,xlsx,mat,python,json] [--overwrite] [--out D] [--hide-masks] [--quiet] [--set path=value ...]` | Calibrate and extract per the spec; writes `results.json`, `overlay-<image>.png`, and optionally the project and exports |
 
 What `lines` prints for each line, e.g.
@@ -119,8 +121,9 @@ Params left out take WPD's defaults; for the X-step algorithms those come from t
 | `averaging-window` | `xStep`, `yStep` (px, default 10) | Centre of each blob of matching pixels, column by column. Works for any curve, including ones that turn back on themselves. |
 | `x-step` | `xmin`, `delx`, `xmax`, `ymin`, `ymax` (data units), `lineWidth` (px) | One point every `delx` in X |
 | `x-step-interp` | `xmin`, `delx`, `xmax`, `ymin`, `ymax`, `smoothing` (% of ΔX) | Interpolates between the curve's pixels. On log X axes, `delx` is a ratio. Functions only. |
-| `custom-x` | `ymin`, `ymax`, `curveWidth` (px), plus `"xvals": [1, 2, 5]` in `extract` | Y at the given X values. `xvals` may be dates (`["2024/01/01", "2024/02/01"]`). The tool warns when some X values found no curve pixels, typically at the line's ends or under an axis; add those as `points`. |
+| `custom-x` | `ymin`, `ymax`, `curveWidth` (px), plus `"xvals": [1, 2, 5]` in `extract` | Y at the given X values. `xvals` may be dates (`["2024/01/01", "2024/02/01"]`). Values at the line's very ends work. The tool warns when some X values found no curve pixels, typically under an axis; add those as `points`. |
 | `blobs` | `minDia`, `maxDia` (px, defaults 0 / 5000) | One point per blob (its centroid), plus area and moment columns. Set the diameters to separate markers from line pieces and text. |
+| `markers` | `shape` (`circle`, `square`, `diamond`, `triangle`, `triangle-down`, `plus`, `cross`), `size` (px, the marker's width), `hollow`, `stroke` (outline or arm width, px; default size/5), `threshold` (0–1, default 0.6); or `seed: [px, py]` on one clean marker instead of shape/size | Template matching: one point per marker, centered to a fraction of a pixel. Finds markers joined by a same-color line or touching each other, where `blobs` can't. Measure `size` (and `stroke` for hollow markers) with `pixels`; a template stroke thicker than the drawn one misses markers. Lower `threshold` if markers are missed, raise it if line pieces match |
 | `bars` | see [bar.md](bar.md) | One point at the top of each bar |
 
 `--projects-dir` only matters with `--project`: runs without it write nothing there.

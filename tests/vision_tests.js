@@ -419,3 +419,82 @@ QUnit.test("template matcher: same matches as before, much faster", function(ass
     assert.equal(found.length, n, "every marker");
     assert.ok(ms < 1500, `0.8 MP in ${Math.round(ms)} ms`);
 });
+
+QUnit.test("synthetic marker templates", function(assert) {
+    const T = wpd.TemplateMatcherAlgo.syntheticTemplate;
+    const count = (t) => t.data.size;
+    const circle = T('circle', 10);
+    assert.equal(circle.boundingBox.xmax, 14, "size + 2 px margin each side");
+    assert.ok(Math.abs(count(circle) - Math.PI * 25) < 8, "disc area " + count(circle));
+    assert.equal(count(T('square', 8)), 64);
+    assert.ok(Math.abs(count(T('diamond', 10)) - 50) < 12, "diamond area " + count(T('diamond', 10)));
+    assert.ok(Math.abs(count(T('triangle', 10)) - 50) < 8, "triangle area " + count(T('triangle', 10)));
+    // the triangle points up: more pixels in the bottom half
+    const tri = T('triangle', 10);
+    const w = tri.boundingBox.xmax;
+    let top = 0,
+        bottom = 0;
+    tri.data.forEach(i => (Math.floor(i / w) < w / 2 ? top++ : bottom++));
+    assert.ok(bottom > 2 * top, "apex at the top");
+    const hollow = T('circle', 12, {
+        hollow: true,
+        stroke: 2
+    });
+    assert.ok(count(hollow) < 0.65 * count(T('circle', 12)), "a ring: " + count(hollow));
+    assert.ok(!hollow.data.has(7 * 16 + 7) && !hollow.data.has(8 * 16 + 8), "empty middle");
+    assert.ok(count(T('plus', 11)) < count(T('square', 11)) / 2);
+    assert.ok(count(T('cross', 11)) < count(T('square', 11)) / 2);
+    assert.throws(() => T('star', 10), /unknown marker shape/);
+});
+
+QUnit.test("markers matched with a drawn shape, to a fraction of a pixel", function(assert) {
+    // discs of radius 5 at fractional centers, joined by a line of the same
+    // color (one blob)
+    const W = 300,
+        H = 120;
+    const m = new wpd.Mask(W, H);
+    const centers = [
+        [40.5, 60.5],
+        [100.25, 40.75],
+        [170.75, 80.25],
+        [250, 50]
+    ];
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const px = x + 0.5,
+                py = y + 0.5;
+            if (centers.some(([cx, cy]) => (px - cx) ** 2 + (py - cy) ** 2 <= 25)) {
+                m.add(y * W + x);
+            }
+        }
+    }
+    for (let k = 1; k < centers.length; k++) {
+        const [ax, ay] = centers[k - 1],
+            [bx, by] = centers[k];
+        for (let t = 0; t <= 1; t += 0.002) {
+            const x = Math.floor(ax + t * (bx - ax)),
+                y = Math.floor(ay + t * (by - ay));
+            m.add(y * W + x);
+            m.add((y + 1) * W + x);
+        }
+    }
+    const templ = wpd.TemplateMatcherAlgo.syntheticTemplate('circle', 10);
+    const found = refineMatches(templ, matchTemplate(templ, 0.6, m.data, W, H), m, W, H);
+    assert.equal(found.length, centers.length, "one match per disc");
+    for (const [cx, cy] of centers) {
+        const f = found.find(p => Math.hypot(p[0] - cx, p[1] - cy) < 2);
+        assert.ok(f && Math.hypot(f[0] - cx, f[1] - cy) < 0.35, `(${cx}, ${cy}) -> ${f && f.slice(0, 2).map(v => v.toFixed(2))}`);
+    }
+});
+
+QUnit.test("custom-x extends the end segment to the end of the ink", function(assert) {
+    const E = wpd.CustomIndependents.extendEnd;
+    const ink = [0, 1, 2, 3, 4, 5],
+        xs = [0.5, 1.5, 2.5, 3.5, 4.5],
+        ys = [1, 3, 5, 7, 9];
+    assert.equal(E(ink, xs, ys, 0), 0, "before the first knot, along its segment");
+    assert.equal(E(ink, xs, ys, 5), 10, "after the last knot");
+    assert.equal(E(ink, xs, ys, 5.5), null, "beyond the ink");
+    assert.equal(E(ink, xs, ys, -1), null);
+    assert.equal(E([0, 1], [0.5], [4], 0.2), 4, "one knot: its value");
+});

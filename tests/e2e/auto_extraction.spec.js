@@ -127,3 +127,49 @@ test('X step with interpolation samples the curve at fixed x', async ({
         expect(Math.abs(y - 9 * x)).toBeLessThan(1);
     });
 });
+
+test('template matching finds every marker like the clicked one (in a worker)', async ({
+    page
+}) => {
+    const marks = [
+        [1, 20],
+        [2.5, 60],
+        [4, 35],
+        [6, 75],
+        [8, 50],
+        [9.5, 15]
+    ];
+    await openApp(page);
+    await loadImage(page, await makeChart(page, `(ctx) => {
+        ctx.fillStyle = 'rgb(0,128,0)';
+        for (const [x, y] of ${JSON.stringify(marks)}) {
+            ctx.beginPath();
+            ctx.arc(100 + x * 60, 500 - y * 4, 6, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+    }`));
+    await calibrateXY(page);
+    await page.locator('#color-button').click();
+    await clickImage(page, ...CHART.toPixel(...marks[0]));
+    await page.locator('#auto-extract-algo-name').selectOption('templateMatcher');
+    await page.locator('#template-selection-point-btn').click();
+    await clickImage(page, ...CHART.toPixel(...marks[0]));
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBe(marks.length);
+    // positions in image pixels (the data values also carry the clicked
+    // calibration's error): to a fraction of a pixel
+    const found = (await page.evaluate(() => {
+        const ds = wpd.tree.getActiveDataset();
+        const out = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            const p = ds.getPixel(i);
+            out.push([p.x, p.y]);
+        }
+        return out;
+    })).sort((a, b) => a[0] - b[0]);
+    found.forEach(([x, y], k) => {
+        const [px, py] = CHART.toPixel(...marks[k]);
+        expect(Math.hypot(x - px, y - py), `marker ${k} at (${x}, ${y})`).toBeLessThan(0.25);
+    });
+    await expect(page.locator('#algo-run-btn')).toBeEnabled();
+});

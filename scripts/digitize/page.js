@@ -315,6 +315,132 @@ window.wpdAgent = (function() {
         };
     }
 
+    // pixels of `color` (within `distance`; default: the distance of the
+    // palette color it snaps to, else 60) as a wpd.Mask
+    function colorMask(im, color, distance) {
+        const rgb = hexToRgb(color);
+        if (distance == null) {
+            const snap = wpd.colorAnalyzer.snapToPalette(rgb, wpd.colorAnalyzer.getPalette(im.imageData));
+            distance = snap ? snap.distance : 60;
+        }
+        const ad = new wpd.AutoDetectionData();
+        ad.fgColor = rgb;
+        ad.colorDistance = distance;
+        ad.generateBinaryData(im.imageData);
+        return {
+            mask: ad.binaryData,
+            distance: distance
+        };
+    }
+
+    // Runs of `color` down columns xs and along rows ys (inside the box):
+    // [{a, b, center, weight}], a..b inclusive, center in WPD pixel
+    // coordinates (pixel n spans n..n+1).
+    async function profile(b64, {
+        color,
+        distance = null,
+        xs = [],
+        ys = [],
+        box = null
+    } = {}) {
+        const im = await decode(b64);
+        box = clampBox(box, im.width, im.height);
+        const {
+            mask,
+            distance: d
+        } = colorMask(im, color, distance);
+        const inside = (lo, hi) => (r) => r.b >= lo && r.a < hi;
+        return {
+            distance: d,
+            box: box,
+            columns: xs.filter((x) => x >= 0 && x < im.width).map((x) => ({
+                x: x,
+                runs: wpd.vision.columnRuns(mask, x).filter(inside(box[1], box[3]))
+            })),
+            rows: ys.filter((y) => y >= 0 && y < im.height).map((y) => ({
+                y: y,
+                runs: wpd.vision.rowRuns(mask, y).filter(inside(box[0], box[2]))
+            }))
+        };
+    }
+
+    // A small box as characters, one per pixel: with a color, '#' within
+    // the distance, '+' within twice it (edges), '.' otherwise; without,
+    // '.' for the background, a letter per palette color (legend) and ':'
+    // for blends and other colors.
+    async function pixels(b64, {
+        box,
+        color = null,
+        distance = null
+    } = {}) {
+        const im = await decode(b64);
+        box = clampBox(box, im.width, im.height);
+        const [x0, y0, x1, y1] = box;
+        if (x1 - x0 > 160 || y1 - y0 > 100) {
+            throw new Error(`box ${x1 - x0}x${y1 - y0} px is too large for pixels (at most 160x100); use a smaller box`);
+        }
+        const d = im.imageData.data,
+            W = im.width;
+        const at = (x, y) => {
+            const i = (y * W + x) * 4;
+            return d[i + 3] === 0 ? [255, 255, 255] : [d[i], d[i + 1], d[i + 2]];
+        };
+        const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+        let classify, legend = [],
+            used = distance;
+        if (color != null) {
+            const rgb = hexToRgb(color);
+            if (used == null) {
+                const snap = wpd.colorAnalyzer.snapToPalette(rgb, wpd.colorAnalyzer.getPalette(im.imageData));
+                used = snap ? snap.distance : 60;
+            }
+            classify = (c) => {
+                const e = dist(c, rgb);
+                return e <= used ? '#' : e <= 2 * used ? '+' : '.';
+            };
+        } else {
+            const pal = wpd.colorAnalyzer.getPalette(im.imageData).slice(0, 27);
+            const letters = 'abcdefghijklmnopqrstuvwxyz';
+            legend = pal.slice(1).map((c, k) => ({
+                char: letters[k],
+                hex: '#' + [c.r, c.g, c.b].map((v) => v.toString(16).padStart(2, '0')).join(''),
+                kind: c.kind
+            }));
+            classify = (c) => {
+                let best = -1,
+                    bd = Infinity;
+                pal.forEach((m, k) => {
+                    const e = dist(c, [m.r, m.g, m.b]);
+                    if (e < bd) {
+                        bd = e;
+                        best = k;
+                    }
+                });
+                if (best < 0 || bd > Math.max(20, pal[best].distance / 2)) {
+                    return ':';
+                }
+                return best === 0 ? '.' : letters[best - 1];
+            };
+        }
+        const rows = [];
+        for (let y = y0; y < y1; y++) {
+            let text = '';
+            for (let x = x0; x < x1; x++) {
+                text += classify(at(x, y));
+            }
+            rows.push({
+                y: y,
+                text: text
+            });
+        }
+        return {
+            box: box,
+            distance: color != null ? used : null,
+            legend: legend,
+            rows: rows
+        };
+    }
+
     // Long straight, nearly horizontal/vertical lines (axes, frames, grid
     // lines) and the tick marks on them, with sub-pixel positions. Lines may
     // be tilted by up to maxAngle degrees (scans).
@@ -596,6 +722,8 @@ window.wpdAgent = (function() {
         'blobs': () => new wpd.BlobDetectorAlgo(),
         'bars': () => new wpd.BarExtractionAlgo(),
         'custom-x': () => new wpd.CustomIndependents(),
+        // the template matcher with a drawn marker shape (or a seed marker)
+        'markers': null,
     };
 
     function calibration(labels, labelPositions, points) {
@@ -846,7 +974,7 @@ window.wpdAgent = (function() {
 
     function extract(plotData, ds, axes, im, ex) {
         const make = ALGORITHMS[ex.algorithm];
-        if (make == null) {
+        if (make === undefined) {
             throw new Error(`dataset "${ds.name}": unknown algorithm "${ex.algorithm}" (${Object.keys(ALGORITHMS).join(', ')})`);
         }
         const include = ex.box ? [ex.box] : ex.include;
@@ -857,6 +985,9 @@ window.wpdAgent = (function() {
         ad.fgColor = hexToRgb(ex.color);
         ad.colorDistance = ex.distance != null ? ex.distance : 60;
         ad.setMask(buildMask(im.width, im.height, include, ex.exclude, ex.circles));
+        if (ex.algorithm === 'markers') {
+            return extractMarkers(ds, im, ad, ex);
+        }
         const algo = make();
         const params = Object.assign({}, ...Object.entries(algo.getParamList(axes)).map(([k, v]) => ({
             [k]: v[2]
@@ -890,6 +1021,57 @@ window.wpdAgent = (function() {
             maskPixels: ad.mask.size,
             params: algo.getParams ? algo.getParams() : params,
             expectedPoints: expected,
+            foundPoints: ds.getCount()
+        };
+    }
+
+    // markers: normalized cross-correlation with a template drawn from
+    // params.shape/size (hollow, stroke) or taken around params.seed [px, py]
+    // (a marker in the image, as the UI's template matching); sub-pixel
+    // positions
+    function extractMarkers(ds, im, ad, ex) {
+        const p = Object.assign({
+            threshold: 0.6
+        }, ex.params || {});
+        ad.imageWidth = im.width;
+        ad.imageHeight = im.height;
+        ad.generateBinaryData(im.imageData);
+        let templ;
+        if (Array.isArray(p.seed)) {
+            const algo = new wpd.TemplateMatcherAlgo();
+            algo.setSeedPixel({
+                x: Math.round(p.seed[0]),
+                y: Math.round(p.seed[1])
+            });
+            templ = algo.extractTemplate(ad);
+            if (templ == null) {
+                throw new Error(`dataset "${ds.name}": no marker of the color at seed ${JSON.stringify(p.seed)}`);
+            }
+        } else {
+            if (p.shape == null || !(p.size > 0)) {
+                throw new Error(`dataset "${ds.name}": markers needs params.shape and params.size (px), or params.seed [px, py]`);
+            }
+            templ = wpd.TemplateMatcherAlgo.syntheticTemplate(p.shape, p.size, p);
+        }
+        const found = refineMatches(templ, matchTemplate(templ, p.threshold, ad.binaryData, im.width, im.height),
+            ad.binaryData, im.width, im.height);
+        const [xo, yo] = wpd.TemplateMatcherAlgo.matchOffset(templ);
+        const before = ds.getCount();
+        for (const [x, y] of found) {
+            ds.addPixel(x + xo, y + yo);
+        }
+        if (Array.isArray(ex.labels)) {
+            for (let i = before; i < ds.getCount() && i - before < ex.labels.length; i++) {
+                ds.setMetadataAt(i, {
+                    label: String(ex.labels[i - before])
+                });
+            }
+        }
+        return {
+            matchedPixels: ad.binaryData.size,
+            maskPixels: ad.mask.size,
+            params: p,
+            expectedPoints: null,
             foundPoints: ds.getCount()
         };
     }
@@ -1329,6 +1511,8 @@ window.wpdAgent = (function() {
         crop,
         grid,
         colors,
+        profile,
+        pixels,
         lines,
         run
     };

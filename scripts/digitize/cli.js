@@ -42,6 +42,14 @@
 //       The colors in a region (series colors first, then gray/black), one
 //       line each, with the share of anti-aliased edge pixels and a
 //       suggested color distance.
+//   profile <image> --color C (--x 101,215 | --y 300) [--distance D] [--box B] [--json]
+//       Runs of a color down columns (--x) or along rows (--y): where a line
+//       crosses, how thick it is, which of two crossing lines is where. One
+//       line per column/row. The distance defaults to the palette's.
+//   pixels <image> --box x0,y0,x1,y1 [--color C] [--distance D]
+//       A small box (at most 160x100 px) as characters, one per pixel: with
+//       --color, '#' the color, '+' its edges, '.' other; without, a letter
+//       per palette color ('.' background, ':' blends).
 //   run <spec.json> [--out <dir>] [--project] [--projects-dir <dir>]
 //                   [--export csv,xlsx,mat,python,json] [--overwrite] [--hide-masks]
 //                   [--quiet] [--set path=value ...]
@@ -183,6 +191,7 @@ function wpdScripts() {
         ...js('javascript/core'),
         ...js('javascript/core/curve_detection'),
         'javascript/core/point_detection/templateMatcherAlgo.js',
+        'javascript/core/point_detection/templateMatcherWorker.js',
         ...js('javascript/core/axes'),
         ...js('javascript/widgets'),
         ...js('javascript/tools/base'),
@@ -222,7 +231,15 @@ async function withAgent(fn) {
         if (errors.length) {
             fail('loading WPD failed: ' + errors.join('; '));
         }
-        const call = (name, ...args) => page.evaluate(([name, args]) => window.wpdAgent[name](...args), [name, args]);
+        // errors thrown in the page come back without Playwright's prefix
+        const call = (name, ...args) => page.evaluate(([name, args]) => window.wpdAgent[name](...args), [name, args])
+            .catch((err) => {
+                // the first line, without the page's stack
+                const message = String(err.message).split('\n')[0].replace(/^page\.evaluate: (Error: )?/, '');
+                const clean = new Error(message);
+                clean.stack = message;
+                throw clean;
+            });
         return await fn(call);
     } finally {
         await browser.close();
@@ -391,6 +408,57 @@ async function cmdImageOp(args, op) {
                     console.log(`  (${hidden} line(s) at another angle left out, likely data; --raw lists them)`);
                 }
             }
+        } else if (op === 'profile') {
+            if (!args.color || (!args.x && !args.y)) {
+                fail('usage: profile <image> --color C (--x 101,215 | --y 300) [--distance D] [--box x0,y0,x1,y1]');
+            }
+            const list = (v) => v ? String(v).split(',').map(Number).filter(Number.isFinite) : [];
+            const res = await call('profile', img.b64, {
+                color: args.color,
+                distance: args.distance != null ? +args.distance : null,
+                xs: list(args.x),
+                ys: list(args.y),
+                box: parseBox(args.box)
+            });
+            if (args.json) {
+                console.log(JSON.stringify(res));
+                return;
+            }
+            console.log(`${args.color} within distance ${res.distance}; runs as first..last px (center, length)`);
+            const runText = (runs) => runs.length ? runs.map((r) => `${r.a}..${r.b} (${r.center}, ${r.weight})`).join('  ') :
+                'none';
+            res.columns.forEach((c) => console.log(`  x ${c.x}: ${runText(c.runs)}`));
+            res.rows.forEach((r) => console.log(`  y ${r.y}: ${runText(r.runs)}`));
+        } else if (op === 'pixels') {
+            if (!args.box) {
+                fail('usage: pixels <image> --box x0,y0,x1,y1 [--color C] [--distance D]');
+            }
+            const res = await call('pixels', img.b64, {
+                box: parseBox(args.box),
+                color: args.color || null,
+                distance: args.distance != null ? +args.distance : null
+            });
+            const [x0, , x1] = res.box;
+            if (res.distance != null) {
+                console.log(`'#' ${args.color} (distance ${res.distance}), '+' edges, '.' other`);
+            } else {
+                console.log(`'.' background, ':' blends/other, ` + res.legend.map((l) => `${l.char} ${l.hex}`).join(', '));
+            }
+            // a ruler: x at every 10th column, then the last digit of each x
+            const pad = ' '.repeat(7);
+            let labels = '';
+            for (let x = x0; x < x1; x++) {
+                if (x % 10 === 0 && labels.length <= x - x0) {
+                    labels = labels.padEnd(x - x0) + x;
+                }
+            }
+            console.log(pad + labels.slice(0, x1 - x0 + 4));
+            let ones = '';
+            for (let x = x0; x < x1; x++) {
+                ones += x % 10;
+            }
+            console.log(pad + ones);
+            res.rows.forEach((r) => console.log(String(r.y).padStart(6) + ' ' + r.text));
         } else if (op === 'colors') {
             const res = await call('colors', img.b64, {
                 box: parseBox(args.box),
@@ -611,7 +679,7 @@ async function main() {
     const args = parseArgs(rest);
     if (cmd === 'prepare') {
         await cmdPrepare(args);
-    } else if (['crop', 'grid', 'lines', 'colors'].includes(cmd)) {
+    } else if (['crop', 'grid', 'lines', 'colors', 'profile', 'pixels'].includes(cmd)) {
         await cmdImageOp(args, cmd);
     } else if (cmd === 'run') {
         await cmdRun(args);

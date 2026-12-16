@@ -119,10 +119,10 @@
   "outliers": 0
  },
  "custom-x: line ends at x = 0.2, 9.8": {
-  "points": 0,
-  "median": null,
-  "p95": null,
-  "coverage": 0,
+  "points": 2,
+  "median": 0.646,
+  "p95": 0.646,
+  "coverage": 1,
   "outliers": 0
  },
  "markers: circles 9 px": {
@@ -163,12 +163,37 @@
  "template: circles 9 px": {
   "points": 12,
   "f1": 1,
-  "error": 0.692
+  "error": 0.176
  },
  "template: triangles on a gray line": {
   "points": 12,
   "f1": 1,
-  "error": 0.982
+  "error": 0.29
+ },
+ "shape: circles 9 px": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.063
+ },
+ "shape: squares 8 px": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.185
+ },
+ "shape: triangles 10 px": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.403
+ },
+ "shape: hollow circles": {
+  "points": 11,
+  "f1": 0.957,
+  "error": 0.081
+ },
+ "shape: circles on a same-color line": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.168
  },
  "bars: clean": {
   "points": 5,
