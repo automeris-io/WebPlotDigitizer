@@ -154,7 +154,7 @@ wpd.BlobDetectorAlgo = class {
                     (blobs[bIndex].pixels[blobPtIndex].y - blobs[bIndex].centroid.y);
             }
             if (axes instanceof wpd.MapAxes) {
-                blobs[bIndex].area = plotData.axes.pixelToDataArea(blobs[bIndex].area);
+                blobs[bIndex].area = axes.pixelToDataArea(blobs[bIndex].area);
             }
 
             dia = 2.0 * Math.sqrt(blobs[bIndex].area / Math.PI);

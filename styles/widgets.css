@@ -64,6 +64,8 @@
     z-index: 500;
     top: 0px;
     left: 0px;
+    /* never block a click on what is under the tooltip */
+    pointer-events: none;
 }
 
 textarea {

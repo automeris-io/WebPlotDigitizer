@@ -27,6 +27,7 @@
             <li onclick="wpd.serverProjects.showList();">{{ _("Load Project From Server") }}</li>
             {% endif %}
             <li onclick="wpd.saveResume.save();">{{ _("Save Project To Disk") }}</li>
+            <li id="wpd-filemenu-export-image" onclick="wpd.imageManager.saveImage();">{{ _("Export Image (PNG)") }}</li>
             {% if app_mode == 'offline' %}
             <li onclick="wpd.exit();">{{ _("Quit") }}</li>
             {% endif %}

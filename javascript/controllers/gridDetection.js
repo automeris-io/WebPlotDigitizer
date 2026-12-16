@@ -124,69 +124,23 @@ wpd.gridDetection = (function() {
         reset();
 
         let autoDetector = wpd.appData.getPlotData().getGridDetectionData();
-        let ctx = wpd.graphicsWidget.getAllContexts();
-        let imageSize = wpd.graphicsWidget.getImageSize();
         let $xperc = document.getElementById('grid-horiz-perc');
         let $yperc = document.getElementById('grid-vert-perc');
         let horizEnable = document.getElementById('grid-horiz-enable').checked;
         let vertEnable = document.getElementById('grid-vert-enable').checked;
-        let backgroundMode = document.getElementById('grid-background-mode').checked;
-        let plotData = wpd.appData.getPlotData();
-
-        if (autoDetector.backupImageData == null) {
-            autoDetector.backupImageData =
-                ctx.oriImageCtx.getImageData(0, 0, imageSize.width, imageSize.height);
-        }
-
-        let imageData = ctx.oriImageCtx.getImageData(0, 0, imageSize.width, imageSize.height);
-
+        // detect on the image without any earlier grid removal
+        let imageData = wpd.graphicsWidget.getImageData();
         autoDetector.generateBinaryData(imageData);
 
         // gather detection parameters from GUI
-
         wpd.gridDetectionCore.setHorizontalParameters(horizEnable, $xperc.value);
         wpd.gridDetectionCore.setVerticalParameters(vertEnable, $yperc.value);
+
         autoDetector.gridData = wpd.gridDetectionCore.run(autoDetector);
 
-        // edit image
-        wpd.graphicsWidget.runImageOp(removeGridLinesOp);
-
-        // cleanup memory
-        wpd.appData.getPlotData().getGridDetectionData().gridData = null;
-    }
-
-    function resetImageOp(idata, width, height) {
-        let bkImg = wpd.appData.getPlotData().getGridDetectionData().backupImageData;
-
-        for (let i = 0; i < bkImg.data.length; i++) {
-            idata.data[i] = bkImg.data[i];
-        }
-
-        return {
-            imageData: idata,
-            width: width,
-            height: height,
-            keepZoom: true
-        };
-    }
-
-    function reset() {
-        wpd.graphicsWidget.removeTool();
-        wpd.appData.getPlotData().getGridDetectionData().gridData = null;
-        wpd.graphicsWidget.removeRepainter();
-        wpd.graphicsWidget.resetData();
-
-        let plotData = wpd.appData.getPlotData();
-        if (plotData.getGridDetectionData().backupImageData != null) {
-            wpd.graphicsWidget.runImageOp(resetImageOp);
-        }
-    }
-
-    function removeGridLinesOp(idata, width, height) {
-        /* image op to remove grid lines */
-        let gridData = wpd.appData.getPlotData().getGridDetectionData().gridData;
+        // paint the grid lines with the background color: an image edit, so
+        // it is saved with the project and kept through later edits
         let bgColor = wpd.appData.getPlotData().getTopColors()[0];
-
         if (bgColor == null) {
             bgColor = {
                 r: 255,
@@ -194,26 +148,20 @@ wpd.gridDetection = (function() {
                 b: 0
             };
         }
+        wpd.imageEdits.setGridRemoval(autoDetector.gridData, [bgColor.r, bgColor.g, bgColor.b]);
 
-        if (gridData != null) {
-            for (let rowi = 0; rowi < height; rowi++) {
-                for (let coli = 0; coli < width; coli++) {
-                    let pindex = 4 * (rowi * width + coli);
-                    if (gridData.has(pindex / 4)) {
-                        idata.data[pindex] = bgColor.r;
-                        idata.data[pindex + 1] = bgColor.g;
-                        idata.data[pindex + 2] = bgColor.b;
-                        idata.data[pindex + 3] = 255;
-                    }
-                }
-            }
+        // cleanup memory
+        wpd.appData.getPlotData().getGridDetectionData().gridData = null;
+    }
+
+    function reset() {
+        wpd.graphicsWidget.removeTool();
+        wpd.appData.getPlotData().getGridDetectionData().gridData = null;
+        wpd.graphicsWidget.removeRepainter();
+        wpd.graphicsWidget.resetData();
+        if (wpd.imageEdits.getEdits(false).grid != null) {
+            wpd.imageEdits.setGridRemoval(null);
         }
-
-        return {
-            imageData: idata,
-            width: width,
-            height: height
-        };
     }
 
     function startColorPicker() {

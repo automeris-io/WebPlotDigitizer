@@ -359,3 +359,84 @@ select>option {
 label {
     vertical-align: top;
 }
+
+/* Image Editing sidebar */
+.image-editing-toolbar {
+    padding: 6px 4px 4px 6px;
+    white-space: nowrap;
+}
+
+.image-editing-toolbar .toolbar-button,
+.image-editing-panel .toolbar-button,
+.image-editing-log-header .toolbar-button {
+    padding: 1px 4px;
+}
+
+.image-editing-separator {
+    display: inline-block;
+    width: 1px;
+    height: 16px;
+    margin: 0 3px;
+    vertical-align: middle;
+    background: lightgray;
+}
+
+.image-editing-panel {
+    display: none;
+    margin: 2px 4px 4px 4px;
+    padding: 4px 0;
+    border: thin lightgray solid;
+    border-radius: 2px;
+}
+
+.image-editing-panel canvas {
+    display: block;
+    margin: 2px auto 4px auto;
+    border: thin #ddd solid;
+}
+
+.image-adjust-table {
+    width: 100%;
+    font-size: 12px;
+    border-collapse: collapse;
+}
+
+.image-adjust-table td:first-child {
+    padding-left: 8px;
+    width: 70px;
+}
+
+.image-adjust-table td:last-child {
+    width: 32px;
+    text-align: right;
+    padding-right: 6px;
+}
+
+.image-adjust-table input[type="range"] {
+    width: 110px;
+}
+
+.sidebar p.image-editing-hint {
+    color: #666;
+    font-size: 12px;
+}
+
+.image-editing-log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    padding: 2px 4px 2px 8px;
+    border-top: thin lightgray solid;
+    font-size: 13px;
+}
+
+#image-editing-log {
+    margin: 2px 4px 2px 0;
+    padding-left: 28px;
+    font-size: 12px;
+}
+
+#image-editing-log li {
+    padding: 1px 0;
+}

@@ -53,17 +53,6 @@ wpd.UndoManager = class {
         this.updateUI();
     }
 
-    reapply() {
-        if (!this.canUndo()) {
-            return;
-        }
-        for (let i = 0; i < this._actionIndex; i++) {
-            let action = this._actions[i];
-            action.execute();
-        }
-        this.updateUI();
-    }
-
     insertAction(action) {
         if (!(action instanceof wpd.ReversibleAction)) {
             console.error("action must be a wpd.ReversibleAction!");
@@ -88,6 +77,9 @@ wpd.UndoManager = class {
         // enable/disable undo and redo buttons
         const $undo = document.getElementById("image-editing-undo");
         const $redo = document.getElementById("image-editing-redo");
+        if ($undo == null || $redo == null) {
+            return;
+        }
 
         if (this.canUndo()) {
             $undo.disabled = false;

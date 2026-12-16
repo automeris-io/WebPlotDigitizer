@@ -23,16 +23,25 @@ QUnit.module("Color picker tool tests", {
     }
 });
 
+// The tool reads the image used for extraction (graphicsWidget.getImageData);
+// put `rgba` at pixel (10, 20) of a 12 x 24 image.
 function makeToolWithPixel(rgba) {
-    const fakeCtx = {
-        oriImageCtx: {
-            getImageData: sinon.stub().returns({ data: rgba })
-        }
-    };
-    sinon.stub(wpd.graphicsWidget, "getAllContexts").returns(fakeCtx);
+    const width = 12,
+        height = 24;
+    const data = new Uint8ClampedArray(width * height * 4);
+    data.set(rgba, (20 * width + 10) * 4);
+    sinon.stub(wpd.graphicsWidget, "getAllContexts").returns({});
+    sinon.stub(wpd.graphicsWidget, "getImageData").returns({
+        width,
+        height,
+        data
+    });
     const tool = new wpd.ColorPickerTool();
     const completeSpy = sinon.spy(tool, "onComplete");
-    tool.onMouseClick({}, {}, { x: 10, y: 20 });
+    tool.onMouseClick({}, {}, {
+        x: 10.6,
+        y: 20.2
+    });
     return completeSpy;
 }
 
@@ -51,4 +60,20 @@ QUnit.test("Transparent pixel: onComplete receives white [255, 255, 255]", (asse
 QUnit.test("Result always has length 3 (no alpha channel)", (assert) => {
     const spy = makeToolWithPixel([10, 20, 30, 200]);
     assert.equal(spy.firstCall.args[0].length, 3, "result has exactly 3 components");
+});
+
+QUnit.test("Click outside the image does nothing", (assert) => {
+    sinon.stub(wpd.graphicsWidget, "getAllContexts").returns({});
+    sinon.stub(wpd.graphicsWidget, "getImageData").returns({
+        width: 2,
+        height: 2,
+        data: new Uint8ClampedArray(16)
+    });
+    const tool = new wpd.ColorPickerTool();
+    const completeSpy = sinon.spy(tool, "onComplete");
+    tool.onMouseClick({}, {}, {
+        x: 5,
+        y: -1
+    });
+    assert.false(completeSpy.called, "onComplete not called");
 });

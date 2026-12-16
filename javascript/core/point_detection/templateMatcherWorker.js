@@ -43,8 +43,8 @@ function getBBoxData(bbox, binaryData, imageWidth, imageHeight) {
 
 function getMatchScore(templData, sampleData, w, h, stride) {
     /* 
-        Implement TM_SQDIFF_NORMED from OpenCV                
-            R = t1/sqrt(t2*t3)
+        Normalized cross-correlation (TM_CCORR_NORMED in OpenCV) on binary
+        masks: R = t1/sqrt(t2*t3), 1 for a perfect match
             t1 = sum(T_ij*I_ij)
             t2 = sum(T_ij^2)
             t3 = sum(I_ij^2)

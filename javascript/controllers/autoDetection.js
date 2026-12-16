@@ -182,7 +182,7 @@ wpd.algoManager = (function() {
         if (algo instanceof wpd.TemplateMatcherAlgo) {
             const ctx = wpd.graphicsWidget.getAllContexts();
             const imageSize = wpd.graphicsWidget.getImageSize();
-            const imageData = ctx.oriImageCtx.getImageData(0, 0, imageSize.width, imageSize.height);
+            const imageData = wpd.graphicsWidget.getImageData();
             autoDetector.imageWidth = imageSize.width;
             autoDetector.imageHeight = imageSize.height;
             autoDetector.generateBinaryData(imageData);
@@ -214,7 +214,7 @@ wpd.algoManager = (function() {
 
         wpd.graphicsWidget.removeTool();
 
-        let imageData = ctx.oriImageCtx.getImageData(0, 0, imageSize.width, imageSize.height);
+        let imageData = wpd.graphicsWidget.getImageData();
         autoDetector.imageWidth = imageSize.width;
         autoDetector.imageHeight = imageSize.height;
         autoDetector.generateBinaryData(imageData);

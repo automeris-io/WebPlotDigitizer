@@ -25,11 +25,18 @@ wpd.ColorPickerTool = class {
     }
 
     onMouseClick(ev, pos, imagePos) {
-        const pixData = this._ctx.oriImageCtx.getImageData(imagePos.x, imagePos.y, 1, 1);
-        let ir = pixData.data[0];
-        let ig = pixData.data[1];
-        let ib = pixData.data[2];
-        const ia = pixData.data[3];
+        // read the image used for extraction (not a display-only adjustment)
+        const imageData = wpd.graphicsWidget.getImageData();
+        const px = Math.floor(imagePos.x),
+            py = Math.floor(imagePos.y);
+        if (px < 0 || py < 0 || px >= imageData.width || py >= imageData.height) {
+            return;
+        }
+        const idx = (py * imageData.width + px) * 4;
+        let ir = imageData.data[idx];
+        let ig = imageData.data[idx + 1];
+        let ib = imageData.data[idx + 2];
+        const ia = imageData.data[idx + 3];
         if (ia === 0) { // for transparent color, assume white RGB
             ir = 255;
             ig = 255;

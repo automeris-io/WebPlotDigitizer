@@ -271,6 +271,7 @@ wpd.tree = (function() {
     }
 
     function resetGraphics() {
+        wpd.imageEditing.discardPreview();
         wpd.graphicsWidget.removeTool();
         wpd.graphicsWidget.removeRepainter();
         wpd.graphicsWidget.resetData();
@@ -478,6 +479,7 @@ wpd.tree = (function() {
         activeAxes = null;
         showTreeItemWidget('image-item-tree-widget');
         wpd.sidebar.show('image-editing-sidebar');
+        wpd.imageEditing.init();
         wpd.appData.getUndoManager().updateUI();
     }
 
