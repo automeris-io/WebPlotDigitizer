@@ -1124,6 +1124,8 @@ window.wpdAgent = (function() {
         'bars': () => new wpd.BarExtractionAlgo(),
         // the upper edge of a filled area (stacked: lower and height too)
         'area': () => new wpd.AreaFillAlgo(),
+        // a value per heatmap cell from params.colorBar (two ticks)
+        'heatmap': () => new wpd.HeatmapAlgo(),
         'custom-x': () => new wpd.CustomIndependents(),
         // the template matcher with a drawn marker shape (or a seed marker)
         'markers': null,
@@ -1403,7 +1405,7 @@ window.wpdAgent = (function() {
             throw new Error(`dataset "${ds.name}": extract needs a "box" (or "include" boxes) around the data`);
         }
         const ad = plotData.getAutoDetectionDataForDataset(ds);
-        ad.fgColor = hexToRgb(ex.color);
+        ad.fgColor = ex.color == null && ex.algorithm === 'heatmap' ? [0, 0, 0] : hexToRgb(ex.color);
         ad.colorDistance = ex.distance != null ? ex.distance : 60;
         ad.setMask(buildMask(im.width, im.height, include, ex.exclude, ex.circles));
         if (ex.algorithm === 'markers') {
@@ -1429,6 +1431,20 @@ window.wpdAgent = (function() {
         ad.generateBinaryData(im.imageData);
         const before = ds.getCount();
         algo.run(ad, ds, axes, im.imageData);
+        if (algo instanceof wpd.HeatmapAlgo) {
+            const r = algo.lastResult || {};
+            if (r.error) {
+                throw new Error(`dataset "${ds.name}": ${{
+                    'no-bar': 'heatmap needs params.colorBar {p1: [px, py], p2: [px, py], v1, v2, log}',
+                    'bar-not-found': 'no color bar at params.colorBar p1/p2 (put them on the bar or its tick marks, far apart)',
+                    'no-cells': 'no cells in the color bar\'s colors inside the box'
+                }[r.error]}`);
+            }
+            params.grid = `${r.rows} x ${r.cols}`;
+            if (r.ambiguous) {
+                params.ambiguous = r.ambiguous;
+            }
+        }
         if (algo.getFoundSize && algo.getFoundSize() > 0) {
             // the marker finder: the marker width it used
             params.foundSize = algo.getFoundSize();
@@ -1809,7 +1825,7 @@ window.wpdAgent = (function() {
     // Render-and-compare check of an extracted dataset (wpd.inkCheck): its
     // points drawn back over the ink of its color inside its mask
     function inkCheckOf(ds, im, ad, ex, exclude) {
-        if (!ex || ex.algorithm === 'bars' || ex.algorithm === 'area' || ds.getCount() === 0) {
+        if (!ex || ex.algorithm === 'bars' || ex.algorithm === 'area' || ex.algorithm === 'heatmap' || ds.getCount() === 0) {
             return null;
         }
         const pts = [];

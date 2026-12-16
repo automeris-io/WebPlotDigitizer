@@ -365,6 +365,7 @@ wpd.DataPointsRepainter = class {
 
         this.drawErrorBars();
         this.drawBoxes();
+        this.drawColorBar();
 
         for (let dindex = 0; dindex < this._dataset.getCount(); dindex++) {
             let imagePos = this._dataset.getPixel(dindex);
@@ -412,6 +413,45 @@ wpd.DataPointsRepainter = class {
     onForcedRedraw() {
         wpd.graphicsWidget.resetData();
         //this.drawPoints();
+    }
+
+    // a heatmap's color bar (the dataset's Heatmap algorithm): the bar's
+    // outline from end to end and the two ticks it was set from
+    drawColorBar() {
+        const plotData = wpd.appData && wpd.appData.getPlotData();
+        const ad = plotData && plotData.peekAutoDetectionDataForDataset ? plotData.peekAutoDetectionDataForDataset(this._dataset) : null;
+        const algo = ad ? ad.algorithm : null;
+        if (!(algo instanceof wpd.HeatmapAlgo) || algo.getColorBar() == null) {
+            return;
+        }
+        const bar = algo.getColorBar();
+        const geom = algo.getGeometry();
+        const color = 'rgb(200,0,200)';
+        if (geom != null) {
+            const [a, b] = geom.ends;
+            const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+            const h = geom.width / 2 + 2;
+            const n = {
+                x: -(b.y - a.y) / len * h,
+                y: (b.x - a.x) / len * h
+            };
+            wpd.graphicsHelper.drawPolyline([{
+                x: a.x + n.x,
+                y: a.y + n.y
+            }, {
+                x: b.x + n.x,
+                y: b.y + n.y
+            }, {
+                x: b.x - n.x,
+                y: b.y - n.y
+            }, {
+                x: a.x - n.x,
+                y: a.y - n.y
+            }], color, 1.5, true, [4, 3]);
+        }
+        const fmt = (v) => v == null || isNaN(v) ? '?' : String(v);
+        wpd.graphicsHelper.drawPoint(bar.p1, color, fmt(bar.v1), 'E');
+        wpd.graphicsHelper.drawPoint(bar.p2, color, fmt(bar.v2), 'E');
     }
 
     // each box plot box: the box between its edges, the median through the
