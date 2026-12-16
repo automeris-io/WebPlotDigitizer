@@ -378,3 +378,33 @@ test('the quality note flags ink of the color left unexplained', async ({
     await expect(btn).not.toHaveClass(/pressed-button/);
     expect(await red()).toBe('dataPointsRepainter');
 });
+
+test('running again keeps the points placed by hand', async ({
+    page
+}) => {
+    await setupCurve(page);
+    // a point placed by hand off the line (where a user would add one)
+    await page.locator('#manual-select-button').click();
+    await clickImage(page, ...CHART.toPixel(5, 20));
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBeGreaterThan(40);
+    const near = (points) => points.filter(([x, y]) => Math.abs(x - 5) < 0.1 && Math.abs(y - 20) < 1).length;
+    expect(near(await datasetValues(page))).toBe(1);
+    const count = (await datasetValues(page)).length;
+    // and again: replaced automatic points, the manual one once
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBe(count);
+    expect(near(await datasetValues(page))).toBe(1);
+    expect(await page.evaluate(() => {
+        const ds = wpd.tree.getActiveDataset();
+        let n = 0;
+        for (let i = 0; i < ds.getCount(); i++) {
+            n += ds.isManual(i) ? 1 : 0;
+        }
+        return n;
+    })).toBe(1);
+    // Clear Data still clears everything
+    await page.locator('input[value="Clear Data"]').click();
+    await page.locator('#ok-cancel-popup-ok-button').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBe(0);
+});

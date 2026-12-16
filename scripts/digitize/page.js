@@ -1501,11 +1501,12 @@ window.wpdAgent = (function() {
                 if (ds.getMetadataKeys().indexOf('label') < 0) {
                     ds.setMetadataKeys(['label']);
                 }
-                ds.addPixel(px, py, {
+                ds.setManual(ds.addPixel(px, py, {
                     label: String(p.label)
-                });
+                }), true);
             } else {
-                ds.addPixel(px, py);
+                // placed by hand: a run in the app keeps them
+                ds.setManual(ds.addPixel(px, py), true);
             }
         }
     }

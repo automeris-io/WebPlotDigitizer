@@ -297,3 +297,32 @@ QUnit.test("Tuples", (assert) => {
     dataset.refreshTuplesAfterGroupAdd(2);
     assert.deepEqual(dataset._tuples, expected, "Refresh tuples after group add");
 });
+
+QUnit.test("manual points: flagged, saved and loaded", function(assert) {
+    const plotData = new wpd.PlotData();
+    const axes = new wpd.ImageAxes();
+    axes.name = "Image";
+    plotData.addAxes(axes);
+    const ds = new wpd.Dataset();
+    ds.name = "Series";
+    plotData.addDataset(ds);
+    plotData.setAxesForDataset(ds, axes);
+    ds.addPixel(10, 20);
+    const m = ds.addPixel(30, 40);
+    ds.setManual(m, true);
+    assert.notOk(ds.isManual(0), "an added point is automatic");
+    assert.ok(ds.isManual(1), "flagged");
+    ds.setManual(0, true);
+    ds.setManual(0, false);
+    assert.notOk(ds.isManual(0), "unflagged");
+    assert.notOk("manual" in ds.getPixel(0), "no property left behind");
+
+    const json = JSON.parse(JSON.stringify(plotData.serialize()));
+    assert.ok(json.datasetColl[0].data[1].manual === true && json.datasetColl[0].data[0].manual === undefined, "saved on the point");
+    const loaded = new wpd.PlotData();
+    loaded.deserialize(json);
+    const lds = loaded.getDatasets()[0];
+    assert.notOk(lds.isManual(0), "loaded automatic");
+    assert.ok(lds.isManual(1), "loaded manual");
+    assert.equal(lds.getMetadataKeys().length, 0, "not a metadata column");
+});
