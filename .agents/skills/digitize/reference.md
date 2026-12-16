@@ -75,6 +75,10 @@ date strings such as `"2024/01/15"`.
 `noRotation` (default `true`) assumes the axes are aligned with the image. Set it to `false`
 for tilted scans; the X points then need to lie on the X axis and the Y points on the Y axis.
 
+A second Y scale (a right-hand axis): add another XY axes with the same `x1`/`x2` and the
+right axis's `y1`/`y2` (their `px` on the right axis), and give the datasets read against it
+that axes' name.
+
 Bar axes: see [bar.md](bar.md). Polar axes: see [polar.md](polar.md). `"type": "image"` gives
 plain pixel coordinates and needs no calibration.
 

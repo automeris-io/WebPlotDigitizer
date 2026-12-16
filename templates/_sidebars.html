@@ -776,6 +776,37 @@
     <p class="footnote">{{ _("Refer to the expected <a href=\"/docs/digitize/#input-format-for-calibration-values\" target=\"_blank\">input format for calibration values</a>, especially for dates and exponentials.") }}</p>
 </div>
 
+<div id="xy2-axes-sidebar" class="sidebar">
+    <p class="sidebar-title">{{ _("Secondary Y Axis") }}</p>
+    <p>{{ _("Click two points on the second Y axis: Y1 and Y2.") }}</p>
+    <p>{{ _("X axis shared with") }}: <b id="xy2-axes-primary"></b></p>
+    <table style="padding: 10px;">
+        <tr>
+            <td style="text-align: right;">{{ _("Y-Axis") }}</td>
+            <td style="padding-left: 10px;">
+                <select style="width:120px;" id="xy2-axes-yscale">
+                    <option value="linear">{{ _("Linear") }}</option>
+                    <option value="log">{{ _("Log (any base)") }}</option>
+                    <option value="date">{{ _("Date/Time") }}</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td style="text-align: right;">Y1</td>
+            <td style="padding-left: 10px;"><input type="text" value="0" style="width:120px;" id="xy2-axes-y1" /></td>
+        </tr>
+        <tr>
+            <td style="text-align: right;">Y2</td>
+            <td style="padding-left: 10px;"><input type="text" value="1" style="width:120px;" id="xy2-axes-y2" /></td>
+        </tr>
+    </table>
+    <p>{{ _("Name") }}: <input type="text" style="width:140px;" id="xy2-axes-name" /></p>
+    <p align="center">
+        <button id="xy2-axes-calibrate" onclick="wpd.alignAxes.align();">{{ _("Calibrate") }}</button>
+    </p>
+    <p class="footnote">{{ _("Then choose this axes for the datasets read off the second Y scale (Dataset → Axes).") }}</p>
+</div>
+
 <div id="bar-axes-sidebar" class="sidebar">
     <p class="sidebar-title">{{ _("Bar Chart Calibration") }}</p>
     <p>{{ _("Specify two points on the axes along the bars (P1, P2)") }}</p>

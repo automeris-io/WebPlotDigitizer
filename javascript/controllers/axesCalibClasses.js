@@ -489,3 +489,88 @@ wpd.PieAxesCalibrator = class extends wpd.AxesCalibrator {
         return true;
     }
 };
+
+// A secondary Y axis for XY axes (charts with a right-hand Y scale): two
+// clicks on the other Y axis with their values make a new XY axes that
+// shares the primary's X calibration (its X1, X2 points and values, log or
+// date, rotation setting). Datasets read off it by choosing it as their
+// axes. (Editing it later is ordinary XY editing.)
+wpd.XYSecondaryYCalibrator = class extends wpd.AxesCalibrator {
+    static get typeString() {
+        return "xy-secondary-y";
+    }
+    static get axesClass() {
+        return wpd.XYAxes;
+    }
+    static get calibrationSpec() {
+        return {
+            dimensions: 2,
+            labels: ['Y1', 'Y2'],
+            labelPositions: ['W', 'W'],
+            maxPointCount: 2
+        };
+    }
+    get calibrateButtonId() {
+        return "xy2-axes-calibrate";
+    }
+
+    setPrimary(axes) {
+        this._primary = axes;
+    }
+
+    pickCorners() {
+        wpd.graphicsWidget.setTool(new wpd.AxesCornersTool(this._calibration, false));
+        wpd.sidebar.show("xy2-axes-sidebar");
+        document.getElementById('xy2-axes-primary').textContent = this._primary ? this._primary.name : '';
+        document.getElementById('xy2-axes-name').value = this._primary ?
+            wpd.gettext('secondary-y-name').replace('{axes}', this._primary.name) : '';
+        if (this._calibration.getCount() < this._calibration.maxPointCount) {
+            document.getElementById("xy2-axes-calibrate").disabled = true;
+        }
+    }
+
+    align() {
+        const primary = this._primary;
+        if (primary == null || primary.calibration == null || primary.calibration.getCount() < 4) {
+            return false;
+        }
+        const ymin = document.getElementById('xy2-axes-y1').value;
+        const ymax = document.getElementById('xy2-axes-y2').value;
+        const ylog = document.getElementById('xy2-axes-yscale').value === 'log';
+        if (ylog && (parseFloat(ymin) == 0 || parseFloat(ymax) == 0)) {
+            wpd.messagePopup.show(wpd.gettext('calibration-invalid-log-inputs'),
+                wpd.gettext('calibration-enter-valid-log'));
+            return false;
+        }
+        // the primary's X points, then the new Y points
+        const pc = primary.calibration;
+        const cal = new wpd.Calibration(2);
+        cal.labels = ['X1', 'X2', 'Y1', 'Y2'];
+        cal.labelPositions = ['N', 'N', 'W', 'W'];
+        cal.maxPointCount = 4;
+        const x1 = pc.getPoint(0),
+            x2 = pc.getPoint(1);
+        const y1 = this._calibration.getPoint(0),
+            y2 = this._calibration.getPoint(1);
+        cal.addPoint(x1.px, x1.py, x1.dx, ymin);
+        cal.addPoint(x2.px, x2.py, x2.dx, ymin);
+        cal.addPoint(y1.px, y1.py, x1.dx, ymin);
+        cal.addPoint(y2.px, y2.py, x1.dx, ymax);
+        const axes = new wpd.XYAxes();
+        if (!axes.calibrate(cal, primary.isLogX(), ylog, primary.noRotation())) {
+            wpd.messagePopup.show(wpd.gettext('calibration-invalid-inputs'),
+                wpd.gettext('calibration-enter-valid'));
+            return false;
+        }
+        const name = document.getElementById('xy2-axes-name').value.trim();
+        const plotData = wpd.appData.getPlotData();
+        axes.name = name !== '' && plotData.getAxesNames().indexOf(name) < 0 ? name :
+            wpd.alignAxes.chooseAxesName(wpd.XYAxes);
+        axes.setMetadata(Object.assign({}, axes.getMetadata(), {
+            secondaryOf: primary.name
+        }));
+        plotData.addAxes(axes, wpd.appData.isMultipage());
+        wpd.alignAxes.postProcessAxesAdd(axes, true);
+        return true;
+    }
+};
