@@ -293,6 +293,580 @@ window.wpdAgent = (function() {
         };
     }
 
+    // The axes of a chart: the plot frame, the tick marks along its bottom
+    // and left lines (or the grid lines when there are no ticks), major and
+    // minor ticks by length, the evenly spaced fit of the major ticks, log
+    // spacing of the minor ticks, the text label of each major tick and a
+    // numbered montage of the labels. With `labels` ({x: [...], y: [...]},
+    // one value per major tick, null to skip), an XY axes spec fragment.
+    async function axes(b64, {
+        labels = null,
+        montage = true,
+        minLength = 0.25
+    } = {}) {
+        const im = await decode(b64);
+        const W = im.width,
+            H = im.height;
+        const frame = wpd.plotFrame.detect(im.imageData, {
+            minLength: minLength
+        });
+        if (!frame || !frame.bottom || !frame.left) {
+            return {
+                frame: frame ? {
+                    kind: frame.kind,
+                    box: boxOf(frame.box)
+                } : null
+            };
+        }
+        const text = wpd.textDetection.find(im.imageData, {
+            frame: frame
+        });
+        const found = wpd.lineDetection.detect(im.imageData, {
+            minLength: minLength
+        });
+        const r2 = (v) => +v.toFixed(2);
+        const LOG_FRACTIONS = [2, 3, 4, 5, 6, 7, 8, 9].map(Math.log10);
+
+        const axis = (horizontal) => {
+            const line = horizontal ? frame.bottom : frame.left;
+            // along the axis in the direction of increasing values
+            const along = (t) => horizontal ? t[0] : -t[1];
+            let ticks = (horizontal ? line.ticksBelow.concat(line.ticksAbove) : line.ticksLeft.concat(line.ticksRight))
+                .map((t) => ({
+                    px: [t[0], t[1]],
+                    u: along(t),
+                    length: t[2]
+                }));
+            let source = 'ticks';
+            // within the frame (a line running on past the corner)
+            const lo = horizontal ? frame.box.x0 - 4 : -(frame.box.y1 + 4),
+                hi = horizontal ? frame.box.x1 + 4 : -(frame.box.y0 - 4);
+            ticks = ticks.filter((t) => t.u >= lo && t.u <= hi);
+            // the same tick on both sides (crossing the line)
+            ticks.sort((a, b) => a.u - b.u);
+            ticks = ticks.filter((t, k) => {
+                const n = ticks[k + 1];
+                if (n && Math.abs(n.u - t.u) <= 1.5) {
+                    n.length += t.length;
+                    return false;
+                }
+                return true;
+            });
+            if (ticks.length < 3) {
+                // grid lines across the plot as ticks
+                const span = horizontal ? frame.box.y1 - frame.box.y0 : frame.box.x1 - frame.box.x0;
+                const sides = (horizontal ? [frame.left, frame.right] : [frame.top, frame.bottom]).filter(Boolean)
+                    .map((l) => horizontal ? l.x : l.y);
+                const grid = (horizontal ? found.vertical : found.horizontal).filter((l) => l.length >= 0.8 * span &&
+                    sides.every((v) => Math.abs((horizontal ? l.x : l.y) - v) > 3));
+                const at = (l) => horizontal ? [l.x, line.y] : [line.x, l.y];
+                const gt = grid.map((l) => ({
+                    px: at(l),
+                    u: along(at(l)),
+                    length: 0
+                })).sort((a, b) => a.u - b.u);
+                // the frame's sides are ticks too when grid lines fall between
+                if (gt.length >= 1) {
+                    const ends = horizontal ? [frame.left, frame.right] : [frame.bottom, frame.top];
+                    ends.filter(Boolean).forEach((l) => gt.push({
+                        px: horizontal ? [l.x, line.y] : [line.x, l.y],
+                        u: along(horizontal ? [l.x, line.y] : [line.x, l.y]),
+                        length: 0
+                    }));
+                    gt.sort((a, b) => a.u - b.u);
+                    ticks = gt;
+                    source = 'grid';
+                }
+            }
+            if (ticks.length < 2) {
+                return {
+                    line: horizontal ? line.y : line.x,
+                    ticks: [],
+                    anchors: [],
+                    source: source
+                };
+            }
+            // major ticks: the long ones (when lengths differ clearly)
+            // the major length: the longest that at least two ticks share (a
+            // line touching the axis makes one long mark)
+            const lengths = ticks.map((t) => t.length).sort((a, b) => b - a);
+            const maxLen = lengths.find((v, k) => lengths.filter((w) => Math.abs(w - v) <= 1).length >= 2) ?? lengths[0];
+            const minLen = Math.min(...ticks.map((t) => t.length));
+            ticks.forEach((t) => {
+                t.major = maxLen === 0 || minLen >= 0.7 * maxLen || (t.length >= 0.7 * maxLen && t.length <= 1.3 * maxLen + 1);
+            });
+            const major = ticks.filter((t) => t.major);
+            if (major.length < 2) {
+                return {
+                    line: horizontal ? line.y : line.x,
+                    ticks: [],
+                    anchors: [],
+                    source: source
+                };
+            }
+            let fit = major.length >= 3 ? wpd.vision.ransac1D(major.map((t) => t.u), {
+                tol: 1.5
+            }) : null;
+            // marks off the spacing of most major ticks are not ticks (a
+            // curve touching the axis)
+            let offSpacing = 0;
+            if (fit && fit.inliers.length >= 3 && fit.inliers.length >= 0.7 * major.length) {
+                const keep = new Set(fit.inliers.map((i) => major[i]));
+                for (let k = major.length - 1; k >= 0; k--) {
+                    if (!keep.has(major[k])) {
+                        offSpacing++;
+                        ticks.splice(ticks.indexOf(major[k]), 1);
+                        major.splice(k, 1);
+                    }
+                }
+                fit = wpd.vision.ransac1D(major.map((t) => t.u), {
+                    tol: 1.5
+                });
+            }
+            // a longer mark on the spacing is a major tick (a line touching
+            // the axis there lengthens it)
+            if (fit) {
+                ticks.filter((t) => !t.major && t.length > maxLen).forEach((t) => {
+                    const k = Math.round((t.u - fit.offset) / fit.step);
+                    if (Math.abs(fit.offset + k * fit.step - t.u) <= 1.5) {
+                        t.major = true;
+                        major.push(t);
+                    }
+                });
+                major.sort((a, b) => a.u - b.u);
+            }
+            // with ticks, a major tick hidden in a corner of the frame: the
+            // spacing lands on a side
+            const sideU = (horizontal ? [frame.left, frame.right] : [frame.bottom, frame.top]).filter(Boolean)
+                .map((l) => horizontal ? l.x : -l.y);
+            const fitStep = fit ? fit.step : major.length === 2 ? major[1].u - major[0].u : null;
+            if (source === 'ticks' && fitStep && fitStep > 8) {
+                const offset = fit ? fit.offset : major[0].u;
+                for (const su of sideU) {
+                    const k = Math.round((su - offset) / fitStep);
+                    const near = Math.abs(offset + k * fitStep - su) <= Math.max(2, 0.02 * fitStep);
+                    if (near && !major.some((t) => Math.abs(t.u - su) < 0.5 * fitStep)) {
+                        const t = {
+                            px: horizontal ? [su, line.y] : [line.x, -su],
+                            u: su,
+                            length: maxLen,
+                            major: true,
+                            corner: true
+                        };
+                        ticks.push(t);
+                        major.push(t);
+                    }
+                }
+                ticks.sort((a, b) => a.u - b.u);
+                major.sort((a, b) => a.u - b.u);
+                if (major.length >= 3) {
+                    fit = wpd.vision.ransac1D(major.map((t) => t.u), {
+                        tol: 1.5
+                    });
+                }
+            }
+            // log: minor ticks at log10(2..9) of each major interval
+            const minor = ticks.filter((t) => !t.major);
+            let logScore = null,
+                linScore = null,
+                perInterval = 0;
+            if (minor.length >= 3 && major.length >= 2) {
+                const fr = [];
+                const counts = [];
+                for (let k = 0; k + 1 < major.length; k++) {
+                    const a = major[k].u,
+                        b = major[k + 1].u;
+                    const inside = minor.filter((t) => t.u > a && t.u < b);
+                    counts.push(inside.length);
+                    inside.forEach((t) => fr.push({
+                        f: (t.u - a) / (b - a),
+                        n: inside.length
+                    }));
+                }
+                perInterval = counts.length ? Math.max(...counts) : 0;
+                if (fr.length >= 3) {
+                    const near = (f, set) => Math.min(...set.map((v) => Math.abs(v - f)));
+                    logScore = fr.reduce((sum, x) => sum + near(x.f, LOG_FRACTIONS), 0) / fr.length;
+                    linScore = fr.reduce((sum, x) => sum + near(x.f, Array.from({
+                        length: x.n
+                    }, (_, i) => (i + 1) / (x.n + 1))), 0) / fr.length;
+                }
+            }
+            const log = logScore != null && logScore < 0.02 && logScore < 0.5 * linScore;
+            // labels: the words of the text just outside the axis (lines
+            // split at gaps wider than half their height: a row of tick
+            // labels can be one text line), each to its nearest tick
+            const step = fit ? fit.step : Math.abs(major[1].u - major[0].u);
+            const reach = Math.max(8, 0.5 * step);
+            const lineAt = horizontal ? line.y : line.x;
+            const words = [];
+            for (const l of text.lines) {
+                const gap = horizontal ? l.y0 - lineAt : lineAt - l.x1 - 1;
+                if (gap < 0 || gap > 4 * l.height + maxLen + 6) {
+                    continue;
+                }
+                const ms = l.members.slice().sort((a, b) => a.bbox.x0 - b.bbox.x0);
+                let w = null;
+                for (const m of ms) {
+                    if (w && m.bbox.x0 - w.x1 - 1 <= Math.max(2, 0.5 * l.height)) {
+                        w.x1 = Math.max(w.x1, m.bbox.x1);
+                        w.y0 = Math.min(w.y0, m.bbox.y0);
+                        w.y1 = Math.max(w.y1, m.bbox.y1);
+                    } else {
+                        w = {
+                            x0: m.bbox.x0,
+                            y0: m.bbox.y0,
+                            x1: m.bbox.x1,
+                            y1: m.bbox.y1,
+                            gap: gap
+                        };
+                        words.push(w);
+                    }
+                }
+            }
+            // rotated text (the y axis title): words stacked in a column with
+            // small gaps, taller than 2.5 glyphs
+            if (!horizontal && words.length) {
+                const parentOf = words.map((w, i) => i);
+                const find = (i) => parentOf[i] === i ? i : (parentOf[i] = find(parentOf[i]));
+                for (let i = 0; i < words.length; i++) {
+                    for (let j = i + 1; j < words.length; j++) {
+                        const a = words[i],
+                            b = words[j];
+                        const h = Math.min(a.y1 - a.y0, b.y1 - b.y0) + 1;
+                        const xo = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) + 1;
+                        const yg = Math.max(a.y0, b.y0) - Math.min(a.y1, b.y1) - 1;
+                        if (xo >= 0.5 * Math.min(a.x1 - a.x0, b.x1 - b.x0) && yg <= 0.5 * h) {
+                            parentOf[find(j)] = find(i);
+                        }
+                    }
+                }
+                // (a dense column of tick labels chains too: most of its words
+                // are centered on major ticks)
+                const tickStep = fit ? fit.step : Math.abs(major[1].u - major[0].u);
+                const onTick = (w) => major.some((t) => Math.abs(t.px[1] - (w.y0 + w.y1 + 1) / 2) <= 0.2 * tickStep);
+                const span = new Map();
+                words.forEach((w, i) => {
+                    const r = find(i);
+                    const v = span.get(r) || {
+                        y0: Infinity,
+                        y1: -Infinity,
+                        h: Infinity,
+                        n: 0,
+                        on: 0
+                    };
+                    v.n++;
+                    v.on += onTick(w) ? 1 : 0;
+                    v.y0 = Math.min(v.y0, w.y0);
+                    v.y1 = Math.max(v.y1, w.y1);
+                    v.h = Math.min(v.h, w.y1 - w.y0 + 1);
+                    span.set(r, v);
+                });
+                for (let k = words.length - 1; k >= 0; k--) {
+                    const v = span.get(find(k));
+                    if (v.y1 - v.y0 + 1 > 2.5 * Math.max(v.h, 6) && v.on < 0.7 * v.n) {
+                        words.splice(k, 1);
+                    }
+                }
+            }
+            // the words in the row (column) nearest the axis
+            if (words.length) {
+                const g0 = Math.min(...words.map((w) => w.gap));
+                for (let k = words.length - 1; k >= 0; k--) {
+                    const w = words[k];
+                    if (w.gap > g0 + (horizontal ? 0.8 * (w.y1 - w.y0 + 1) : 40)) {
+                        words.splice(k, 1);
+                    }
+                }
+            }
+            // labels between the ticks (categories): anchor them to the
+            // middles of the intervals
+            const wc = (w) => horizontal ? (w.x0 + w.x1 + 1) / 2 : (w.y0 + w.y1 + 1) / 2;
+            const pos = (t) => horizontal ? t.px[0] : t.px[1];
+            let between = false;
+            if (words.length >= 2 && major.length >= 3) {
+                const offs = words.map((w) => {
+                    const c = wc(w);
+                    // the interval holding c
+                    for (let j = 0; j + 1 < major.length; j++) {
+                        const a = pos(major[j]),
+                            b = pos(major[j + 1]);
+                        if ((c - a) * (c - b) <= 0) {
+                            return Math.abs((c - a) / (b - a) - 0.5);
+                        }
+                    }
+                    return 0.5;
+                }).sort((a, b) => a - b);
+                between = offs[offs.length >> 1] < 0.15;
+            }
+            const anchors = between ? major.slice(1).map((t, k) => ({
+                px: [(major[k].px[0] + t.px[0]) / 2, (major[k].px[1] + t.px[1]) / 2],
+                between: true
+            })) : major;
+            // y labels: words left of the axis in a tick's row join up (the
+            // label is all of it, "1.5 x 10")
+            anchors.forEach((t, k) => {
+                t.n = k + 1;
+                const tc = pos(t);
+                const mine = words.filter((w) => {
+                    const c = horizontal ? (w.x0 + w.x1 + 1) / 2 : (w.y0 + w.y1 + 1) / 2;
+                    if (Math.abs(c - tc) > reach) {
+                        return false;
+                    }
+                    // nearest tick for this word
+                    return anchors.every((o) => o === t || Math.abs(pos(o) - c) >= Math.abs(c - tc));
+                });
+                if (!mine.length) {
+                    t.label = null;
+                    return;
+                }
+                const near = mine;
+                let use = near;
+                if (!horizontal) {
+                    // from the axis leftwards while the words follow on
+                    // (same row: overlapping the nearest word, similar height;
+                    // not the rotated axis title)
+                    near.sort((a, b) => b.x1 - a.x1);
+                    const first = near[0];
+                    const fh = first.y1 - first.y0 + 1;
+                    use = [first];
+                    let left = first.x0;
+                    for (const w of near.slice(1)) {
+                        const h = w.y1 - w.y0 + 1;
+                        const overlap = Math.min(w.y1, first.y1) - Math.max(w.y0, first.y0) + 1;
+                        if (left - w.x1 - 1 <= 0.8 * fh && h <= 1.5 * fh && overlap >= 0.5 * Math.min(h, fh)) {
+                            use.push(w);
+                            left = Math.min(left, w.x0);
+                        }
+                    }
+                }
+                t.label = [Math.min(...use.map((w) => w.x0)), Math.min(...use.map((w) => w.y0)),
+                    Math.max(...use.map((w) => w.x1)) + 1, Math.max(...use.map((w) => w.y1)) + 1
+                ];
+            });
+            return {
+                line: lineAt,
+                source: source,
+                ticks: ticks.map((t) => ({
+                    px: [r2(t.px[0]), r2(t.px[1])],
+                    major: t.major,
+                    corner: t.corner || undefined,
+                    length: t.length
+                })),
+                // where the labels belong: the major ticks, or the middles
+                // between them (categories)
+                anchors: anchors.map((t) => ({
+                    n: t.n,
+                    px: [r2(t.px[0]), r2(t.px[1])],
+                    label: t.label
+                })),
+                between: between,
+                majors: major.length,
+                step: fit ? r2(fit.step) : null,
+                rms: fit ? r2(fit.rms) : null,
+                regular: !!fit && fit.inliers.length === major.length,
+                outliers: fit ? major.length - fit.inliers.length : null,
+                offSpacing: offSpacing,
+                minorPerInterval: perInterval,
+                log: log,
+                logScore: logScore != null ? r2(logScore) : null
+            };
+        };
+        const x = axis(true),
+            y = axis(false);
+        const out = {
+            frame: {
+                kind: frame.kind,
+                box: boxOf(frame.box),
+                angle: +frame.angle.toFixed(2)
+            },
+            x: x,
+            y: y
+        };
+        if (montage) {
+            out.montage = await labelMontage(im, [
+                ['x', x],
+                ['y', y]
+            ]);
+        }
+        if (labels) {
+            out.spec = axesSpec(x, y, labels);
+        }
+        return out;
+    }
+
+    function boxOf(b) {
+        return [b.x0, b.y0, b.x1, b.y1].map((v) => +v.toFixed(1));
+    }
+
+    // The tick labels side by side, each scaled to about 30 px high and
+    // tagged x1, x2, ... and y1, y2, ...: one image to read them all.
+    async function labelMontage(im, axesList) {
+        const cells = [];
+        for (const [name, a] of axesList) {
+            (a.anchors || []).filter((t) => t.label).forEach((t) => cells.push({
+                tag: name + t.n,
+                box: t.label
+            }));
+        }
+        if (!cells.length) {
+            return null;
+        }
+        const pad = 3,
+            tagH = 14,
+            maxWidth = 1000;
+        cells.forEach((c) => {
+            const [x0, y0, x1, y1] = c.box;
+            c.sx = Math.max(0, x0 - pad);
+            c.sy = Math.max(0, y0 - pad);
+            c.sw = Math.min(im.width, x1 + pad) - c.sx;
+            c.sh = Math.min(im.height, y1 + pad) - c.sy;
+            c.scale = Math.max(1, Math.min(4, 30 / c.sh));
+            c.w = Math.max(Math.round(c.sw * c.scale), 28);
+            c.h = Math.round(c.sh * c.scale);
+        });
+        // rows: x labels, then y labels, wrapped at maxWidth
+        const rows = [];
+        let row = null;
+        for (const c of cells) {
+            if (!row || row.axis !== c.tag[0] || row.w + c.w + 8 > maxWidth) {
+                row = {
+                    axis: c.tag[0],
+                    w: 4,
+                    h: 0,
+                    cells: []
+                };
+                rows.push(row);
+            }
+            c.x = row.w;
+            row.w += c.w + 8;
+            row.h = Math.max(row.h, c.h);
+            row.cells.push(c);
+        }
+        const width = Math.max(...rows.map((r) => r.w)) + 4;
+        const height = rows.reduce((sum, r) => sum + r.h + tagH + 10, 4);
+        const canvas = makeCanvas(width, height);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.imageSmoothingEnabled = false;
+        let y = 4;
+        for (const r of rows) {
+            for (const c of r.cells) {
+                ctx.fillStyle = '#d00000';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText(c.tag, c.x, y + 11);
+                ctx.drawImage(im.canvas, c.sx, c.sy, c.sw, c.sh, c.x, y + tagH, Math.round(c.sw * c.scale), c.h);
+                ctx.strokeStyle = '#c8c8c8';
+                ctx.strokeRect(c.x - 0.5, y + tagH - 0.5, Math.round(c.sw * c.scale) + 1, c.h + 1);
+            }
+            y += r.h + tagH + 10;
+        }
+        return {
+            png: await canvasToB64(canvas),
+            width: width,
+            height: height
+        };
+    }
+
+    // An XY axes spec fragment from the major ticks and their values: the
+    // first and last valued ticks calibrate, the others are checks. Log when
+    // the values grow by a constant factor (or the minor ticks say so).
+    function axesSpec(x, y, labels) {
+        const one = (a, values, name) => {
+            const majors = a.anchors || [];
+            if (!values) {
+                return {
+                    error: `no ${name} values`
+                };
+            }
+            if (values.length !== majors.length) {
+                return {
+                    error: `${values.length} ${name} values for ${majors.length} ${a.between ? 'labels between ticks' : 'major ticks'} (use _ to skip one)`
+                };
+            }
+            const pts = majors.map((t, k) => ({
+                px: t.px,
+                value: values[k]
+            })).filter((p) => p.value != null);
+            if (pts.length < 2) {
+                return {
+                    error: `${name}: fewer than two values`
+                };
+            }
+            const nums = pts.every((p) => typeof p.value === 'number');
+            let log = a.log;
+            if (nums) {
+                const pos = pts.every((p) => p.value > 0);
+                const ratios = pts.slice(1).map((p, k) => p.value / pts[k].value);
+                const diffs = pts.slice(1).map((p, k) => p.value - pts[k].value);
+                const same = (v) => v.every((r) => Math.abs(r - v[0]) <= 1e-6 * Math.max(1, Math.abs(v[0])));
+                if (pts.length >= 3) {
+                    log = pos && same(ratios) && !same(diffs) ? true : same(diffs) ? false : log;
+                }
+            }
+            // fit residual: values against pixel positions
+            let residual = null;
+            if (nums) {
+                const u = pts.map((p) => name === 'x' ? p.px[0] : p.px[1]);
+                const v = pts.map((p) => log ? Math.log10(p.value) : p.value);
+                const n = u.length,
+                    mu = u.reduce((s, q) => s + q, 0) / n,
+                    mv = v.reduce((s, q) => s + q, 0) / n;
+                let suv = 0,
+                    suu = 0;
+                for (let k = 0; k < n; k++) {
+                    suv += (u[k] - mu) * (v[k] - mv);
+                    suu += (u[k] - mu) * (u[k] - mu);
+                }
+                const slope = suv / suu;
+                residual = n > 2 ? Math.max(...u.map((q, k) => Math.abs(q - (mu + (v[k] - mv) / slope)))) : 0;
+                residual = +residual.toFixed(2);
+            }
+            return {
+                pts: pts,
+                log: !!log,
+                residual: residual
+            };
+        };
+        const fx = one(x, labels.x, 'x'),
+            fy = one(y, labels.y, 'y');
+        const errors = [fx.error, fy.error].filter(Boolean);
+        if (errors.length) {
+            return {
+                errors: errors
+            };
+        }
+        const cal = (p) => [p.px[0], p.px[1], p.value];
+        const checks = [];
+        fx.pts.slice(1, -1).forEach((p) => checks.push({
+            px: p.px,
+            x: p.value
+        }));
+        fy.pts.slice(1, -1).forEach((p) => checks.push({
+            px: p.px,
+            y: p.value
+        }));
+        return {
+            residual: {
+                x: fx.residual,
+                y: fy.residual
+            },
+            axes: {
+                type: 'xy',
+                xLog: fx.log,
+                yLog: fy.log,
+                calibration: {
+                    x1: cal(fx.pts[0]),
+                    x2: cal(fx.pts[fx.pts.length - 1]),
+                    y1: cal(fy.pts[0]),
+                    y2: cal(fy.pts[fy.pts.length - 1])
+                },
+                checks: checks
+            }
+        };
+    }
+
     // The series of a chart: the plot frame, the legend (entries with their
     // colors and label boxes), and per palette color what it draws inside the
     // plot area (text and legend left out): line, dashed, dotted, markers,
@@ -1341,6 +1915,7 @@ window.wpdAgent = (function() {
         grid,
         colors,
         series,
+        axes,
         profile,
         pixels,
         lines,

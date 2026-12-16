@@ -22,6 +22,30 @@ Look at the image and write down:
 
 ## 2. Calibrate the axes
 
+For a single XY panel, start with `node scripts/digitize/cli.js axes <image>`:
+
+```
+frame box [67,67,500,369]
+x axis (y 371): 4 major ticks every 145.45 px (rms 0.21), log (minor ticks at 2..9)
+  x1 65.01  x2 211  x3 356  x4 501.5
+y axis (x 65.01): 5 major ticks every 61 px (rms 0), minor 1 per interval
+  y1 340  y2 279  y3 218  y4 157  y5 96
+labels: <image>-labels.png (210x153; tags x1.. left to right, y1.. bottom to top)
+next: axes <image> --labels "x:?,?,?,? y:?,?,?,?,?"
+```
+
+It finds the frame, the major and minor ticks (grid lines when there are no ticks, a major
+tick hidden in a frame corner, labels between ticks on category axes) and writes **one
+image with every tick label, tagged** `x1`, `x2`, ... Look at that image (not the chart),
+then run the `next:` line with the values in tag order (`_` for an unlabeled tick):
+`axes <image> --labels "x:1,10,100,1000 y:1,2,3,4,5"`. It prints the fit residual (how far
+the labeled ticks are from evenly spaced in value; over 1.5 px means a label is misread or
+skipped) and the axes spec fragment: `calibration` on the end ticks, the others as
+`checks`, `xLog`/`yLog` from the values. Add `name` and `image` and use it as is.
+
+Use the steps below when `axes` finds no frame, misses an axis, reports ticks `off the
+spacing`, or for several panels, tilted scans and non-XY charts:
+
 1. Run `node scripts/digitize/cli.js lines <image> [--box <panel>]`, with one box per panel.
    It lists the axis lines, frame lines and grid lines with sub-pixel positions, one per line,
    and the tick marks on them. It handles scans tilted by up to 3° and gives each tilted line's

@@ -484,3 +484,168 @@ test('series: frame, legend, and what each color draws', async ({
     expect(json.frame.kind).toBe('box');
     expect(json.legend.entries.length).toBe(4);
 });
+
+test('axes: ticks, log spacing, label montage and a spec fragment', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-axes');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // x linear 0..10 (labels every 2, minor ticks every 1); y log 0.1..1000
+    // (labels per decade, minor ticks at 2..9); one decade is 100 px
+    const png = await makeChart(page, `(ctx) => {
+        ctx.fillStyle = '#000';
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1;
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        for (let v = 0; v <= 10; v++) {
+            const x = 100 + 60 * v + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(x, 501);
+            ctx.lineTo(x, v % 2 ? 505 : 509);
+            ctx.stroke();
+            if (v % 2 === 0) {
+                ctx.fillText(String(v), x, 526);
+            }
+        }
+        ctx.textAlign = 'right';
+        for (let d = -1; d < 3; d++) {
+            for (let m = 1; m <= 9; m++) {
+                const y = Math.round(500 - 100 * (d + 1 + Math.log10(m))) + 0.5;
+                ctx.beginPath();
+                ctx.moveTo(99, y);
+                ctx.lineTo(m === 1 ? 91 : 95, y);
+                ctx.stroke();
+            }
+            ctx.fillText(String(Math.pow(10, d)), 86, Math.round(500 - 100 * (d + 1)) + 5);
+        }
+        ctx.beginPath();
+        ctx.moveTo(99, 100.5);
+        ctx.lineTo(91, 100.5);
+        ctx.stroke();
+        ctx.fillText('1000', 86, 105);
+        ctx.strokeStyle = '#1f77b4';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let v = 0; v <= 10; v += 0.1) {
+            const y = 500 - 100 * (Math.log10(0.2 * Math.pow(1.9, v)) + 1);
+            v ? ctx.lineTo(100 + 60 * v, y) : ctx.moveTo(100, y);
+        }
+        ctx.stroke();
+    }`);
+    const image = path.join(dir, 'chart.png');
+    fs.writeFileSync(image, png);
+    const out = cli('axes', image);
+    expect(out).toMatch(/^x axis \(y \d+(\.\d+)?\): 6 major ticks every 120(\.\d+)? px .*minor 1 per interval/m);
+    expect(out).toMatch(/^y axis \(x \d+(\.\d+)?\): 5 major ticks every 100(\.\d+)? px .*log \(minor ticks at 2\.\.9\)/m);
+    expect(out).not.toMatch(/no label/);
+    expect(out).toMatch(/next: axes .* --labels "x:\?,\?,\?,\?,\?,\? y:\?,\?,\?,\?,\?"/);
+    // whole labels: "10" wider than "8", "100" wider than "10"
+    const res = JSON.parse(cli('axes', image, '--json'));
+    const labelWidth = (a, n) => {
+        const t = a.anchors.find((k) => k.n === n);
+        return t.label[2] - t.label[0];
+    };
+    expect(labelWidth(res.x, 6)).toBeGreaterThan(1.5 * labelWidth(res.x, 5));
+    expect(labelWidth(res.y, 4)).toBeGreaterThan(1.3 * labelWidth(res.y, 3));
+    expect(res.x.ticks.filter((t) => !t.major).length).toBe(5);
+    expect(res.y.ticks.filter((t) => !t.major).length).toBe(4 * 8);
+    const montage = path.join(dir, 'chart-labels.png');
+    expect(fs.existsSync(montage)).toBe(true);
+
+    const spec = cli('axes', image, '--labels', 'x:0,2,4,6,8,10 y:0.1,1,10,100,1000');
+    expect(spec).toMatch(/fit residual .*: x 0(\.\d+)? px, y 0(\.\d+)? px\n/);
+    const axes = JSON.parse(spec.trim().split('\n').pop());
+    expect(axes.xLog).toBe(false);
+    expect(axes.yLog).toBe(true);
+    expect(axes.calibration.x1[0]).toBeCloseTo(100.5, 1);
+    expect(axes.calibration.x2[0]).toBeCloseTo(700.5, 1);
+    expect(axes.calibration.x2[2]).toBe(10);
+    expect(axes.calibration.y1[1]).toBeCloseTo(500.5, 1);
+    expect(axes.calibration.y2[1]).toBeCloseTo(100.5, 1);
+    expect(axes.calibration.y2[2]).toBe(1000);
+    expect(axes.checks.length).toBe(4 + 3);
+
+    // the wrong number of values, and a shifted label
+    expect(() => cli('axes', image, '--labels', 'x:0,2,4,6,8 y:0.1,1,10,100,1000')).toThrow(/5 x values for 6 major ticks/);
+    expect(cli('axes', image, '--labels', 'x:0,2,4,6,8,12 y:0.1,1,10,100,1000')).toMatch(/CHECK the values/);
+});
+
+test('axes: labels between the ticks, an image border, the rotated axis title', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-axes-categories');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // makeChart's frame is replaced: a border around the image, the axes L
+    // inside it, category labels between the x ticks, a rotated y title
+    const png = await makeChart(page, `(ctx) => {
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, 800, 600);
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(5.5, 5.5, 789, 589);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(120, 80);
+        ctx.lineTo(120, 480);
+        ctx.lineTo(740, 480);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#000';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+        for (let k = 0; k <= 6; k++) {
+            const x = 120 + 100 * k + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(x, 481);
+            ctx.lineTo(x, 488);
+            ctx.stroke();
+            if (k < 6) {
+                ctx.fillText(months[k], x + 50, 504);
+            }
+        }
+        ctx.textAlign = 'right';
+        for (let k = 0; k <= 4; k++) {
+            const y = 480 - 100 * k + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(119, y);
+            ctx.lineTo(112, y);
+            ctx.stroke();
+            ctx.fillText(String(25 * k), 106, y + 5);
+        }
+        ctx.save();
+        ctx.translate(60, 280);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillText('Rainfall (mm)', 0, 0);
+        ctx.restore();
+        ctx.fillStyle = '#4c72b0';
+        [60, 45, 80, 30, 70, 90].forEach((v, k) => ctx.fillRect(145 + 100 * k, 480 - 4 * v, 50, 4 * v));
+    }`);
+    const image = path.join(dir, 'chart.png');
+    fs.writeFileSync(image, png);
+    const out = cli('axes', image);
+    expect(out).toMatch(/^frame axes /m);
+    expect(out).toMatch(/^x axis .*: 7 major ticks every 100(\.\d+)? px .*labels between the ticks \(categories\), 6 positions:/m);
+    expect(out).toMatch(/^  x1 170\.5  x2 270\.5 .* x6 670\.5$/m);
+    expect(out).toMatch(/^y axis .*: 5 major ticks every 100(\.\d+)? px/m);
+    expect(out).not.toMatch(/no label/);
+    const res = JSON.parse(cli('axes', image, '--json'));
+    // the y labels hold only the numbers, not the rotated title left of them
+    for (const t of res.y.anchors) {
+        expect(t.label[0]).toBeGreaterThan(70);
+    }
+    const spec = cli('axes', image, '--labels', 'x:1,2,3,4,5,6 y:0,25,50,75,100');
+    const axes = JSON.parse(spec.trim().split('\n').pop());
+    expect(axes.calibration.x1[0]).toBeCloseTo(170.5, 1);
+    expect(axes.calibration.y2[2]).toBe(100);
+});

@@ -54,7 +54,7 @@ wpd.plotFrame = (function() {
         const hints = opts.hints || [];
         const dark = (l) => l.style === 'dark';
 
-        const frames = [];
+        let frames = [];
         // closed boxes: top/bottom spanning the left/right lines, and the
         // left/right lines spanning top/bottom, the sides covering 80%
         const H2 = hs.filter(dark),
@@ -95,7 +95,8 @@ wpd.plotFrame = (function() {
             }
         }
         // an image border around the figure: a large box inside it wins
-        const hugs = (f) => f.left.x < 4 && f.top.y < 4 && f.right.x > W - 4 && f.bottom.y > H - 4;
+        const m = Math.max(8, 0.015 * Math.min(W, H));
+        const hugs = (f) => f.left.x < m && f.top.y < m && f.right.x > W - m && f.bottom.y > H - m;
         if (frames.some(f => !hugs(f) && f.area >= 0.15 * W * H)) {
             for (const f of frames) {
                 if (hugs(f)) {
@@ -104,12 +105,16 @@ wpd.plotFrame = (function() {
             }
         }
         // the x and y axes: a bottom line and a left line meeting at the
-        // bottom-left corner
-        if (frames.length === 0) {
+        // bottom-left corner (also inside an image border)
+        const border = frames.length > 0 && frames.every(hugs);
+        if (frames.length === 0 || border) {
             for (const b of H2) {
                 for (const l of V2) {
                     const cornerX = xAt(l, b.y),
                         cornerY = yAt(b, l.x);
+                    if (border && (b.y > H - m || l.x < m)) {
+                        continue;
+                    }
                     if (b.x0 <= cornerX + tol && b.x0 >= cornerX - 3 * tol && Math.abs(l.y1 - cornerY) <= 3 * tol &&
                         l.y1 >= cornerY - tol && b.x1 - cornerX >= 0.2 * W && cornerY - l.y0 >= 0.2 * H) {
                         frames.push({
@@ -123,6 +128,9 @@ wpd.plotFrame = (function() {
                     }
                 }
             }
+        }
+        if (border && frames.some(f => f.kind === 'axes')) {
+            frames = frames.filter(f => f.kind === 'axes');
         }
         // grid lines only
         if (frames.length === 0) {
