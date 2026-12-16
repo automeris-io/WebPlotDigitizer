@@ -140,6 +140,15 @@ wpd.imageManager = (function() {
         wpd.canvasDocs.onImageShown();
     }
 
+    // Open an image as a new project (like File > Load Image): asks for the
+    // axes type once it is shown.
+    function openImage(file) {
+        _newLoad = true;
+        initializeFileManager([file]);
+        wpd.appData.setPageManager(null);
+        return loadFromFile(file);
+    }
+
     // Open `file` as a new session (after initializeFileManager), without
     // asking for the axes type; resolves once it is shown.
     function loadNewFile(file) {
@@ -173,6 +182,7 @@ wpd.imageManager = (function() {
         loadFromURL: loadFromURL,
         loadFromFile: loadFromFile,
         loadNewFile: loadNewFile,
+        openImage: openImage,
         load: load,
         getImageInfo: getImageInfo,
         initializeFileManager: initializeFileManager,

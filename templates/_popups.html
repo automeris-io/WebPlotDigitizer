@@ -44,6 +44,19 @@
     </p>
 </div>
 
+<!-- Paste an image into a project with work in it -->
+<div id="paste-image-popup" class="popup" style="width: 420px;">
+    <div class="popupheading">{{ _("Paste Image") }}</div>
+    <p align="center" style="margin: 14px 12px;">{{ _("Add the pasted image to this project as another image, or replace the project with it? Replacing discards unsaved work.") }}</p>
+    <p align="center">
+        <button type="button" id="paste-image-add" onclick="wpd.pasteImage.add();"><i class="bi bi-plus-square"></i> {{ _("Add to Project") }}</button>
+        &nbsp;
+        <button type="button" id="paste-image-replace" onclick="wpd.pasteImage.replace();"><i class="bi bi-arrow-repeat"></i> {{ _("Replace Project") }}</button>
+        &nbsp;
+        <button type="button" id="paste-image-cancel" onclick="wpd.pasteImage.cancel();">{{ _("Cancel") }}</button>
+    </p>
+</div>
+
 <!-- Zoom Settings -->
 <div id="zoom-settings-popup" class="popup" style="width: 300px;">
     <div class="popupheading">{{ _("Magnified View Settings") }}</div>
