@@ -357,6 +357,7 @@
         <button type="button" class="toolbar-button has-tooltip" id="image-editing-perspective" onclick="wpd.imageEditing.startPerspective();" data-tooltip="{{ _("Fix perspective") }}"><i class="bi bi-bounding-box-circles"></i></button>
         <button type="button" class="toolbar-button has-tooltip" id="image-editing-resize" onclick="wpd.imageEditing.startResize();" data-tooltip="{{ _("Resize") }}"><i class="bi bi-aspect-ratio"></i></button>
         <button type="button" class="toolbar-button has-tooltip" id="image-editing-adjust" onclick="wpd.imageEditing.startAdjust();" data-tooltip="{{ _("Adjust tones") }}"><i class="bi bi-sliders"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="image-editing-clean" onclick="wpd.imageEditing.startClean();" data-tooltip="{{ _("Clean up") }}"><i class="bi bi-stars"></i></button>
     </div>
 
     <div id="image-editing-panel-crop" class="image-editing-panel">
@@ -392,6 +393,85 @@
             <input type="button" value="{{ _("Apply") }}" id="image-editing-resize-apply" onclick="wpd.imageEditing.applyResize();" />
         </p>
         <p class="image-editing-hint" id="image-editing-resize-info"></p>
+    </div>
+
+    <div id="image-editing-panel-clean" class="image-editing-panel">
+        <p><select id="image-clean-op" onchange="wpd.imageEditing.changeCleanOp();">
+                <option value="flatten">{{ _("Flatten background") }}</option>
+                <option value="median">{{ _("Remove noise") }}</option>
+                <option value="sharpen">{{ _("Sharpen") }}</option>
+                <option value="threshold">{{ _("Black and white") }}</option>
+                <option value="posterize">{{ _("Reduce colors") }}</option>
+                <option value="removeColor">{{ _("Remove a color") }}</option>
+                <option value="erase">{{ _("Erase a region") }}</option>
+            </select></p>
+        <table class="image-adjust-table">
+            <tr id="image-clean-row-radius">
+                <td>{{ _("Radius") }}</td>
+                <td><input type="range" id="image-clean-radius" min="5" max="200" value="40" oninput="wpd.imageEditing.changeClean();" /></td>
+                <td id="image-clean-radius-value">40</td>
+            </tr>
+            <tr id="image-clean-row-background">
+                <td>{{ _("Background") }}</td>
+                <td colspan="2"><select id="image-clean-background" onchange="wpd.imageEditing.changeClean();">
+                        <option value="light">{{ _("Light") }}</option>
+                        <option value="dark">{{ _("Dark") }}</option>
+                    </select></td>
+            </tr>
+            <tr id="image-clean-row-strength">
+                <td>{{ _("Window") }}</td>
+                <td colspan="2"><select id="image-clean-strength" onchange="wpd.imageEditing.changeClean();">
+                        <option value="1">3 × 3</option>
+                        <option value="2">5 × 5</option>
+                    </select></td>
+            </tr>
+            <tr id="image-clean-row-amount">
+                <td>{{ _("Amount") }}</td>
+                <td><input type="range" id="image-clean-amount" min="0.2" max="3" step="0.1" value="1" oninput="wpd.imageEditing.changeClean();" /></td>
+                <td id="image-clean-amount-value">1</td>
+            </tr>
+            <tr id="image-clean-row-sigma">
+                <td>{{ _("Radius") }}</td>
+                <td><input type="range" id="image-clean-sigma" min="0.5" max="5" step="0.5" value="1" oninput="wpd.imageEditing.changeClean();" /></td>
+                <td id="image-clean-sigma-value">1</td>
+            </tr>
+            <tr id="image-clean-row-method">
+                <td>{{ _("Level") }}</td>
+                <td colspan="2"><select id="image-clean-method" onchange="wpd.imageEditing.changeClean();">
+                        <option value="otsu">{{ _("Automatic") }}</option>
+                        <option value="adaptive">{{ _("Adaptive (uneven lighting)") }}</option>
+                    </select></td>
+            </tr>
+            <tr id="image-clean-row-window">
+                <td>{{ _("Window") }}</td>
+                <td><input type="range" id="image-clean-window" min="7" max="151" step="2" value="31" oninput="wpd.imageEditing.changeClean();" /></td>
+                <td id="image-clean-window-value">31</td>
+            </tr>
+            <tr id="image-clean-row-colors">
+                <td>{{ _("Colors") }}</td>
+                <td><input type="range" id="image-clean-colors" min="2" max="16" value="6" onchange="wpd.imageEditing.changeClean();" oninput="document.getElementById('image-clean-colors-value').textContent = this.value;" /></td>
+                <td id="image-clean-colors-value">6</td>
+            </tr>
+            <tr id="image-clean-row-swatches">
+                <td></td>
+                <td colspan="2" id="image-clean-swatches" class="image-clean-swatches"></td>
+            </tr>
+            <tr id="image-clean-row-color">
+                <td>{{ _("Color") }}</td>
+                <td colspan="2"><input type="color" id="image-clean-color" value="#ff0000" onchange="wpd.imageEditing.changeClean();" /></td>
+            </tr>
+            <tr id="image-clean-row-tolerance">
+                <td>{{ _("Tolerance") }}</td>
+                <td><input type="range" id="image-clean-tolerance" min="5" max="200" value="60" oninput="wpd.imageEditing.changeClean();" /></td>
+                <td id="image-clean-tolerance-value">60</td>
+            </tr>
+            <tr id="image-clean-row-erase">
+                <td colspan="3" class="image-editing-hint">{{ _("Drag boxes over what to erase. Each box is filled with the color around it.") }}</td>
+            </tr>
+        </table>
+        <p style="text-align: right; padding-right: 8px;">
+            <input type="button" value="{{ _("Apply") }}" id="image-clean-apply" onclick="wpd.imageEditing.applyClean();" />
+        </p>
     </div>
 
     <div id="image-editing-panel-adjust" class="image-editing-panel">

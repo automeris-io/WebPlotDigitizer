@@ -585,3 +585,18 @@ td.new-canvas-info {
 .analysis-actions {
     margin: 8px;
 }
+
+.image-adjust-table td.image-clean-swatches {
+    padding: 2px 0;
+    text-align: left;
+}
+
+.image-clean-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin: 1px;
+    border: 1px solid #999;
+    cursor: pointer;
+    vertical-align: middle;
+}

@@ -54,6 +54,28 @@ wpd.CropTool = class extends wpd.BoundingBoxTool {
     }
 };
 
+// Draw boxes to erase (Clean up > Erase a region): each box is erased when
+// the mouse is released.
+wpd.EraseTool = class extends wpd.BoundingBoxTool {
+    onMouseUp(e, pos, imagePos) {
+        if (!this._isDrawing) {
+            return;
+        }
+        this._isDrawing = false;
+        this._hasCropBox = false;
+        wpd.graphicsWidget.resetHover();
+        wpd.imageEditing.eraseBox(this._topImageCorner.x, this._topImageCorner.y, imagePos.x, imagePos.y);
+    }
+
+    onKeyDown(e) {
+        if (wpd.keyCodes.isEsc(e.keyCode)) {
+            this._isDrawing = false;
+            wpd.graphicsWidget.resetHover();
+            e.preventDefault();
+        }
+    }
+};
+
 // Four draggable corners; Enter straightens the quadrilateral they mark
 // into a rectangle (perspective correction).
 wpd.PerspectiveTool = class {
