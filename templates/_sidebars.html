@@ -810,6 +810,36 @@
     </p>
 </div>
 
+<div id="pie-axes-sidebar" class="sidebar">
+    <p class="sidebar-title">{{ _("Pie / Donut Calibration") }}</p>
+    <p>{{ _("Click the center, then a point on the rim where the angles start (e.g. at 12 o'clock).") }}</p>
+    <p align="center">
+        <button type="button" id="pie-axes-detect" onclick="wpd.alignAxes.detectPie();" class="has-tooltip" data-tooltip="{{ _("Find the pie's center, rim and tilt (and a donut's hole)") }}"><i class="bi bi-pie-chart"></i> {{ _("Detect Pie") }}</button>
+    </p>
+    <table style="padding: 10px;">
+        <tr>
+            <td style="text-align: right;">{{ _("Direction") }}</td>
+            <td style="padding-left: 10px;">
+                <select style="width:120px;" id="pie-axes-direction">
+                    <option value="clockwise">{{ _("Clockwise") }}</option>
+                    <option value="anticlockwise">{{ _("Anti-Clockwise") }}</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td style="text-align: right;">{{ _("Wedges") }}</td>
+            <td style="padding-left: 10px;"><input type="text" style="width:120px;" id="pie-axes-categories" placeholder="{{ _("optional: A, B, C") }}" class="has-tooltip" data-tooltip="{{ _("Wedge names in order from the start, separated by commas") }}" /></td>
+        </tr>
+    </table>
+    <p>{{ _("Name") }}: <input type="text" style="width:140px;" id="pie-axes-name" /></p>
+    <p align="center">
+        <button id="pie-axes-calibrate" onclick="wpd.alignAxes.align();">{{ _("Calibrate") }}</button>
+    </p>
+    <p>&nbsp;</p>
+    <hr>
+    <p class="footnote">{{ _("Each data point marks where a wedge starts; the wedge runs to the next point in the direction, so the wedges add up to 100%. Pie Wedges in Automatic Extraction finds them all.") }}</p>
+</div>
+
 <div id="polar-axes-sidebar" class="sidebar">
     <p class="sidebar-title">{{ _("Polar Diagram Calibration") }}</p>
     <p>{{ _("Specify origin and two known points (P1, P2)") }}</p>

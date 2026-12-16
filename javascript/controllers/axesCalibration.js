@@ -25,7 +25,8 @@ wpd.alignAxes = (function() {
 
     const ALL_CALIBRATORS = [
         wpd.XYAxesCalibrator, wpd.BarAxesCalibrator, wpd.PolarAxesCalibrator,
-        wpd.TernaryAxesCalibrator, wpd.MapAxesCalibrator, wpd.CircularChartRecorderCalibrator
+        wpd.TernaryAxesCalibrator, wpd.MapAxesCalibrator, wpd.CircularChartRecorderCalibrator,
+        wpd.PieAxesCalibrator
     ];
     const BY_TYPE = Object.fromEntries(ALL_CALIBRATORS.map(C => [C.typeString, C]));
     const BY_AXES_CLASS = ALL_CALIBRATORS.map(C => [C.axesClass, C]);
@@ -153,6 +154,14 @@ wpd.alignAxes = (function() {
 
     function pickCorners() {
         calibrator.pickCorners();
+    }
+
+    // "Detect Pie" in the pie calibration sidebar
+    function detectPie() {
+        if (calibrator != null && typeof calibrator.detect === "function") {
+            return calibrator.detect();
+        }
+        return false;
     }
 
     function align() {
@@ -308,6 +317,7 @@ wpd.alignAxes = (function() {
         [wpd.TernaryAxes, "axes-name-ternary"],
         [wpd.MapAxes, "axes-name-map"],
         [wpd.ImageAxes, "axes-name-image"],
+        [wpd.PieAxes, "axes-name-pie"],
         [wpd.CircularChartRecorderAxes, "axes-name-circular-chart-recorder"],
     ]);
 
@@ -374,6 +384,7 @@ wpd.alignAxes = (function() {
         zoomCalPoint: zoomCalPoint,
         getCornerValues: getCornerValues,
         pickCorners: pickCorners,
+        detectPie: detectPie,
         align: align,
         editAlignment: editAlignment,
         reloadCalibrationForEditing: reloadCalibrationForEditing,

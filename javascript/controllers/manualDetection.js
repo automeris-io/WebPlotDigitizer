@@ -64,7 +64,7 @@ wpd.acquireData = (function() {
 
     // guided trace: click along a curve, the path follows the ink
     function trace() {
-        if (!(axes instanceof wpd.BarAxes)) {
+        if (!axes.dataPointsHaveLabels) {
             wpd.graphicsWidget.setTool(new wpd.GuidedTraceTool(axes, dataset));
         }
     }
@@ -103,7 +103,7 @@ wpd.acquireData = (function() {
     function updateControlVisibility() {
         const $editLabelsBtn = document.getElementById('edit-data-labels');
         const $traceBtn = document.getElementById('trace-button');
-        if (axes instanceof wpd.BarAxes) {
+        if (axes.dataPointsHaveLabels) {
             $editLabelsBtn.style.display = 'inline-block';
             $traceBtn.style.display = 'none';
         } else {
@@ -117,8 +117,8 @@ wpd.acquireData = (function() {
     }
 
     function editLabels() {
-        // this should only trigger the tool if the axes type is bar
-        if (axes instanceof wpd.BarAxes) {
+        // only for axes whose points have labels (bar, pie)
+        if (axes.dataPointsHaveLabels) {
             wpd.graphicsWidget.setTool(new wpd.EditLabelsTool(axes, dataset));
         }
     }

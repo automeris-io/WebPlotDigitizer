@@ -43,6 +43,17 @@ wpd.algoManager = (function() {
         let innerHTML = '';
         let $algoOptions = document.getElementById('auto-extract-algo-name');
 
+        // Pie Wedges: the only algorithm for pie axes
+        if (axes instanceof wpd.PieAxes) {
+            $algoOptions.innerHTML = '<option value="pieWedges">' + wpd.gettext('pie-wedges') + '</option>';
+            if (!(getAutoDetectionData().algorithm instanceof wpd.PieWedgesAlgo)) {
+                applyAlgoSelection();
+            } else {
+                renderParameters(getAutoDetectionData().algorithm);
+            }
+            return;
+        }
+
         // Averaging Window
         if (!(axes instanceof wpd.BarAxes)) {
             innerHTML +=
@@ -136,6 +147,8 @@ wpd.algoManager = (function() {
             autoDetector.algorithm = new wpd.BlobDetectorAlgo();
         } else if (selectedValue === 'markerFinder') {
             autoDetector.algorithm = new wpd.MarkerFinderAlgo();
+        } else if (selectedValue === 'pieWedges') {
+            autoDetector.algorithm = new wpd.PieWedgesAlgo();
         } else if (selectedValue === 'barExtraction' || selectedValue === 'histogram') {
             autoDetector.algorithm = new wpd.BarExtractionAlgo();
         } else if (selectedValue == 'templateMatcher') {
@@ -464,7 +477,7 @@ wpd.algoManager = (function() {
 
     function qualityCheck(ds, autoDetector, imageData) {
         const algo = autoDetector.algorithm;
-        if (algo instanceof wpd.BarExtractionAlgo || ds.getCount() === 0 || autoDetector.colorDetectionMode !== 'fg') {
+        if (algo instanceof wpd.BarExtractionAlgo || algo instanceof wpd.PieWedgesAlgo || ds.getCount() === 0 || autoDetector.colorDetectionMode !== 'fg') {
             return null;
         }
         const W = imageData.width,

@@ -89,6 +89,8 @@ wpd.AutoDetectionData = class {
                 this.algorithm = new wpd.BarExtractionAlgo();
             } else if (algoType === "BlobDetectorAlgo") {
                 this.algorithm = new wpd.BlobDetectorAlgo();
+            } else if (algoType === "PieWedgesAlgo") {
+                this.algorithm = new wpd.PieWedgesAlgo();
             } else if (algoType === "MarkerFinderAlgo") {
                 this.algorithm = new wpd.MarkerFinderAlgo();
             } else if (algoType === "XStepWithInterpolationAlgo") {

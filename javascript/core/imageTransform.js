@@ -53,6 +53,9 @@ wpd.imageTransform = (function() {
             return axes.calibrate(cal, axes.getScaleLength(), axes.getUnits(),
                 axes.getOriginLocation(), imageHeight);
         }
+        if (axes instanceof wpd.PieAxes) {
+            return axes.calibrate(cal, axes.isClockwise(), axes.getShape());
+        }
         if (axes instanceof wpd.CircularChartRecorderAxes) {
             return axes.calibrate(cal, axes.getStartTime(), axes.getRotationTime(),
                 axes.getRotationDirection());
@@ -60,11 +63,47 @@ wpd.imageTransform = (function() {
         return true;
     }
 
+    // a pie's tilt, axis ratio and direction through an edit (rotations
+    // turn the tilt, flips reverse the direction)
+    function movePieShape(axes, map) {
+        const e = axes.getEllipse();
+        if (e == null) {
+            return;
+        }
+        const c = map(e.cx, e.cy);
+        const major = map(e.cx + e.a * Math.cos(e.phi), e.cy + e.a * Math.sin(e.phi));
+        const minor = map(e.cx - e.b * Math.sin(e.phi), e.cy + e.b * Math.cos(e.phi));
+        const ux = major.x - c.x,
+            uy = major.y - c.y,
+            vx = minor.x - c.x,
+            vy = minor.y - c.y;
+        const lu = Math.hypot(ux, uy),
+            lv = Math.hypot(vx, vy);
+        if (!(lu > 0 && lv > 0)) {
+            return;
+        }
+        const shape = axes.getShape();
+        if (lv <= lu) {
+            shape.ratio = lv / lu;
+            shape.tilt = Math.atan2(uy, ux);
+        } else {
+            shape.ratio = lu / lv;
+            shape.tilt = Math.atan2(vy, vx);
+        }
+        axes.setShape(shape);
+        if (ux * vy - uy * vx < 0) {
+            axes.setClockwise(!axes.isClockwise());
+        }
+    }
+
     function movePoints(objects, map) {
         for (const axes of objects.axes || []) {
             const cal = axes.calibration;
             if (cal == null) {
                 continue;
+            }
+            if (axes instanceof wpd.PieAxes) {
+                movePieShape(axes, map);
             }
             for (let i = 0; i < cal.getCount(); i++) {
                 const p = cal.getPoint(i);

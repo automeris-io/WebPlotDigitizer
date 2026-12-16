@@ -31,6 +31,8 @@ wpd.plotDataProvider = (function() {
 
         if (axes instanceof wpd.BarAxes) {
             return getBarAxesData(_ds, axes);
+        } else if (axes instanceof wpd.PieAxes) {
+            return getPieAxesData(_ds, axes);
         } else {
             return getGeneralAxesData(_ds, axes);
         }
@@ -169,6 +171,32 @@ wpd.plotDataProvider = (function() {
             allowConnectivity: false,
             connectivityFieldIndices: [],
             isFieldSortable: isFieldSortable
+        };
+    }
+
+    // Pie axes: a row per wedge (per boundary point, in point order): its
+    // label, percent, start angle and sweep (degrees, from the axes' start
+    // in its direction), then the other metadata (e.g. color)
+    function getPieAxesData(dataSeries, axes) {
+        const metaKeys = dataSeries.getMetadataKeys().filter(key => key !== 'label' && key !== 'overrides');
+        const wedges = axes.wedgesOf(dataSeries);
+        const rawData = wedges.map((w, rowi) => {
+            const pt = dataSeries.getPixel(rowi);
+            const own = barLabel(pt.metadata);
+            const row = [own != null ? own : axes.dataPointsLabelPrefix + rowi, w.percent, w.start, w.sweep];
+            metaKeys.forEach(key => {
+                row.push(pt.metadata != null && pt.metadata[key] != null ? pt.metadata[key] : null);
+            });
+            return row;
+        });
+        const fields = ['Label', 'Percent', 'Start', 'Sweep'].concat(metaKeys.map(key => wpd.utils.toSentenceCase(key)));
+        return {
+            fields: fields,
+            fieldDateFormat: [],
+            rawData: rawData,
+            allowConnectivity: false,
+            connectivityFieldIndices: [],
+            isFieldSortable: fields.map((f, i) => i > 0)
         };
     }
 
