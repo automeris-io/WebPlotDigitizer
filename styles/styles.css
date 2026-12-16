@@ -534,3 +534,54 @@ td.new-canvas-info {
 #canvasDiv.wpd-canvas-page {
     box-shadow: 0 0 0 1px #c8c8c8;
 }
+
+.analysis-options td:first-child {
+    vertical-align: top;
+}
+
+.analysis-plot {
+    display: block;
+    margin: 4px auto;
+    font-size: 11px;
+}
+
+.analysis-summary {
+    font-size: 12px;
+    margin: 2px 8px;
+}
+
+.analysis-tables {
+    max-height: 220px;
+    overflow: auto;
+    margin: 0 8px;
+    border: 1px solid #ddd;
+}
+
+.analysis-table {
+    border-collapse: collapse;
+    font-size: 12px;
+    width: 100%;
+}
+
+.analysis-table+.analysis-table {
+    margin-top: 8px;
+}
+
+.analysis-table th {
+    position: sticky;
+    top: 0;
+    background: #eee;
+    font-weight: normal;
+    text-align: left;
+}
+
+.analysis-table th,
+.analysis-table td {
+    padding: 1px 6px;
+    border-bottom: 1px solid #eee;
+    white-space: nowrap;
+}
+
+.analysis-actions {
+    margin: 8px;
+}
