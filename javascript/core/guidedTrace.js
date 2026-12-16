@@ -1,0 +1,376 @@
+/*
+    WebPlotDigitizer - web based chart data extraction software (and more)
+
+    Copyright (C) 2026 Ankit Rohatgi
+
+    This file is part of WebPlotDigitizer.
+
+    WebPlotDigitizer is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    WebPlotDigitizer is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
+
+    You should have received a copy of the GNU Affero General Public License
+    along with WebPlotDigitizer.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+var wpd = wpd || {};
+
+// Guided trace ("livewire", DOM-free): the user clicks points along one
+// curve and the path between consecutive clicks follows the ink, as the
+// cheapest 8-connected path where a step costs little on the curve's color
+// and much off it. The path is then moved onto the stroke's middle (the
+// coverage-weighted center across it) and sampled every few pixels along
+// its length, so loops, vertical parts and curves of any shape work.
+wpd.guidedTrace = (function() {
+    const EPS = 0.02;
+
+    // how much each pixel looks like the color, 0..1: full within half the
+    // distance, none beyond it
+    function coverage(imageData, color, distance) {
+        const W = imageData.width,
+            H = imageData.height,
+            d = imageData.data;
+        const cov = new Float32Array(W * H);
+        const half = Math.max(1, distance / 2);
+        for (let i = 0; i < W * H; i++) {
+            const a = d[4 * i + 3] / 255;
+            // transparent pixels are white
+            const r = d[4 * i] * a + 255 * (1 - a),
+                g = d[4 * i + 1] * a + 255 * (1 - a),
+                b = d[4 * i + 2] * a + 255 * (1 - a);
+            const dist = Math.hypot(r - color[0], g - color[1], b - color[2]);
+            cov[i] = dist <= half ? 1 : dist >= distance ? 0 : (distance - dist) / half;
+        }
+        return {
+            cov: cov,
+            width: W,
+            height: H
+        };
+    }
+
+    // the color of the curve under a click: the palette color (not the
+    // background) with the most pixels within 5 px of it
+    function colorAt(imageData, palette, x, y) {
+        const W = imageData.width,
+            H = imageData.height,
+            d = imageData.data;
+        let best = null,
+            bestCount = 0;
+        for (const c of palette || []) {
+            if (c.kind === 'background') {
+                continue;
+            }
+            let count = 0;
+            for (let yy = Math.max(0, Math.floor(y) - 5); yy <= Math.min(H - 1, Math.floor(y) + 5); yy++) {
+                for (let xx = Math.max(0, Math.floor(x) - 5); xx <= Math.min(W - 1, Math.floor(x) + 5); xx++) {
+                    const i = 4 * (yy * W + xx);
+                    if (Math.hypot(d[i] - c.r, d[i + 1] - c.g, d[i + 2] - c.b) <= c.distance) {
+                        count++;
+                    }
+                }
+            }
+            if (count > bestCount) {
+                bestCount = count;
+                best = c;
+            }
+        }
+        return best == null ? null : {
+            color: [best.r, best.g, best.b],
+            distance: best.distance
+        };
+    }
+
+    // a click moved onto the ink within r px (the nearest well-covered pixel)
+    function snap(cm, x, y, r) {
+        r = r == null ? 6 : r;
+        const W = cm.width,
+            H = cm.height;
+        const x0 = Math.floor(x),
+            y0 = Math.floor(y);
+        let best = null,
+            bestScore = -Infinity;
+        for (let yy = Math.max(0, y0 - r); yy <= Math.min(H - 1, y0 + r); yy++) {
+            for (let xx = Math.max(0, x0 - r); xx <= Math.min(W - 1, x0 + r); xx++) {
+                const c = cm.cov[yy * W + xx];
+                const dd = Math.hypot(xx + 0.5 - x, yy + 0.5 - y);
+                if (c >= 0.5 && dd <= r && c - 0.05 * dd > bestScore) {
+                    bestScore = c - 0.05 * dd;
+                    best = [xx, yy];
+                }
+            }
+        }
+        return best || [Math.min(W - 1, Math.max(0, x0)), Math.min(H - 1, Math.max(0, y0))];
+    }
+
+    // binary min-heap of (key, value)
+    class Heap {
+        constructor() {
+            this.k = [];
+            this.v = [];
+        }
+        push(key, val) {
+            const k = this.k,
+                v = this.v;
+            let i = k.length;
+            k.push(key);
+            v.push(val);
+            while (i > 0) {
+                const p = (i - 1) >> 1;
+                if (k[p] <= key) {
+                    break;
+                }
+                k[i] = k[p];
+                v[i] = v[p];
+                i = p;
+            }
+            k[i] = key;
+            v[i] = val;
+        }
+        pop() {
+            const k = this.k,
+                v = this.v;
+            const top = v[0],
+                topKey = k[0];
+            const lastK = k.pop(),
+                lastV = v.pop();
+            if (k.length > 0) {
+                let i = 0;
+                const n = k.length;
+                for (;;) {
+                    let c = 2 * i + 1;
+                    if (c >= n) {
+                        break;
+                    }
+                    if (c + 1 < n && k[c + 1] < k[c]) {
+                        c++;
+                    }
+                    if (k[c] >= lastK) {
+                        break;
+                    }
+                    k[i] = k[c];
+                    v[i] = v[c];
+                    i = c;
+                }
+                k[i] = lastK;
+                v[i] = lastV;
+            }
+            return [topKey, top];
+        }
+        get size() {
+            return this.k.length;
+        }
+    }
+
+    const DX = [1, -1, 0, 0, 1, 1, -1, -1],
+        DY = [0, 0, 1, -1, 1, -1, 1, -1],
+        LEN = [1, 1, 1, 1, Math.SQRT2, Math.SQRT2, Math.SQRT2, Math.SQRT2];
+
+    // the cheapest paths from a seed pixel to every pixel of a window
+    // {x0, y0, x1, y1} (inclusive), for the live preview and the segments
+    class Wire {
+        constructor(cm, seed, win) {
+            const W = cm.width,
+                H = cm.height;
+            this.cm = cm;
+            this.seed = seed;
+            this.x0 = Math.max(0, Math.floor(win.x0));
+            this.y0 = Math.max(0, Math.floor(win.y0));
+            this.x1 = Math.min(W - 1, Math.ceil(win.x1));
+            this.y1 = Math.min(H - 1, Math.ceil(win.y1));
+            const ww = this.x1 - this.x0 + 1,
+                wh = this.y1 - this.y0 + 1;
+            this.ww = ww;
+            const dist = new Float64Array(ww * wh).fill(Infinity);
+            const prev = new Int32Array(ww * wh).fill(-1);
+            const s = (seed[1] - this.y0) * ww + (seed[0] - this.x0);
+            dist[s] = 0;
+            const heap = new Heap();
+            heap.push(0, s);
+            const cov = cm.cov;
+            while (heap.size) {
+                const [dk, i] = heap.pop();
+                if (dk > dist[i]) {
+                    continue;
+                }
+                const x = i % ww,
+                    y = (i - x) / ww;
+                for (let k = 0; k < 8; k++) {
+                    const nx = x + DX[k],
+                        ny = y + DY[k];
+                    if (nx < 0 || ny < 0 || nx >= ww || ny >= wh) {
+                        continue;
+                    }
+                    const c = cov[(ny + this.y0) * W + nx + this.x0];
+                    const nd = dk + LEN[k] * (EPS + (1 - c) * (1 - c));
+                    const j = ny * ww + nx;
+                    if (nd < dist[j]) {
+                        dist[j] = nd;
+                        prev[j] = i;
+                        heap.push(nd, j);
+                    }
+                }
+            }
+            this.dist = dist;
+            this.prev = prev;
+        }
+
+        contains(x, y) {
+            return x >= this.x0 && y >= this.y0 && x <= this.x1 && y <= this.y1;
+        }
+
+        // pixels [x, y] from the seed to (x, y), or null outside the window
+        pathTo(x, y) {
+            x = Math.floor(x);
+            y = Math.floor(y);
+            if (!this.contains(x, y)) {
+                return null;
+            }
+            const out = [];
+            let i = (y - this.y0) * this.ww + (x - this.x0);
+            while (i >= 0) {
+                const px = i % this.ww;
+                out.push([px + this.x0, (i - px) / this.ww + this.y0]);
+                i = this.prev[i];
+            }
+            return out.reverse();
+        }
+    }
+
+    // the window around a seed for the live preview
+    function wireAround(cm, seed, radius) {
+        radius = radius || 200;
+        return new Wire(cm, seed, {
+            x0: seed[0] - radius,
+            y0: seed[1] - radius,
+            x1: seed[0] + radius,
+            y1: seed[1] + radius
+        });
+    }
+
+    // the cheapest path between two pixels, in their box with a margin
+    function shortestPath(cm, a, b) {
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const m = Math.max(20, 0.3 * len);
+        const wire = new Wire(cm, a, {
+            x0: Math.min(a[0], b[0]) - m,
+            y0: Math.min(a[1], b[1]) - m,
+            x1: Math.max(a[0], b[0]) + m,
+            y1: Math.max(a[1], b[1]) + m
+        });
+        return wire.pathTo(b[0], b[1]);
+    }
+
+    // pixel path → points on the stroke's middle: each pixel center moved
+    // along the path's normal to the coverage-weighted center of the run of
+    // ink across it (up to 8 px each way)
+    function centerline(cm, path) {
+        const W = cm.width,
+            H = cm.height,
+            cov = cm.cov;
+        const at = (x, y) => {
+            const xi = Math.floor(x),
+                yi = Math.floor(y);
+            return xi < 0 || yi < 0 || xi >= W || yi >= H ? 0 : cov[yi * W + xi];
+        };
+        const n = path.length;
+        return path.map((p, i) => {
+            const a = path[Math.max(0, i - 3)],
+                b = path[Math.min(n - 1, i + 3)];
+            let tx = b[0] - a[0],
+                ty = b[1] - a[1];
+            const tl = Math.hypot(tx, ty);
+            const cx = p[0] + 0.5,
+                cy = p[1] + 0.5;
+            if (tl === 0 || at(cx, cy) < 0.2) {
+                return [cx, cy];
+            }
+            tx /= tl;
+            ty /= tl;
+            const nx = -ty,
+                ny = tx;
+            let sw = 0,
+                ss = 0;
+            for (const dir of [1, -1]) {
+                for (let s = dir > 0 ? 0 : -0.5; Math.abs(s) <= 8; s += 0.5 * dir) {
+                    const c = at(cx + s * nx, cy + s * ny);
+                    if (c < 0.2) {
+                        break;
+                    }
+                    sw += c;
+                    ss += c * s;
+                }
+            }
+            const off = sw > 0 ? ss / sw : 0;
+            return [cx + off * nx, cy + off * ny];
+        });
+    }
+
+    // points every `step` px along a polyline (its ends included), after a
+    // light smoothing that removes the pixel staircase
+    function resample(pts, step) {
+        if (pts.length === 0) {
+            return [];
+        }
+        const sm = pts.map((p, i) => {
+            if (i === 0 || i === pts.length - 1) {
+                return p;
+            }
+            let sx = 0,
+                sy = 0,
+                n = 0;
+            for (let k = Math.max(0, i - 2); k <= Math.min(pts.length - 1, i + 2); k++) {
+                sx += pts[k][0];
+                sy += pts[k][1];
+                n++;
+            }
+            return [sx / n, sy / n];
+        });
+        const out = [sm[0]];
+        let carry = 0;
+        for (let i = 1; i < sm.length; i++) {
+            const [ax, ay] = sm[i - 1], [bx, by] = sm[i];
+            const seg = Math.hypot(bx - ax, by - ay);
+            let t = step - carry;
+            while (t <= seg) {
+                out.push([ax + (bx - ax) * t / seg, ay + (by - ay) * t / seg]);
+                t += step;
+            }
+            carry = seg - (t - step);
+        }
+        const last = sm[sm.length - 1];
+        const tail = out[out.length - 1];
+        if (Math.hypot(last[0] - tail[0], last[1] - tail[1]) > 0.3 * step) {
+            out.push(last);
+        }
+        return out;
+    }
+
+    // the whole trace through the clicks (already snapped), sampled every
+    // step px: [[x, y]] in image pixels
+    function trace(cm, clicks, step) {
+        let path = [];
+        for (let i = 1; i < clicks.length; i++) {
+            const seg = shortestPath(cm, clicks[i - 1], clicks[i]) || [];
+            path = path.concat(i > 1 ? seg.slice(1) : seg);
+        }
+        return resample(centerline(cm, path), step || 10);
+    }
+
+    return {
+        coverage: coverage,
+        colorAt: colorAt,
+        snap: snap,
+        Wire: Wire,
+        wireAround: wireAround,
+        shortestPath: shortestPath,
+        centerline: centerline,
+        resample: resample,
+        trace: trace
+    };
+})();

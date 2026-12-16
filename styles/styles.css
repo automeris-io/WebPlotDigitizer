@@ -696,3 +696,15 @@ td.new-canvas-info {
     padding: 0 4px;
     flex: none;
 }
+
+/* guided trace controls under the manual extraction buttons */
+.sidebar p.trace-controls[hidden] {
+    display: none;
+}
+
+.sidebar p.trace-controls .trace-hint {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: #666;
+}

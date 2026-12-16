@@ -127,6 +127,7 @@ Services
 - `legendDetection.js` - `wpd.legendDetection.find`: legend entries (block/stroke/marker swatch left of a text line, entries aligned in a column or row) with series color and label box, the frame around them; `exclusionMask` (text + legend). The mask row's "Legend/Text" button (`wpd.dataMask.excludeLegendText`) uses it. DOM-free
 - `strokeClass.js` - `wpd.strokeClass.classify(mask, W, H, {box})`: what one color draws in the plot area (`line`, `dashed`, `dotted`, `markers` with size and shape, `line+markers`, `bars` including outline/hatched, `area`, `mixed`), stroke width from slope-corrected runs across the stroke, x coverage. The digitize tool's `series` uses it. DOM-free
 - `inkCheck.js` - `wpd.inkCheck.check(imageData, series, {exclude})`: render-and-compare quality check: each series' points drawn back (a line through them, discs for markers) over the ink of its color in its area: share of ink explained, unexplained ink regions (marker-shaped ones only for markers), points off the ink, jumps (steps that leave the ink, e.g. switching curves), duplicates; sparse series (chosen x values) only check points; `summary` gives one line. The digitize tool's `run` uses it. DOM-free
+- `guidedTrace.js` - `wpd.guidedTrace` (livewire): coverage of a color (0..1), the curve color under a click (`colorAt`, from the palette), `snap` onto the ink, `Wire` (Dijkstra from a seed over a window: cheap on the color, dear off it; `pathTo` for the live preview), `shortestPath`, `centerline` (coverage-weighted middle across the stroke), `resample` (every step px along the path), `trace`. Loops, vertical parts and crossings (the clicks choose the curve) work. DOM-free
 - `reversibleAction.js` - `wpd.ReversibleAction`, base class of undoable actions (in core so controllers can extend it whatever their file order)
 - `imageTransform.js` - Moves calibration points, data points, measurements and masks through an image edit and recalibrates axes
 
@@ -165,6 +166,7 @@ Services
 
 **`javascript/tools/`** - User interaction tools
 - `manualDetectionTools.js` - Click-based point detection
+- `guidedTraceTool.js` - Trace (T) in Manual Extraction (`wpd.GuidedTraceTool`): clicks along a curve, the path between them follows its ink (preview to the cursor on the hover layer); Enter adds points every Step px (flagged manual), Backspace takes back a click, Esc cancels
 - `axesCalibrationTools.js` - Axis calibration interface
 - `measurementTools.js` - Distance/angle measurement tools
 - `annotationTools.js` - Annotation tools: select (Shift+click and band multi-select, group move, resize, path node editing), drag shapes, polygon, pen (Bézier), freehand, text (drag for a leader), click-to-place markers, panel labels, scale bars, data labels (click a point), brackets, insets (placed beside the source, avoiding other objects), color bars, charts; snapping with guides to the page and other objects (Alt turns it off)
