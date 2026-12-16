@@ -38,6 +38,8 @@ wpd.canvasDocs = (function() {
         'letter': [8.5, 11, 'in'],
         'journal-1': [85, 65, 'mm'],
         'journal-2': [180, 120, 'mm'],
+        'poster-a0': [841, 1189, 'mm'],
+        'poster-48x36': [48, 36, 'in'],
         'slide': [13.333, 7.5, 'in']
     };
 

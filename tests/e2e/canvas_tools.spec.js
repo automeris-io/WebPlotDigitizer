@@ -177,6 +177,7 @@ test('select several, snap, align, distribute, copy and paste', async ({
     await dragImage(page, [380, 420], [401.5, 301.5]);
     let objs = await objects(page);
     expect(objs[3].p[1][0]).toBe(400);
+    await expect(page.locator('#annotationLayer .annotation-guide'), 'no guide left after drawing').toHaveCount(0);
     expect(objs[3].p[0][1]).toBe(300);
     await page.locator('#annotation-undo').click();
     // exact geometry for the checks below

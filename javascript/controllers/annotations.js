@@ -32,7 +32,11 @@ wpd.annotations = (function() {
         if (_style == null) {
             _style = Object.assign(wpd.annotationModel.defaultStyle(), {
                 panelStyle: 'A',
-                labelPos: 'above'
+                labelPos: 'above',
+                bracketText: '*',
+                cmap: 'viridis',
+                show: 'xy',
+                digits: 3
             });
         }
         return _style;
@@ -84,10 +88,180 @@ wpd.annotations = (function() {
         } catch (e) {
             // no image yet
         }
+        syncDataLabels(getObjects());
         wpd.annotationView.setAssetResolver(assetURL);
+        wpd.annotationView.setImageResolver(currentImageURL);
         wpd.annotationView.render(getObjects(), axes, _sel);
         updateSidebar();
     }
+
+    // The current image as a data URL (insets magnify it), made once per
+    // loaded image.
+    let _imageCache = {
+        data: null,
+        url: null
+    };
+
+    function currentImageURL() {
+        const data = wpd.graphicsWidget.getImageData();
+        if (data == null) {
+            return null;
+        }
+        if (_imageCache.data !== data) {
+            _imageCache = {
+                data: data,
+                url: wpd.graphicsWidget.getBase64Image()
+            };
+        }
+        return _imageCache.url;
+    }
+
+    // ------------------------------------------------------------ data labels
+
+    // Text and point of a data label, from its dataset; null if the
+    // dataset or point is gone.
+    function dataLabelInfo(o) {
+        const plotData = wpd.appData.getPlotData();
+        const ds = plotData.getDatasets().find(d => d.name === o.data.ds);
+        if (ds == null || !(o.data.i >= 0) || o.data.i >= ds.getCount()) {
+            return null;
+        }
+        const px = ds.getPixel(o.data.i);
+        const axes = plotData.getAxesForDataset(ds);
+        let values = [px.x, px.y];
+        const dates = [];
+        if (axes != null && axes.pixelToData) {
+            values = axes.pixelToData(px.x, px.y);
+            if (axes.isDate) {
+                values.forEach((v, k) => {
+                    if (axes.isDate(k)) {
+                        const f = axes.getInitialDateFormat(k);
+                        dates[k] = (x) => wpd.dateConverter.formatDateNumber(x, f);
+                    }
+                });
+            }
+        }
+        return {
+            point: [px.x, px.y],
+            text: wpd.annotationModel.dataLabelText(values, o.data.show, o.data.digits, dates)
+        };
+    }
+
+    // Data labels follow their points (no undo step: the data changed).
+    function syncDataLabels(objects) {
+        for (const o of objects) {
+            if (o.type !== 'text' || o.data == null) {
+                continue;
+            }
+            let info = null;
+            try {
+                info = dataLabelInfo(o);
+            } catch (e) {
+                info = null;
+            }
+            if (info == null) {
+                continue;
+            }
+            o.text = info.text;
+            o.target = info.point;
+        }
+    }
+
+    // Points were drawn (added, moved, deleted...): update data labels,
+    // once per frame.
+    let _dataSyncPending = false;
+
+    function dataChanged() {
+        if (_dataSyncPending) {
+            return;
+        }
+        _dataSyncPending = true;
+        requestAnimationFrame(() => {
+            _dataSyncPending = false;
+            let objects = [];
+            try {
+                objects = getObjects();
+            } catch (e) {
+                return; // no image
+            }
+            if (!objects.some(o => o.type === 'text' && o.data)) {
+                return;
+            }
+            const before = JSON.stringify(objects);
+            syncDataLabels(objects);
+            if (JSON.stringify(objects) !== before) {
+                refresh();
+            }
+        });
+    }
+
+    // Nearest digitized point of the current image within `tol` image px:
+    // {ds (name), i, x, y} or null.
+    function nearestDataPoint(x, y, tol) {
+        let best = null,
+            bestD = tol;
+        for (const ds of wpd.imageEdits.currentObjects().datasets) {
+            for (let i = 0; i < ds.getCount(); i++) {
+                const px = ds.getPixel(i);
+                const d = Math.hypot(px.x - x, px.y - y);
+                if (d <= bestD) {
+                    bestD = d;
+                    best = {
+                        ds: ds.name,
+                        i: i,
+                        x: px.x,
+                        y: px.y
+                    };
+                }
+            }
+        }
+        return best;
+    }
+
+    // ------------------------------------------------------------ resolution
+
+    let _assetSizes = {}; // ref -> {width, height}, or 'loading'
+
+    function assetSize(ref) {
+        const v = _assetSizes[ref];
+        if (v && v !== 'loading') {
+            return v;
+        }
+        if (v == null && _assets[ref]) {
+            _assetSizes[ref] = 'loading';
+            const img = new Image();
+            img.onload = () => {
+                _assetSizes[ref] = {
+                    width: img.naturalWidth,
+                    height: img.naturalHeight
+                };
+                updateSidebar();
+            };
+            img.src = _assets[ref];
+        }
+        return null;
+    }
+
+    // Print resolution (dots per inch) of a picture placed on a canvas, or
+    // null (not a canvas, or size unknown yet).
+    function imageDPI(o) {
+        if (o.type !== 'image' || !wpd.canvasDocs.current()) {
+            return null;
+        }
+        const size = assetSize(o.ref);
+        if (size == null) {
+            return null;
+        }
+        const w = Math.hypot(o.p[1][0] - o.p[0][0], o.p[1][1] - o.p[0][1]);
+        const h = Math.hypot(o.p[3][0] - o.p[0][0], o.p[3][1] - o.p[0][1]);
+        if (!(w > 0) || !(h > 0)) {
+            return null;
+        }
+        // canvases are drawn at 96 px per inch
+        return Math.min(size.width / (w / 96), size.height / (h / 96));
+    }
+
+    const PRINT_DPI = 300;
 
     // Show the objects plus `draft` (a shape being drawn), no selection.
     function showDraft(draft) {
@@ -270,6 +444,7 @@ wpd.annotations = (function() {
         _docs = {};
         _assets = {};
         _sel = [];
+        _assetSizes = {};
         wpd.annotationView.setVisible(true);
     }
 
@@ -430,7 +605,11 @@ wpd.annotations = (function() {
         panel: () => new wpd.AnnotationClickTool('panel'),
         scalebar: () => new wpd.AnnotationClickTool('scalebar'),
         pen: () => new wpd.AnnotationPenTool(),
-        pencil: () => new wpd.AnnotationPencilTool()
+        pencil: () => new wpd.AnnotationPencilTool(),
+        datalabel: () => new wpd.AnnotationClickTool('datalabel'),
+        bracket: () => new wpd.AnnotationDragTool('bracket'),
+        inset: () => new wpd.AnnotationDragTool('inset'),
+        colorbar: () => new wpd.AnnotationDragTool('colorbar')
     };
 
     function start() {
@@ -482,8 +661,22 @@ wpd.annotations = (function() {
         text: ['color', 'size', 'text', 'bg'],
         callout: ['color', 'size', 'text'],
         scalebar: ['color', 'size', 'length', 'labelPos'],
-        image: [],
-        path: ['color', 'width', 'dash', 'fill', 'head']
+        image: ['dpi'],
+        path: ['color', 'width', 'dash', 'fill', 'head'],
+        bracket: ['color', 'width', 'size', 'text', 'mark'],
+        inset: ['color', 'width', 'dash'],
+        colorbar: ['color', 'size', 'text', 'cmap', 'range'],
+        datalabel: ['color', 'size', 'bg', 'show', 'digits']
+    };
+
+    function fieldsOf(o) {
+        return FIELDS[o.type === 'text' && o.data ? 'datalabel' : o.type] || [];
+    }
+
+    // the sidebar row of a field
+    const ROW_OF = {
+        min: 'range',
+        max: 'range'
     };
 
     function updateSidebar() {
@@ -494,7 +687,7 @@ wpd.annotations = (function() {
         const objects = getObjects();
         const primary = getSelected();
         const o = primary >= 0 ? objects[primary] : null;
-        const type = o ? o.type : ({
+        const type = o ? (o.type === 'text' && o.data ? 'datalabel' : o.type) : ({
             arrow: 'line',
             line: 'line',
             panel: 'text',
@@ -503,7 +696,9 @@ wpd.annotations = (function() {
         } [_tool] || _tool);
         const fields = FIELDS[type] || ['color', 'width', 'dash', 'fill', 'size'];
         const src = o || style();
-        for (const f of ['color', 'width', 'dash', 'fill', 'size', 'text', 'head', 'bg', 'length', 'labelPos']) {
+        for (const f of ['color', 'width', 'dash', 'fill', 'size', 'text', 'head', 'bg', 'length', 'labelPos', 'mark',
+                'cmap', 'range', 'show', 'digits', 'dpi'
+            ]) {
             const $row = $('annotation-row-' + f);
             if ($row) {
                 $row.style.display = fields.indexOf(f) >= 0 ? '' : 'none';
@@ -522,6 +717,16 @@ wpd.annotations = (function() {
         }
         $('annotation-length').value = o && o.length != null ? o.length : '';
         $('annotation-labelpos').value = o && o.labelPos ? o.labelPos : style().labelPos;
+        if (!o && _tool === 'bracket' && document.activeElement !== $('annotation-text')) {
+            $('annotation-text').value = style().bracketText;
+        }
+        $('annotation-mark').value = '';
+        $('annotation-cmap').value = (o && o.cmap) || style().cmap;
+        $('annotation-min').value = o && o.min != null ? o.min : 0;
+        $('annotation-max').value = o && o.max != null ? o.max : 1;
+        $('annotation-show').value = (o && o.data ? o.data.show : style().show) || 'xy';
+        $('annotation-digits').value = (o && o.data ? o.data.digits : style().digits) || 3;
+        updateDPI(o);
         const none = _sel.length === 0;
         $('annotation-delete').disabled = none;
         $('annotation-duplicate').disabled = none;
@@ -542,6 +747,19 @@ wpd.annotations = (function() {
         if (wpd.analysis) {
             wpd.analysis.updateButtons();
         }
+    }
+
+    function updateDPI(o) {
+        const $info = $('annotation-dpi');
+        const dpi = o ? imageDPI(o) : null;
+        $('annotation-row-dpi').style.display = dpi == null ? 'none' : '';
+        if (dpi == null) {
+            return;
+        }
+        $info.textContent = Math.round(dpi) + ' dpi';
+        const low = dpi < PRINT_DPI;
+        $info.classList.toggle('annotation-dpi-low', low);
+        $info.title = low ? wpd.gettext('annotation-dpi-low') : '';
     }
 
     function round2(v) {
@@ -579,7 +797,36 @@ wpd.annotations = (function() {
     // style for new objects. `live` previews without an undo step.
     function changeProperty(field, live) {
         let value;
+        if (field === 'mark') {
+            // a preset label for a bracket
+            if (!$('annotation-mark').value) {
+                return;
+            }
+            $('annotation-text').value = $('annotation-mark').value;
+            field = 'text';
+        }
+        if (field === 'text' && getSelected() < 0 && _tool === 'bracket') {
+            style().bracketText = $('annotation-text').value;
+            return;
+        }
         switch (field) {
+            case 'cmap':
+            case 'show':
+                value = $('annotation-' + field).value;
+                break;
+            case 'min':
+            case 'max':
+                value = parseFloat($('annotation-' + field).value);
+                if (!isFinite(value)) {
+                    return;
+                }
+                break;
+            case 'digits':
+                value = parseInt($('annotation-digits').value, 10);
+                if (!(value >= 1 && value <= 15)) {
+                    return;
+                }
+                break;
             case 'color':
                 value = $('annotation-color').value;
                 break;
@@ -613,7 +860,7 @@ wpd.annotations = (function() {
                 style().panelStyle = $('annotation-panel-style-select').value;
                 return;
         }
-        if (field !== 'text' && field !== 'length') {
+        if (field !== 'text' && field !== 'length' && field !== 'min' && field !== 'max') {
             style()[field] = value;
             if (field === 'fill' && value) {
                 style().fillColor = value;
@@ -627,11 +874,15 @@ wpd.annotations = (function() {
         const objects = getObjects().slice();
         let changed = false;
         for (const i of targets) {
-            if (FIELDS[objects[i].type].indexOf(field) < 0) {
+            if (fieldsOf(objects[i]).indexOf(ROW_OF[field] || field) < 0) {
                 continue;
             }
             const o = clone(objects[i]);
-            o[field] = value;
+            if (field === 'show' || field === 'digits') {
+                o.data[field] = value;
+            } else {
+                o[field] = value;
+            }
             objects[i] = o;
             changed = true;
         }
@@ -796,11 +1047,14 @@ wpd.annotations = (function() {
         callout: 'bi-1-circle',
         scalebar: 'bi-rulers',
         image: 'bi-image',
-        path: 'bi-bezier2'
+        path: 'bi-bezier2',
+        bracket: 'bi-asterisk',
+        inset: 'bi-zoom-in',
+        colorbar: 'bi-rainbow'
     };
 
     function objectLabel(o) {
-        if ((o.type === 'text' || o.type === 'callout') && o.text) {
+        if ((o.type === 'text' || o.type === 'callout' || o.type === 'bracket' || o.type === 'colorbar') && o.text) {
             return String(o.text).split('\n')[0];
         }
         if (o.type === 'scalebar') {
@@ -828,7 +1082,7 @@ wpd.annotations = (function() {
                 (o.hidden ? ' hidden-object' : '');
             $row.dataset.index = i;
             const $icon = document.createElement('i');
-            $icon.className = 'bi ' + TYPE_ICONS[o.type];
+            $icon.className = 'bi ' + (o.type === 'text' && o.data ? 'bi-tag' : TYPE_ICONS[o.type]);
             const $label = document.createElement('span');
             $label.className = 'annotation-object-label';
             $label.textContent = objectLabel(o);
@@ -850,7 +1104,15 @@ wpd.annotations = (function() {
             $lock.className = 'bi annotation-object-toggle ' + (o.locked ? 'bi-lock' : 'bi-unlock');
             $lock.title = wpd.gettext('annotation-toggle-locked');
             $lock.onclick = () => toggleFlag(i, 'locked');
-            $row.append($icon, $label, $eye, $lock);
+            $row.append($icon, $label);
+            const dpi = imageDPI(o);
+            if (dpi != null && dpi < PRINT_DPI) {
+                const $warn = document.createElement('i');
+                $warn.className = 'bi bi-exclamation-triangle annotation-dpi-warning';
+                $warn.title = Math.round(dpi) + ' dpi: ' + wpd.gettext('annotation-dpi-low');
+                $row.append($warn);
+            }
+            $row.append($eye, $lock);
             $list.appendChild($row);
         }
         $('annotation-objects-empty').style.display = objects.length ? 'none' : '';
@@ -1082,6 +1344,10 @@ wpd.annotations = (function() {
     }
 
     return {
+        dataChanged: dataChanged,
+        nearestDataPoint: nearestDataPoint,
+        imageDPI: imageDPI,
+        currentImageURL: currentImageURL,
         addAsset: addAsset,
         addMany: addMany,
         updateMany: updateMany,

@@ -41,11 +41,26 @@ var wpd = wpd || {};
 //   image    {p: corners top-left, top-right, bottom-right, bottom-left
 //            of the picture, ref (key of its data URL in the project's
 //            assets, so undo steps don't copy it), name}
+//   bracket  {p: [[x, y], [x, y]] (the ends), drop (tick length, away
+//            from the label), text ('*', 'ns', a p-value...), size}
+//            significance bracket; the label is on the left of p0 -> p1
+//            (above a left-to-right bracket)
+//   inset    {s: source corners, p: corners of the magnified copy}
+//            zoom callout: the image in the source box, shown in the
+//            destination box, joined by two connector lines
+//   colorbar {p: corners of the bar, cmap, min, max, ticks (count), text
+//            (title), size} vertical when taller than wide (min at the
+//            bottom), else horizontal (min on the left)
+// A text object with `data: {ds (dataset name), i (point index), show
+// ('xy' | 'x' | 'y'), digits}` is a data label: its text and leader target
+// follow the data point (see dataLabelText).
 // Optional on any object: hidden (not drawn or exported), locked (not
 // picked on the image; still editable from the objects list).
 wpd.annotationModel = (function() {
 
-    const TYPES = ['line', 'rect', 'ellipse', 'polygon', 'text', 'callout', 'scalebar', 'image', 'path'];
+    const TYPES = ['line', 'rect', 'ellipse', 'polygon', 'text', 'callout', 'scalebar', 'image', 'path', 'bracket',
+        'inset', 'colorbar'
+    ];
 
     function defaultStyle() {
         return {
@@ -70,7 +85,10 @@ wpd.annotationModel = (function() {
         if (type === 'line') {
             obj.head = s.head;
         }
-        if (type === 'text' || type === 'callout' || type === 'scalebar') {
+        if (type === 'bracket') {
+            obj.drop = s.size * 0.5;
+        }
+        if (type === 'text' || type === 'callout' || type === 'scalebar' || type === 'bracket' || type === 'colorbar') {
             obj.size = s.size;
         }
         return Object.assign(obj, geometry);
@@ -276,8 +294,242 @@ wpd.annotationModel = (function() {
                     [obj.at[0] + len, top + h + obj.size * 0.3]
                 ];
             }
+            case 'bracket': {
+                const g = bracketGeometry(obj);
+                const b = g.textBox;
+                return g.line.concat([
+                    [b.x, b.y],
+                    [b.x + b.width, b.y + b.height]
+                ]);
+            }
+            case 'inset':
+                return obj.p;
+            case 'colorbar': {
+                const L = colorbarLayout(obj);
+                const pts = obj.p.slice();
+                for (const b of L.boxes) {
+                    pts.push([b.x, b.y], [b.x + b.width, b.y + b.height]);
+                }
+                return pts;
+            }
         }
         return [];
+    }
+
+    // ------------------------------------------------------------ smart objects
+
+    // Bracket: the line (tick, p0, p1, tick), the label's center and box.
+    function bracketGeometry(obj) {
+        const [p0, p1] = obj.p;
+        const dx = p1[0] - p0[0],
+            dy = p1[1] - p0[1];
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len,
+            uy = dy / len;
+        // normal on the label's side (up for a left-to-right bracket)
+        const nx = uy,
+            ny = -ux;
+        const drop = obj.drop != null ? obj.drop : obj.size * 0.5;
+        const line = [
+            [p0[0] - nx * drop, p0[1] - ny * drop], p0, p1, [p1[0] - nx * drop, p1[1] - ny * drop]
+        ];
+        const text = String(obj.text == null ? '' : obj.text);
+        const w = Math.max(1, text.length) * obj.size * 0.6,
+            h = obj.size * 1.1;
+        const gap = obj.size * 0.15 + obj.width / 2;
+        const off = gap + Math.abs(nx) * w / 2 + Math.abs(ny) * h / 2;
+        const c = [(p0[0] + p1[0]) / 2 + nx * off, (p0[1] + p1[1]) / 2 + ny * off];
+        return {
+            line: line,
+            normal: [nx, ny],
+            center: c,
+            textBox: {
+                x: c[0] - w / 2,
+                y: c[1] - h / 2,
+                width: w,
+                height: h
+            }
+        };
+    }
+
+    // The lines joining an inset's source box to its copy: the edges of the
+    // convex hull of both boxes that go from one box to the other (none
+    // when one box holds the other).
+    function insetLinks(obj) {
+        const pts = obj.s.map(p => ({
+            p: p,
+            src: true
+        })).concat(obj.p.map(p => ({
+            p: p,
+            src: false
+        })));
+        pts.sort((a, b) => a.p[0] - b.p[0] || a.p[1] - b.p[1]);
+        const cross = (o, a, b) => (a.p[0] - o.p[0]) * (b.p[1] - o.p[1]) - (a.p[1] - o.p[1]) * (b.p[0] - o.p[0]);
+        const half = (list) => {
+            const out = [];
+            for (const q of list) {
+                while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], q) <= 1e-9) {
+                    out.pop();
+                }
+                out.push(q);
+            }
+            out.pop();
+            return out;
+        };
+        const hull = half(pts).concat(half(pts.slice().reverse()));
+        const links = [];
+        for (let k = 0; k < hull.length; k++) {
+            const a = hull[k],
+                b = hull[(k + 1) % hull.length];
+            if (a.src !== b.src) {
+                links.push(a.src ? [a.p, b.p] : [b.p, a.p]);
+            }
+        }
+        return links;
+    }
+
+    // "Nice" tick values (1, 2, 2.5 or 5 x 10^n apart) from min to max.
+    function niceTicks(min, max, count) {
+        const lo = Math.min(min, max),
+            hi = Math.max(min, max);
+        if (!(hi > lo) || !isFinite(lo) || !isFinite(hi)) {
+            return isFinite(lo) ? [lo] : [];
+        }
+        const raw = (hi - lo) / Math.max(1, (count || 5) - 1);
+        const exp = Math.floor(Math.log10(raw));
+        const base = Math.pow(10, exp);
+        let step = 10 * base;
+        for (const m of [1, 2, 2.5, 5, 10]) {
+            if (m * base >= raw * 0.999) {
+                step = m * base;
+                break;
+            }
+        }
+        const out = [];
+        for (let k = Math.ceil(lo / step - 1e-9); k * step <= hi + step * 1e-9; k++) {
+            out.push(parseFloat((k * step).toPrecision(12)));
+        }
+        return out;
+    }
+
+    function formatNumber(v) {
+        return parseFloat(v.toPrecision(6)).toString();
+    }
+
+    const COLORMAPS = {
+        viridis: ['#440154', '#472d7b', '#3b528b', '#2c728e', '#21918c', '#28ae80', '#5ec962', '#addc30', '#fde725'],
+        magma: ['#000004', '#1c1044', '#4f127b', '#812581', '#b5367a', '#e55964', '#fb8761', '#fec287', '#fcfdbf'],
+        plasma: ['#0d0887', '#46039f', '#7201a8', '#9c179e', '#bd3786', '#d8576b', '#ed7953', '#fb9f3a', '#fdca26',
+            '#f0f921'
+        ],
+        gray: ['#000000', '#ffffff'],
+        coolwarm: ['#3b4cc0', '#6f92f3', '#aac7fd', '#dddddd', '#f7b89c', '#e7745b', '#b40426'],
+        jet: ['#00007f', '#0000ff', '#007fff', '#00ffff', '#7fff7f', '#ffff00', '#ff7f00', '#ff0000', '#7f0000']
+    };
+
+    // Color bar: frame vectors, tick marks and labels, title, and the boxes
+    // its text takes (for bounds). Text stays upright.
+    function colorbarLayout(obj) {
+        const [p0, p1, , p3] = obj.p;
+        const ex = [p1[0] - p0[0], p1[1] - p0[1]],
+            ey = [p3[0] - p0[0], p3[1] - p0[1]];
+        const lx = Math.hypot(ex[0], ex[1]) || 1,
+            ly = Math.hypot(ey[0], ey[1]) || 1;
+        const vertical = ly > lx;
+        const at = (u, v) => [p0[0] + u * ex[0] + v * ey[0], p0[1] + u * ex[1] + v * ey[1]];
+        const size = obj.size;
+        const tickLen = size * 0.3,
+            gap = size * 0.2;
+        // outward: right of a vertical bar, below a horizontal one
+        const out = vertical ? [ex[0] / lx, ex[1] / lx] : [ey[0] / ly, ey[1] / ly];
+        const min = obj.min != null ? obj.min : 0,
+            max = obj.max != null ? obj.max : 1;
+        const ticks = [];
+        const boxes = [];
+        const range = max - min;
+        for (const v of niceTicks(min, max, obj.ticks || 5)) {
+            const t = range !== 0 ? (v - min) / range : 0;
+            const a = vertical ? at(1, 1 - t) : at(t, 1);
+            const b = [a[0] + out[0] * tickLen, a[1] + out[1] * tickLen];
+            const label = formatNumber(v);
+            const w = label.length * size * 0.55,
+                h = size;
+            let c;
+            if (vertical) {
+                c = [b[0] + out[0] * gap + w / 2, b[1] + out[1] * gap];
+            } else {
+                c = [b[0] + out[0] * (gap + h / 2), b[1] + out[1] * (gap + h / 2)];
+            }
+            const box = {
+                x: c[0] - w / 2,
+                y: c[1] - h / 2,
+                width: w,
+                height: h
+            };
+            boxes.push(box);
+            ticks.push({
+                value: v,
+                a: a,
+                b: b,
+                label: label,
+                center: c
+            });
+        }
+        let title = null;
+        if (obj.text) {
+            const top = at(0.5, 0);
+            const up = vertical ? [-ey[0] / ly, -ey[1] / ly] : [-ey[0] / ly, -ey[1] / ly];
+            const h = size * 1.1,
+                w = String(obj.text).length * size * 0.6;
+            // clear of the end tick's label on a vertical bar
+            const off = gap + h / 2 + (vertical ? size * 0.6 : 0);
+            const c = [top[0] + up[0] * off, top[1] + up[1] * off];
+            title = {
+                text: String(obj.text),
+                center: c
+            };
+            boxes.push({
+                x: c[0] - w / 2,
+                y: c[1] - h / 2,
+                width: w,
+                height: h
+            });
+        }
+        return {
+            vertical: vertical,
+            ticks: ticks,
+            title: title,
+            boxes: boxes
+        };
+    }
+
+    function colormapStops(name) {
+        return COLORMAPS[name] || COLORMAPS.viridis;
+    }
+
+    // Text of a data label from the point's values (`values`, as the axes
+    // give them; `dates[k]` formats value k as a date) for `show`:
+    // 'xy' all values, 'x' the first, 'y' the last.
+    function dataLabelText(values, show, digits, dates) {
+        const fmt = (v, k) => {
+            if (typeof v !== 'number' || !isFinite(v)) {
+                return String(v);
+            }
+            if (dates && dates[k]) {
+                return dates[k](v);
+            }
+            return parseFloat(v.toPrecision(Math.max(1, Math.min(15, digits || 3)))).toString();
+        };
+        if (values == null || values.length === 0) {
+            return '?';
+        }
+        if (show === 'x' || values.length === 1) {
+            return fmt(values[0], 0);
+        }
+        if (show === 'y') {
+            return fmt(values[values.length - 1], values.length - 1);
+        }
+        return '(' + values.map(fmt).join(', ') + ')';
     }
 
     function bounds(obj, opts) {
@@ -367,12 +619,26 @@ wpd.annotationModel = (function() {
                 }
                 return false;
             }
+            case 'bracket': {
+                const g = bracketGeometry(obj);
+                const b = g.textBox;
+                return distToOutline(x, y, g.line, false) <= tol + obj.width / 2 ||
+                    (x >= b.x - tol && x <= b.x + b.width + tol && y >= b.y - tol && y <= b.y + b.height + tol);
+            }
+            case 'inset':
+                return insidePolygon(x, y, obj.p) || distToOutline(x, y, obj.p, true) <= tol + obj.width / 2 ||
+                    insetSourceHit(obj, x, y, tol);
             default: {
                 const b = bounds(obj, opts);
                 return x >= b.x - tol && x <= b.x + b.width + tol &&
                     y >= b.y - tol && y <= b.y + b.height + tol;
             }
         }
+    }
+
+    // On (or inside) an inset's source box?
+    function insetSourceHit(obj, x, y, tol) {
+        return insidePolygon(x, y, obj.s) || distToOutline(x, y, obj.s, true) <= tol + obj.width / 2;
     }
 
     // Topmost object at (x, y), or -1. Hidden and locked objects are skipped.
@@ -426,6 +692,12 @@ wpd.annotationModel = (function() {
         if (o.n) {
             o.n = o.n.map(nd => mapNode(nd, (p) => mapPoint(map, p)));
         }
+        if (o.s) {
+            o.s = o.s.map(p => mapPoint(map, p));
+        }
+        if (o.drop != null) {
+            o.drop = o.drop * scale;
+        }
         o.width = o.width * scale;
         if (o.size != null) {
             o.size = o.size * scale;
@@ -446,11 +718,16 @@ wpd.annotationModel = (function() {
         return out;
     }
 
+    // Move an object (by hand: an inset's source box stays where it is).
     function translate(obj, dx, dy) {
-        return transform(obj, (x, y) => ({
+        const o = transform(obj, (x, y) => ({
             x: x + dx,
             y: y + dy
         }));
+        if (obj.type === 'inset') {
+            o.s = JSON.parse(JSON.stringify(obj.s));
+        }
+        return o;
     }
 
     // Scale the object's geometry from box `from` to box `to` (resize handles).
@@ -469,6 +746,12 @@ wpd.annotationModel = (function() {
             o.c = m(o.c);
             o.a = [o.a[0] * sx, o.a[1] * sy];
             o.b = [o.b[0] * sx, o.b[1] * sy];
+        }
+        if (o.type === 'bracket') {
+            // ends move with the box; tick and text keep their size
+            const g = bracketGeometry(obj);
+            const horizontal = Math.abs(g.normal[1]) >= Math.abs(g.normal[0]);
+            o.drop = (obj.drop != null ? obj.drop : obj.size * 0.5) * (horizontal ? sy : sx);
         }
         if (o.type === 'text' || o.type === 'callout') {
             // keep text proportions: scale size by the height change
@@ -578,6 +861,15 @@ wpd.annotationModel = (function() {
         nextPanelLabel: nextPanelLabel,
         nextCalloutNumber: nextCalloutNumber,
         niceLength: niceLength,
-        formatLength: formatLength
+        formatLength: formatLength,
+        bracketGeometry: bracketGeometry,
+        insetLinks: insetLinks,
+        insetSourceHit: insetSourceHit,
+        niceTicks: niceTicks,
+        formatNumber: formatNumber,
+        COLORMAPS: COLORMAPS,
+        colormapStops: colormapStops,
+        colorbarLayout: colorbarLayout,
+        dataLabelText: dataLabelText
     };
 })();

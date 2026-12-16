@@ -189,8 +189,134 @@ wpd.annotationToolUtils = {
                     a: [Math.abs(b.x - a.x) / 2, 0],
                     b: [0, Math.abs(b.y - a.y) / 2]
                 }, style);
+            case 'bracket': {
+                // horizontal (label above) or vertical (label on the right)
+                const horizontal = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
+                return M.create('bracket', {
+                    p: horizontal ? [
+                        [Math.min(a.x, b.x), a.y],
+                        [Math.max(a.x, b.x), a.y]
+                    ] : [
+                        [a.x, Math.min(a.y, b.y)],
+                        [a.x, Math.max(a.y, b.y)]
+                    ],
+                    text: style.bracketText != null ? style.bracketText : '*'
+                }, Object.assign({}, style, {
+                    fill: null
+                }));
+            }
+            case 'inset': {
+                const box = {
+                    x: Math.min(a.x, b.x),
+                    y: Math.min(a.y, b.y),
+                    width: Math.abs(b.x - a.x),
+                    height: Math.abs(b.y - a.y)
+                };
+                const corners = (r) => [
+                    [r.x, r.y],
+                    [r.x + r.width, r.y],
+                    [r.x + r.width, r.y + r.height],
+                    [r.x, r.y + r.height]
+                ];
+                return M.create('inset', {
+                    s: corners(box),
+                    p: corners(this.placeInset(box, wpd.graphicsWidget.getImageSize(),
+                        wpd.annotations.getObjects().filter(o => !o.hidden).map(o => wpd.annotationView.getBounds(o))))
+                }, Object.assign({}, style, {
+                    fill: null,
+                    dash: true
+                }));
+            }
+            case 'colorbar': {
+                const x0 = Math.min(a.x, b.x),
+                    x1 = Math.max(a.x, b.x),
+                    y0 = Math.min(a.y, b.y),
+                    y1 = Math.max(a.y, b.y);
+                return M.create('colorbar', {
+                    p: [
+                        [x0, y0],
+                        [x1, y0],
+                        [x1, y1],
+                        [x0, y1]
+                    ],
+                    cmap: style.cmap || 'viridis',
+                    min: 0,
+                    max: 1,
+                    text: ''
+                }, Object.assign({}, style, {
+                    color: '#000000',
+                    fill: null,
+                    size: Math.max(8, style.size * 0.7)
+                }));
+            }
         }
         return null;
+    },
+
+    // Where the magnified copy of `src` goes: beside it (right, left, below,
+    // above) on the page, as large as possible (2.5x down to 1.25x), over
+    // as few other objects (`avoid`: boxes) as possible.
+    placeInset(src, page, avoid) {
+        const gap = Math.max(4, 0.03 * Math.min(page.width, page.height));
+        const clampTo = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        const overlap = (a, b) => Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+            Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+        let best = null,
+            bestScore = Infinity;
+        [2.5, 2, 1.5, 1.25].forEach((zoom, zi) => {
+            const w = src.width * zoom,
+                h = src.height * zoom;
+            if (w > page.width || h > page.height) {
+                return;
+            }
+            const cy = clampTo(src.y + src.height / 2 - h / 2, 0, page.height - h),
+                cx = clampTo(src.x + src.width / 2 - w / 2, 0, page.width - w);
+            [{
+                x: src.x + src.width + gap,
+                y: cy
+            }, {
+                x: src.x - gap - w,
+                y: cy
+            }, {
+                x: cx,
+                y: src.y + src.height + gap
+            }, {
+                x: cx,
+                y: src.y - gap - h
+            }].forEach((c, ci) => {
+                if (c.x < 0 || c.y < 0 || c.x + w > page.width || c.y + h > page.height) {
+                    return;
+                }
+                const r = {
+                    x: c.x,
+                    y: c.y,
+                    width: w,
+                    height: h
+                };
+                let covered = 0;
+                for (const b of (avoid || [])) {
+                    covered += overlap(r, b);
+                }
+                // covering objects costs most, then a smaller zoom
+                const score = covered / (w * h) * 100 + zi + ci * 0.01;
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = r;
+                }
+            });
+        });
+        if (best) {
+            return best;
+        }
+        // no room: twice the size, at the top right
+        const w = Math.min(src.width * 2, page.width * 0.4),
+            h = w * src.height / (src.width || 1);
+        return {
+            x: page.width - w - gap,
+            y: gap,
+            width: w,
+            height: h
+        };
     }
 };
 
@@ -212,6 +338,7 @@ wpd.AnnotationDragTool = class {
 
     onMouseDown(ev, pos, imagePos) {
         this._start = wpd.annotationToolUtils.snapPoint(imagePos, ev);
+        this._pressed = imagePos; // unsnapped: tells a click from a drag
     }
 
     _current(ev, imagePos) {
@@ -234,14 +361,18 @@ wpd.AnnotationDragTool = class {
         const start = this._start;
         this._start = null;
         wpd.annotationToolUtils.clearGuides();
-        const d = Math.hypot(imagePos.x - start.x, imagePos.y - start.y);
+        const from = this._pressed || start;
+        const d = Math.hypot(imagePos.x - from.x, imagePos.y - from.y);
         if (d < wpd.annotationToolUtils.tol(4)) {
+            wpd.annotationToolUtils.clearGuides();
             wpd.annotations.refresh();
             return;
         }
         this._start = start;
         const obj = this._current(ev, imagePos);
         this._start = null;
+        // computing the shape snapped (and showed guides) once more
+        wpd.annotationToolUtils.clearGuides();
         wpd.annotations.add(obj);
     }
 
@@ -408,6 +539,27 @@ wpd.AnnotationClickTool = class extends wpd.AnnotationDragTool {
                 size: style.size * 1.5
             }));
             wpd.annotations.add(obj);
+        } else if (this._kind === 'datalabel') {
+            const U = wpd.annotationToolUtils;
+            const pt = wpd.annotations.nearestDataPoint(imagePos.x, imagePos.y, U.tol(12));
+            if (pt == null) {
+                wpd.messagePopup.show(wpd.gettext('annotation-type-datalabel'), wpd.gettext('annotation-datalabel-none'));
+                return;
+            }
+            const size = Math.max(8, style.size * 0.7);
+            wpd.annotations.add(M.create('text', {
+                at: [pt.x + U.tol(14), pt.y - U.tol(14) - size],
+                text: '',
+                target: [pt.x, pt.y],
+                data: {
+                    ds: pt.ds,
+                    i: pt.i,
+                    show: style.show || 'xy',
+                    digits: style.digits || 3
+                }
+            }, Object.assign({}, style, {
+                size: size
+            })));
         } else if (this._kind === 'scalebar') {
             const axes = wpd.annotations.scaleAxes();
             if (axes.length === 0) {
@@ -770,6 +922,24 @@ wpd.AnnotationSelectTool = class {
             };
             return;
         }
+        const hit = objects[index];
+        if (!additive && hit.type === 'inset' && !wpd.annotationModel.insidePolygon(imagePos.x, imagePos.y, hit.p) &&
+            wpd.annotationModel.insetSourceHit(hit, imagePos.x, imagePos.y, wpd.annotationToolUtils.tol(5))) {
+            // dragging the source box moves only it
+            A.select(index);
+            this._drag = {
+                mode: 'handle',
+                index: index,
+                handle: {
+                    kind: 'smove'
+                },
+                start: imagePos,
+                original: JSON.parse(JSON.stringify(hit)),
+                before: before,
+                moved: false
+            };
+            return;
+        }
         if (additive) {
             A.toggleSelect(index);
             if (A.getSelection().indexOf(index) < 0) {
@@ -848,6 +1018,12 @@ wpd.AnnotationSelectTool = class {
             return this._dragNode(ev, imagePos);
         }
         const copy = JSON.parse(JSON.stringify(o));
+        if (o.type === 'bracket') {
+            return this._dragBracket(ev, imagePos, copy);
+        }
+        if (o.type === 'inset' && kind[0] === 's') {
+            return this._dragInsetSource(ev, imagePos, copy);
+        }
         if (kind === 'p0' || kind === 'p1') {
             const k = kind === 'p0' ? 0 : 1;
             const other = o.p[1 - k];
@@ -895,6 +1071,65 @@ wpd.AnnotationSelectTool = class {
             height: Math.max(1, Math.abs(q.y - fixed[1]))
         };
         return M.fitTo(o, b, to);
+    }
+
+    // bracket ends slide along the bracket; the 'drop' handle sets the
+    // tick length
+    _dragBracket(ev, imagePos, copy) {
+        const d = this._drag;
+        const o = d.original;
+        const geo = wpd.annotationModel.bracketGeometry(o);
+        const [p0, p1] = o.p;
+        const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+        const u = [(p1[0] - p0[0]) / len, (p1[1] - p0[1]) / len];
+        if (d.handle.kind === 'drop') {
+            const n = geo.normal;
+            copy.drop = Math.max(0, (p0[0] - imagePos.x) * n[0] + (p0[1] - imagePos.y) * n[1]);
+            return copy;
+        }
+        const k = d.handle.kind === 'p0' ? 0 : 1;
+        const other = o.p[1 - k];
+        const q = wpd.annotationToolUtils.snapPoint(imagePos, ev, new Set([d.index]));
+        const t = (q.x - other[0]) * u[0] + (q.y - other[1]) * u[1];
+        // keep p0 before p1 (the label's side stays the same)
+        const lim = wpd.annotationToolUtils.tol(4);
+        const tt = k === 1 ? Math.max(lim, t) : Math.min(-lim, t);
+        copy.p[k] = [other[0] + u[0] * tt, other[1] + u[1] * tt];
+        return copy;
+    }
+
+    // an inset's source box: moved ('smove') or resized from a corner
+    _dragInsetSource(ev, imagePos, copy) {
+        const d = this._drag;
+        const o = d.original;
+        if (d.handle.kind === 'smove') {
+            const dx = imagePos.x - d.start.x,
+                dy = imagePos.y - d.start.y;
+            copy.s = o.s.map(p => [p[0] + dx, p[1] + dy]);
+            return copy;
+        }
+        const sb = wpd.annotationModel.bounds({
+            type: 'polygon',
+            p: o.s
+        });
+        const fixed = {
+            snw: [sb.x + sb.width, sb.y + sb.height],
+            sne: [sb.x, sb.y + sb.height],
+            sse: [sb.x, sb.y],
+            ssw: [sb.x + sb.width, sb.y]
+        } [d.handle.kind];
+        const minSize = wpd.annotationToolUtils.tol(4);
+        const x0 = Math.min(fixed[0], imagePos.x),
+            y0 = Math.min(fixed[1], imagePos.y);
+        const w = Math.max(minSize, Math.abs(imagePos.x - fixed[0])),
+            h = Math.max(minSize, Math.abs(imagePos.y - fixed[1]));
+        copy.s = [
+            [x0, y0],
+            [x0 + w, y0],
+            [x0 + w, y0 + h],
+            [x0, y0 + h]
+        ];
+        return copy;
     }
 
     onMouseMove(ev, pos, imagePos) {

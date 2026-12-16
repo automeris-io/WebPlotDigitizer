@@ -241,6 +241,12 @@
         <span class="image-editing-separator"></span>
         <button type="button" class="toolbar-button has-tooltip" id="annotation-visible" onclick="wpd.annotations.toggleVisible();" data-tooltip="{{ _("Show or hide annotations") }}"><i class="bi bi-eye"></i></button>
     </div>
+    <div class="image-editing-toolbar">
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-datalabel" onclick="wpd.annotations.setTool('datalabel');" data-tooltip="{{ _("Data label (value of a digitized point)") }}"><i class="bi bi-tag"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-bracket" onclick="wpd.annotations.setTool('bracket');" data-tooltip="{{ _("Significance bracket") }}"><i class="bi bi-asterisk"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-inset" onclick="wpd.annotations.setTool('inset');" data-tooltip="{{ _("Inset (magnified region)") }}"><i class="bi bi-zoom-in"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-colorbar" onclick="wpd.annotations.setTool('colorbar');" data-tooltip="{{ _("Color bar") }}"><i class="bi bi-rainbow"></i></button>
+    </div>
     <p class="image-editing-hint" id="annotation-hint"></p>
 
     <table id="annotation-properties" class="image-adjust-table annotation-properties">
@@ -290,6 +296,50 @@
                     <option value="above">{{ _("Above") }}</option>
                     <option value="below">{{ _("Below") }}</option>
                 </select></td>
+        </tr>
+        <tr id="annotation-row-mark">
+            <td>{{ _("Mark") }}</td>
+            <td><select id="annotation-mark" onchange="wpd.annotations.changeProperty('mark');">
+                    <option value="">{{ _("Choose...") }}</option>
+                    <option value="*">* (p &lt; 0.05)</option>
+                    <option value="**">** (p &lt; 0.01)</option>
+                    <option value="***">*** (p &lt; 0.001)</option>
+                    <option value="****">**** (p &lt; 0.0001)</option>
+                    <option value="ns">ns</option>
+                </select></td>
+        </tr>
+        <tr id="annotation-row-cmap">
+            <td>{{ _("Colors") }}</td>
+            <td><select id="annotation-cmap" onchange="wpd.annotations.changeProperty('cmap');">
+                    <option value="viridis">Viridis</option>
+                    <option value="magma">Magma</option>
+                    <option value="plasma">Plasma</option>
+                    <option value="gray">{{ _("Gray") }}</option>
+                    <option value="coolwarm">{{ _("Cool to warm") }}</option>
+                    <option value="jet">Jet</option>
+                </select></td>
+        </tr>
+        <tr id="annotation-row-range">
+            <td>{{ _("Range") }}</td>
+            <td><input type="number" id="annotation-min" step="any" class="annotation-range-input" onchange="wpd.annotations.changeProperty('min');" /> –
+                <input type="number" id="annotation-max" step="any" class="annotation-range-input" onchange="wpd.annotations.changeProperty('max');" />
+            </td>
+        </tr>
+        <tr id="annotation-row-show">
+            <td>{{ _("Show") }}</td>
+            <td><select id="annotation-show" onchange="wpd.annotations.changeProperty('show');">
+                    <option value="xy">{{ _("All values") }}</option>
+                    <option value="x">{{ _("First value (X)") }}</option>
+                    <option value="y">{{ _("Last value (Y)") }}</option>
+                </select></td>
+        </tr>
+        <tr id="annotation-row-digits">
+            <td>{{ _("Digits") }}</td>
+            <td><input type="number" id="annotation-digits" min="1" max="15" step="1" onchange="wpd.annotations.changeProperty('digits');" /></td>
+        </tr>
+        <tr id="annotation-row-dpi">
+            <td>{{ _("Resolution") }}</td>
+            <td><span id="annotation-dpi"></span></td>
         </tr>
     </table>
 
