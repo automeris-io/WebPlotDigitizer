@@ -109,7 +109,7 @@ Services
 
 **`javascript/core/`** - Data structures and algorithms
 - `plotData.js` - Main data container (PlotData class)
-- `dataset.js` - Dataset model with data points and connections
+- `dataset.js` - Dataset model with data points and connections; points placed or moved by hand are flagged `manual` (saved on the point) and an algorithm run keeps them (`algoManager.run`), dropping automatic points within 3 px
 - `autoDetection.js` - Auto-detection algorithm management
 - `colorAnalysis.js` - Series color palette (`wpd.colorAnalyzer.getPalette`): modes in CIELAB from a 5-bit histogram, anti-aliased edge blends folded into their color, background/chromatic/neutral kinds, a suggested color distance per color; eyedropper sampling (3×3 similar pixels) and snapping to the palette. The color picker's chips and the digitize tool's `colors` use it
 - `dateConversion.js` - Date/time value parsing

@@ -69,6 +69,22 @@ wpd.Dataset = class {
         return this._dataPoints[index];
     }
 
+    // points placed or moved by hand: an algorithm run keeps them (saved as
+    // "manual": true on the point)
+    setManual(index, manual) {
+        if (index >= 0 && index < this._dataPoints.length) {
+            if (manual) {
+                this._dataPoints[index].manual = true;
+            } else {
+                delete this._dataPoints[index].manual;
+            }
+        }
+    }
+
+    isManual(index) {
+        return index >= 0 && index < this._dataPoints.length && this._dataPoints[index].manual === true;
+    }
+
     getAllPixels() {
         return this._dataPoints;
     }

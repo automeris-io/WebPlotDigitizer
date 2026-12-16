@@ -82,6 +82,7 @@ wpd.ManualSelectionTool = class {
 
         // add the pixel to the dataset
         const index = this._dataset.addPixel(...addPixelArgs);
+        this._dataset.setManual(index, true);
 
         // draw the point
         wpd.graphicsHelper.drawPoint(imagePos, this._dataset.colorRGB.toRGBString(), pointLabel);
@@ -166,6 +167,7 @@ wpd.ManualSelectionTool = class {
         } = wpd.graphicsWidget.getRotatedCoordinates(currentRotation, 0, x, y));
 
         this._dataset.setPixelAt(lastPtIndex, x, y);
+        this._dataset.setManual(lastPtIndex, true);
         wpd.graphicsWidget.resetData();
         wpd.graphicsWidget.forceHandlerRepaint();
         wpd.graphicsWidget.updateZoomToImagePosn(lastPt.x, lastPt.y);
@@ -633,6 +635,7 @@ wpd.AdjustDataPointTool = class {
                 y
             } = wpd.graphicsWidget.getRotatedCoordinates(currentRotation, 0, x, y));
             this._dataset.setPixelAt(selIndex, x, y);
+            this._dataset.setManual(selIndex, true);
             lastPtCoord = {
                 x: x,
                 y: y

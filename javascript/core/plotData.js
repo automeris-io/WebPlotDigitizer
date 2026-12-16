@@ -452,7 +452,10 @@ wpd.PlotData = class {
                         ds.addEmptyTupleAt(dsData.data[pxIdx].tuple);
                         ds.addToTupleAt(dsData.data[pxIdx].tuple, dsData.data[pxIdx].group, pxIdx);
                     }
-                    ds.addPixel(dsData.data[pxIdx].x, dsData.data[pxIdx].y, metadata);
+                    const added = ds.addPixel(dsData.data[pxIdx].x, dsData.data[pxIdx].y, metadata);
+                    if (dsData.data[pxIdx].manual === true) {
+                        ds.setManual(added, true);
+                    }
                 }
                 this._datasetColl.push(ds);
 

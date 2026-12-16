@@ -71,7 +71,9 @@ QUnit.test("Manual selection tool", (assert) => {
     setCountStub.resetHistory();
     hasPointGroupsStub.returns(false);
     tool.onMouseClick(ev, null, imagePos);
-    assert.deepEqual(dataset._dataPoints[0], expectedPoint, "Non-bar chart point, no point groups: Added");
+    assert.deepEqual(dataset._dataPoints[0], Object.assign({
+        manual: true
+    }, expectedPoint), "(placed by hand) Non-bar chart point, no point groups: Added");
     assert.true(addPixelSpy.calledWith(imagePos.x, imagePos.y), "Non-bar chart point, no point groups: Added without metadata");
     assert.true(nextGroupStub.notCalled, "Non-bar chart point, no point groups: Next group not called");
     assert.true(drawPointStub.calledWith(imagePos, dataset.colorRGB.toRGBString()), "Non-bar chart point, no point groups: Drawn");
@@ -97,7 +99,9 @@ QUnit.test("Manual selection tool", (assert) => {
     groupIndexStub.returns(0);
     hasPointGroupsStub.returns(true);
     tool.onMouseClick(ev, null, imagePos);
-    assert.deepEqual(dataset._dataPoints[0], expectedPoint, "Non-bar chart point, point groups, primary group: Added");
+    assert.deepEqual(dataset._dataPoints[0], Object.assign({
+        manual: true
+    }, expectedPoint), "(placed by hand) Non-bar chart point, point groups, primary group: Added");
     assert.true(addPixelSpy.calledWith(imagePos.x, imagePos.y), "Non-bar chart point, point groups, primary group: Added without metadata");
     assert.true(addTupleStub.called, "Non-bar chart point, point groups, primary group: Tuple added");
     assert.true(addToTupleAtStub.notCalled, "Non-bar chart point, point groups, primary group: Point not added to existing tuple");
@@ -126,7 +130,9 @@ QUnit.test("Manual selection tool", (assert) => {
     groupIndexStub.returns(1);
     hasPointGroupsStub.returns(true);
     tool.onMouseClick(ev, null, imagePos);
-    assert.deepEqual(dataset._dataPoints[0], expectedPoint, "Non-bar chart point, point groups, non-primary group: Added");
+    assert.deepEqual(dataset._dataPoints[0], Object.assign({
+        manual: true
+    }, expectedPoint), "(placed by hand) Non-bar chart point, point groups, non-primary group: Added");
     assert.true(addPixelSpy.calledWith(imagePos.x, imagePos.y), "Non-bar chart point, point groups, non-primary group: Added without metadata");
     assert.true(addTupleStub.notCalled, "Non-bar chart point, point groups, non-primary group: Tuple not added");
     assert.true(addToTupleAtStub.called, "Non-bar chart point, point groups, non-primary group: Point added to existing tuple");
@@ -167,7 +173,9 @@ QUnit.test("Manual selection tool", (assert) => {
     setCountStub.resetHistory();
     hasPointGroupsStub.returns(false);
     tool.onMouseClick(ev, null, imagePos);
-    assert.deepEqual(dataset._dataPoints[0], expectedPoint, "Bar chart point, non-shift key: Added");
+    assert.deepEqual(dataset._dataPoints[0], Object.assign({
+        manual: true
+    }, expectedPoint), "(placed by hand) Bar chart point, non-shift key: Added");
     assert.true(addPixelSpy.calledWith(imagePos.x, imagePos.y, {
         label: "Bar0"
     }), "Bar chart point, non-shift key: Added with metadata");
@@ -203,7 +211,9 @@ QUnit.test("Manual selection tool", (assert) => {
     updateZoomStub.resetHistory();
     setCountStub.resetHistory();
     tool.onMouseClick(ev, null, imagePos);
-    assert.deepEqual(dataset._dataPoints[1], expectedPoint, "Bar chart point, shift key, other metadata exists: Added");
+    assert.deepEqual(dataset._dataPoints[1], Object.assign({
+        manual: true
+    }, expectedPoint), "(placed by hand) Bar chart point, shift key, other metadata exists: Added");
     assert.true(addPixelSpy.calledWith(imagePos.x, imagePos.y, {
         label: "Bar1"
     }), "Bar chart point, shift key: Added with metadata");
@@ -236,7 +246,9 @@ QUnit.test("Manual selection tool", (assert) => {
         }
     ];
     tool.onMouseClick(ev, null, imagePos);
-    assert.deepEqual(dataset._dataPoints[2], expectedPoint, "Bar chart point, shift key, label metadata exists: Added");
+    assert.deepEqual(dataset._dataPoints[2], Object.assign({
+        manual: true
+    }, expectedPoint), "(placed by hand) Bar chart point, shift key, label metadata exists: Added");
     assert.true(addPixelSpy.calledWith(imagePos.x, imagePos.y, {
         label: "Bar2"
     }), "Bar chart point, shift key, label metadata exists: Added with metadata");

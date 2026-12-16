@@ -224,9 +224,13 @@ wpd.algoManager = (function() {
         autoDetector.generateBinaryData(imageData);
         wpd.graphicsWidget.setRepainter(repainter);
 
+        // points placed or moved by hand stay (the algorithm replaces the
+        // rest)
+        const manual = keepManualPoints(dataset);
         const isTemplateMatching = algo instanceof wpd.TemplateMatcherAlgo;
         if (isTemplateMatching) {
             algo.setOnCompleteCallback(() => {
+                restoreManualPoints(dataset, manual);
                 wpd.graphicsWidget.forceHandlerRepaint();
                 wpd.dataPointCounter.setCount(dataset.getCount());
                 document.getElementById('algo-run-btn').disabled = false;
@@ -236,6 +240,7 @@ wpd.algoManager = (function() {
             algo.run(autoDetector, dataset, axes, imageData);
         } else {
             algo.run(autoDetector, dataset, axes, imageData);
+            restoreManualPoints(dataset, manual);
             wpd.graphicsWidget.forceHandlerRepaint();
             wpd.dataPointCounter.setCount(dataset.getCount());
             document.getElementById('algo-run-btn').disabled = false;
@@ -243,6 +248,51 @@ wpd.algoManager = (function() {
             showQualityNote(qualityCheck(dataset, autoDetector, imageData));
         }
         return true;
+    }
+
+    // the manual points of a dataset (not with point groups, whose tuples an
+    // algorithm run rebuilds)
+    function keepManualPoints(ds) {
+        if (ds.hasPointGroups()) {
+            return null;
+        }
+        const points = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            if (ds.isManual(i)) {
+                const p = ds.getPixel(i);
+                points.push({
+                    x: p.x,
+                    y: p.y,
+                    metadata: p.metadata
+                });
+            }
+        }
+        return points.length ? {
+            points: points,
+            keys: ds.getMetadataKeys().slice()
+        } : null;
+    }
+
+    // puts them back after a run; automatic points on top of one (within 3
+    // px) go
+    function restoreManualPoints(ds, kept) {
+        if (kept == null) {
+            return;
+        }
+        for (let i = ds.getCount() - 1; i >= 0; i--) {
+            const p = ds.getPixel(i);
+            if (kept.points.some((q) => Math.hypot(q.x - p.x, q.y - p.y) <= 3)) {
+                ds.removePixelAtIndex(i);
+            }
+        }
+        const keys = ds.getMetadataKeys().slice();
+        kept.keys.forEach((k) => {
+            if (!keys.includes(k)) {
+                keys.push(k);
+            }
+        });
+        ds.setMetadataKeys(keys);
+        kept.points.forEach((q) => ds.setManual(ds.addPixel(q.x, q.y, q.metadata), true));
     }
 
     // ---- quality note: the points drawn back over the ink of the color
@@ -270,10 +320,17 @@ wpd.algoManager = (function() {
                 frame: frame
             }), W, H);
         }
+        // the algorithm's points (points placed by hand may sit where the
+        // curve is hidden)
         const pts = [];
         for (let i = 0; i < ds.getCount(); i++) {
-            const p = ds.getPixel(i);
-            pts.push([p.x, p.y]);
+            if (!ds.isManual(i)) {
+                const p = ds.getPixel(i);
+                pts.push([p.x, p.y]);
+            }
+        }
+        if (pts.length === 0) {
+            return null;
         }
         const markers = algo instanceof wpd.BlobDetectorAlgo || algo instanceof wpd.TemplateMatcherAlgo;
         const res = wpd.inkCheck.check(imageData, [{
