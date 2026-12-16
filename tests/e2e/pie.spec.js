@@ -157,8 +157,10 @@ test('donut by hand: two clicks, anticlockwise, wedges added by clicking, labels
     await loadImage(page, await makeChart(page, pieDraw(0.55)));
     await startPieCalibration(page);
     // the center, then the rim at 12 o'clock
+    await page.keyboard.down('Alt');
     await clickImage(page, 400, 300);
     await clickImage(page, 400, 125);
+    await page.keyboard.up('Alt');
     await page.selectOption('#pie-axes-direction', 'anticlockwise');
     await page.locator('#pie-axes-calibrate').click();
     await expect(page.locator('#acquireDataSidebar')).toBeVisible();
@@ -173,9 +175,10 @@ test('donut by hand: two clicks, anticlockwise, wedges added by clicking, labels
     let table = await pieTable(page);
     expect(table.rawData.length).toBe(2);
     // anticlockwise from 12 o'clock: 144° to the B/C boundary, then 216° back
-    expect(table.rawData[1][2]).toBeCloseTo(144, 0);
-    expect(table.rawData[1][1]).toBeCloseTo(60, 0);
-    expect(table.rawData[0][1]).toBeCloseTo(40, 0);
+    // (clicks land within a screen pixel: about half a degree here)
+    expect(Math.abs(table.rawData[1][2] - 144)).toBeLessThan(1.2);
+    expect(Math.abs(table.rawData[1][1] - 60)).toBeLessThan(0.4);
+    expect(Math.abs(table.rawData[0][1] - 40)).toBeLessThan(0.4);
 
     // Edit Labels (E) and Adjust Point: a label for the first wedge
     await page.keyboard.press('s');
