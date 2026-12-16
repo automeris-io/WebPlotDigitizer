@@ -437,6 +437,7 @@
             <button type="button" class="toolbar-button has-tooltip" id="analysis-stats" onclick="wpd.analysis.run('stats');" data-tooltip="{{ _("Statistics of the selected region") }}"><i class="bi bi-calculator"></i></button>
             <button type="button" class="toolbar-button has-tooltip" id="analysis-particles" onclick="wpd.analysis.run('particles');" data-tooltip="{{ _("Analyze particles (in the selected region or the whole image)") }}"><i class="bi bi-circle-square"></i></button>
             <button type="button" class="toolbar-button has-tooltip" id="analysis-counts" onclick="wpd.analysis.run('counts');" data-tooltip="{{ _("Count numbered markers by color") }}"><i class="bi bi-123"></i></button>
+            <button type="button" class="toolbar-button has-tooltip" id="analysis-objects" onclick="wpd.analysis.run('objects');" data-tooltip="{{ _("Table of all objects: positions, sizes, lengths, areas") }}"><i class="bi bi-table"></i></button>
             <button type="button" class="toolbar-button has-tooltip" id="analysis-find-scalebar" onclick="wpd.analysis.findScaleBar();" data-tooltip="{{ _("Find a scale bar in the image and set the scale") }}"><i class="bi bi-rulers"></i></button>
         </span>
     </div>
@@ -458,7 +459,8 @@
             </select>
             <button type="button" class="toolbar-button has-tooltip" id="annotation-export-png" onclick="wpd.annotations.exportPNG();" data-tooltip="{{ _("Save as PNG") }}"><i class="bi bi-filetype-png"></i></button>
             <button type="button" class="toolbar-button has-tooltip" id="annotation-export-svg" onclick="wpd.annotations.exportSVG();" data-tooltip="{{ _("Save as SVG") }}"><i class="bi bi-filetype-svg"></i></button>
-            <button type="button" class="toolbar-button has-tooltip" id="annotation-print" onclick="wpd.annotations.printPDF();" data-tooltip="{{ _("Print or save as PDF") }}"><i class="bi bi-filetype-pdf"></i></button>
+            <button type="button" class="toolbar-button has-tooltip" id="annotation-export-pdf" onclick="wpd.annotations.exportPDF();" data-tooltip="{{ _("Save as PDF") }}"><i class="bi bi-filetype-pdf"></i></button>
+            <button type="button" class="toolbar-button has-tooltip" id="annotation-print" onclick="wpd.annotations.printPDF();" data-tooltip="{{ _("Print") }}"><i class="bi bi-printer"></i></button>
             <button type="button" class="toolbar-button has-tooltip" id="annotation-copy-png" onclick="wpd.annotations.copyPNG();" data-tooltip="{{ _("Copy image to clipboard") }}"><i class="bi bi-clipboard"></i></button>
         </span>
     </div>

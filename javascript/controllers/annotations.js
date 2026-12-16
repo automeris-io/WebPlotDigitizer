@@ -1264,6 +1264,21 @@ wpd.annotations = (function() {
         wpd.download.file(buildSVG(1, o.withData), 'wpd_annotated_image.svg', 'image/svg+xml');
     }
 
+    // A vector PDF of the image or canvas with its annotations, at its size
+    // (96 px per inch; a canvas at its physical size).
+    function buildPDF() {
+        const o = exportOptions();
+        return wpd.pdfWriter.fromSVG(buildSVG(1, o.withData), {
+            title: 'WebPlotDigitizer'
+        });
+    }
+
+    function exportPDF() {
+        return buildPDF().then(bytes => {
+            wpd.download.file(bytes, 'wpd_annotated_image.pdf', 'application/pdf');
+        });
+    }
+
     // Copy the PNG to the clipboard (where the browser allows it).
     function copyPNG() {
         const o = exportOptions();
@@ -1346,7 +1361,13 @@ wpd.annotations = (function() {
         if (o.type === 'chart') {
             return wpd.gettext('annotation-type-chart') + ': ' + o.axes;
         }
-        const id = o.type === 'line' && o.head !== 'none' ? 'arrow' : o.type;
+        return objectType(o);
+    }
+
+    // translated type name of an object
+    function objectType(o) {
+        const id = o.type === 'line' && o.head !== 'none' ? 'arrow' : o.type === 'text' && o.data ? 'datalabel' :
+            o.type;
         return wpd.gettext('annotation-type-' + id);
     }
 
@@ -1627,6 +1648,10 @@ wpd.annotations = (function() {
     }
 
     return {
+        objectLabel: objectLabel,
+        objectType: objectType,
+        buildPDF: buildPDF,
+        exportPDF: exportPDF,
         renameDataset: renameDataset,
         newChart: newChart,
         chartSeries: chartSeries,
