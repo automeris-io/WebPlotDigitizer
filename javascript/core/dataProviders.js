@@ -33,6 +33,8 @@ wpd.plotDataProvider = (function() {
             return getBarAxesData(_ds, axes);
         } else if (axes instanceof wpd.PieAxes) {
             return getPieAxesData(_ds, axes);
+        } else if (axes instanceof wpd.RadarAxes) {
+            return getRadarAxesData(_ds, axes);
         } else {
             return getGeneralAxesData(_ds, axes);
         }
@@ -287,6 +289,31 @@ wpd.plotDataProvider = (function() {
             return row;
         });
         const fields = ['Label', 'Percent', 'Start', 'Sweep'].concat(metaKeys.map(key => wpd.utils.toSentenceCase(key)));
+        return {
+            fields: fields,
+            fieldDateFormat: [],
+            rawData: rawData,
+            allowConnectivity: false,
+            connectivityFieldIndices: [],
+            isFieldSortable: fields.map((f, i) => i > 0)
+        };
+    }
+
+    // Radar axes: a row per point (in point order): its spoke's name, the
+    // value and the spoke's number, then the other metadata
+    function getRadarAxesData(dataSeries, axes) {
+        const metaKeys = dataSeries.getMetadataKeys().filter(key => key !== 'label' && key !== 'overrides');
+        const rawData = [];
+        for (let rowi = 0; rowi < dataSeries.getCount(); rowi++) {
+            const pt = dataSeries.getPixel(rowi);
+            const [spoke, value] = axes.pixelToData(pt.x, pt.y);
+            const row = [axes.spokeName(spoke - 1), value, spoke];
+            metaKeys.forEach(key => {
+                row.push(pt.metadata != null && pt.metadata[key] != null ? pt.metadata[key] : null);
+            });
+            rawData.push(row);
+        }
+        const fields = ['Label', 'Value', 'Spoke'].concat(metaKeys.map(key => wpd.utils.toSentenceCase(key)));
         return {
             fields: fields,
             fieldDateFormat: [],

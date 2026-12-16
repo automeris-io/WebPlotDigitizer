@@ -391,6 +391,18 @@ wpd.PlotData = class {
                         tilt: axData.tilt,
                         inner: axData.inner
                     });
+                } else if (axData.type === "RadarAxes") {
+                    axes = new wpd.RadarAxes();
+                    calibration.labels = ['Center', 'Tip'];
+                    calibration.labelPositions = ['E', 'N'];
+                    calibration.maxPointCount = 2;
+                    axes.calibrate(calibration, {
+                        spokes: axData.spokes,
+                        clockwise: axData.isClockwise !== false,
+                        min: axData.min,
+                        max: axData.max,
+                        ranges: axData.ranges
+                    });
                 } else if (axData.type === "CircularChartRecorderAxes") {
                     axes = new wpd.CircularChartRecorderAxes();
                     calibration.labels = ['(T0,R0)', '(T0,R1)', '(T0,R2)', '(T1,R2)', '(T2,R2)'];
@@ -635,6 +647,14 @@ wpd.PlotData = class {
                 axData.ratio = shape.ratio;
                 axData.tilt = shape.tilt;
                 axData.inner = shape.inner;
+            } else if (axes instanceof wpd.RadarAxes) {
+                axData.type = "RadarAxes";
+                const opts = axes.getOptions();
+                axData.spokes = opts.spokes;
+                axData.isClockwise = opts.clockwise;
+                axData.min = opts.min;
+                axData.max = opts.max;
+                axData.ranges = opts.ranges;
             } else if (axes instanceof wpd.CircularChartRecorderAxes) {
                 axData.type = "CircularChartRecorderAxes";
                 axData.startTime = axes.getStartTime();

@@ -574,3 +574,132 @@ wpd.XYSecondaryYCalibrator = class extends wpd.AxesCalibrator {
         return true;
     }
 };
+
+// Radar (spider) charts: the center, the end of the first spoke, the number
+// of spokes (Detect Spokes counts them), direction, the values at the center
+// and the tips, optional per-spoke ranges and names
+wpd.RadarAxesCalibrator = class extends wpd.AxesCalibrator {
+    static get typeString() {
+        return "radar";
+    }
+    static get axesClass() {
+        return wpd.RadarAxes;
+    }
+    static get calibrationSpec() {
+        return {
+            dimensions: 2,
+            labels: ['Center', 'Tip'],
+            labelPositions: ['E', 'N'],
+            maxPointCount: 2
+        };
+    }
+    get calibrateButtonId() {
+        return "radar-axes-calibrate";
+    }
+
+    pickCorners() {
+        wpd.graphicsWidget.setTool(new wpd.AxesCornersTool(this._calibration, this._isEditing));
+        wpd.sidebar.show("radar-axes-sidebar");
+        const $ = (id) => document.getElementById(id);
+        if (this._isEditing) {
+            const axes = wpd.tree.getActiveAxes();
+            const o = axes.getOptions();
+            $('radar-axes-spokes').value = o.spokes;
+            $('radar-axes-direction').value = o.clockwise ? "clockwise" : "anticlockwise";
+            $('radar-axes-min').value = o.min;
+            $('radar-axes-max').value = o.max;
+            $('radar-axes-ranges').value = wpd.RadarAxes.formatRanges(o.ranges);
+            $('radar-axes-categories').value = wpd.BarExtractionAlgo.categoriesOf(axes).join(', ');
+        } else {
+            $('radar-axes-spokes').value = 5;
+            $('radar-axes-direction').value = "clockwise";
+            $('radar-axes-min').value = 0;
+            $('radar-axes-max').value = 100;
+            $('radar-axes-ranges').value = '';
+            $('radar-axes-categories').value = '';
+        }
+        $('radar-axes-status').textContent = '';
+        this.optionsChanged();
+        if (this._calibration.getCount() < this._calibration.maxPointCount) {
+            $("radar-axes-calibrate").disabled = true;
+        }
+    }
+
+    readOptions() {
+        const $ = (id) => document.getElementById(id);
+        return {
+            spokes: parseInt($('radar-axes-spokes').value, 10),
+            clockwise: $('radar-axes-direction').value !== "anticlockwise",
+            min: parseFloat($('radar-axes-min').value),
+            max: parseFloat($('radar-axes-max').value),
+            ranges: wpd.RadarAxes.parseRanges($('radar-axes-ranges').value)
+        };
+    }
+
+    // the spokes drawn while calibrating follow the fields
+    optionsChanged() {
+        const o = this.readOptions();
+        this._calibration.radarOptions = {
+            spokes: o.spokes >= 3 ? o.spokes : 5,
+            clockwise: o.clockwise,
+            min: Number.isFinite(o.min) ? o.min : 0,
+            max: Number.isFinite(o.max) && o.max !== o.min ? o.max : (Number.isFinite(o.min) ? o.min + 1 : 1),
+            ranges: o.ranges
+        };
+        wpd.graphicsWidget.forceHandlerRepaint();
+    }
+
+    // Detect Spokes: their number, the center moved to where the spokes
+    // meet and the tip onto the first spoke's line and the outer ring
+    // (needs the center and the tip)
+    detectSpokes() {
+        const cal = this._calibration;
+        const $status = document.getElementById('radar-axes-status');
+        if (cal.getCount() < 2) {
+            $status.textContent = wpd.gettext('radar-click-first');
+            return false;
+        }
+        const c = cal.getPoint(0),
+            t = cal.getPoint(1);
+        const res = wpd.radarFinder.spokes(wpd.graphicsWidget.getImageData(), c.px, c.py, t.px, t.py);
+        if (res == null) {
+            $status.textContent = wpd.gettext('radar-no-spokes');
+            return false;
+        }
+        // the center where the spokes meet, the end on the first spoke's
+        // line (on the outer ring when there is one)
+        cal.changePointPx(0, res.center.x, res.center.y);
+        cal.changePointPx(1, res.center.x + res.radius * Math.cos(res.start), res.center.y + res.radius * Math.sin(res.start));
+        document.getElementById('radar-axes-spokes').value = res.count;
+        $status.textContent = wpd.gettext('radar-spokes-found').replace('{n}', res.count);
+        this.optionsChanged();
+        return true;
+    }
+
+    align() {
+        const o = this.readOptions();
+        const axes = this._isEditing ? wpd.tree.getActiveAxes() : new wpd.RadarAxes();
+        if (!axes.calibrate(this._calibration, o)) {
+            wpd.messagePopup.show(wpd.gettext('calibration-invalid-inputs'),
+                wpd.gettext('calibration-enter-valid'),
+                wpd.alignAxes.getCornerValues);
+            return false;
+        }
+        const categories = document.getElementById('radar-axes-categories').value.split(/[,;\n]/)
+            .map(c => c.trim()).filter(c => c !== '');
+        const meta = axes.getMetadata();
+        if (categories.length) {
+            meta.categories = categories;
+        } else {
+            delete meta.categories;
+        }
+        axes.setMetadata(meta);
+        if (!this._isEditing) {
+            axes.name = wpd.alignAxes.chooseAxesName(wpd.RadarAxes);
+            const plot = wpd.appData.getPlotData();
+            plot.addAxes(axes, wpd.appData.isMultipage());
+            wpd.alignAxes.postProcessAxesAdd(axes);
+        }
+        return true;
+    }
+};

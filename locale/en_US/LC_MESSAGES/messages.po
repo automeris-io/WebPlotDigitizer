@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 10:42-0800\n"
+"POT-Creation-Date: 2026-12-16 11:14-0800\n"
 "PO-Revision-Date: 2016-12-12 23:09-0600\n"
 "Last-Translator: \n"
 "Language: en_US\n"
@@ -135,7 +135,7 @@ msgstr ""
 msgid "Report Issues"
 msgstr ""
 
-#: templates/_menubar.html:56 templates/_popups.html:683
+#: templates/_menubar.html:56 templates/_popups.html:689
 msgid "Language"
 msgstr ""
 
@@ -147,7 +147,7 @@ msgstr ""
 msgid "Account"
 msgstr ""
 
-#: templates/_menubar.html:78 templates/_popups.html:681
+#: templates/_menubar.html:78 templates/_popups.html:687
 msgid "Preferences"
 msgstr ""
 
@@ -204,8 +204,8 @@ msgstr ""
 #: templates/_popups.html:394 templates/_popups.html:405
 #: templates/_popups.html:458 templates/_popups.html:507
 #: templates/_popups.html:539 templates/_popups.html:589
-#: templates/_popups.html:666 templates/_popups.html:692
-#: templates/_strings.html:237
+#: templates/_popups.html:672 templates/_popups.html:698
+#: templates/_strings.html:243
 msgid "Cancel"
 msgstr ""
 
@@ -281,7 +281,7 @@ msgstr ""
 
 #: templates/_popups.html:110 templates/_popups.html:306
 #: templates/_popups.html:319 templates/_popups.html:519
-#: templates/_popups.html:677 templates/_strings.html:236
+#: templates/_popups.html:683 templates/_strings.html:242
 msgid "OK"
 msgstr ""
 
@@ -552,7 +552,7 @@ msgid "Edit Label"
 msgstr ""
 
 #: templates/_popups.html:303 templates/_sidebars.html:356
-#: templates/_strings.html:179
+#: templates/_strings.html:185
 msgid "Label"
 msgstr ""
 
@@ -609,8 +609,9 @@ msgstr ""
 #: templates/_popups.html:403 templates/_popups.html:466
 #: templates/_sidebars.html:770 templates/_sidebars.html:803
 #: templates/_sidebars.html:842 templates/_sidebars.html:873
-#: templates/_sidebars.html:900 templates/_sidebars.html:968
-#: templates/_sidebars.html:1000 templates/_sidebars.html:1061
+#: templates/_sidebars.html:900 templates/_sidebars.html:947
+#: templates/_sidebars.html:1015 templates/_sidebars.html:1047
+#: templates/_sidebars.html:1108
 msgid "Name"
 msgstr ""
 
@@ -622,7 +623,7 @@ msgstr ""
 msgid "Add Single Dataset"
 msgstr ""
 
-#: templates/_popups.html:382 templates/_strings.html:178
+#: templates/_popups.html:382 templates/_strings.html:184
 msgid "Count"
 msgstr ""
 
@@ -670,7 +671,7 @@ msgstr ""
 msgid "Line width"
 msgstr ""
 
-#: templates/_popups.html:425 templates/_strings.html:156
+#: templates/_popups.html:425 templates/_strings.html:162
 msgid "Particles"
 msgstr ""
 
@@ -719,8 +720,8 @@ msgid "Draw outlines"
 msgstr ""
 
 #: templates/_popups.html:452 templates/_sidebars.html:297
-#: templates/_strings.html:188 templates/_strings.html:216
-#: templates/_strings.html:220
+#: templates/_strings.html:194 templates/_strings.html:222
+#: templates/_strings.html:226
 msgid "Scale bar"
 msgstr ""
 
@@ -870,11 +871,11 @@ msgid ""
 "-1. The process would repeat for the next set of points."
 msgstr ""
 
-#: templates/_popups.html:574 templates/_strings.html:244
+#: templates/_popups.html:574 templates/_strings.html:250
 msgid "Group"
 msgstr ""
 
-#: templates/_popups.html:577 templates/_strings.html:246
+#: templates/_popups.html:577 templates/_strings.html:252
 msgid "Primary Group"
 msgstr ""
 
@@ -882,7 +883,7 @@ msgstr ""
 msgid "Add New Group"
 msgstr ""
 
-#: templates/_popups.html:588 templates/_popups.html:692
+#: templates/_popups.html:588 templates/_popups.html:698
 msgid "Save"
 msgstr ""
 
@@ -907,101 +908,111 @@ msgid "Pie / Donut Chart"
 msgstr ""
 
 #: templates/_popups.html:602
-msgid "Ternary Diagram"
+msgid "Radar / Spider Chart"
 msgstr ""
 
 #: templates/_popups.html:603
+msgid "Ternary Diagram"
+msgstr ""
+
+#: templates/_popups.html:604
 msgid "Map (Scale Bar)"
 msgstr ""
 
-#: templates/_popups.html:604 templates/_strings.html:123
-#: templates/_strings.html:150 templates/_strings.html:217
+#: templates/_popups.html:605 templates/_strings.html:123
+#: templates/_strings.html:156 templates/_strings.html:223
 #: templates/_tree.html:27
 msgid "Image"
 msgstr ""
 
-#: templates/_popups.html:605
+#: templates/_popups.html:606
 msgid "Circular Chart Recorder"
 msgstr ""
 
-#: templates/_popups.html:613
+#: templates/_popups.html:614
 msgid ""
 "Click four known points on the axes in the <font color=\"red\">order "
 "shown in red</font>. Two on the X axis (X1, X2) and two on the Y axis "
 "(Y1, Y2)"
 msgstr ""
 
-#: templates/_popups.html:618
+#: templates/_popups.html:619
 msgid "Click on two known points (P1, P2) on the continuous axes along the bars"
 msgstr ""
 
-#: templates/_popups.html:623
+#: templates/_popups.html:624
 msgid "Click on the center, followed by two known points."
 msgstr ""
 
-#: templates/_popups.html:628
+#: templates/_popups.html:629
 msgid ""
 "Click the center of the pie (1), then a point on its rim where the angles"
 " start (2), or let Detect Pie find both."
 msgstr ""
 
-#: templates/_popups.html:633
+#: templates/_popups.html:634
+msgid ""
+"Click the center (1), then the outer end of the first spoke (2). Detect "
+"Spokes counts the spokes."
+msgstr ""
+
+#: templates/_popups.html:639
 msgid "Click on the two ends of the scale bar on the map."
 msgstr ""
 
-#: templates/_popups.html:638
+#: templates/_popups.html:644
 msgid "Click on the three corners in the order shown above."
 msgstr ""
 
-#: templates/_popups.html:645
+#: templates/_popups.html:651
 msgid "Click 'Calibrate' to set up a 1:1 mapping from image pixels to data"
 msgstr ""
 
-#: templates/_popups.html:650
+#: templates/_popups.html:656
 msgid "Click on five points on the chart axes as shown:"
 msgstr ""
 
-#: templates/_popups.html:653
+#: templates/_popups.html:659
 msgid ""
 "First three points at different radial positions but the same known time "
 "(T0)."
 msgstr ""
 
-#: templates/_popups.html:654
+#: templates/_popups.html:660
 msgid ""
 "Next two points on any times (T1, T2) but at the same radial position as "
 "R2."
 msgstr ""
 
-#: templates/_popups.html:663 templates/_sidebars.html:772
+#: templates/_popups.html:669 templates/_sidebars.html:772
 #: templates/_sidebars.html:805 templates/_sidebars.html:844
 #: templates/_sidebars.html:875 templates/_sidebars.html:902
-#: templates/_sidebars.html:970 templates/_sidebars.html:1002
-#: templates/_sidebars.html:1063
+#: templates/_sidebars.html:949 templates/_sidebars.html:1017
+#: templates/_sidebars.html:1049 templates/_sidebars.html:1110
 msgid "Calibrate"
 msgstr ""
 
-#: templates/_popups.html:672
+#: templates/_popups.html:678
 msgid "Custom X Values"
 msgstr ""
 
-#: templates/_popups.html:673
+#: templates/_popups.html:679
 msgid "Specify X values for data extraction, for example"
 msgstr ""
 
-#: templates/_popups.html:685
+#: templates/_popups.html:691
 msgid "English"
 msgstr ""
 
-#: templates/_popups.html:686
+#: templates/_popups.html:692
 msgid "Simplified Chinese"
 msgstr ""
 
-#: templates/_popups.html:690
+#: templates/_popups.html:696
 msgid "Note: You may need to hard-reload this page after saving changes"
 msgstr ""
 
-#: templates/_popups.html:690
+#: templates/_popups.html:696
 msgid "see how"
 msgstr ""
 
@@ -1076,7 +1087,7 @@ msgid "Click inside a box to find its quartiles, median, whiskers and outliers"
 msgstr ""
 
 #: templates/_sidebars.html:48 templates/_sidebars.html:57
-#: templates/_sidebars.html:887
+#: templates/_sidebars.html:887 templates/_sidebars.html:922
 msgid "Direction"
 msgstr ""
 
@@ -1146,17 +1157,17 @@ msgid "Legend/Text"
 msgstr ""
 
 #: templates/_sidebars.html:70 templates/_sidebars.html:74
-#: templates/_strings.html:184
+#: templates/_strings.html:190
 msgid "Width"
 msgstr ""
 
-#: templates/_sidebars.html:71 templates/_strings.html:234
+#: templates/_sidebars.html:71 templates/_strings.html:240
 msgid "Erase All"
 msgstr ""
 
 #: templates/_sidebars.html:77 templates/_sidebars.html:236
 #: templates/_sidebars.html:320 templates/_sidebars.html:641
-#: templates/_sidebars.html:689 templates/_strings.html:177
+#: templates/_sidebars.html:689 templates/_strings.html:183
 msgid "Color"
 msgstr ""
 
@@ -1169,7 +1180,7 @@ msgid "Foreground"
 msgstr ""
 
 #: templates/_sidebars.html:88 templates/_strings.html:119
-#: templates/_strings.html:158 templates/_tree.html:66 templates/_tree.html:88
+#: templates/_strings.html:164 templates/_tree.html:66 templates/_tree.html:88
 msgid "Distance"
 msgstr ""
 
@@ -1221,7 +1232,7 @@ msgstr ""
 msgid "Log color scale"
 msgstr ""
 
-#: templates/_sidebars.html:122 templates/_sidebars.html:922
+#: templates/_sidebars.html:122 templates/_sidebars.html:969
 msgid "Log"
 msgstr ""
 
@@ -1367,7 +1378,7 @@ msgstr ""
 msgid "Load Image"
 msgstr ""
 
-#: templates/_sidebars.html:282 templates/_strings.html:151
+#: templates/_sidebars.html:282 templates/_strings.html:157
 msgid "Annotations"
 msgstr ""
 
@@ -1375,23 +1386,23 @@ msgstr ""
 msgid "Select, move and resize"
 msgstr ""
 
-#: templates/_sidebars.html:285 templates/_strings.html:210
+#: templates/_sidebars.html:285 templates/_strings.html:216
 msgid "Arrow"
 msgstr ""
 
-#: templates/_sidebars.html:286 templates/_strings.html:209
+#: templates/_sidebars.html:286 templates/_strings.html:215
 msgid "Line"
 msgstr ""
 
-#: templates/_sidebars.html:287 templates/_strings.html:211
+#: templates/_sidebars.html:287 templates/_strings.html:217
 msgid "Rectangle"
 msgstr ""
 
-#: templates/_sidebars.html:288 templates/_strings.html:212
+#: templates/_sidebars.html:288 templates/_strings.html:218
 msgid "Ellipse"
 msgstr ""
 
-#: templates/_sidebars.html:289 templates/_strings.html:213
+#: templates/_sidebars.html:289 templates/_strings.html:219
 msgid "Polygon"
 msgstr ""
 
@@ -1407,7 +1418,7 @@ msgstr ""
 msgid "Text label"
 msgstr ""
 
-#: templates/_sidebars.html:295 templates/_strings.html:215
+#: templates/_sidebars.html:295 templates/_strings.html:221
 msgid "Numbered marker"
 msgstr ""
 
@@ -1431,7 +1442,7 @@ msgstr ""
 msgid "Data label (value of a digitized point)"
 msgstr ""
 
-#: templates/_sidebars.html:307 templates/_strings.html:193
+#: templates/_sidebars.html:307 templates/_strings.html:199
 msgid "Significance bracket"
 msgstr ""
 
@@ -1439,7 +1450,7 @@ msgstr ""
 msgid "Inset (magnified region)"
 msgstr ""
 
-#: templates/_sidebars.html:309 templates/_strings.html:195
+#: templates/_sidebars.html:309 templates/_strings.html:201
 msgid "Color bar"
 msgstr ""
 
@@ -1447,8 +1458,8 @@ msgstr ""
 msgid "Chart of digitized data"
 msgstr ""
 
-#: templates/_sidebars.html:316 templates/_strings.html:152
-#: templates/_strings.html:214
+#: templates/_sidebars.html:316 templates/_strings.html:158
+#: templates/_strings.html:220
 msgid "Text"
 msgstr ""
 
@@ -1464,7 +1475,7 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-#: templates/_sidebars.html:339
+#: templates/_sidebars.html:339 templates/_sidebars.html:935
 msgid "End"
 msgstr ""
 
@@ -1476,7 +1487,7 @@ msgstr ""
 msgid "Fill"
 msgstr ""
 
-#: templates/_sidebars.html:352 templates/_strings.html:186
+#: templates/_sidebars.html:352 templates/_strings.html:192
 msgid "Length"
 msgstr ""
 
@@ -1656,7 +1667,7 @@ msgstr ""
 msgid "Find a scale bar in the image and set the scale"
 msgstr ""
 
-#: templates/_sidebars.html:507 templates/_strings.html:180
+#: templates/_sidebars.html:507 templates/_strings.html:186
 msgid "Objects"
 msgstr ""
 
@@ -1761,8 +1772,8 @@ msgid ""
 msgstr ""
 
 #: templates/_sidebars.html:567 templates/_sidebars.html:815
-#: templates/_sidebars.html:865 templates/_sidebars.html:918
-#: templates/_sidebars.html:979
+#: templates/_sidebars.html:865 templates/_sidebars.html:965
+#: templates/_sidebars.html:1026
 msgid "Scale"
 msgstr ""
 
@@ -1916,7 +1927,7 @@ msgstr ""
 
 #: templates/_sidebars.html:728 templates/_sidebars.html:750
 #: templates/_sidebars.html:788 templates/_sidebars.html:818
-#: templates/_sidebars.html:921
+#: templates/_sidebars.html:968
 msgid "Linear"
 msgstr ""
 
@@ -1939,7 +1950,7 @@ msgid "Skip rotation correction"
 msgstr ""
 
 #: templates/_sidebars.html:776 templates/_sidebars.html:848
-#: templates/_sidebars.html:1067
+#: templates/_sidebars.html:1114
 msgid ""
 "Refer to the expected <a href=\"/docs/digitize/#input-format-for-"
 "calibration-values\" target=\"_blank\">input format for calibration "
@@ -1981,6 +1992,7 @@ msgid "Categories"
 msgstr ""
 
 #: templates/_sidebars.html:839 templates/_sidebars.html:897
+#: templates/_sidebars.html:940
 msgid "optional: A, B, C"
 msgstr ""
 
@@ -2030,13 +2042,13 @@ msgstr ""
 msgid "Detect Pie"
 msgstr ""
 
-#: templates/_sidebars.html:890 templates/_sidebars.html:955
-#: templates/_sidebars.html:1037
+#: templates/_sidebars.html:890 templates/_sidebars.html:925
+#: templates/_sidebars.html:1002 templates/_sidebars.html:1084
 msgid "Clockwise"
 msgstr ""
 
-#: templates/_sidebars.html:891 templates/_sidebars.html:954
-#: templates/_sidebars.html:1036
+#: templates/_sidebars.html:891 templates/_sidebars.html:926
+#: templates/_sidebars.html:1001 templates/_sidebars.html:1083
 msgid "Anti-Clockwise"
 msgstr ""
 
@@ -2056,104 +2068,165 @@ msgid ""
 msgstr ""
 
 #: templates/_sidebars.html:910
-msgid "Polar Diagram Calibration"
+msgid "Radar Chart Calibration"
 msgstr ""
 
 #: templates/_sidebars.html:911
+msgid "Click the center, then the outer end of the first spoke."
+msgstr ""
+
+#: templates/_sidebars.html:913
+msgid "Count the spokes and put the end on the first spoke's line"
+msgstr ""
+
+#: templates/_sidebars.html:913
+msgid "Detect Spokes"
+msgstr ""
+
+#: templates/_sidebars.html:918
+msgid "Spokes"
+msgstr ""
+
+#: templates/_sidebars.html:931
+msgid "Center"
+msgstr ""
+
+#: templates/_sidebars.html:932
+msgid "The value at the center"
+msgstr ""
+
+#: templates/_sidebars.html:936
+msgid "The value at the end of the spokes"
+msgstr ""
+
+#: templates/_sidebars.html:939
+msgid "Names"
+msgstr ""
+
+#: templates/_sidebars.html:940
+msgid "Spoke names in order from the first spoke, separated by commas"
+msgstr ""
+
+#: templates/_sidebars.html:943
+msgid "Ranges"
+msgstr ""
+
+#: templates/_sidebars.html:944
+msgid "optional: 0:100, 0:5"
+msgstr ""
+
+#: templates/_sidebars.html:944
+msgid ""
+"Spokes with their own scale: center:end values in order from the first "
+"spoke (leave one empty for the common scale)"
+msgstr ""
+
+#: templates/_sidebars.html:953
+msgid ""
+"A data point belongs to the nearest spoke; its value is how far out along"
+" the spoke it is. Radar Vertices in Automatic Extraction finds a series "
+"on every spoke."
+msgstr ""
+
+#: templates/_sidebars.html:957
+msgid "Polar Diagram Calibration"
+msgstr ""
+
+#: templates/_sidebars.html:958
 msgid "Specify origin and two known points (P1, P2)"
 msgstr ""
 
-#: templates/_sidebars.html:914
+#: templates/_sidebars.html:961
 msgid "Radial"
 msgstr ""
 
-#: templates/_sidebars.html:938
+#: templates/_sidebars.html:985
 msgid "Angular"
 msgstr ""
 
-#: templates/_sidebars.html:942
+#: templates/_sidebars.html:989
 msgid "Unit"
 msgstr ""
 
-#: templates/_sidebars.html:945
+#: templates/_sidebars.html:992
 msgid "Degrees"
 msgstr ""
 
-#: templates/_sidebars.html:946
+#: templates/_sidebars.html:993
 msgid "Radians"
 msgstr ""
 
-#: templates/_sidebars.html:951
+#: templates/_sidebars.html:998
 msgid "Orientation"
 msgstr ""
 
-#: templates/_sidebars.html:975
+#: templates/_sidebars.html:1022
 msgid "Ternary Diagram Calibration"
 msgstr ""
 
-#: templates/_sidebars.html:976
+#: templates/_sidebars.html:1023
 msgid "Specify three points on corners of the ternary diagram (A, B, C)"
 msgstr ""
 
-#: templates/_sidebars.html:982
+#: templates/_sidebars.html:1029
 msgid "0 to 1"
 msgstr ""
 
-#: templates/_sidebars.html:983
+#: templates/_sidebars.html:1030
 msgid "0 to 100"
 msgstr ""
 
-#: templates/_sidebars.html:988
+#: templates/_sidebars.html:1035
 msgid "Normal"
 msgstr ""
 
-#: templates/_sidebars.html:994
+#: templates/_sidebars.html:1041
 msgid "Reverse"
 msgstr ""
 
-#: templates/_sidebars.html:1007
+#: templates/_sidebars.html:1054
 msgid "Circular Chart Calibration"
 msgstr ""
 
-#: templates/_sidebars.html:1008
+#: templates/_sidebars.html:1055
 msgid ""
 "Specify 5 points: 3 at different values, but same time. 2 at different "
 "times, but same value as R2"
 msgstr ""
 
-#: templates/_sidebars.html:1011
+#: templates/_sidebars.html:1058
 msgid "Time"
 msgstr ""
 
-#: templates/_sidebars.html:1015
+#: templates/_sidebars.html:1062
 msgid "Chart Start Time (T_Start)"
 msgstr ""
 
-#: templates/_sidebars.html:1019
+#: templates/_sidebars.html:1066
 msgid "Time (T_0)"
 msgstr ""
 
-#: templates/_sidebars.html:1023
+#: templates/_sidebars.html:1070
 msgid "Rotation Time"
 msgstr ""
 
-#: templates/_sidebars.html:1026
+#: templates/_sidebars.html:1073
 msgid "1 Week (7 days)"
 msgstr ""
 
-#: templates/_sidebars.html:1027
+#: templates/_sidebars.html:1074
 msgid "1 Day (24 hours)"
 msgstr ""
 
-#: templates/_sidebars.html:1028
+#: templates/_sidebars.html:1075
 msgid "1 Month"
 msgstr ""
 
-#: templates/_sidebars.html:1033
+#: templates/_sidebars.html:1080
 msgid "Rotation Direction"
 msgstr ""
 
-#: templates/_sidebars.html:1045
+#: templates/_sidebars.html:1092
 msgid "Value Range"
 msgstr ""
 
@@ -2203,7 +2276,7 @@ msgstr ""
 msgid "a dotted line"
 msgstr ""
 
-#: templates/_strings.html:32 templates/_strings.html:176
+#: templates/_strings.html:32 templates/_strings.html:182
 msgid "markers"
 msgstr ""
 
@@ -2552,7 +2625,7 @@ msgstr ""
 msgid "Measurements"
 msgstr ""
 
-#: templates/_strings.html:120 templates/_strings.html:187
+#: templates/_strings.html:120 templates/_strings.html:193
 #: templates/_tree.html:67 templates/_tree.html:97
 msgid "Angle"
 msgstr ""
@@ -2574,306 +2647,330 @@ msgid "Pie"
 msgstr ""
 
 #: templates/_strings.html:126
-msgid "Pie Wedges"
+msgid "Radar"
 msgstr ""
 
 #: templates/_strings.html:127
-msgid "No Pie Found"
+msgid "Radar Vertices"
 msgstr ""
 
 #: templates/_strings.html:128
+msgid "Not found on: {spokes}"
+msgstr ""
+
+#: templates/_strings.html:129
+msgid "Click the center and the end of a spoke first"
+msgstr ""
+
+#: templates/_strings.html:130
+msgid "No spokes found at this center"
+msgstr ""
+
+#: templates/_strings.html:131
+msgid "{n} spokes found"
+msgstr ""
+
+#: templates/_strings.html:132
+msgid "Pie Wedges"
+msgstr ""
+
+#: templates/_strings.html:133
+msgid "No Pie Found"
+msgstr ""
+
+#: templates/_strings.html:134
 msgid ""
 "No pie or donut was found. Click its center and a point on its rim "
 "instead."
 msgstr ""
 
-#: templates/_strings.html:129
+#: templates/_strings.html:135
 msgid "Polar"
 msgstr ""
 
-#: templates/_strings.html:130
+#: templates/_strings.html:136
 msgid "Ternary"
 msgstr ""
 
-#: templates/_strings.html:131
+#: templates/_strings.html:137
 msgid "Map"
 msgstr ""
 
-#: templates/_strings.html:132
+#: templates/_strings.html:138
 msgid "Circular Chart"
 msgstr ""
 
-#: templates/_strings.html:133
+#: templates/_strings.html:139
 msgid "Project"
 msgstr ""
 
-#: templates/_strings.html:134
+#: templates/_strings.html:140
 msgid "Distance Measurements"
 msgstr ""
 
-#: templates/_strings.html:135
+#: templates/_strings.html:141
 msgid "Angle Measurements"
 msgstr ""
 
-#: templates/_strings.html:136
+#: templates/_strings.html:142
 msgid "Area Measurements"
 msgstr ""
 
-#: templates/_strings.html:137
+#: templates/_strings.html:143
 msgid "Uncalibrated Dataset!"
 msgstr ""
 
-#: templates/_strings.html:138
+#: templates/_strings.html:144
 msgid "Assign an axes calibration to this dataset!"
 msgstr ""
 
-#: templates/_strings.html:139
+#: templates/_strings.html:145
 msgid "Invalid Project!"
 msgstr ""
 
-#: templates/_strings.html:140
+#: templates/_strings.html:146
 msgid "Not a valid project file format!"
 msgstr ""
 
-#: templates/_strings.html:141
+#: templates/_strings.html:147
 msgid "Could not load this project from the server:"
 msgstr ""
 
-#: templates/_strings.html:142
+#: templates/_strings.html:148
 msgid "not found"
 msgstr ""
 
-#: templates/_strings.html:143
+#: templates/_strings.html:149
 msgid "Project Saved"
 msgstr ""
 
-#: templates/_strings.html:144
+#: templates/_strings.html:150
 msgid "The project was saved on the server:"
 msgstr ""
 
-#: templates/_strings.html:145
+#: templates/_strings.html:151
 msgid "Project Not Saved"
 msgstr ""
 
-#: templates/_strings.html:146
+#: templates/_strings.html:152
 msgid ""
 "The project could not be saved on the server. You can still download it "
 "with 'Download Project File'."
 msgstr ""
 
-#: templates/_strings.html:147
+#: templates/_strings.html:153
 msgid "Project Exists"
 msgstr ""
 
-#: templates/_strings.html:148
+#: templates/_strings.html:154
 msgid "A project with this name is already on the server. Replace it?"
 msgstr ""
 
-#: templates/_strings.html:149
+#: templates/_strings.html:155
 msgid "Replace"
 msgstr ""
 
-#: templates/_strings.html:153
+#: templates/_strings.html:159
 msgid "Canvas"
 msgstr ""
 
-#: templates/_strings.html:154
+#: templates/_strings.html:160
 msgid "Intensity profile"
 msgstr ""
 
-#: templates/_strings.html:155
+#: templates/_strings.html:161
 msgid "Region statistics"
 msgstr ""
 
-#: templates/_strings.html:157
+#: templates/_strings.html:163
 msgid "Marker counts"
 msgstr ""
 
-#: templates/_strings.html:159
+#: templates/_strings.html:165
 msgid "Intensity"
 msgstr ""
 
-#: templates/_strings.html:160
+#: templates/_strings.html:166
 msgid "Quantity"
 msgstr ""
 
-#: templates/_strings.html:161
+#: templates/_strings.html:167
 msgid "Value"
 msgstr ""
 
-#: templates/_strings.html:162
+#: templates/_strings.html:168
 msgid "Area"
 msgstr ""
 
-#: templates/_strings.html:163
+#: templates/_strings.html:169
 msgid "Perimeter"
 msgstr ""
 
-#: templates/_strings.html:164
+#: templates/_strings.html:170
 msgid "Pixels"
 msgstr ""
 
-#: templates/_strings.html:165
+#: templates/_strings.html:171
 msgid "Mean"
 msgstr ""
 
-#: templates/_strings.html:166
+#: templates/_strings.html:172
 msgid "Standard deviation"
 msgstr ""
 
-#: templates/_strings.html:167
+#: templates/_strings.html:173
 msgid "Minimum"
 msgstr ""
 
-#: templates/_strings.html:168
+#: templates/_strings.html:174
 msgid "Maximum"
 msgstr ""
 
-#: templates/_strings.html:169
+#: templates/_strings.html:175
 msgid "Integrated intensity"
 msgstr ""
 
-#: templates/_strings.html:170
+#: templates/_strings.html:176
 msgid "Circularity"
 msgstr ""
 
-#: templates/_strings.html:171
+#: templates/_strings.html:177
 msgid "Equivalent diameter"
 msgstr ""
 
-#: templates/_strings.html:172
+#: templates/_strings.html:178
 msgid "Feret max"
 msgstr ""
 
-#: templates/_strings.html:173
+#: templates/_strings.html:179
 msgid "Feret min"
 msgstr ""
 
-#: templates/_strings.html:174
+#: templates/_strings.html:180
 msgid "particles"
 msgstr ""
 
-#: templates/_strings.html:175
+#: templates/_strings.html:181
 msgid "mean area"
 msgstr ""
 
-#: templates/_strings.html:181
+#: templates/_strings.html:187
 msgid "objects"
 msgstr ""
 
-#: templates/_strings.html:182
+#: templates/_strings.html:188
 msgid "in pixels (no scale set)"
 msgstr ""
 
-#: templates/_strings.html:183
+#: templates/_strings.html:189
 msgid "Type"
 msgstr ""
 
-#: templates/_strings.html:185
+#: templates/_strings.html:191
 msgid "Height"
 msgstr ""
 
-#: templates/_strings.html:189
+#: templates/_strings.html:195
 msgid "No scale bar found. Draw a line along it and use Set Scale instead."
 msgstr ""
 
-#: templates/_strings.html:190
+#: templates/_strings.html:196
 msgid "Chart"
 msgstr ""
 
-#: templates/_strings.html:191
+#: templates/_strings.html:197
 msgid ""
 "Drag the plot frame. The chart re-plots the data of XY axes; choose the "
 "axes, datasets, ranges and titles below."
 msgstr ""
 
-#: templates/_strings.html:192
+#: templates/_strings.html:198
 msgid "There is no digitized data on XY axes to plot yet."
 msgstr ""
 
-#: templates/_strings.html:194
+#: templates/_strings.html:200
 msgid "Inset"
 msgstr ""
 
-#: templates/_strings.html:196
+#: templates/_strings.html:202
 msgid "Data label"
 msgstr ""
 
-#: templates/_strings.html:197
+#: templates/_strings.html:203
 msgid ""
 "Click a digitized point to label it with its value. The label follows the"
 " point."
 msgstr ""
 
-#: templates/_strings.html:198
+#: templates/_strings.html:204
 msgid ""
 "Drag from one bar or group to another; the mark goes above (or, dragged "
 "vertically, to the right)."
 msgstr ""
 
-#: templates/_strings.html:199
+#: templates/_strings.html:205
 msgid ""
 "Drag a box around the region to magnify. Drag the copy to place it, or "
 "the source box to move it."
 msgstr ""
 
-#: templates/_strings.html:200
+#: templates/_strings.html:206
 msgid ""
 "Drag the bar: taller than wide for a vertical bar. Set its colors, range "
 "and title below."
 msgstr ""
 
-#: templates/_strings.html:201
+#: templates/_strings.html:207
 msgid "Click a digitized data point to label it."
 msgstr ""
 
-#: templates/_strings.html:202
+#: templates/_strings.html:208
 msgid "Below 300 dpi: may look blurry in print."
 msgstr ""
 
-#: templates/_strings.html:203
+#: templates/_strings.html:209
 msgid "Path"
 msgstr ""
 
-#: templates/_strings.html:204
+#: templates/_strings.html:210
 msgid ""
 "Click for corners, drag for curves. Click the first node to close, "
 "double-click or Enter to finish. Shift: 45° steps, Alt: no snapping."
 msgstr ""
 
-#: templates/_strings.html:205
+#: templates/_strings.html:211
 msgid ""
 "Draw freehand; the stroke is smoothed into curves. End at the start to "
 "close it."
 msgstr ""
 
-#: templates/_strings.html:206
+#: templates/_strings.html:212
 msgid "Import SVG"
 msgstr ""
 
-#: templates/_strings.html:207
+#: templates/_strings.html:213
 msgid "This is not an SVG file."
 msgstr ""
 
-#: templates/_strings.html:208
+#: templates/_strings.html:214
 msgid "Nothing in this SVG could be imported."
 msgstr ""
 
-#: templates/_strings.html:218
+#: templates/_strings.html:224
 msgid "Show or hide"
 msgstr ""
 
-#: templates/_strings.html:219
+#: templates/_strings.html:225
 msgid "Lock or unlock"
 msgstr ""
 
-#: templates/_strings.html:221
+#: templates/_strings.html:227
 msgid ""
 "Set the image scale first: click Set Scale, then click the two ends of a "
 "known length."
 msgstr ""
 
-#: templates/_strings.html:222
+#: templates/_strings.html:228
 msgid ""
 "Click to select; Shift+click or drag a box to select several. Drag to "
 "move (it snaps to the page and other objects; Alt: no snapping), drag the"
@@ -2881,95 +2978,95 @@ msgid ""
 "Del deletes."
 msgstr ""
 
-#: templates/_strings.html:223
+#: templates/_strings.html:229
 msgid "Drag from the tail to the tip. Hold Shift for 45° steps."
 msgstr ""
 
-#: templates/_strings.html:224
+#: templates/_strings.html:230
 msgid "Drag from one end to the other. Hold Shift for 45° steps."
 msgstr ""
 
-#: templates/_strings.html:225
+#: templates/_strings.html:231
 msgid "Drag from corner to corner. Hold Shift for a square."
 msgstr ""
 
-#: templates/_strings.html:226
+#: templates/_strings.html:232
 msgid "Drag from corner to corner. Hold Shift for a circle."
 msgstr ""
 
-#: templates/_strings.html:227
+#: templates/_strings.html:233
 msgid "Click the corners. Double-click or press Enter to finish, Esc to cancel."
 msgstr ""
 
-#: templates/_strings.html:228
+#: templates/_strings.html:234
 msgid ""
 "Click to place a label, or drag from a feature to the label position to "
 "add a leader arrow."
 msgstr ""
 
-#: templates/_strings.html:229
+#: templates/_strings.html:235
 msgid "Click to place numbered markers 1, 2, 3..."
 msgstr ""
 
-#: templates/_strings.html:230
+#: templates/_strings.html:236
 msgid "Click to place the next panel label."
 msgstr ""
 
-#: templates/_strings.html:231
+#: templates/_strings.html:237
 msgid ""
 "Click to place a scale bar. Its length and units come from the image "
 "scale."
 msgstr ""
 
-#: templates/_strings.html:232
+#: templates/_strings.html:238
 msgid "of"
 msgstr ""
 
-#: templates/_strings.html:233
+#: templates/_strings.html:239
 msgid "Page"
 msgstr ""
 
-#: templates/_strings.html:235
+#: templates/_strings.html:241
 msgid "Erase the whole mask? This can't be undone."
 msgstr ""
 
-#: templates/_strings.html:238
+#: templates/_strings.html:244
 msgid "Yes"
 msgstr ""
 
-#: templates/_strings.html:239
+#: templates/_strings.html:245
 msgid "No"
 msgstr ""
 
-#: templates/_strings.html:240
+#: templates/_strings.html:246
 msgid "Delete Point Tuple"
 msgstr ""
 
-#: templates/_strings.html:241
+#: templates/_strings.html:247
 msgid "Delete all points in the tuple?"
 msgstr ""
 
-#: templates/_strings.html:242 templates/_strings.html:245
+#: templates/_strings.html:248 templates/_strings.html:251
 msgid "Delete Group"
 msgstr ""
 
-#: templates/_strings.html:243
+#: templates/_strings.html:249
 msgid "Delete all points in deleted groups?"
 msgstr ""
 
-#: templates/_strings.html:247
+#: templates/_strings.html:253
 msgid "new tuple"
 msgstr ""
 
-#: templates/_strings.html:248
+#: templates/_strings.html:254
 msgid "Template Matching"
 msgstr ""
 
-#: templates/_strings.html:249
+#: templates/_strings.html:255
 msgid "No clear tilt found."
 msgstr ""
 
-#: templates/_strings.html:250
+#: templates/_strings.html:256
 #, python-format
 msgid "Tilted by %s°: the angle above straightens it."
 msgstr ""

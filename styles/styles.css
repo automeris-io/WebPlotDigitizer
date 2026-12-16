@@ -761,6 +761,13 @@ td.new-canvas-info {
     color: #b35900;
 }
 
+.sidebar p.radar-status {
+    text-align: center;
+    margin: 2px 0;
+    font-size: 12px;
+    color: #555;
+}
+
 /* snap on click: where the click will land */
 #click-snap-ring {
     position: absolute;
