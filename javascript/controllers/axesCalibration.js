@@ -26,7 +26,7 @@ wpd.alignAxes = (function() {
     const ALL_CALIBRATORS = [
         wpd.XYAxesCalibrator, wpd.BarAxesCalibrator, wpd.PolarAxesCalibrator,
         wpd.TernaryAxesCalibrator, wpd.MapAxesCalibrator, wpd.CircularChartRecorderCalibrator,
-        wpd.PieAxesCalibrator, wpd.XYSecondaryYCalibrator
+        wpd.PieAxesCalibrator, wpd.RadarAxesCalibrator, wpd.XYSecondaryYCalibrator
     ];
     const BY_TYPE = Object.fromEntries(ALL_CALIBRATORS.map(C => [C.typeString, C]));
     const BY_AXES_CLASS = ALL_CALIBRATORS.map(C => [C.axesClass, C]);
@@ -162,6 +162,20 @@ wpd.alignAxes = (function() {
             return calibrator.detect();
         }
         return false;
+    }
+
+    // the radar sidebar: Detect Spokes, and its fields redrawing the spokes
+    function detectSpokes() {
+        if (calibrator != null && typeof calibrator.detectSpokes === "function") {
+            return calibrator.detectSpokes();
+        }
+        return false;
+    }
+
+    function radarOptionsChanged() {
+        if (calibrator != null && typeof calibrator.optionsChanged === "function") {
+            calibrator.optionsChanged();
+        }
     }
 
     function align() {
@@ -339,6 +353,7 @@ wpd.alignAxes = (function() {
         [wpd.MapAxes, "axes-name-map"],
         [wpd.ImageAxes, "axes-name-image"],
         [wpd.PieAxes, "axes-name-pie"],
+        [wpd.RadarAxes, "axes-name-radar"],
         [wpd.CircularChartRecorderAxes, "axes-name-circular-chart-recorder"],
     ]);
 
@@ -406,6 +421,8 @@ wpd.alignAxes = (function() {
         getCornerValues: getCornerValues,
         pickCorners: pickCorners,
         detectPie: detectPie,
+        detectSpokes: detectSpokes,
+        radarOptionsChanged: radarOptionsChanged,
         align: align,
         editAlignment: editAlignment,
         reloadCalibrationForEditing: reloadCalibrationForEditing,

@@ -64,7 +64,7 @@ wpd.acquireData = (function() {
 
     // guided trace: click along a curve, the path follows the ink
     function trace() {
-        if (!axes.dataPointsHaveLabels) {
+        if (!axes.dataPointsHaveLabels && axes.supportsTrace !== false) {
             wpd.graphicsWidget.setTool(new wpd.GuidedTraceTool(axes, dataset));
         }
     }
@@ -146,7 +146,7 @@ wpd.acquireData = (function() {
             $traceBtn.style.display = 'none';
         } else {
             $editLabelsBtn.style.display = 'none';
-            $traceBtn.style.display = 'inline-block';
+            $traceBtn.style.display = axes.supportsTrace === false ? 'none' : 'inline-block';
         }
     }
 

@@ -363,6 +363,11 @@ wpd.DataPointsRepainter = class {
             return;
         }
 
+        // radar axes: the series' outline through its points in spoke order
+        if (this._axes instanceof wpd.RadarAxes && this._axes.isCalibrated()) {
+            this.drawRadar();
+        }
+
         this.drawErrorBars();
         this.drawBoxes();
         this.drawColorBar();
@@ -537,6 +542,29 @@ wpd.DataPointsRepainter = class {
                 }
             }
         }
+    }
+
+    drawRadar() {
+        const axes = this._axes,
+            ds = this._dataset;
+        const pts = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            const p = ds.getPixel(i);
+            const c = axes.getCenter();
+            let a = Math.atan2(p.y - c.y, p.x - c.x) - axes.spokeAngle(0);
+            a = (axes.isClockwise() ? a : -a);
+            a = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            pts.push({
+                x: p.x,
+                y: p.y,
+                a: a
+            });
+        }
+        if (pts.length < 2) {
+            return;
+        }
+        pts.sort((p, q) => p.a - q.a);
+        wpd.graphicsHelper.drawPolyline(pts, ds.colorRGB.toRGBString(), 1.5, pts.length > 2);
     }
 
     drawPie() {

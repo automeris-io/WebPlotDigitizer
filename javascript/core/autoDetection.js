@@ -93,6 +93,8 @@ wpd.AutoDetectionData = class {
                 this.algorithm = new wpd.HeatmapAlgo();
             } else if (algoType === "AreaFillAlgo") {
                 this.algorithm = new wpd.AreaFillAlgo();
+            } else if (algoType === "RadarAlgo") {
+                this.algorithm = new wpd.RadarAlgo();
             } else if (algoType === "PieWedgesAlgo") {
                 this.algorithm = new wpd.PieWedgesAlgo();
             } else if (algoType === "MarkerFinderAlgo") {

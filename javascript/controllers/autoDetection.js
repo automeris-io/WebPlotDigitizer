@@ -54,6 +54,17 @@ wpd.algoManager = (function() {
             return;
         }
 
+        // Radar Vertices: the only algorithm for radar axes
+        if (axes instanceof wpd.RadarAxes) {
+            $algoOptions.innerHTML = '<option value="radar">' + wpd.gettext('radar-vertices') + '</option>';
+            if (!(getAutoDetectionData().algorithm instanceof wpd.RadarAlgo)) {
+                applyAlgoSelection();
+            } else {
+                renderParameters(getAutoDetectionData().algorithm);
+            }
+            return;
+        }
+
         // Averaging Window
         if (!(axes instanceof wpd.BarAxes)) {
             innerHTML +=
@@ -161,6 +172,8 @@ wpd.algoManager = (function() {
             autoDetector.algorithm = new wpd.HeatmapAlgo();
         } else if (selectedValue === 'areaFill') {
             autoDetector.algorithm = new wpd.AreaFillAlgo();
+        } else if (selectedValue === 'radar') {
+            autoDetector.algorithm = new wpd.RadarAlgo();
         } else if (selectedValue === 'pieWedges') {
             autoDetector.algorithm = new wpd.PieWedgesAlgo();
         } else if (selectedValue === 'barExtraction' || selectedValue === 'histogram') {
@@ -401,12 +414,16 @@ wpd.algoManager = (function() {
             if (algo instanceof wpd.HeatmapAlgo) {
                 showHeatmapResult(algo);
             }
-            restoreManualPoints(dataset, manual);
+            restoreManualPoints(dataset, manual, axes instanceof wpd.RadarAxes ?
+                (p, q) => axes.spokeAt(p.x, p.y) === axes.spokeAt(q.x, q.y) : null);
             wpd.graphicsWidget.forceHandlerRepaint();
             wpd.dataPointCounter.setCount(dataset.getCount());
             document.getElementById('algo-run-btn').disabled = false;
             wpd.busyNote.close();
             showQualityNote(qualityCheck(dataset, autoDetector, imageData));
+            if (algo instanceof wpd.RadarAlgo) {
+                showRadarResult(algo, axes);
+            }
         }
         return true;
     }
@@ -436,13 +453,15 @@ wpd.algoManager = (function() {
 
     // puts them back after a run; automatic points on top of one (within 3
     // px) go
-    function restoreManualPoints(ds, kept) {
+    // (sameSlot(p, q): an automatic point p that a manual q stands for,
+    // e.g. on the same radar spoke; else within 3 px)
+    function restoreManualPoints(ds, kept, sameSlot) {
         if (kept == null) {
             return;
         }
         for (let i = ds.getCount() - 1; i >= 0; i--) {
             const p = ds.getPixel(i);
-            if (kept.points.some((q) => Math.hypot(q.x - p.x, q.y - p.y) <= 3)) {
+            if (kept.points.some((q) => Math.hypot(q.x - p.x, q.y - p.y) <= 3 || (sameSlot != null && sameSlot(p, q)))) {
                 ds.removePixelAtIndex(i);
             }
         }
@@ -623,7 +642,7 @@ wpd.algoManager = (function() {
 
     function qualityCheck(ds, autoDetector, imageData) {
         const algo = autoDetector.algorithm;
-        if (algo instanceof wpd.BarExtractionAlgo || algo instanceof wpd.PieWedgesAlgo || algo instanceof wpd.AreaFillAlgo || algo instanceof wpd.HeatmapAlgo || ds.getCount() === 0 || autoDetector.colorDetectionMode !== 'fg') {
+        if (algo instanceof wpd.BarExtractionAlgo || algo instanceof wpd.PieWedgesAlgo || algo instanceof wpd.RadarAlgo || algo instanceof wpd.AreaFillAlgo || algo instanceof wpd.HeatmapAlgo || ds.getCount() === 0 || autoDetector.colorDetectionMode !== 'fg') {
             return null;
         }
         const W = imageData.width,
@@ -666,6 +685,21 @@ wpd.algoManager = (function() {
         if ($note) {
             $note.hidden = true;
         }
+    }
+
+    // Radar Vertices: the spokes where the series was not found
+    function showRadarResult(algo, axes) {
+        const res = algo.lastResult;
+        const $note = document.getElementById('algo-quality-note');
+        if ($note == null || res == null || res.missing.length === 0) {
+            return;
+        }
+        document.getElementById('algo-quality-icon').className = 'bi bi-exclamation-triangle';
+        $note.classList.add('quality-issue');
+        document.getElementById('algo-quality-text').textContent = wpd.gettext('radar-missing')
+            .replace('{spokes}', res.missing.map((k) => axes.spokeName(k)).join(', '));
+        document.getElementById('unexplained-ink-btn').hidden = true;
+        $note.hidden = false;
     }
 
     function showQualityNote(res) {

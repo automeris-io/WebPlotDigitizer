@@ -56,6 +56,9 @@ wpd.imageTransform = (function() {
         if (axes instanceof wpd.PieAxes) {
             return axes.calibrate(cal, axes.isClockwise(), axes.getShape());
         }
+        if (axes instanceof wpd.RadarAxes) {
+            return axes.calibrate(cal, axes.getOptions());
+        }
         if (axes instanceof wpd.CircularChartRecorderAxes) {
             return axes.calibrate(cal, axes.getStartTime(), axes.getRotationTime(),
                 axes.getRotationDirection());
@@ -104,6 +107,16 @@ wpd.imageTransform = (function() {
             }
             if (axes instanceof wpd.PieAxes) {
                 movePieShape(axes, map);
+            }
+            if (axes instanceof wpd.RadarAxes && cal.getCount() > 0) {
+                // a flip reverses the spokes' direction
+                const p = cal.getPoint(0);
+                const c = map(p.px, p.py),
+                    u = map(p.px + 10, p.py),
+                    v = map(p.px, p.py + 10);
+                if ((u.x - c.x) * (v.y - c.y) - (u.y - c.y) * (v.x - c.x) < 0) {
+                    axes.setClockwise(!axes.isClockwise());
+                }
             }
             for (let i = 0; i < cal.getCount(); i++) {
                 const p = cal.getPoint(i);

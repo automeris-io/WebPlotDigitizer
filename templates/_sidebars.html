@@ -906,6 +906,53 @@
     <p class="footnote">{{ _("Each data point marks where a wedge starts; the wedge runs to the next point in the direction, so the wedges add up to 100%. Pie Wedges in Automatic Extraction finds them all.") }}</p>
 </div>
 
+<div id="radar-axes-sidebar" class="sidebar">
+    <p class="sidebar-title">{{ _("Radar Chart Calibration") }}</p>
+    <p>{{ _("Click the center, then the outer end of the first spoke.") }}</p>
+    <p align="center">
+        <button type="button" id="radar-axes-detect" onclick="wpd.alignAxes.detectSpokes();" class="has-tooltip" data-tooltip="{{ _("Count the spokes and put the end on the first spoke's line") }}"><i class="bi bi-asterisk"></i> {{ _("Detect Spokes") }}</button>
+    </p>
+    <p id="radar-axes-status" class="radar-status"></p>
+    <table style="padding: 10px;">
+        <tr>
+            <td style="text-align: right;">{{ _("Spokes") }}</td>
+            <td style="padding-left: 10px;"><input type="number" min="3" max="360" step="1" value="5" style="width:60px;" id="radar-axes-spokes" oninput="wpd.alignAxes.radarOptionsChanged();" /></td>
+        </tr>
+        <tr>
+            <td style="text-align: right;">{{ _("Direction") }}</td>
+            <td style="padding-left: 10px;">
+                <select style="width:120px;" id="radar-axes-direction" onchange="wpd.alignAxes.radarOptionsChanged();">
+                    <option value="clockwise">{{ _("Clockwise") }}</option>
+                    <option value="anticlockwise">{{ _("Anti-Clockwise") }}</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td style="text-align: right;">{{ _("Center") }}</td>
+            <td style="padding-left: 10px;"><input type="text" value="0" style="width:120px;" id="radar-axes-min" class="has-tooltip" data-tooltip="{{ _("The value at the center") }}" /></td>
+        </tr>
+        <tr>
+            <td style="text-align: right;">{{ _("End") }}</td>
+            <td style="padding-left: 10px;"><input type="text" value="100" style="width:120px;" id="radar-axes-max" class="has-tooltip" data-tooltip="{{ _("The value at the end of the spokes") }}" /></td>
+        </tr>
+        <tr>
+            <td style="text-align: right;">{{ _("Names") }}</td>
+            <td style="padding-left: 10px;"><input type="text" style="width:120px;" id="radar-axes-categories" placeholder="{{ _("optional: A, B, C") }}" class="has-tooltip" data-tooltip="{{ _("Spoke names in order from the first spoke, separated by commas") }}" /></td>
+        </tr>
+        <tr>
+            <td style="text-align: right;">{{ _("Ranges") }}</td>
+            <td style="padding-left: 10px;"><input type="text" style="width:120px;" id="radar-axes-ranges" placeholder="{{ _("optional: 0:100, 0:5") }}" class="has-tooltip" data-tooltip="{{ _("Spokes with their own scale: center:end values in order from the first spoke (leave one empty for the common scale)") }}" /></td>
+        </tr>
+    </table>
+    <p>{{ _("Name") }}: <input type="text" style="width:140px;" id="radar-axes-name" /></p>
+    <p align="center">
+        <button id="radar-axes-calibrate" onclick="wpd.alignAxes.align();">{{ _("Calibrate") }}</button>
+    </p>
+    <p>&nbsp;</p>
+    <hr>
+    <p class="footnote">{{ _("A data point belongs to the nearest spoke; its value is how far out along the spoke it is. Radar Vertices in Automatic Extraction finds a series on every spoke.") }}</p>
+</div>
+
 <div id="polar-axes-sidebar" class="sidebar">
     <p class="sidebar-title">{{ _("Polar Diagram Calibration") }}</p>
     <p>{{ _("Specify origin and two known points (P1, P2)") }}</p>

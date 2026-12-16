@@ -219,6 +219,23 @@ wpd.AlignmentCornersRepainter = class {
             }
         }
 
+        if (this._axesTypeString === "radar" && this._calibration.getCount() === 2) {
+            // the spokes (their number from the sidebar) and the ring through
+            // the tips
+            const axes = new wpd.RadarAxes();
+            if (axes.calibrate(this._calibration, this._calibration.radarOptions || {})) {
+                const c = axes.getCenter(),
+                    n = axes.getSpokeCount(),
+                    tips = [];
+                for (let k = 0; k < n; k++) {
+                    const t = axes.dataToPixel(k + 1, axes.rangeOf(k)[1]);
+                    tips.push(t);
+                    wpd.graphicsHelper.drawLine(c, t, k === 0 ? "rgba(200,0,0,0.6)" : "rgba(200,0,0,0.35)");
+                }
+                wpd.graphicsHelper.drawPolyline(tips, "rgba(200,0,0,0.35)", 1.5, true);
+            }
+        }
+
         if (this._axesTypeString === "pie" && this._calibration.getCount() === 2) {
             // the rim through the start, and the start's ray
             const axes = new wpd.PieAxes();

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+<rect width="300" height="300" fill="#ffffff"/>
+<polygon points="150.0,132.5 176.2,151.5 166.2,182.2 133.8,182.2 123.8,151.5" fill="none" stroke="#d0d0d0" stroke-width="1"/><polygon points="150.0,105.0 202.3,143.0 182.3,204.5 117.7,204.5 97.7,143.0" fill="none" stroke="#d0d0d0" stroke-width="1"/><polygon points="150.0,77.5 228.5,134.5 198.5,226.7 101.5,226.7 71.5,134.5" fill="none" stroke="#d0d0d0" stroke-width="1"/><polygon points="150.0,50.0 254.6,126.0 214.7,249.0 85.3,249.0 45.4,126.0" fill="none" stroke="#d0d0d0" stroke-width="1"/>
+<line x1="150" y1="160" x2="150.0" y2="50.0" stroke="#bbbbbb" stroke-width="1"/><line x1="150" y1="160" x2="254.6" y2="126.0" stroke="#bbbbbb" stroke-width="1"/><line x1="150" y1="160" x2="214.7" y2="249.0" stroke="#bbbbbb" stroke-width="1"/><line x1="150" y1="160" x2="85.3" y2="249.0" stroke="#bbbbbb" stroke-width="1"/><line x1="150" y1="160" x2="45.4" y2="126.0" stroke="#bbbbbb" stroke-width="1"/>
+<polygon points="150.0,66.5 212.8,139.6 198.5,226.7 124.1,195.6 76.8,136.2" fill="#9a9a9a" fill-opacity="0.35" stroke="#555555" stroke-width="2"/>
+<circle cx="150" cy="160" r="6" fill="#ff0000"/>
+<text x="160" y="186" font-family="sans-serif" font-size="20" fill="#ff0000">1</text>
+<circle cx="150.0" cy="50.0" r="6" fill="#ff0000"/>
+<text x="128" y="44" font-family="sans-serif" font-size="20" fill="#ff0000">2</text>
+</svg>
