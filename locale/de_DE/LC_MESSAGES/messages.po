@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 01:01-0800\n"
+"POT-Creation-Date: 2026-12-16 01:12-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: de_DE\n"
@@ -195,7 +195,7 @@ msgstr "Laden"
 #: templates/_popups.html:454 templates/_popups.html:503
 #: templates/_popups.html:535 templates/_popups.html:585
 #: templates/_popups.html:656 templates/_popups.html:682
-#: templates/_strings.html:196
+#: templates/_strings.html:198
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -262,7 +262,7 @@ msgstr "WebPlotDigitizer-Repository"
 msgid "Run"
 msgstr "Starten"
 
-#: templates/_popups.html:98 templates/_strings.html:41
+#: templates/_popups.html:98 templates/_strings.html:43
 msgid "Webcam Capture"
 msgstr "Webcam-Aufnahme"
 
@@ -272,7 +272,7 @@ msgstr "Aufnahme"
 
 #: templates/_popups.html:110 templates/_popups.html:302
 #: templates/_popups.html:315 templates/_popups.html:515
-#: templates/_popups.html:667 templates/_strings.html:195
+#: templates/_popups.html:667 templates/_strings.html:197
 msgid "OK"
 msgstr "OK"
 
@@ -281,7 +281,7 @@ msgid "Acquired Data"
 msgstr "Erlangte Daten"
 
 #: templates/_popups.html:133 templates/_popups.html:388
-#: templates/_strings.html:78 templates/_tree.html:72
+#: templates/_strings.html:80 templates/_tree.html:72
 msgid "Dataset"
 msgstr "Datensatz"
 
@@ -482,7 +482,7 @@ msgstr "(Notiz: Dies wird ungespeicherte Daten im aktuellen Projekt löschen.)"
 msgid "There are no projects on this server."
 msgstr "Auf diesem Server gibt es keine Projekte."
 
-#: templates/_popups.html:239 templates/_strings.html:29
+#: templates/_popups.html:239 templates/_strings.html:31
 msgid "Import JSON/Project"
 msgstr "JSON/Projekt importieren"
 
@@ -560,7 +560,7 @@ msgid "Edit Label"
 msgstr "Beschriftung bearbeiten"
 
 #: templates/_popups.html:299 templates/_sidebars.html:301
-#: templates/_strings.html:138
+#: templates/_strings.html:140
 msgid "Label"
 msgstr "Beschriftung"
 
@@ -633,7 +633,7 @@ msgstr "Neuer Datensatz"
 msgid "Add Single Dataset"
 msgstr "Einzelnen Datensatz hinzufügen"
 
-#: templates/_popups.html:378 templates/_strings.html:137
+#: templates/_popups.html:378 templates/_strings.html:139
 msgid "Count"
 msgstr "Zähler"
 
@@ -655,7 +655,7 @@ msgid "Rename Axes"
 msgstr "Achsen umbenennen"
 
 #: templates/_popups.html:399 templates/_sidebars.html:353
-#: templates/_strings.html:81 templates/_tree.html:34 templates/_tree.html:44
+#: templates/_strings.html:83 templates/_tree.html:34 templates/_tree.html:44
 #: templates/_tree.html:74 templates/_tree.html:89 templates/_tree.html:106
 msgid "Axes"
 msgstr "Achsen"
@@ -681,7 +681,7 @@ msgstr "Blau"
 msgid "Line width"
 msgstr "Linienbreite"
 
-#: templates/_popups.html:421 templates/_strings.html:115
+#: templates/_popups.html:421 templates/_strings.html:117
 msgid "Particles"
 msgstr "Partikel"
 
@@ -730,8 +730,8 @@ msgid "Draw outlines"
 msgstr "Umrisse zeichnen"
 
 #: templates/_popups.html:448 templates/_sidebars.html:242
-#: templates/_strings.html:147 templates/_strings.html:175
-#: templates/_strings.html:179
+#: templates/_strings.html:149 templates/_strings.html:177
+#: templates/_strings.html:181
 msgid "Scale bar"
 msgstr "Maßstabsleiste"
 
@@ -894,11 +894,11 @@ msgstr ""
 " der Standardfehler -1. Der Vorgang würde sich für die nächste Punktreihe"
 " wiederholen."
 
-#: templates/_popups.html:570 templates/_strings.html:203
+#: templates/_popups.html:570 templates/_strings.html:205
 msgid "Group"
 msgstr "Gruppe"
 
-#: templates/_popups.html:573 templates/_strings.html:205
+#: templates/_popups.html:573 templates/_strings.html:207
 msgid "Primary Group"
 msgstr "Primäre Gruppe"
 
@@ -934,8 +934,8 @@ msgstr "Dreiecksdiagramm"
 msgid "Map (Scale Bar)"
 msgstr "Karte (Maßstabsleiste)"
 
-#: templates/_popups.html:599 templates/_strings.html:86
-#: templates/_strings.html:109 templates/_strings.html:176
+#: templates/_popups.html:599 templates/_strings.html:88
+#: templates/_strings.html:111 templates/_strings.html:178
 #: templates/_tree.html:27
 msgid "Image"
 msgstr "Bild"
@@ -1101,18 +1101,26 @@ msgstr "Auf den Plotbereich beschränken (innerhalb des Rahmens oder der Achsen)
 msgid "Plot Area"
 msgstr "Plotbereich"
 
+#: templates/_sidebars.html:41
+msgid "Leave the legend and text out of the mask"
+msgstr "Legende und Text aus der Maske ausschließen"
+
+#: templates/_sidebars.html:41
+msgid "Legend/Text"
+msgstr "Legende/Text"
+
 #: templates/_sidebars.html:43 templates/_sidebars.html:47
-#: templates/_strings.html:143
+#: templates/_strings.html:145
 msgid "Width"
 msgstr "Breite"
 
-#: templates/_sidebars.html:44 templates/_strings.html:193
+#: templates/_sidebars.html:44 templates/_strings.html:195
 msgid "Erase All"
 msgstr "Alle löschen"
 
 #: templates/_sidebars.html:50 templates/_sidebars.html:181
 #: templates/_sidebars.html:265 templates/_sidebars.html:586
-#: templates/_sidebars.html:634 templates/_strings.html:136
+#: templates/_sidebars.html:634 templates/_strings.html:138
 msgid "Color"
 msgstr "Farbe"
 
@@ -1124,8 +1132,8 @@ msgstr "Eine Farbe aus dem Bild auswählen"
 msgid "Foreground"
 msgstr "Vordergrund"
 
-#: templates/_sidebars.html:61 templates/_strings.html:82
-#: templates/_strings.html:117 templates/_tree.html:65 templates/_tree.html:87
+#: templates/_sidebars.html:61 templates/_strings.html:84
+#: templates/_strings.html:119 templates/_tree.html:65 templates/_tree.html:87
 msgid "Distance"
 msgstr "Entfernung"
 
@@ -1149,7 +1157,7 @@ msgstr "Punkt"
 msgid "One dataset per bar color, for grouped and stacked bars"
 msgstr "Ein Datensatz pro Balkenfarbe, für gruppierte und gestapelte Balken"
 
-#: templates/_sidebars.html:78 templates/_strings.html:27
+#: templates/_sidebars.html:78 templates/_strings.html:29
 msgid "All Colors"
 msgstr "Alle Farben"
 
@@ -1285,7 +1293,7 @@ msgstr "Erkennen"
 msgid "Load Image"
 msgstr "Bild laden"
 
-#: templates/_sidebars.html:227 templates/_strings.html:110
+#: templates/_sidebars.html:227 templates/_strings.html:112
 msgid "Annotations"
 msgstr "Anmerkungen"
 
@@ -1293,23 +1301,23 @@ msgstr "Anmerkungen"
 msgid "Select, move and resize"
 msgstr "Auswählen, verschieben und skalieren"
 
-#: templates/_sidebars.html:230 templates/_strings.html:169
+#: templates/_sidebars.html:230 templates/_strings.html:171
 msgid "Arrow"
 msgstr "Pfeil"
 
-#: templates/_sidebars.html:231 templates/_strings.html:168
+#: templates/_sidebars.html:231 templates/_strings.html:170
 msgid "Line"
 msgstr "Linie"
 
-#: templates/_sidebars.html:232 templates/_strings.html:170
+#: templates/_sidebars.html:232 templates/_strings.html:172
 msgid "Rectangle"
 msgstr "Rechteck"
 
-#: templates/_sidebars.html:233 templates/_strings.html:171
+#: templates/_sidebars.html:233 templates/_strings.html:173
 msgid "Ellipse"
 msgstr "Ellipse"
 
-#: templates/_sidebars.html:234 templates/_strings.html:172
+#: templates/_sidebars.html:234 templates/_strings.html:174
 msgid "Polygon"
 msgstr "Polygon"
 
@@ -1325,7 +1333,7 @@ msgstr "Freihand"
 msgid "Text label"
 msgstr "Textbeschriftung"
 
-#: templates/_sidebars.html:240 templates/_strings.html:174
+#: templates/_sidebars.html:240 templates/_strings.html:176
 msgid "Numbered marker"
 msgstr "Nummerierte Markierung"
 
@@ -1349,7 +1357,7 @@ msgstr "Anmerkungen ein- oder ausblenden"
 msgid "Data label (value of a digitized point)"
 msgstr "Datenbeschriftung (Wert eines digitalisierten Punkts)"
 
-#: templates/_sidebars.html:252 templates/_strings.html:152
+#: templates/_sidebars.html:252 templates/_strings.html:154
 msgid "Significance bracket"
 msgstr "Signifikanzklammer"
 
@@ -1357,7 +1365,7 @@ msgstr "Signifikanzklammer"
 msgid "Inset (magnified region)"
 msgstr "Ausschnittvergrößerung"
 
-#: templates/_sidebars.html:254 templates/_strings.html:154
+#: templates/_sidebars.html:254 templates/_strings.html:156
 msgid "Color bar"
 msgstr "Farbskala"
 
@@ -1365,8 +1373,8 @@ msgstr "Farbskala"
 msgid "Chart of digitized data"
 msgstr "Diagramm der digitalisierten Daten"
 
-#: templates/_sidebars.html:261 templates/_strings.html:111
-#: templates/_strings.html:173
+#: templates/_sidebars.html:261 templates/_strings.html:113
+#: templates/_strings.html:175
 msgid "Text"
 msgstr "Text"
 
@@ -1394,7 +1402,7 @@ msgstr "Beide Enden"
 msgid "Fill"
 msgstr "Füllung"
 
-#: templates/_sidebars.html:297 templates/_strings.html:145
+#: templates/_sidebars.html:297 templates/_strings.html:147
 msgid "Length"
 msgstr "Länge"
 
@@ -1574,7 +1582,7 @@ msgstr "Tabelle aller Objekte: Positionen, Größen, Längen, Flächen"
 msgid "Find a scale bar in the image and set the scale"
 msgstr "Maßstabsbalken im Bild finden und den Maßstab festlegen"
 
-#: templates/_sidebars.html:452 templates/_strings.html:139
+#: templates/_sidebars.html:452 templates/_strings.html:141
 msgid "Objects"
 msgstr "Objekte"
 
@@ -2063,10 +2071,18 @@ msgid "distance"
 msgstr "Abstand"
 
 #: templates/_strings.html:25
+msgid "Legend and text"
+msgstr "Legende und Text"
+
+#: templates/_strings.html:26
+msgid "No legend or text was found."
+msgstr "Keine Legende und kein Text gefunden."
+
+#: templates/_strings.html:27
 msgid "Limit to plot area"
 msgstr "Auf den Plotbereich beschränken"
 
-#: templates/_strings.html:26
+#: templates/_strings.html:28
 msgid ""
 "No plot frame, axes or grid lines were found. Draw the mask with Box or "
 "Pen."
@@ -2074,7 +2090,7 @@ msgstr ""
 "Kein Plotrahmen, keine Achsen und keine Gitterlinien gefunden. Zeichnen "
 "Sie die Maske mit „Box“ oder „Stift“."
 
-#: templates/_strings.html:28
+#: templates/_strings.html:30
 msgid ""
 "No bars of any color stand on the baseline. Check the calibration (P1 and"
 " P2 on the value axis) and the mask."
@@ -2082,23 +2098,23 @@ msgstr ""
 "Keine Balken einer Farbe stehen auf der Grundlinie. Prüfen Sie die "
 "Kalibrierung (P1 und P2 auf der Werteachse) und die Maske."
 
-#: templates/_strings.html:30
+#: templates/_strings.html:32
 msgid "JSON/Project data has been loaded!"
 msgstr "JSON/Projektdatei wurde geladen!"
 
-#: templates/_strings.html:31
+#: templates/_strings.html:33
 msgid "Invalid Inputs"
 msgstr "Ungültige Eingaben"
 
-#: templates/_strings.html:32
+#: templates/_strings.html:34
 msgid "Please enter valid values for calibration."
 msgstr "Bitte geben Sie gültige Werte für die Kalibrierung an."
 
-#: templates/_strings.html:33
+#: templates/_strings.html:35
 msgid "Invalid Log Scale Value"
 msgstr "Ungültiger Log-Skalenwert"
 
-#: templates/_strings.html:34
+#: templates/_strings.html:36
 msgid ""
 "Values on a log scale axis can not be zero as log(0) is undefined. Please"
 " enter a non-zero value."
@@ -2106,23 +2122,23 @@ msgstr ""
 "Werte auf einer Log-Skala-Achse können nicht Null sein, da log(0) nicht "
 "definiert ist. Bitte geben Sie einen Wert ungleich Null ein."
 
-#: templates/_strings.html:35
+#: templates/_strings.html:37
 msgid "Acquire Data"
 msgstr "Erfassung von Daten"
 
-#: templates/_strings.html:36
+#: templates/_strings.html:38
 msgid "Please calibrate the axes before acquiring data."
 msgstr "Bitte kalibrieren Sie die Achsen vor dem Erfassen von Daten."
 
-#: templates/_strings.html:37
+#: templates/_strings.html:39
 msgid "Clear data points?"
 msgstr "Datenpunkte löschen?"
 
-#: templates/_strings.html:38
+#: templates/_strings.html:40
 msgid "Clear all datasets?"
 msgstr "Alle Datensätze leeren?"
 
-#: templates/_strings.html:39
+#: templates/_strings.html:41
 msgid ""
 "This will delete all data points and point group definitions from every "
 "dataset on this image. The datasets themselves are kept."
@@ -2131,7 +2147,7 @@ msgstr ""
 "Datensätzen dieses Bildes gelöscht. Die Datensätze selbst bleiben "
 "erhalten."
 
-#: templates/_strings.html:40
+#: templates/_strings.html:42
 msgid ""
 "This will delete all data points and point group definitions from this "
 "dataset"
@@ -2139,7 +2155,7 @@ msgstr ""
 "Dadurch werden alle Datenpunkte und Punktgruppendefinitionen aus diesem "
 "Datensatz gelöscht"
 
-#: templates/_strings.html:42
+#: templates/_strings.html:44
 msgid ""
 "Your browser does not support webcam capture using HTML5 APIs. A recent "
 "version of Google Chrome is recommended."
@@ -2147,11 +2163,11 @@ msgstr ""
 "Ihr Browser unterstützt keine Webcam-Aufnahme mit HTML5-APIs. Eine "
 "aktuelle Version von Google Chrome wird empfohlen."
 
-#: templates/_strings.html:43
+#: templates/_strings.html:45
 msgid "Transformation Equations"
 msgstr "Transformationsgleichungen"
 
-#: templates/_strings.html:44
+#: templates/_strings.html:46
 msgid ""
 "Transformation equations are available only after axes have been "
 "calibrated."
@@ -2159,11 +2175,11 @@ msgstr ""
 "Transformationsgleichungen stehen erst nach Achsenkalibration zur "
 "Verfügung."
 
-#: templates/_strings.html:45
+#: templates/_strings.html:47
 msgid "Unsupported Feature!"
 msgstr "Nicht unterstützte Funktion!"
 
-#: templates/_strings.html:46
+#: templates/_strings.html:48
 msgid ""
 "This feature has not been implemented in the current version. This may be"
 " available in a future release."
@@ -2171,15 +2187,15 @@ msgstr ""
 "Diese Funktion wurde in der aktuellen Version nicht implementiert. Es "
 "kann in einer zukünftigen Version verfügbar sein."
 
-#: templates/_strings.html:47
+#: templates/_strings.html:49
 msgid "Processing"
 msgstr "Verarbeitung"
 
-#: templates/_strings.html:48
+#: templates/_strings.html:50
 msgid "ERROR: Invalid File!"
 msgstr "FEHLER: Ungültige Datei!"
 
-#: templates/_strings.html:49
+#: templates/_strings.html:51
 msgid ""
 "Please load a valid image file. Common image formats such as JPG, PNG, "
 "BMP, GIF etc. should work. Word documents are not accepted."
@@ -2188,7 +2204,7 @@ msgstr ""
 " BMP, GIF usw. sollten funktionieren. Word-Dokumente werden nicht "
 "akzeptiert."
 
-#: templates/_strings.html:50
+#: templates/_strings.html:52
 msgid ""
 "This file could not be opened. Your browser may not support this image "
 "format (for example, TIFF images only open in Safari). Please convert it "
@@ -2199,212 +2215,212 @@ msgstr ""
 "Safari öffnen). Bitte konvertieren Sie die Datei in PNG oder JPG und "
 "versuchen Sie es erneut."
 
-#: templates/_strings.html:51
+#: templates/_strings.html:53
 msgid "Raw"
 msgstr "Roh"
 
-#: templates/_strings.html:52
+#: templates/_strings.html:54
 msgid "Nearest Neighbor"
 msgstr "Nächster Nachbar"
 
-#: templates/_strings.html:53
+#: templates/_strings.html:55
 msgid "Manage Datasets"
 msgstr "Verwalten von Datensätzen"
 
-#: templates/_strings.html:54
+#: templates/_strings.html:56
 msgid "Please calibrate the axes before managing datasets."
 msgstr "Bitte kalibrieren Sie die Achsen, bevor Sie Datensätze verwalten."
 
-#: templates/_strings.html:55 templates/_tree.html:78
+#: templates/_strings.html:57 templates/_tree.html:78
 msgid "Delete Dataset"
 msgstr "Datensatz löschen"
 
-#: templates/_strings.html:56
+#: templates/_strings.html:58
 msgid "Are you sure you want to delete this dataset?"
 msgstr "Sind Sie sicher, dass Sie diesen Datensatz löschen möchten?"
 
-#: templates/_strings.html:57
+#: templates/_strings.html:59
 msgid "Delete Associated Datasets"
 msgstr "Zugehörige Datensätze löschen"
 
-#: templates/_strings.html:58
+#: templates/_strings.html:60
 msgid "Delete all datasets associated with this axes?"
 msgstr "Alle mit diesen Achsen verknüpften Datensätze löschen?"
 
-#: templates/_strings.html:59
+#: templates/_strings.html:61
 msgid "Delete Axes"
 msgstr "Achsen löschen"
 
-#: templates/_strings.html:60
+#: templates/_strings.html:62
 msgid "Are you sure you want to delete this axes?"
 msgstr "Sind Sie sicher, dass Sie diese Achsen löschen möchten?"
 
-#: templates/_strings.html:61
+#: templates/_strings.html:63
 msgid "Averaging Window"
 msgstr "Durchschnitts-Fenster"
 
-#: templates/_strings.html:62
+#: templates/_strings.html:64
 msgid "X Step w/ Interpolation"
 msgstr "X Schritt mit Interpolation"
 
-#: templates/_strings.html:63
+#: templates/_strings.html:65
 msgid "Custom Independents"
 msgstr "Benutzerdefinierte Unabhängige"
 
-#: templates/_strings.html:64
+#: templates/_strings.html:66
 msgid "X Step"
 msgstr "X Schritt"
 
-#: templates/_strings.html:65
+#: templates/_strings.html:67
 msgid "Blob Detector"
 msgstr "Blob-Detektor"
 
-#: templates/_strings.html:66
+#: templates/_strings.html:68
 msgid "Bar Extraction"
 msgstr "Balken-Extraktion"
 
-#: templates/_strings.html:67
+#: templates/_strings.html:69
 msgid "Histogram"
 msgstr "Histogramm"
 
-#: templates/_strings.html:68
+#: templates/_strings.html:70
 msgid "Specify Plot (Foreground) Color"
 msgstr "Aufzeichnungs(Vordergrund)-Farbe angeben"
 
-#: templates/_strings.html:69
+#: templates/_strings.html:71
 msgid "Specify Background Color"
 msgstr "Hintergrundfarbe festlegen"
 
-#: templates/_strings.html:70
+#: templates/_strings.html:72
 msgid "Please add some data before exporting."
 msgstr "Bitte fügen Sie vor dem exportieren Daten hinzu."
 
-#: templates/_strings.html:71
+#: templates/_strings.html:73
 msgid "Error: No datasets to export!"
 msgstr "Fehler: Keine Datensätze zu exportieren!"
 
-#: templates/_strings.html:72
+#: templates/_strings.html:74
 msgid "Add Dataset Error!"
 msgstr "Fehler beim Hinzufügen des Datensatzes!"
 
-#: templates/_strings.html:73
+#: templates/_strings.html:75
 msgid "Rename Dataset Error!"
 msgstr "Fehler beim Umbenennen des Datensatzes!"
 
-#: templates/_strings.html:74
+#: templates/_strings.html:76
 msgid "Dataset with this name already exists. Please pick a different name."
 msgstr ""
 "Ein Datensatz mit diesem Namen existiert bereits. Bitte wählen Sie einen "
 "anderen Namen."
 
-#: templates/_strings.html:75
+#: templates/_strings.html:77
 msgid "Rename Axes Error!"
 msgstr "Fehler beim Umbenennen der Achsen."
 
-#: templates/_strings.html:76
+#: templates/_strings.html:78
 msgid "Axes with this name already exists. Please pick a different name."
 msgstr ""
 "Eine Achse mit diesem Namen existiert bereits. Bitte wählen Sie einen "
 "anderen Namen."
 
-#: templates/_strings.html:77
+#: templates/_strings.html:79
 msgid "Specify a valid number of datasets to add!"
 msgstr "Geben sie eine gültige Nummer hinzuzufügender Datensätze an!"
 
-#: templates/_strings.html:79 templates/_tree.html:52
+#: templates/_strings.html:81 templates/_tree.html:52
 msgid "Datasets"
 msgstr "Datensätze"
 
-#: templates/_strings.html:80 templates/_tree.html:63
+#: templates/_strings.html:82 templates/_tree.html:63
 msgid "Measurements"
 msgstr "Maße"
 
-#: templates/_strings.html:83 templates/_strings.html:146
+#: templates/_strings.html:85 templates/_strings.html:148
 #: templates/_tree.html:66 templates/_tree.html:96
 msgid "Angle"
 msgstr "Winkel"
 
-#: templates/_strings.html:84 templates/_tree.html:67 templates/_tree.html:104
+#: templates/_strings.html:86 templates/_tree.html:67 templates/_tree.html:104
 msgid "Area/Perimeter"
 msgstr "Fläche/Umfang"
 
-#: templates/_strings.html:85
+#: templates/_strings.html:87
 msgid "XY"
 msgstr "XY"
 
-#: templates/_strings.html:87
+#: templates/_strings.html:89
 msgid "Bar"
 msgstr "Balken"
 
-#: templates/_strings.html:88
+#: templates/_strings.html:90
 msgid "Polar"
 msgstr "Polar"
 
-#: templates/_strings.html:89
+#: templates/_strings.html:91
 msgid "Ternary"
 msgstr "Ternär"
 
-#: templates/_strings.html:90
+#: templates/_strings.html:92
 msgid "Map"
 msgstr "Karte"
 
-#: templates/_strings.html:91
+#: templates/_strings.html:93
 msgid "Circular Chart"
 msgstr "Kreisdiagramm"
 
-#: templates/_strings.html:92
+#: templates/_strings.html:94
 msgid "Project"
 msgstr "Projekt"
 
-#: templates/_strings.html:93
+#: templates/_strings.html:95
 msgid "Distance Measurements"
 msgstr "Entfernungsmessungen"
 
-#: templates/_strings.html:94
+#: templates/_strings.html:96
 msgid "Angle Measurements"
 msgstr "Winkelmessungen"
 
-#: templates/_strings.html:95
+#: templates/_strings.html:97
 msgid "Area Measurements"
 msgstr "Flächenmessungen"
 
-#: templates/_strings.html:96
+#: templates/_strings.html:98
 msgid "Uncalibrated Dataset!"
 msgstr "Unkalibrierter Datensatz"
 
-#: templates/_strings.html:97
+#: templates/_strings.html:99
 msgid "Assign an axes calibration to this dataset!"
 msgstr "Weisen Sie diesem Datensatz eine Achsenkalibration zu!"
 
-#: templates/_strings.html:98
+#: templates/_strings.html:100
 msgid "Invalid Project!"
 msgstr "Ungültiges Projekt!"
 
-#: templates/_strings.html:99
+#: templates/_strings.html:101
 msgid "Not a valid project file format!"
 msgstr "Kein gültiges Projektdateiformat!"
 
-#: templates/_strings.html:100
+#: templates/_strings.html:102
 msgid "Could not load this project from the server:"
 msgstr "Dieses Projekt konnte nicht vom Server geladen werden:"
 
-#: templates/_strings.html:101
+#: templates/_strings.html:103
 msgid "not found"
 msgstr "nicht gefunden"
 
-#: templates/_strings.html:102
+#: templates/_strings.html:104
 msgid "Project Saved"
 msgstr "Projekt gespeichert"
 
-#: templates/_strings.html:103
+#: templates/_strings.html:105
 msgid "The project was saved on the server:"
 msgstr "Das Projekt wurde auf dem Server gespeichert:"
 
-#: templates/_strings.html:104
+#: templates/_strings.html:106
 msgid "Project Not Saved"
 msgstr "Projekt nicht gespeichert"
 
-#: templates/_strings.html:105
+#: templates/_strings.html:107
 msgid ""
 "The project could not be saved on the server. You can still download it "
 "with 'Download Project File'."
@@ -2412,133 +2428,133 @@ msgstr ""
 "Das Projekt konnte nicht auf dem Server gespeichert werden. Sie können es"
 " weiterhin mit „Projektdatei herunterladen“ herunterladen."
 
-#: templates/_strings.html:106
+#: templates/_strings.html:108
 msgid "Project Exists"
 msgstr "Projekt existiert bereits"
 
-#: templates/_strings.html:107
+#: templates/_strings.html:109
 msgid "A project with this name is already on the server. Replace it?"
 msgstr "Auf dem Server gibt es bereits ein Projekt mit diesem Namen. Ersetzen?"
 
-#: templates/_strings.html:108
+#: templates/_strings.html:110
 msgid "Replace"
 msgstr "Ersetzen"
 
-#: templates/_strings.html:112
+#: templates/_strings.html:114
 msgid "Canvas"
 msgstr "Zeichenfläche"
 
-#: templates/_strings.html:113
+#: templates/_strings.html:115
 msgid "Intensity profile"
 msgstr "Intensitätsprofil"
 
-#: templates/_strings.html:114
+#: templates/_strings.html:116
 msgid "Region statistics"
 msgstr "Bereichsstatistik"
 
-#: templates/_strings.html:116
+#: templates/_strings.html:118
 msgid "Marker counts"
 msgstr "Markierungen zählen"
 
-#: templates/_strings.html:118
+#: templates/_strings.html:120
 msgid "Intensity"
 msgstr "Intensität"
 
-#: templates/_strings.html:119
+#: templates/_strings.html:121
 msgid "Quantity"
 msgstr "Größe"
 
-#: templates/_strings.html:120
+#: templates/_strings.html:122
 msgid "Value"
 msgstr "Wert"
 
-#: templates/_strings.html:121
+#: templates/_strings.html:123
 msgid "Area"
 msgstr "Fläche"
 
-#: templates/_strings.html:122
+#: templates/_strings.html:124
 msgid "Perimeter"
 msgstr "Umfang"
 
-#: templates/_strings.html:123
+#: templates/_strings.html:125
 msgid "Pixels"
 msgstr "Pixel"
 
-#: templates/_strings.html:124
+#: templates/_strings.html:126
 msgid "Mean"
 msgstr "Mittelwert"
 
-#: templates/_strings.html:125
+#: templates/_strings.html:127
 msgid "Standard deviation"
 msgstr "Standardabweichung"
 
-#: templates/_strings.html:126
+#: templates/_strings.html:128
 msgid "Minimum"
 msgstr "Minimum"
 
-#: templates/_strings.html:127
+#: templates/_strings.html:129
 msgid "Maximum"
 msgstr "Maximum"
 
-#: templates/_strings.html:128
+#: templates/_strings.html:130
 msgid "Integrated intensity"
 msgstr "Integrierte Intensität"
 
-#: templates/_strings.html:129
+#: templates/_strings.html:131
 msgid "Circularity"
 msgstr "Zirkularität"
 
-#: templates/_strings.html:130
+#: templates/_strings.html:132
 msgid "Equivalent diameter"
 msgstr "Äquivalentdurchmesser"
 
-#: templates/_strings.html:131
+#: templates/_strings.html:133
 msgid "Feret max"
 msgstr "Feret max."
 
-#: templates/_strings.html:132
+#: templates/_strings.html:134
 msgid "Feret min"
 msgstr "Feret min."
 
-#: templates/_strings.html:133
+#: templates/_strings.html:135
 msgid "particles"
 msgstr "Partikel"
 
-#: templates/_strings.html:134
+#: templates/_strings.html:136
 msgid "mean area"
 msgstr "mittlere Fläche"
 
-#: templates/_strings.html:135
+#: templates/_strings.html:137
 msgid "markers"
 msgstr "Markierungen"
 
-#: templates/_strings.html:140
+#: templates/_strings.html:142
 msgid "objects"
 msgstr "Objekte"
 
-#: templates/_strings.html:141
+#: templates/_strings.html:143
 msgid "in pixels (no scale set)"
 msgstr "in Pixeln (kein Maßstab gesetzt)"
 
-#: templates/_strings.html:142
+#: templates/_strings.html:144
 msgid "Type"
 msgstr "Typ"
 
-#: templates/_strings.html:144
+#: templates/_strings.html:146
 msgid "Height"
 msgstr "Höhe"
 
-#: templates/_strings.html:148
+#: templates/_strings.html:150
 msgid "No scale bar found. Draw a line along it and use Set Scale instead."
 msgstr ""
 "Kein Maßstabsbalken gefunden. Zeichne eine Linie entlang des Balkens und "
 "verwende stattdessen „Maßstab festlegen“."
 
-#: templates/_strings.html:149
+#: templates/_strings.html:151
 msgid "Chart"
 msgstr "Diagramm"
 
-#: templates/_strings.html:150
+#: templates/_strings.html:152
 msgid ""
 "Drag the plot frame. The chart re-plots the data of XY axes; choose the "
 "axes, datasets, ranges and titles below."
@@ -2546,19 +2562,19 @@ msgstr ""
 "Den Diagrammrahmen aufziehen. Das Diagramm zeigt die Daten von XY-Achsen "
 "erneut; Achsen, Datensätze, Bereiche und Titel unten wählen."
 
-#: templates/_strings.html:151
+#: templates/_strings.html:153
 msgid "There is no digitized data on XY axes to plot yet."
 msgstr "Es gibt noch keine digitalisierten Daten auf XY-Achsen."
 
-#: templates/_strings.html:153
+#: templates/_strings.html:155
 msgid "Inset"
 msgstr "Ausschnitt"
 
-#: templates/_strings.html:155
+#: templates/_strings.html:157
 msgid "Data label"
 msgstr "Datenbeschriftung"
 
-#: templates/_strings.html:156
+#: templates/_strings.html:158
 msgid ""
 "Click a digitized point to label it with its value. The label follows the"
 " point."
@@ -2566,7 +2582,7 @@ msgstr ""
 "Einen digitalisierten Punkt anklicken, um ihn mit seinem Wert zu "
 "beschriften. Die Beschriftung folgt dem Punkt."
 
-#: templates/_strings.html:157
+#: templates/_strings.html:159
 msgid ""
 "Drag from one bar or group to another; the mark goes above (or, dragged "
 "vertically, to the right)."
@@ -2574,7 +2590,7 @@ msgstr ""
 "Von einem Balken oder einer Gruppe zur anderen ziehen; die Markierung "
 "steht darüber (oder, senkrecht gezogen, rechts)."
 
-#: templates/_strings.html:158
+#: templates/_strings.html:160
 msgid ""
 "Drag a box around the region to magnify. Drag the copy to place it, or "
 "the source box to move it."
@@ -2582,7 +2598,7 @@ msgstr ""
 "Ein Rechteck um den zu vergrößernden Bereich ziehen. Die Kopie ziehen, um"
 " sie zu platzieren, oder das Quellrechteck, um es zu verschieben."
 
-#: templates/_strings.html:159
+#: templates/_strings.html:161
 msgid ""
 "Drag the bar: taller than wide for a vertical bar. Set its colors, range "
 "and title below."
@@ -2590,19 +2606,19 @@ msgstr ""
 "Die Skala aufziehen: höher als breit für eine senkrechte Skala. Farben, "
 "Bereich und Titel unten einstellen."
 
-#: templates/_strings.html:160
+#: templates/_strings.html:162
 msgid "Click a digitized data point to label it."
 msgstr "Einen digitalisierten Datenpunkt anklicken, um ihn zu beschriften."
 
-#: templates/_strings.html:161
+#: templates/_strings.html:163
 msgid "Below 300 dpi: may look blurry in print."
 msgstr "Unter 300 dpi: kann im Druck unscharf wirken."
 
-#: templates/_strings.html:162
+#: templates/_strings.html:164
 msgid "Path"
 msgstr "Pfad"
 
-#: templates/_strings.html:163
+#: templates/_strings.html:165
 msgid ""
 "Click for corners, drag for curves. Click the first node to close, "
 "double-click or Enter to finish. Shift: 45° steps, Alt: no snapping."
@@ -2611,7 +2627,7 @@ msgstr ""
 "Schließen, Doppelklick oder Enter zum Beenden. Umschalt: 45°-Schritte, "
 "Alt: kein Einrasten."
 
-#: templates/_strings.html:164
+#: templates/_strings.html:166
 msgid ""
 "Draw freehand; the stroke is smoothed into curves. End at the start to "
 "close it."
@@ -2619,27 +2635,27 @@ msgstr ""
 "Freihand zeichnen; der Strich wird zu Kurven geglättet. Am Anfang enden, "
 "um ihn zu schließen."
 
-#: templates/_strings.html:165
+#: templates/_strings.html:167
 msgid "Import SVG"
 msgstr "SVG importieren"
 
-#: templates/_strings.html:166
+#: templates/_strings.html:168
 msgid "This is not an SVG file."
 msgstr "Dies ist keine SVG-Datei."
 
-#: templates/_strings.html:167
+#: templates/_strings.html:169
 msgid "Nothing in this SVG could be imported."
 msgstr "Aus dieser SVG konnte nichts importiert werden."
 
-#: templates/_strings.html:177
+#: templates/_strings.html:179
 msgid "Show or hide"
 msgstr "Ein- oder ausblenden"
 
-#: templates/_strings.html:178
+#: templates/_strings.html:180
 msgid "Lock or unlock"
 msgstr "Sperren oder entsperren"
 
-#: templates/_strings.html:180
+#: templates/_strings.html:182
 msgid ""
 "Set the image scale first: click Set Scale, then click the two ends of a "
 "known length."
@@ -2647,7 +2663,7 @@ msgstr ""
 "Legen Sie zuerst den Bildmaßstab fest: Klicken Sie auf „Maßstab "
 "festlegen“ und dann auf die beiden Enden einer bekannten Länge."
 
-#: templates/_strings.html:181
+#: templates/_strings.html:183
 msgid ""
 "Click to select; Shift+click or drag a box to select several. Drag to "
 "move (it snaps to the page and other objects; Alt: no snapping), drag the"
@@ -2660,31 +2676,31 @@ msgstr ""
 "Doppelklick auf einen Pfad fügt einen Knoten hinzu. Pfeiltasten "
 "verschieben, Entf löscht."
 
-#: templates/_strings.html:182
+#: templates/_strings.html:184
 msgid "Drag from the tail to the tip. Hold Shift for 45° steps."
 msgstr "Vom Ende zur Spitze ziehen. Umschalt gedrückt halten für 45°-Schritte."
 
-#: templates/_strings.html:183
+#: templates/_strings.html:185
 msgid "Drag from one end to the other. Hold Shift for 45° steps."
 msgstr ""
 "Von einem Ende zum anderen ziehen. Umschalt gedrückt halten für "
 "45°-Schritte."
 
-#: templates/_strings.html:184
+#: templates/_strings.html:186
 msgid "Drag from corner to corner. Hold Shift for a square."
 msgstr "Von Ecke zu Ecke ziehen. Umschalt gedrückt halten für ein Quadrat."
 
-#: templates/_strings.html:185
+#: templates/_strings.html:187
 msgid "Drag from corner to corner. Hold Shift for a circle."
 msgstr "Von Ecke zu Ecke ziehen. Umschalt gedrückt halten für einen Kreis."
 
-#: templates/_strings.html:186
+#: templates/_strings.html:188
 msgid "Click the corners. Double-click or press Enter to finish, Esc to cancel."
 msgstr ""
 "Klicken Sie auf die Ecken. Doppelklick oder Eingabetaste schließt ab, Esc"
 " bricht ab."
 
-#: templates/_strings.html:187
+#: templates/_strings.html:189
 msgid ""
 "Click to place a label, or drag from a feature to the label position to "
 "add a leader arrow."
@@ -2692,15 +2708,15 @@ msgstr ""
 "Klicken, um eine Beschriftung zu platzieren, oder von einem Merkmal zur "
 "Position der Beschriftung ziehen, um einen Hinweispfeil hinzuzufügen."
 
-#: templates/_strings.html:188
+#: templates/_strings.html:190
 msgid "Click to place numbered markers 1, 2, 3..."
 msgstr "Klicken, um nummerierte Markierungen 1, 2, 3... zu platzieren."
 
-#: templates/_strings.html:189
+#: templates/_strings.html:191
 msgid "Click to place the next panel label."
 msgstr "Klicken, um die nächste Teilbildbeschriftung zu platzieren."
 
-#: templates/_strings.html:190
+#: templates/_strings.html:192
 msgid ""
 "Click to place a scale bar. Its length and units come from the image "
 "scale."
@@ -2708,55 +2724,55 @@ msgstr ""
 "Klicken, um eine Maßstabsleiste zu platzieren. Länge und Einheit ergeben "
 "sich aus dem Bildmaßstab."
 
-#: templates/_strings.html:191
+#: templates/_strings.html:193
 msgid "of"
 msgstr "von"
 
-#: templates/_strings.html:192
+#: templates/_strings.html:194
 msgid "Page"
 msgstr "Seite"
 
-#: templates/_strings.html:194
+#: templates/_strings.html:196
 msgid "Erase the whole mask? This can't be undone."
 msgstr "Die gesamte Maske löschen? Dies kann nicht rückgängig gemacht werden."
 
-#: templates/_strings.html:197
+#: templates/_strings.html:199
 msgid "Yes"
 msgstr "Ja"
 
-#: templates/_strings.html:198
+#: templates/_strings.html:200
 msgid "No"
 msgstr "Nein"
 
-#: templates/_strings.html:199
+#: templates/_strings.html:201
 msgid "Delete Point Tuple"
 msgstr "Punkttupel löschen"
 
-#: templates/_strings.html:200
+#: templates/_strings.html:202
 msgid "Delete all points in the tuple?"
 msgstr "Alle Punkte in diesem Tupel löschen?"
 
-#: templates/_strings.html:201 templates/_strings.html:204
+#: templates/_strings.html:203 templates/_strings.html:206
 msgid "Delete Group"
 msgstr "Gruppe löschen"
 
-#: templates/_strings.html:202
+#: templates/_strings.html:204
 msgid "Delete all points in deleted groups?"
 msgstr "Alle Punkte in gelöschten Gruppen löschen?"
 
-#: templates/_strings.html:206
+#: templates/_strings.html:208
 msgid "new tuple"
 msgstr "neues Tupel"
 
-#: templates/_strings.html:207
+#: templates/_strings.html:209
 msgid "Template Matching"
 msgstr "Template-Matching"
 
-#: templates/_strings.html:208
+#: templates/_strings.html:210
 msgid "No clear tilt found."
 msgstr "Keine eindeutige Neigung gefunden."
 
-#: templates/_strings.html:209
+#: templates/_strings.html:211
 #, python-format
 msgid "Tilted by %s°: the angle above straightens it."
 msgstr "Um %s° geneigt: Der Winkel oben begradigt es."
