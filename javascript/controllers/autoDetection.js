@@ -178,6 +178,8 @@ wpd.algoManager = (function() {
         } else if (algo instanceof wpd.BarExtractionAlgo) {
             const $ctrls = document.getElementById('bar-extraction-controls');
             $ctrls.style.display = "inline-block";
+        } else if (algo instanceof wpd.AveragingWindowAlgo && canSeparateCurves()) {
+            document.getElementById('averaging-window-controls').style.display = "inline-block";
         }
     }
 
@@ -686,11 +688,108 @@ wpd.algoManager = (function() {
         wpd.dataPointCounter.setCount(active.getCount());
     }
 
+    // curves along x (the tracker scans columns): XY, image and map axes
+    function canSeparateCurves() {
+        const a = wpd.appData.getPlotData().getAxesForDataset(wpd.tree.getActiveDataset());
+        return a instanceof wpd.XYAxes || a instanceof wpd.ImageAxes || a instanceof wpd.MapAxes;
+    }
+
+    // Curves of one color that cross or touch (wpd.curveTracker): one
+    // dataset per curve, the active one first (top curve at its start).
+    // Points where curves cross are estimated and flagged interpolated.
+    function separateCurves() {
+        const plotData = wpd.appData.getPlotData();
+        const active = wpd.tree.getActiveDataset();
+        const curveAxes = plotData.getAxesForDataset(active);
+        const autoDetector = getAutoDetectionData();
+        if (!canSeparateCurves() || autoDetector.fgColor == null) {
+            return;
+        }
+        const params = {};
+        for (const $field of document.getElementsByClassName('algo-params')) {
+            params[$field.id.replace('algo-param-', '')] = $field.value;
+        }
+        const algo = autoDetector.algorithm instanceof wpd.AveragingWindowAlgo ? autoDetector.algorithm :
+            new wpd.AveragingWindowAlgo();
+        algo.setParams(params);
+        wpd.graphicsWidget.removeTool();
+        const imageData = wpd.graphicsWidget.getImageData();
+        const W = imageData.width,
+            H = imageData.height;
+        const where = checkArea(imageData, autoDetector);
+        const ink = wpd.inkCheck.inkMask(imageData, autoDetector.fgColor, autoDetector.colorDistance, where.area, where.exclude);
+        const tracks = wpd.curveTracker.track(ink, W, H, {
+            xStep: algo.getParams().xStep,
+            box: where.box ? {
+                x0: where.box.x0,
+                x1: where.box.x1
+            } : null
+        });
+        if (tracks.length === 0) {
+            wpd.messagePopup.show(wpd.gettext('separate-curves'), wpd.gettext('separate-curves-none'));
+            return;
+        }
+        // top curve first, where it starts
+        tracks.sort((a, b) => a.points[0][1] - b.points[0][1]);
+        const fileManager = wpd.appData.getFileManager();
+        const manual = keepManualPoints(active);
+        const added = [];
+        tracks.forEach((t, k) => {
+            let ds = active;
+            if (k > 0) {
+                ds = new wpd.Dataset();
+                ds.name = newDatasetName(plotData);
+                ds.colorRGB = new wpd.Color(...wpd.curveTracker.trackColor(k));
+                plotData.addDataset(ds);
+                plotData.setAxesForDataset(ds, curveAxes);
+                fileManager.addDatasetsToCurrentFile([ds]);
+                if (wpd.appData.isMultipage()) {
+                    wpd.appData.getPageManager().addDatasetsToCurrentPage([ds]);
+                }
+                added.push(ds);
+                const ad = plotData.getAutoDetectionDataForDataset(ds);
+                ad.fgColor = autoDetector.fgColor.slice();
+                ad.colorDistance = autoDetector.colorDistance;
+                ad.colorDetectionMode = 'fg';
+                if (autoDetector.mask != null) {
+                    ad.setMask(new Set(autoDetector.mask));
+                }
+            } else {
+                ds.clearAll();
+            }
+            for (const [x, y, interp] of t.points) {
+                const idx = ds.addPixel(x, y);
+                if (interp) {
+                    ds.setInterpolated(idx, true);
+                }
+            }
+        });
+        if (manual) {
+            restoreManualPoints(active, manual);
+        }
+        algo._wasRun = true;
+        autoDetector.algorithm = algo;
+        hideQualityNote();
+        hideSuggestion();
+        wpd.tree.refresh();
+        for (const ds of added) {
+            wpd.events.dispatch("wpd.dataset.add", {
+                dataset: ds
+            });
+        }
+        wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + active.name, true);
+        wpd.colorPicker.init();
+        wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(curveAxes, active));
+        wpd.graphicsWidget.forceHandlerRepaint();
+        wpd.dataPointCounter.setCount(active.getCount());
+    }
+
     return {
         updateAlgoList: updateAlgoList,
         applyAlgoSelection: applyAlgoSelection,
         run: run,
         runAllColors: runAllColors,
+        separateCurves: separateCurves,
         toggleUnexplainedInk: toggleUnexplainedInk,
         updateSuggestion: updateSuggestion,
         applySuggestion: applySuggestion,

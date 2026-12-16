@@ -75,6 +75,8 @@ wpd.Dataset = class {
         if (index >= 0 && index < this._dataPoints.length) {
             if (manual) {
                 this._dataPoints[index].manual = true;
+                // placed by hand: no longer interpolated
+                delete this._dataPoints[index].interpolated;
             } else {
                 delete this._dataPoints[index].manual;
             }
@@ -83,6 +85,22 @@ wpd.Dataset = class {
 
     isManual(index) {
         return index >= 0 && index < this._dataPoints.length && this._dataPoints[index].manual === true;
+    }
+
+    // a point not seen on the ink but estimated (e.g. where curves cross);
+    // drawn hollow, saved on the point like the manual flag
+    setInterpolated(index, interpolated) {
+        if (index >= 0 && index < this._dataPoints.length) {
+            if (interpolated) {
+                this._dataPoints[index].interpolated = true;
+            } else {
+                delete this._dataPoints[index].interpolated;
+            }
+        }
+    }
+
+    isInterpolated(index) {
+        return index >= 0 && index < this._dataPoints.length && this._dataPoints[index].interpolated === true;
     }
 
     getAllPixels() {

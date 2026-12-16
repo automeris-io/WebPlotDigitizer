@@ -74,22 +74,30 @@ wpd.graphicsHelper = (function() {
             }
         }
 
+        // an interpolated point (estimated, not seen on the ink) is hollow:
+        // a ring in its color over a white fill
+        const hollow = imagePx.interpolated === true;
+
         // Display Data Canvas Layer
         ctx.dataCtx.beginPath();
-        ctx.dataCtx.fillStyle = fillStyle;
-        ctx.dataCtx.strokeStyle = "rgb(255, 255, 255)";
+        ctx.dataCtx.fillStyle = hollow ? "rgb(255, 255, 255)" : fillStyle;
+        ctx.dataCtx.strokeStyle = hollow ? fillStyle : "rgb(255, 255, 255)";
+        ctx.dataCtx.lineWidth = hollow ? 1.5 * dpr : 1;
         ctx.dataCtx.arc(canvasPx.x, canvasPx.y, 4 * dpr, 0, 2.0 * Math.PI, true);
         ctx.dataCtx.fill();
         ctx.dataCtx.stroke();
+        ctx.dataCtx.lineWidth = 1;
 
         // Original Image Data Canvas Layer
         ctx.oriDataCtx.beginPath();
-        ctx.oriDataCtx.fillStyle = fillStyle;
-        ctx.oriDataCtx.strokeStyle = "rgb(255, 255, 255)";
+        ctx.oriDataCtx.fillStyle = hollow ? "rgb(255, 255, 255)" : fillStyle;
+        ctx.oriDataCtx.strokeStyle = hollow ? fillStyle : "rgb(255, 255, 255)";
+        ctx.oriDataCtx.lineWidth = hollow ? 1.5 : 1;
         ctx.oriDataCtx.arc(imagePx.x, imagePx.y, 3, 0, 2.0 * Math.PI,
             true);
         ctx.oriDataCtx.fill();
         ctx.oriDataCtx.stroke();
+        ctx.oriDataCtx.lineWidth = 1;
     }
 
     function drawCircle(circleInfo, strokeStyle) {

@@ -456,6 +456,9 @@ wpd.PlotData = class {
                     if (dsData.data[pxIdx].manual === true) {
                         ds.setManual(added, true);
                     }
+                    if (dsData.data[pxIdx].interpolated === true) {
+                        ds.setInterpolated(added, true);
+                    }
                 }
                 this._datasetColl.push(ds);
 
