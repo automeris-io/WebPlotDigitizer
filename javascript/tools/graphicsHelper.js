@@ -154,7 +154,63 @@ wpd.graphicsHelper = (function() {
         ctx.oriDataCtx.stroke();
     }
 
+    // a polyline through image points (closed: back to the first)
+    function drawPolyline(points, strokeStyle, lineWidth, closed) {
+        if (points.length < 2) {
+            return;
+        }
+        const dpr = window.devicePixelRatio;
+        const ctx = wpd.graphicsWidget.getAllContexts();
+        const w = lineWidth == null ? 1.5 : lineWidth;
+        ctx.dataCtx.beginPath();
+        ctx.oriDataCtx.beginPath();
+        points.forEach((p, i) => {
+            const c = wpd.graphicsWidget.imageToCanvasPx(p.x, p.y);
+            if (i === 0) {
+                ctx.dataCtx.moveTo(c.x, c.y);
+                ctx.oriDataCtx.moveTo(p.x, p.y);
+            } else {
+                ctx.dataCtx.lineTo(c.x, c.y);
+                ctx.oriDataCtx.lineTo(p.x, p.y);
+            }
+        });
+        if (closed) {
+            ctx.dataCtx.closePath();
+            ctx.oriDataCtx.closePath();
+        }
+        ctx.dataCtx.strokeStyle = strokeStyle;
+        ctx.dataCtx.lineWidth = w * dpr;
+        ctx.dataCtx.stroke();
+        ctx.oriDataCtx.strokeStyle = strokeStyle;
+        ctx.oriDataCtx.lineWidth = w;
+        ctx.oriDataCtx.stroke();
+        ctx.dataCtx.lineWidth = 1;
+        ctx.oriDataCtx.lineWidth = 1;
+    }
+
+    // text centered on an image point, on a translucent white box
+    function drawLabel(imagePx, text, fillStyle) {
+        const dpr = window.devicePixelRatio;
+        const ctx = wpd.graphicsWidget.getAllContexts();
+        const c = wpd.graphicsWidget.imageToCanvasPx(imagePx.x, imagePx.y);
+        ctx.dataCtx.font = (13 * dpr) + "px sans-serif";
+        const w = ctx.dataCtx.measureText(text).width;
+        ctx.dataCtx.fillStyle = "rgba(255, 255, 255, 0.75)";
+        ctx.dataCtx.fillRect(c.x - w / 2 - 3 * dpr, c.y - 10 * dpr, w + 6 * dpr, 18 * dpr);
+        ctx.dataCtx.fillStyle = fillStyle;
+        ctx.dataCtx.textAlign = "center";
+        ctx.dataCtx.fillText(text, c.x, c.y + 4 * dpr);
+        ctx.dataCtx.textAlign = "start";
+        ctx.oriDataCtx.font = "13px sans-serif";
+        ctx.oriDataCtx.fillStyle = fillStyle;
+        ctx.oriDataCtx.textAlign = "center";
+        ctx.oriDataCtx.fillText(text, imagePx.x, imagePx.y + 4);
+        ctx.oriDataCtx.textAlign = "start";
+    }
+
     return {
+        drawPolyline: drawPolyline,
+        drawLabel: drawLabel,
         drawPoint: drawPoint,
         drawCircle: drawCircle,
         drawBox: drawBox,

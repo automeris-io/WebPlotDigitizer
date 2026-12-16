@@ -352,6 +352,17 @@ wpd.DataPointsRepainter = class {
             hasLabels = true;
         }
 
+        // pie axes: a ray per boundary and each wedge's label and percent
+        if (this._axes instanceof wpd.PieAxes && this._axes.isCalibrated()) {
+            this.drawPie();
+            for (let dindex = 0; dindex < this._dataset.getCount(); dindex++) {
+                const isSelected = this._dataset.getSelectedPixels().indexOf(dindex) >= 0;
+                wpd.graphicsHelper.drawPoint(this._dataset.getPixel(dindex),
+                    isSelected ? "rgb(0,200,0)" : this._dataset.colorRGB.toRGBString());
+            }
+            return;
+        }
+
         for (let dindex = 0; dindex < this._dataset.getCount(); dindex++) {
             let imagePos = this._dataset.getPixel(dindex);
             let isSelected = this._dataset.getSelectedPixels().indexOf(dindex) >= 0;
@@ -398,6 +409,26 @@ wpd.DataPointsRepainter = class {
     onForcedRedraw() {
         wpd.graphicsWidget.resetData();
         //this.drawPoints();
+    }
+
+    drawPie() {
+        const axes = this._axes,
+            ds = this._dataset;
+        const color = ds.colorRGB.toRGBString();
+        const wedges = axes.wedgesOf(ds);
+        const inner = axes.getShape().inner;
+        for (const w of wedges) {
+            wpd.graphicsHelper.drawPolyline([axes.dataToPixel(w.start, inner), axes.dataToPixel(w.start, 1.04)],
+                color, 1.5);
+        }
+        wedges.forEach((w, i) => {
+            const p = ds.getPixel(i);
+            const label = p.metadata != null && p.metadata.label != null ? p.metadata.label :
+                axes.dataPointsLabelPrefix + i;
+            const f = wedges.length === 1 ? 0 : (inner > 0 ? (1 + inner) / 2 : 0.62);
+            wpd.graphicsHelper.drawLabel(axes.dataToPixel(w.start + w.sweep / 2, f),
+                label + ' ' + w.percent.toFixed(1) + '%', color);
+        });
     }
 };
 
@@ -559,7 +590,7 @@ wpd.AdjustDataPointTool = class {
         }
 
         // key strokes that do not need each point processed
-        if (wpd.keyCodes.isAlphabet(ev.keyCode, 'r')) {
+        if (wpd.keyCodes.isAlphabet(ev.keyCode, 'r') && this._axes.supportsValueOverrides !== false) {
             wpd.dataPointValueOverrideEditor.show(this._dataset, this._axes, selIndexes, this);
             return;
         }
@@ -675,16 +706,16 @@ wpd.AdjustDataPointTool = class {
         // always start with overridden value indicator hidden
         $overriddenIndicator.hidden = true;
 
-        if (
-            // single pixel selection:
-            // if selectNearestPixel does not find a pixel within the threshold
-            // it returns -1
-            (
-                pixelIndexes.length === 1 &&
-                pixelIndexes[0] >= 0
-            ) ||
-            pixelIndexes.length > 1
-        ) {
+        if (this._axes.supportsValueOverrides !== false && (
+                // single pixel selection:
+                // if selectNearestPixel does not find a pixel within the threshold
+                // it returns -1
+                (
+                    pixelIndexes.length === 1 &&
+                    pixelIndexes[0] >= 0
+                ) ||
+                pixelIndexes.length > 1
+            )) {
             // display override section
             this._$overrideSection.hidden = false;
 

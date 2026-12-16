@@ -219,6 +219,27 @@ wpd.AlignmentCornersRepainter = class {
             }
         }
 
+        if (this._axesTypeString === "pie" && this._calibration.getCount() === 2) {
+            // the rim through the start, and the start's ray
+            const axes = new wpd.PieAxes();
+            if (axes.calibrate(this._calibration, true, this._calibration.pieShape)) {
+                const pts = [];
+                for (let k = 0; k <= 96; k++) {
+                    pts.push(axes.dataToPixel(k * 360 / 96, 1));
+                }
+                wpd.graphicsHelper.drawPolyline(pts, "rgba(200,0,0,0.5)", 2, true);
+                const c = this._calibration.getPoint(0),
+                    s = this._calibration.getPoint(1);
+                wpd.graphicsHelper.drawLine({
+                    x: c.px,
+                    y: c.py
+                }, {
+                    x: s.px,
+                    y: s.py
+                }, "rgba(200,0,0,0.3)");
+            }
+        }
+
         if (this._axesTypeString === "ternary") {
             if (this._calibration.getCount() === 3) {
                 let a = this._calibration.getPoint(0);

@@ -392,3 +392,100 @@ wpd.CircularChartRecorderCalibrator = class extends wpd.AxesCalibrator {
         return true;
     }
 };
+
+wpd.PieAxesCalibrator = class extends wpd.AxesCalibrator {
+    static get typeString() { return "pie"; }
+    static get axesClass() { return wpd.PieAxes; }
+    static get calibrationSpec() {
+        return { dimensions: 2, labels: ['Center', 'Start'], labelPositions: ['E', 'N'], maxPointCount: 2 };
+    }
+    get calibrateButtonId() { return "pie-axes-calibrate"; }
+
+    pickCorners() {
+        let tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
+        wpd.graphicsWidget.setTool(tool);
+        wpd.sidebar.show("pie-axes-sidebar");
+        const $direction = document.getElementById('pie-axes-direction');
+        const $categories = document.getElementById('pie-axes-categories');
+        if (this._isEditing) {
+            const axes = wpd.tree.getActiveAxes();
+            $direction.value = axes.isClockwise() ? "clockwise" : "anticlockwise";
+            $categories.value = wpd.BarExtractionAlgo.categoriesOf(axes).join(', ');
+            this._calibration.pieShape = axes.getShape();
+        } else {
+            $direction.value = "clockwise";
+            $categories.value = '';
+            this._calibration.pieShape = null;
+        }
+        if (this._calibration.getCount() < this._calibration.maxPointCount) {
+            document.getElementById("pie-axes-calibrate").disabled = true;
+        }
+    }
+
+    // Detect Pie: the center, the shape (round, tilted, donut) and the start
+    // on the rim (where a start was clicked, else at 12 o'clock)
+    detect() {
+        const cal = this._calibration;
+        const hint = cal.getCount() > 0 ? { x: cal.getPoint(0).px, y: cal.getPoint(0).py } : null;
+        const e = wpd.pieFinder.findDisc(wpd.graphicsWidget.getImageData(), { hint: hint });
+        if (e == null) {
+            wpd.messagePopup.show(wpd.gettext('pie-not-found'), wpd.gettext('pie-not-found-text'));
+            return false;
+        }
+        cal.pieShape = { ratio: e.b / e.a, tilt: e.phi, inner: e.inner };
+        let t = cal.getCount() >= 2 ? wpd.pieFinder.angleOf(e, cal.getPoint(1).px, cal.getPoint(1).py) : -Math.PI / 2;
+        // on the wedge boundary there, if one is within a degree
+        const wedges = wpd.pieFinder.wedges(wpd.graphicsWidget.getImageData(), e);
+        for (const b of wedges.boundaries) {
+            const d = Math.atan2(Math.sin(b - t), Math.cos(b - t));
+            if (Math.abs(d) < Math.PI / 180 && wedges.boundaries.length > 1) {
+                t = b;
+                break;
+            }
+        }
+        const start = wpd.pieFinder.pointAt(e, t, 1);
+        if (cal.getCount() === 0) {
+            cal.addPoint(e.cx, e.cy, 0, 0);
+        } else {
+            cal.changePointPx(0, e.cx, e.cy);
+        }
+        if (cal.getCount() === 1) {
+            cal.addPoint(start.x, start.y, 0, 0);
+        } else {
+            cal.changePointPx(1, start.x, start.y);
+        }
+        cal.unselectAll();
+        wpd.graphicsWidget.setTool(new wpd.AxesCornersTool(cal, true));
+        wpd.graphicsWidget.forceHandlerRepaint();
+        wpd.alignAxes.calibrationCompleted();
+        return true;
+    }
+
+    align() {
+        const isClockwise = document.getElementById('pie-axes-direction').value !== "anticlockwise";
+        let axes = this._isEditing ? wpd.tree.getActiveAxes() : new wpd.PieAxes();
+        if (!axes.calibrate(this._calibration, isClockwise, this._calibration.pieShape)) {
+            wpd.messagePopup.show(wpd.gettext('calibration-invalid-inputs'),
+                wpd.gettext('calibration-enter-valid'),
+                wpd.alignAxes.getCornerValues);
+            return false;
+        }
+        // optional wedge names, in order from the start
+        const categories = document.getElementById('pie-axes-categories').value.split(/[,;\n]/)
+            .map(c => c.trim()).filter(c => c !== '');
+        const meta = axes.getMetadata();
+        if (categories.length) {
+            meta.categories = categories;
+        } else {
+            delete meta.categories;
+        }
+        axes.setMetadata(meta);
+        if (!this._isEditing) {
+            axes.name = wpd.alignAxes.chooseAxesName(wpd.PieAxes);
+            let plot = wpd.appData.getPlotData();
+            plot.addAxes(axes, wpd.appData.isMultipage());
+            wpd.alignAxes.postProcessAxesAdd(axes);
+        }
+        return true;
+    }
+};

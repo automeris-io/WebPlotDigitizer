@@ -376,6 +376,16 @@ wpd.PlotData = class {
                     axes.calibrate(calibration, axData.scaleLength, axData.unitString, originLocation, imageHeight);
                 } else if (axData.type === "ImageAxes") {
                     axes = new wpd.ImageAxes();
+                } else if (axData.type === "PieAxes") {
+                    axes = new wpd.PieAxes();
+                    calibration.labels = ['Center', 'Start'];
+                    calibration.labelPositions = ['E', 'N'];
+                    calibration.maxPointCount = 2;
+                    axes.calibrate(calibration, axData.isClockwise !== false, {
+                        ratio: axData.ratio,
+                        tilt: axData.tilt,
+                        inner: axData.inner
+                    });
                 } else if (axData.type === "CircularChartRecorderAxes") {
                     axes = new wpd.CircularChartRecorderAxes();
                     calibration.labels = ['(T0,R0)', '(T0,R1)', '(T0,R2)', '(T1,R2)', '(T2,R2)'];
@@ -601,6 +611,13 @@ wpd.PlotData = class {
                 axData.imageHeight = axes.getImageHeight();
             } else if (axes instanceof wpd.ImageAxes) {
                 axData.type = "ImageAxes";
+            } else if (axes instanceof wpd.PieAxes) {
+                axData.type = "PieAxes";
+                axData.isClockwise = axes.isClockwise();
+                const shape = axes.getShape();
+                axData.ratio = shape.ratio;
+                axData.tilt = shape.tilt;
+                axData.inner = shape.inner;
             } else if (axes instanceof wpd.CircularChartRecorderAxes) {
                 axData.type = "CircularChartRecorderAxes";
                 axData.startTime = axes.getStartTime();
