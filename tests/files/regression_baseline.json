@@ -1,0 +1,215 @@
+{
+ "curve: sine 2 px": {
+  "points": 86,
+  "median": 0.047,
+  "p95": 0.119,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "curve: sine 1 px": {
+  "points": 72,
+  "median": 0.043,
+  "p95": 0.131,
+  "coverage": 0.964,
+  "outliers": 0
+ },
+ "curve: sine 6 px": {
+  "points": 89,
+  "median": 0.229,
+  "p95": 1.251,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "curve: steep sigmoid": {
+  "points": 83,
+  "median": 0.013,
+  "p95": 0.275,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "curve: decay": {
+  "points": 75,
+  "median": 0.037,
+  "p95": 0.19,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "curve: gap": {
+  "points": 70,
+  "median": 0.048,
+  "p95": 0.149,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "curve: dashed": {
+  "points": 81,
+  "median": 0.06,
+  "p95": 0.286,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "curve: crossing, red": {
+  "points": 68,
+  "median": 0.015,
+  "p95": 0.031,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "curve: crossing, blue on top": {
+  "points": 68,
+  "median": 0.015,
+  "p95": 0.031,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "curve: over gridlines": {
+  "points": 85,
+  "median": 0.05,
+  "p95": 0.141,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "curve: same-color markers on it": {
+  "points": 89,
+  "median": 0.052,
+  "p95": 1.323,
+  "coverage": 1,
+  "outliers": 0.011
+ },
+ "curve: speckle noise": {
+  "points": 144,
+  "median": 0.088,
+  "p95": 86.756,
+  "coverage": 1,
+  "outliers": 0.403
+ },
+ "curve: same-color legend text": {
+  "points": 100,
+  "median": 0.053,
+  "p95": 61.449,
+  "coverage": 1,
+  "outliers": 0.14
+ },
+ "x-step interp: sine": {
+  "points": 96,
+  "median": 0.327,
+  "p95": 0.586,
+  "coverage": 0.995,
+  "outliers": 0
+ },
+ "x-step interp: sigmoid": {
+  "points": 96,
+  "median": 0.499,
+  "p95": 0.683,
+  "coverage": 0.935,
+  "outliers": 0
+ },
+ "x-step interp: gap": {
+  "points": 96,
+  "median": 0.408,
+  "p95": 30.957,
+  "coverage": 0.994,
+  "outliers": 0.198
+ },
+ "custom-x: line at x = 1..9": {
+  "points": 9,
+  "median": 0.501,
+  "p95": 0.774,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "custom-x: line ends at x = 0.2, 9.8": {
+  "points": 0,
+  "median": null,
+  "p95": null,
+  "coverage": 0,
+  "outliers": 0
+ },
+ "markers: circles 9 px": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.071
+ },
+ "markers: squares 8 px": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.182
+ },
+ "markers: triangles 10 px": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.955
+ },
+ "markers: small dots 4 px": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.182
+ },
+ "markers: hollow circles": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.226
+ },
+ "markers: on a gray line": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.152
+ },
+ "markers: on a same-color line": {
+  "points": 0,
+  "f1": 0,
+  "error": null
+ },
+ "template: circles 9 px": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.692
+ },
+ "template: triangles on a gray line": {
+  "points": 12,
+  "f1": 1,
+  "error": 0.982
+ },
+ "bars: clean": {
+  "points": 5,
+  "found": 5,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.007
+ },
+ "bars: narrow gaps": {
+  "points": 6,
+  "found": 6,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.007
+ },
+ "bars: positive and negative": {
+  "points": 5,
+  "found": 5,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.018
+ },
+ "bars: same-color legend swatch": {
+  "points": 7,
+  "found": 5,
+  "missed": 0,
+  "extra": 2,
+  "error": 0.007
+ },
+ "bars: same-color error bars": {
+  "points": 10,
+  "found": 5,
+  "missed": 0,
+  "extra": 5,
+  "error": 0.007
+ },
+ "bars: histogram (touching)": {
+  "points": 6,
+  "found": 6,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.012
+ }
+}

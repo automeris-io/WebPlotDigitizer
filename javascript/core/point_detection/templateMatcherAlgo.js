@@ -98,7 +98,8 @@ wpd.TemplateMatcherAlgo = class {
         this._worker.postMessage({
             templ: templ,
             matchThreshold: this._matchThreshold,
-            binaryData: autoDetector.binaryData,
+            // a typed-array mask is sent as its bytes
+            binaryData: autoDetector.binaryData instanceof wpd.Mask ? autoDetector.binaryData.data : autoDetector.binaryData,
             imageWidth: autoDetector.imageWidth,
             imageHeight: autoDetector.imageHeight,
         });

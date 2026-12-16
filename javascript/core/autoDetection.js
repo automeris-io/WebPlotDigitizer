@@ -102,8 +102,16 @@ wpd.AutoDetectionData = class {
         this.name = jsonObj.name;
     }
 
+    // the binary data of an image as a typed-array mask (a Set where
+    // vision.js is not loaded, e.g. tools that load a few core files)
+    _newBinaryData(imageData) {
+        const w = imageData.width || this.imageWidth;
+        const h = imageData.height || this.imageHeight || (w ? imageData.data.length / 4 / w : 0);
+        return w && h && wpd.Mask ? new wpd.Mask(w, h) : new Set();
+    }
+
     generateBinaryDataFromMask(imageData) {
-        this.binaryData = new Set();
+        this.binaryData = this._newBinaryData(imageData);
         let refColor = this.colorDetectionMode === 'fg' ? this.fgColor : this.bgColor;
         for (let imageIdx of this.mask) {
             let ir = imageData.data[imageIdx * 4];
@@ -130,7 +138,7 @@ wpd.AutoDetectionData = class {
     }
 
     generateBinaryDataUsingFullImage(imageData) {
-        this.binaryData = new Set();
+        this.binaryData = this._newBinaryData(imageData);
         let refColor = this.colorDetectionMode === 'fg' ? this.fgColor : this.bgColor;
         const pixelCount = imageData.data.length / 4;
         for (let imageIdx = 0; imageIdx < pixelCount; imageIdx++) {
@@ -196,9 +204,9 @@ wpd.GridDetectionData = class {
     }
 
     generateBinaryData(imageData) {
-        this.binaryData = new Set();
         this.imageWidth = imageData.width;
         this.imageHeight = imageData.height;
+        this.binaryData = wpd.Mask ? new wpd.Mask(this.imageWidth, this.imageHeight) : new Set();
 
         // use the full image if no grid mask is present
         if (this.gridMask.pixels == null || this.gridMask.pixels.size === 0) {

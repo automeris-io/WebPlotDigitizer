@@ -17,145 +17,167 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>
 */
 
-function inBounds(x, y, imageWidth, imageHeight) {
-    if (x >= 0 && x < imageWidth && y >= 0 && y < imageHeight) {
-        return true;
+// The binary image as a Uint8Array (1 = set) from a Set of indices, a
+// Uint8Array, or a wpd.Mask (or its structured clone, {data: Uint8Array}).
+function maskBytes(binaryData, imageWidth, imageHeight) {
+    if (binaryData instanceof Uint8Array) {
+        return binaryData;
     }
-    return false;
-}
-
-function getBBoxData(bbox, binaryData, imageWidth, imageHeight) {
-    let data = new Set();
-    let w = bbox.xmax - bbox.xmin;
-    for (let y = bbox.ymin; y < bbox.ymax; y++) {
-        for (let x = bbox.xmin; x < bbox.xmax; x++) {
-            if (inBounds(x, y, imageWidth, imageHeight)) {
-                let i = y * imageWidth + x;
-                if (binaryData.has(i)) {
-                    let bi = (y - bbox.ymin) * w + (x - bbox.xmin);
-                    data.add(bi);
-                }
+    if (binaryData != null && binaryData.data instanceof Uint8Array) {
+        return binaryData.data;
+    }
+    const out = new Uint8Array(imageWidth * imageHeight);
+    if (binaryData != null) {
+        for (const i of binaryData) {
+            if (i >= 0 && i < out.length) {
+                out[i] = 1;
             }
         }
     }
-    return data;
+    return out;
 }
 
-function getMatchScore(templData, sampleData, w, h, stride) {
-    /* 
-        Normalized cross-correlation (TM_CCORR_NORMED in OpenCV) on binary
-        masks: R = t1/sqrt(t2*t3), 1 for a perfect match
-            t1 = sum(T_ij*I_ij)
-            t2 = sum(T_ij^2)
-            t3 = sum(I_ij^2)
-    */
-    let t1 = 0.0;
-    let t2 = 0.0;
-    let t3 = 0.0;
-    for (let x = 0; x < w; x += stride) {
-        for (let y = 0; y < h; y += stride) {
-            let idx = y * w + x;
-            let Tij = templData.has(idx) ? 1.0 : 0.0;
-            let Iij = sampleData.has(idx) ? 1.0 : 0.0;
-
-            t1 += Tij * Iij;
-            t2 += Tij ** 2;
-            t3 += Iij ** 2;
+// Summed-area table: S[y * (W + 1) + x] = set pixels in [0, x) x [0, y).
+function summedArea(M, W, H) {
+    const S = new Int32Array((W + 1) * (H + 1));
+    for (let y = 0; y < H; y++) {
+        let row = 0;
+        for (let x = 0; x < W; x++) {
+            row += M[y * W + x];
+            S[(y + 1) * (W + 1) + x + 1] = S[y * (W + 1) + x + 1] + row;
         }
     }
-    let score = (t2 == 0.0 || t3 == 0.0) ? 0.0 : t1 / Math.sqrt(t2 * t3);
-    return score;
+    return S;
+}
+
+// Keep the best match in each w x h neighbourhood: for each match not yet
+// covered (in scan order), the highest score among the matches within
+// (w/2, h/2) of it, the first one on ties; the same result as comparing
+// every pair, with a grid of cells to find the neighbours.
+function filterMatches(matches, w, h, imageWidth) {
+    const cw = w / 2,
+        ch = h / 2;
+    const cells = new Map();
+    const cellOf = (x, y) => Math.floor(x / cw) + ',' + Math.floor(y / ch);
+    matches.forEach((m, k) => {
+        const key = cellOf(m[0], m[1]);
+        let list = cells.get(key);
+        if (!list) {
+            list = [];
+            cells.set(key, list);
+        }
+        list.push(k);
+    });
+    const covered = new Uint8Array(matches.length);
+    const filtered = [];
+    const seen = new Set();
+    for (let k = 0; k < matches.length; k++) {
+        if (covered[k]) {
+            continue;
+        }
+        const m = matches[k];
+        covered[k] = 1;
+        const cx = Math.floor(m[0] / cw),
+            cy = Math.floor(m[1] / ch);
+        const near = [];
+        for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+                const list = cells.get((cx + dx) + ',' + (cy + dy));
+                if (list) {
+                    near.push(...list);
+                }
+            }
+        }
+        near.sort((a, b) => a - b);
+        let best = m[2],
+            xf = m[0],
+            yf = m[1];
+        for (const j of near) {
+            const t = matches[j];
+            if (Math.abs(m[0] - t[0]) < w / 2 && Math.abs(m[1] - t[1]) < h / 2) {
+                if (t[2] > best) {
+                    best = t[2];
+                    xf = t[0];
+                    yf = t[1];
+                }
+                covered[j] = 1;
+            }
+        }
+        const i = yf * imageWidth + xf;
+        if (!seen.has(i)) {
+            seen.add(i);
+            filtered.push([xf, yf, best]);
+        }
+    }
+    return filtered;
 }
 
 function matchTemplate(templ, matchThreshold, binaryData, imageWidth, imageHeight) {
+    /*
+        Normalized cross-correlation (TM_CCORR_NORMED in OpenCV) on binary
+        masks: R = t1/sqrt(t2*t3), 1 for a perfect match
+            t1 = sum(T_ij*I_ij)  (integer: template pixels set in the image)
+            t2 = sum(T_ij^2)     (template pixel count)
+            t3 = sum(I_ij^2)     (image pixels in the window, from a
+                                  summed-area table in O(1))
+        Every window is scored (no subsampling); windows with fewer than
+        half the template's pixel count are skipped.
+    */
     const templData = templ.data;
     if (templData == null) {
         return null;
     }
-    let w = templ.boundingBox.xmax - templ.boundingBox.xmin;
-    let h = templ.boundingBox.ymax - templ.boundingBox.ymin;
+    const w = templ.boundingBox.xmax - templ.boundingBox.xmin;
+    const h = templ.boundingBox.ymax - templ.boundingBox.ymin;
     if (w <= 0 || h <= 0) {
-        console.log("matchTemplate: invalid bounding box for template", templ);
         return null;
     }
-
-    let matches = [];
-
-    let matchStride = 1;
-    let imageStride = 1;
-    if (w > 50 && h > 50) {
-        matchStride = 2;
+    const W = imageWidth,
+        H = imageHeight;
+    const M = maskBytes(binaryData, W, H);
+    const S = summedArea(M, W, H);
+    // template pixels as offsets
+    const tx = [],
+        ty = [];
+    for (const bi of templData) {
+        if (bi >= 0 && bi < w * h) {
+            tx.push(bi % w);
+            ty.push(Math.floor(bi / w));
+        }
     }
-    if (w > 100 && h > 100) {
-        matchStride = 4;
+    const tCount = tx.length;
+    if (tCount === 0) {
+        return [];
     }
-    if (imageWidth > 1000 && imageHeight > 1000) {
-        imageStride = 2;
-    }
-    if (imageWidth > 2000 && imageHeight > 2000) {
-        imageStride = 4;
-    }
-    console.log("match stride = ", matchStride);
-    console.log("image stride = ", imageStride);
-
-    for (let x = 0; x < imageWidth; x += imageStride) {
-        for (let y = 0; y < imageHeight; y += imageStride) {
-            let sampleBbox = {
-                xmin: x,
-                ymin: y,
-                xmax: x + w,
-                ymax: y + h
-            };
-            let sampleData = getBBoxData(sampleBbox, binaryData, imageWidth, imageHeight);
-            if (sampleData.size === 0 || sampleData.size < templData.size / 2) {
+    const W1 = W + 1;
+    const matches = [];
+    for (let x = 0; x < W; x++) {
+        const x1 = Math.min(W, x + w);
+        for (let y = 0; y < H; y++) {
+            const y1 = Math.min(H, y + h);
+            const count = S[y1 * W1 + x1] - S[y * W1 + x1] - S[y1 * W1 + x] + S[y * W1 + x];
+            if (count === 0 || count < tCount / 2) {
                 continue;
             }
-            let score = getMatchScore(templData, sampleData, w, h, matchStride);
-            if (score > matchThreshold) {
-                matches.push([x + w / 2, y + h / 2, score, false]);
-            }
-        }
-    }
-
-    // filter matches - find the largest score in (w,h)
-    let filteredMatches = [];
-    let filteredSet = new Set();
-    for (let m of matches) {
-        if (m[3] === true) { // point was already considered
-            continue;
-        }
-        let x = m[0];
-        let y = m[1];
-        let maxScore = m[2];
-        m[3] = true;
-        let xf = x;
-        let yf = y;
-        for (let mtest of matches) {
-            let xt = mtest[0];
-            let yt = mtest[1];
-            let scoret = mtest[2];
-            if (Math.abs(x - xt) < w / 2 && (Math.abs(y - yt) < h / 2)) {
-                if (scoret > maxScore) {
-                    maxScore = scoret;
-                    xf = xt;
-                    yf = yt;
+            let t1 = 0;
+            for (let k = 0; k < tCount; k++) {
+                const px = x + tx[k],
+                    py = y + ty[k];
+                if (px < W && py < H) {
+                    t1 += M[py * W + px];
                 }
-                mtest[3] = true;
+            }
+            const score = t1 / Math.sqrt(tCount * count);
+            if (score > matchThreshold) {
+                matches.push([x + w / 2, y + h / 2, score]);
             }
         }
-        // add to filtered list only if it's never been added
-        let i = yf * imageWidth + xf;
-        if (!filteredSet.has(i)) {
-            filteredSet.add(i);
-            filteredMatches.push([xf, yf, maxScore]);
-        }
     }
-    return filteredMatches;
+    return filterMatches(matches, w, h, W);
 }
 
 onmessage = function(m) {
     const data = m.data;
-    console.log("processing...");
     postMessage(matchTemplate(
         data.templ,
         data.matchThreshold,
