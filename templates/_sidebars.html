@@ -34,6 +34,11 @@
     <p>
         <input type="button" value="{{ _("Delete Point") }} (D)" onclick="wpd.acquireData.deletePoint();" style="width: 115px;" id="delete-point-button">
         <input type="button" value="{{ _("Edit Labels") }} (E)" id="edit-data-labels" onclick="wpd.acquireData.editLabels();" style="display: none; width: 115px;">
+        <input type="button" value="{{ _("Trace") }} (T)" id="trace-button" class="has-tooltip" data-tooltip="{{ _("Click along a curve: the path follows its ink between the clicks") }}" onclick="wpd.acquireData.trace();" style="width: 115px;">
+    </p>
+    <p id="trace-controls" class="trace-controls" hidden>
+        {{ _("Step") }} <input type="text" id="trace-step" value="10" size="3"> {{ _("Px") }}
+        <span class="trace-hint">{{ _("Enter: add the points · Backspace: undo a click · Esc: cancel") }}</span>
     </p>
     <br />
     <p class="sidebar-title">{{ _("Automatic Extraction") }}</p>

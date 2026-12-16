@@ -1,0 +1,125 @@
+/*
+    WebPlotDigitizer - web based chart data extraction software (and more)
+
+    Copyright (C) 2026 Ankit Rohatgi
+
+    This file is part of WebPlotDigitizer.
+
+    WebPlotDigitizer is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    WebPlotDigitizer is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
+
+    You should have received a copy of the GNU Affero General Public License
+    along with WebPlotDigitizer.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+QUnit.module("Guided trace");
+
+function traceImage(draw) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 600;
+    canvas.height = 400;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 600, 400);
+    draw(ctx);
+    return ctx.getImageData(0, 0, 600, 400);
+}
+
+const traceStats = (errs) => ({
+    max: Math.max(...errs),
+    mean: errs.reduce((a, b) => a + b, 0) / errs.length
+});
+
+QUnit.test("a loop (not a function of x) traced through five clicks", function(assert) {
+    const im = traceImage(ctx => {
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(300, 200, 120, 0, 2 * Math.PI);
+        ctx.stroke();
+    });
+    const cm = wpd.guidedTrace.coverage(im, [0, 0, 0], 120);
+    // clicks a little off the circle snap onto it
+    const clicks = [0, 90, 180, 270, 359].map(a => wpd.guidedTrace.snap(cm, 300 + 123 * Math.cos(a * Math.PI / 180),
+        200 + 123 * Math.sin(a * Math.PI / 180)));
+    const pts = wpd.guidedTrace.trace(cm, clicks, 10);
+    const s = traceStats(pts.map(([x, y]) => Math.abs(Math.hypot(x - 300, y - 200) - 120)));
+    assert.ok(s.max < 0.8 && s.mean < 0.3, `on the circle (max ${s.max.toFixed(2)}, mean ${s.mean.toFixed(2)} px)`);
+    // all the way round, every 10 px
+    assert.ok(Math.abs(pts.length - 2 * Math.PI * 120 / 10) <= 3, `${pts.length} points every 10 px`);
+});
+
+QUnit.test("through crossings, the clicks choose the curve", function(assert) {
+    const f1 = x => 200 + 100 * Math.sin(x / 60),
+        f2 = x => 200 - 100 * Math.sin(x / 60);
+    const im = traceImage(ctx => {
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        for (const f of [f1, f2]) {
+            ctx.beginPath();
+            for (let x = 10; x <= 590; x++) {
+                x === 10 ? ctx.moveTo(x, f(x)) : ctx.lineTo(x, f(x));
+            }
+            ctx.stroke();
+        }
+    });
+    const cm = wpd.guidedTrace.coverage(im, [0, 0, 0], 120);
+    const clicks = [30, 120, 250, 330, 450, 570].map(x => wpd.guidedTrace.snap(cm, x, f1(x)));
+    const pts = wpd.guidedTrace.trace(cm, clicks, 10);
+    const s = traceStats(pts.map(([x, y]) => Math.abs(y - f1(x))));
+    assert.ok(s.max < 1.5, `stays on the clicked curve (max ${s.max.toFixed(2)} px)`);
+});
+
+QUnit.test("the middle of a thick stroke, across a gap", function(assert) {
+    const f = x => 200 + 100 * Math.sin(x / 60);
+    const im = traceImage(ctx => {
+        ctx.strokeStyle = 'rgb(200,30,30)';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        for (let x = 10; x <= 590; x++) {
+            x === 10 ? ctx.moveTo(x, f(x)) : ctx.lineTo(x, f(x));
+        }
+        ctx.stroke();
+        // a label box hides part of it
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(280, 150, 30, 120);
+    });
+    const palette = [{
+        r: 255,
+        g: 255,
+        b: 255,
+        kind: 'background',
+        distance: 40
+    }, {
+        r: 200,
+        g: 30,
+        b: 30,
+        kind: 'chromatic',
+        distance: 100
+    }];
+    const pick = wpd.guidedTrace.colorAt(im, palette, 20, f(20) + 2);
+    assert.deepEqual(pick.color, [200, 30, 30], "the curve's color under the first click");
+    const cm = wpd.guidedTrace.coverage(im, pick.color, pick.distance);
+    const pts = wpd.guidedTrace.trace(cm, [wpd.guidedTrace.snap(cm, 20, f(20)), wpd.guidedTrace.snap(cm, 580, f(580))], 10);
+    const on = pts.filter(([x]) => x < 275 || x > 315);
+    const s = traceStats(on.map(([x, y]) => Math.abs(y - f(x))));
+    assert.ok(s.max < 1.5 && s.mean < 0.5, `on the middle (max ${s.max.toFixed(2)}, mean ${s.mean.toFixed(2)} px)`);
+    assert.ok(pts[0][0] < 25 && pts[pts.length - 1][0] > 575, "end to end, across the gap");
+});
+
+QUnit.test("resample: every step px along the path, ends kept", function(assert) {
+    const pts = wpd.guidedTrace.resample([
+        [0, 0],
+        [100, 0]
+    ], 10);
+    assert.equal(pts.length, 11, "11 points");
+    assert.deepEqual(pts[5], [50, 0], "evenly spaced");
+    assert.deepEqual(wpd.guidedTrace.resample([], 10), [], "empty");
+});

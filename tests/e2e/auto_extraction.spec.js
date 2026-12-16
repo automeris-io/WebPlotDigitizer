@@ -571,3 +571,64 @@ test('X in Adjust Point swaps two curves from the selected point on, and back', 
     await expect(page.locator('#messagePopup')).toBeVisible();
     expect(await upperShare()).toEqual([1, 0]);
 });
+
+test('Trace: clicks along a curve, the path follows its ink', async ({
+    page
+}) => {
+    await openApp(page);
+    // an ellipse (not a function of x) and a crossing line of the same color
+    const C = {
+        x: 5,
+        y: 50,
+        rx: 3,
+        ry: 30
+    };
+    await loadImage(page, await makeChart(page, `(ctx) => {
+        ctx.strokeStyle = 'rgb(31,119,180)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(${100 + 60 * C.x}, ${500 - 4 * C.y}, ${60 * C.rx}, ${4 * C.ry}, 0, 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(130, 300);
+        ctx.lineTo(670, 300);
+        ctx.stroke();
+    }`));
+    await calibrateXY(page);
+    await expect(page.locator('#trace-button')).toBeVisible();
+    await page.locator('#trace-button').click();
+    await expect(page.locator('#trace-controls')).toBeVisible();
+    await page.locator('#trace-step').fill('5');
+    const onEllipse = (deg) => {
+        const a = deg * Math.PI / 180;
+        return CHART.toPixel(C.x + C.rx * Math.cos(a), C.y + C.ry * Math.sin(a));
+    };
+    // a click too many, taken back with Backspace
+    for (const deg of [0, 60, 120, 200]) {
+        await clickImage(page, ...onEllipse(deg));
+    }
+    await page.keyboard.press('Backspace');
+    for (const deg of [180, 240, 300, 359]) {
+        await clickImage(page, ...onEllipse(deg));
+    }
+    await page.keyboard.press('Enter');
+    const pts = await datasetValues(page);
+    // on the ellipse all the way round, every 5 px (about 2 units in y)
+    const err = pts.map(([x, y]) => Math.abs(Math.hypot((x - C.x) / C.rx, (y - C.y) / C.ry) - 1));
+    expect(Math.max(...err), JSON.stringify(pts.slice(0, 4))).toBeLessThan(0.03);
+    expect(pts.length).toBeGreaterThan(80);
+    const angles = pts.map(([x, y]) => (Math.atan2((y - C.y) / C.ry, (x - C.x) / C.rx) * 180 / Math.PI + 360) % 360);
+    expect(Math.max(...angles)).toBeGreaterThan(350);
+    // traced points are placed by hand
+    expect(await page.evaluate(() => {
+        const ds = wpd.tree.getActiveDataset();
+        return ds.getAllPixels().every(p => p.manual === true);
+    })).toBe(true);
+    // Esc drops a trace in progress
+    await clickImage(page, ...onEllipse(90));
+    await clickImage(page, ...onEllipse(150));
+    await page.keyboard.press('Escape');
+    await page.locator('#manual-select-button').click();
+    await expect(page.locator('#trace-controls')).toBeHidden();
+    expect((await datasetValues(page)).length).toBe(pts.length);
+});

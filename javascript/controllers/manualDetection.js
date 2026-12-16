@@ -62,6 +62,13 @@ wpd.acquireData = (function() {
         wpd.graphicsWidget.setTool(tool);
     }
 
+    // guided trace: click along a curve, the path follows the ink
+    function trace() {
+        if (!(axes instanceof wpd.BarAxes)) {
+            wpd.graphicsWidget.setTool(new wpd.GuidedTraceTool(axes, dataset));
+        }
+    }
+
     function confirmedClearAll() {
         dataset.clearAll();
         wpd.pointGroups.hideControls();
@@ -95,10 +102,13 @@ wpd.acquireData = (function() {
 
     function updateControlVisibility() {
         const $editLabelsBtn = document.getElementById('edit-data-labels');
+        const $traceBtn = document.getElementById('trace-button');
         if (axes instanceof wpd.BarAxes) {
             $editLabelsBtn.style.display = 'inline-block';
+            $traceBtn.style.display = 'none';
         } else {
             $editLabelsBtn.style.display = 'none';
+            $traceBtn.style.display = 'inline-block';
         }
     }
 
@@ -127,6 +137,9 @@ wpd.acquireData = (function() {
             case 'e':
                 editLabels();
                 break;
+            case 't':
+                trace();
+                break;
             default:
                 break;
         }
@@ -134,7 +147,8 @@ wpd.acquireData = (function() {
 
     function isToolSwitchKey(keyCode) {
         if (wpd.keyCodes.isAlphabet(keyCode, 'a') || wpd.keyCodes.isAlphabet(keyCode, 's') ||
-            wpd.keyCodes.isAlphabet(keyCode, 'd') || wpd.keyCodes.isAlphabet(keyCode, 'e')) {
+            wpd.keyCodes.isAlphabet(keyCode, 'd') || wpd.keyCodes.isAlphabet(keyCode, 'e') ||
+            wpd.keyCodes.isAlphabet(keyCode, 't')) {
             return true;
         }
         return false;
@@ -193,6 +207,7 @@ wpd.acquireData = (function() {
         swapCurvesAt: swapCurvesAt,
         adjustPoints: adjustPoints,
         deletePoint: deletePoint,
+        trace: trace,
         clearAll: clearAll,
         undo: undo,
         showSidebar: showSidebar,

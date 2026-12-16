@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  WebPlotDigitizer\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 02:44-0800\n"
+"POT-Creation-Date: 2026-12-16 02:54-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: nkh0472 <nkh0472@hotmail.com>\n"
 "Language: zh_CN\n"
@@ -111,7 +111,7 @@ msgid "About WebPlotDigitizer"
 msgstr "关于 WebPlotDigitizer"
 
 #: templates/_menubar.html:45 templates/_menubar.html:47
-#: templates/_sidebars.html:236
+#: templates/_sidebars.html:241
 msgid "User Manual"
 msgstr "用户手册"
 
@@ -209,12 +209,12 @@ msgstr "倍"
 msgid "Crosshair Color"
 msgstr "十字准线颜色"
 
-#: templates/_popups.html:68 templates/_sidebars.html:622
+#: templates/_popups.html:68 templates/_sidebars.html:627
 msgid "Black"
 msgstr "黑色"
 
 #: templates/_popups.html:69 templates/_popups.html:417
-#: templates/_sidebars.html:651
+#: templates/_sidebars.html:656
 msgid "Red"
 msgstr "红色"
 
@@ -226,10 +226,10 @@ msgstr "黄色"
 msgid "Show pixel tick marks"
 msgstr "显示像素刻度"
 
-#: templates/_popups.html:82 templates/_sidebars.html:71
-#: templates/_sidebars.html:515 templates/_sidebars.html:523
-#: templates/_sidebars.html:534 templates/_sidebars.html:614
-#: templates/_sidebars.html:662
+#: templates/_popups.html:82 templates/_sidebars.html:76
+#: templates/_sidebars.html:520 templates/_sidebars.html:528
+#: templates/_sidebars.html:539 templates/_sidebars.html:619
+#: templates/_sidebars.html:667
 msgid "Apply"
 msgstr "应用"
 
@@ -251,7 +251,7 @@ msgstr "如需示例，请访问"
 msgid "WebPlotDigitizer repository"
 msgstr "WebPlotDigitizer 存储库"
 
-#: templates/_popups.html:93 templates/_sidebars.html:97
+#: templates/_popups.html:93 templates/_sidebars.html:102
 msgid "Run"
 msgstr "运行"
 
@@ -363,7 +363,7 @@ msgid "Number Formatting"
 msgstr "设置数字格式"
 
 #: templates/_popups.html:171 templates/_popups.html:346
-#: templates/_sidebars.html:359
+#: templates/_sidebars.html:364
 msgid "Digits"
 msgstr "位数"
 
@@ -547,7 +547,7 @@ msgstr "非条形图数据点"
 msgid "Edit Label"
 msgstr "编辑标签"
 
-#: templates/_popups.html:303 templates/_sidebars.html:316
+#: templates/_popups.html:303 templates/_sidebars.html:321
 #: templates/_strings.html:157
 msgid "Label"
 msgstr "标签"
@@ -560,7 +560,7 @@ msgstr "数据点"
 msgid "Override Point Values"
 msgstr "覆盖值"
 
-#: templates/_popups.html:321 templates/_sidebars.html:191
+#: templates/_popups.html:321 templates/_sidebars.html:196
 msgid "Clear"
 msgstr "清除"
 
@@ -603,9 +603,9 @@ msgstr "添加数据集"
 
 #: templates/_popups.html:380 templates/_popups.html:392
 #: templates/_popups.html:403 templates/_popups.html:466
-#: templates/_sidebars.html:730 templates/_sidebars.html:771
-#: templates/_sidebars.html:802 templates/_sidebars.html:867
-#: templates/_sidebars.html:899 templates/_sidebars.html:960
+#: templates/_sidebars.html:735 templates/_sidebars.html:776
+#: templates/_sidebars.html:807 templates/_sidebars.html:872
+#: templates/_sidebars.html:904 templates/_sidebars.html:965
 msgid "Name"
 msgstr "名称"
 
@@ -638,30 +638,30 @@ msgstr "重命名"
 msgid "Rename Axes"
 msgstr "重命名坐标轴"
 
-#: templates/_popups.html:403 templates/_sidebars.html:368
+#: templates/_popups.html:403 templates/_sidebars.html:373
 #: templates/_strings.html:100 templates/_tree.html:34 templates/_tree.html:44
 #: templates/_tree.html:74 templates/_tree.html:89 templates/_tree.html:106
 msgid "Axes"
 msgstr "坐标轴"
 
-#: templates/_popups.html:414 templates/_sidebars.html:647
+#: templates/_popups.html:414 templates/_sidebars.html:652
 msgid "Channel"
 msgstr "通道"
 
-#: templates/_popups.html:416 templates/_sidebars.html:339
-#: templates/_sidebars.html:650
+#: templates/_popups.html:416 templates/_sidebars.html:344
+#: templates/_sidebars.html:655
 msgid "Gray"
 msgstr "灰度"
 
-#: templates/_popups.html:418 templates/_sidebars.html:652
+#: templates/_popups.html:418 templates/_sidebars.html:657
 msgid "Green"
 msgstr "绿"
 
-#: templates/_popups.html:419 templates/_sidebars.html:653
+#: templates/_popups.html:419 templates/_sidebars.html:658
 msgid "Blue"
 msgstr "蓝"
 
-#: templates/_popups.html:421 templates/_sidebars.html:284
+#: templates/_popups.html:421 templates/_sidebars.html:289
 msgid "Line width"
 msgstr "线宽"
 
@@ -713,7 +713,7 @@ msgstr "另存为 Python (.py)"
 msgid "Draw outlines"
 msgstr "绘制轮廓"
 
-#: templates/_popups.html:452 templates/_sidebars.html:257
+#: templates/_popups.html:452 templates/_sidebars.html:262
 #: templates/_strings.html:166 templates/_strings.html:194
 #: templates/_strings.html:198
 msgid "Scale bar"
@@ -727,7 +727,7 @@ msgstr "找到一个比例尺（蓝色框出），长度"
 msgid "What length does it show?"
 msgstr "它表示多长？"
 
-#: templates/_popups.html:457 templates/_sidebars.html:430
+#: templates/_popups.html:457 templates/_sidebars.html:435
 msgid "Set Scale"
 msgstr "设置比例"
 
@@ -735,7 +735,7 @@ msgstr "设置比例"
 msgid "New Canvas"
 msgstr "新建画布"
 
-#: templates/_popups.html:470 templates/_sidebars.html:288
+#: templates/_popups.html:470 templates/_sidebars.html:293
 msgid "Size"
 msgstr "大小"
 
@@ -775,12 +775,12 @@ msgstr "幻灯片 16:9"
 msgid "Custom"
 msgstr "自定义"
 
-#: templates/_popups.html:499 templates/_sidebars.html:57
-#: templates/_sidebars.html:308 templates/_sidebars.html:556
+#: templates/_popups.html:499 templates/_sidebars.html:62
+#: templates/_sidebars.html:313 templates/_sidebars.html:561
 msgid "Background"
 msgstr "背景"
 
-#: templates/_popups.html:501 templates/_sidebars.html:627
+#: templates/_popups.html:501 templates/_sidebars.html:632
 msgid "White"
 msgstr "白场"
 
@@ -831,8 +831,8 @@ msgstr "重新标记所有页面"
 msgid "Relabel"
 msgstr "重新标记"
 
-#: templates/_popups.html:537 templates/_sidebars.html:226
-#: templates/_sidebars.html:661
+#: templates/_popups.html:537 templates/_sidebars.html:231
+#: templates/_sidebars.html:666
 msgid "Reset"
 msgstr "重置"
 
@@ -840,7 +840,7 @@ msgstr "重置"
 msgid "Reset All"
 msgstr "全部清除"
 
-#: templates/_popups.html:546 templates/_sidebars.html:106
+#: templates/_popups.html:546 templates/_sidebars.html:111
 msgid "Point Groups"
 msgstr "点编组"
 
@@ -960,10 +960,10 @@ msgid ""
 "R2."
 msgstr "下2个点应在任意时间（T1，T2）上，但与R2大小相同。"
 
-#: templates/_popups.html:657 templates/_sidebars.html:732
-#: templates/_sidebars.html:773 templates/_sidebars.html:804
-#: templates/_sidebars.html:869 templates/_sidebars.html:901
-#: templates/_sidebars.html:962
+#: templates/_popups.html:657 templates/_sidebars.html:737
+#: templates/_sidebars.html:778 templates/_sidebars.html:809
+#: templates/_sidebars.html:874 templates/_sidebars.html:906
+#: templates/_sidebars.html:967
 msgid "Calibrate"
 msgstr "标定"
 
@@ -1025,825 +1025,845 @@ msgstr "删除点"
 msgid "Edit Labels"
 msgstr "编辑标签"
 
-#: templates/_sidebars.html:39
+#: templates/_sidebars.html:37
+msgid "Trace"
+msgstr "描摹"
+
+#: templates/_sidebars.html:37
+msgid "Click along a curve: the path follows its ink between the clicks"
+msgstr "沿曲线点击：点击之间的路径会沿着曲线的线条"
+
+#: templates/_sidebars.html:40
+msgid "Step"
+msgstr "步长"
+
+#: templates/_sidebars.html:40
+msgid "Px"
+msgstr "像素"
+
+#: templates/_sidebars.html:41
+msgid "Enter: add the points · Backspace: undo a click · Esc: cancel"
+msgstr "Enter：添加点 · Backspace：撤销一次点击 · Esc：取消"
+
+#: templates/_sidebars.html:44
 msgid "Automatic Extraction"
 msgstr "自动提取"
 
-#: templates/_sidebars.html:40 templates/_sidebars.html:189
+#: templates/_sidebars.html:45 templates/_sidebars.html:194
 msgid "Mask"
 msgstr "蒙板"
 
-#: templates/_sidebars.html:40 templates/_sidebars.html:78
-#: templates/_sidebars.html:190
+#: templates/_sidebars.html:45 templates/_sidebars.html:83
+#: templates/_sidebars.html:195
 msgid "Box"
 msgstr "方块"
 
-#: templates/_sidebars.html:40
+#: templates/_sidebars.html:45
 msgid "Pen"
 msgstr "画笔"
 
-#: templates/_sidebars.html:40
+#: templates/_sidebars.html:45
 msgid "Erase"
 msgstr "擦除"
 
-#: templates/_sidebars.html:40 templates/_sidebars.html:192
+#: templates/_sidebars.html:45 templates/_sidebars.html:197
 msgid "View"
 msgstr "显示"
 
-#: templates/_sidebars.html:41
+#: templates/_sidebars.html:46
 msgid "Limit to plot area (inside the frame or axes)"
 msgstr "限制在绘图区内（边框或坐标轴以内）"
 
-#: templates/_sidebars.html:41
+#: templates/_sidebars.html:46
 msgid "Plot Area"
 msgstr "绘图区"
 
-#: templates/_sidebars.html:41
+#: templates/_sidebars.html:46
 msgid "Leave the legend and text out of the mask"
 msgstr "从蒙版中排除图例和文字"
 
-#: templates/_sidebars.html:41
+#: templates/_sidebars.html:46
 msgid "Legend/Text"
 msgstr "图例/文字"
 
-#: templates/_sidebars.html:43 templates/_sidebars.html:47
+#: templates/_sidebars.html:48 templates/_sidebars.html:52
 #: templates/_strings.html:162
 msgid "Width"
 msgstr "宽度"
 
-#: templates/_sidebars.html:44 templates/_strings.html:212
+#: templates/_sidebars.html:49 templates/_strings.html:212
 msgid "Erase All"
 msgstr "全部清除"
 
-#: templates/_sidebars.html:50 templates/_sidebars.html:196
-#: templates/_sidebars.html:280 templates/_sidebars.html:601
-#: templates/_sidebars.html:649 templates/_strings.html:155
+#: templates/_sidebars.html:55 templates/_sidebars.html:201
+#: templates/_sidebars.html:285 templates/_sidebars.html:606
+#: templates/_sidebars.html:654 templates/_strings.html:155
 msgid "Color"
 msgstr "颜色"
 
-#: templates/_sidebars.html:51
+#: templates/_sidebars.html:56
 msgid "Pick a color from the image"
 msgstr "从图像中选取颜色"
 
-#: templates/_sidebars.html:56
+#: templates/_sidebars.html:61
 msgid "Foreground"
 msgstr "前景色"
 
-#: templates/_sidebars.html:61 templates/_strings.html:101
+#: templates/_sidebars.html:66 templates/_strings.html:101
 #: templates/_strings.html:136 templates/_tree.html:65 templates/_tree.html:87
 msgid "Distance"
 msgstr "距离"
 
-#: templates/_sidebars.html:62
+#: templates/_sidebars.html:67
 msgid "Filter Colors"
 msgstr "颜色过滤"
 
-#: templates/_sidebars.html:65
+#: templates/_sidebars.html:70
 msgid "Algorithm"
 msgstr "算法"
 
-#: templates/_sidebars.html:71
+#: templates/_sidebars.html:76
 msgid "Use the suggested algorithm and settings"
 msgstr "使用建议的算法和设置"
 
-#: templates/_sidebars.html:76
+#: templates/_sidebars.html:81
 msgid "Template"
 msgstr "模板"
 
-#: templates/_sidebars.html:77
+#: templates/_sidebars.html:82
 msgid "Point"
 msgstr "点"
 
-#: templates/_sidebars.html:83
+#: templates/_sidebars.html:88
 msgid "One dataset per bar color, for grouped and stacked bars"
 msgstr "每种条形颜色一个数据集，用于分组和堆叠条形图"
 
-#: templates/_sidebars.html:83 templates/_strings.html:46
+#: templates/_sidebars.html:88 templates/_strings.html:46
 msgid "All Colors"
 msgstr "所有颜色"
 
-#: templates/_sidebars.html:88
+#: templates/_sidebars.html:93
 msgid "One dataset per curve, for curves of this color that cross or touch"
 msgstr "每条曲线一个数据集，适用于该颜色相交或相接的曲线"
 
-#: templates/_sidebars.html:88 templates/_strings.html:44
+#: templates/_sidebars.html:93 templates/_strings.html:44
 msgid "Separate Curves"
 msgstr "分离曲线"
 
-#: templates/_sidebars.html:93
+#: templates/_sidebars.html:98
 msgid "Set Custom X Values"
 msgstr "设置自定义 X 值"
 
-#: templates/_sidebars.html:99
+#: templates/_sidebars.html:104
 msgid ""
 "The extracted points drawn back over the pixels of the color: how much of"
 " them they explain"
 msgstr "将提取的点重新绘制在该颜色的像素上：它们解释了多少像素"
 
-#: templates/_sidebars.html:102
+#: templates/_sidebars.html:107
 msgid "Show unexplained ink"
 msgstr "显示未解释的墨迹"
 
-#: templates/_sidebars.html:107
+#: templates/_sidebars.html:112
 msgid "Current Tuple:"
 msgstr "当前元组："
 
-#: templates/_sidebars.html:108
+#: templates/_sidebars.html:113
 msgid "Current Group:"
 msgstr "当前组："
 
-#: templates/_sidebars.html:110
+#: templates/_sidebars.html:115
 msgid "Prev Group"
 msgstr "前一组"
 
-#: templates/_sidebars.html:111
+#: templates/_sidebars.html:116
 msgid "Next Group"
 msgstr "下一组"
 
-#: templates/_sidebars.html:116
+#: templates/_sidebars.html:121
 msgid "Overrides"
 msgstr "覆盖"
 
-#: templates/_sidebars.html:118
+#: templates/_sidebars.html:123
 msgid "Override Values"
 msgstr "覆盖值"
 
-#: templates/_sidebars.html:126
+#: templates/_sidebars.html:131
 msgid "RGB"
 msgstr "RGB"
 
-#: templates/_sidebars.html:135
+#: templates/_sidebars.html:140
 msgid "Dominant Colors"
 msgstr "主色"
 
-#: templates/_sidebars.html:141
+#: templates/_sidebars.html:146
 msgid "Measure Distances"
 msgstr "测量距离"
 
-#: templates/_sidebars.html:143
+#: templates/_sidebars.html:148
 msgid "Add Pair"
 msgstr "添加点对"
 
-#: templates/_sidebars.html:144
+#: templates/_sidebars.html:149
 msgid "Delete Pair"
 msgstr "删除点对"
 
-#: templates/_sidebars.html:150
+#: templates/_sidebars.html:155
 msgid "Measure Angles"
 msgstr "测量角度"
 
-#: templates/_sidebars.html:152
+#: templates/_sidebars.html:157
 msgid "Add Angle"
 msgstr "添加角度"
 
-#: templates/_sidebars.html:153
+#: templates/_sidebars.html:158
 msgid "Delete Angle"
 msgstr "删除角度"
 
-#: templates/_sidebars.html:159
+#: templates/_sidebars.html:164
 msgid "Measure Area/Perimeter"
 msgstr "测量面积/周长"
 
-#: templates/_sidebars.html:160
+#: templates/_sidebars.html:165
 msgid "Add Polygon"
 msgstr "添加多边形"
 
-#: templates/_sidebars.html:161
+#: templates/_sidebars.html:166
 msgid "Delete Polygon"
 msgstr "删除多边形"
 
-#: templates/_sidebars.html:163
+#: templates/_sidebars.html:168
 msgid "Press Enter or Esc key to complete the polygon"
 msgstr "按Enter或Esc键完成多边形"
 
-#: templates/_sidebars.html:169
+#: templates/_sidebars.html:174
 msgid "Measure Path"
 msgstr "测量路径"
 
-#: templates/_sidebars.html:171 templates/_sidebars.html:180
+#: templates/_sidebars.html:176 templates/_sidebars.html:185
 msgid "Add Path"
 msgstr "添加路径"
 
-#: templates/_sidebars.html:172 templates/_sidebars.html:181
+#: templates/_sidebars.html:177 templates/_sidebars.html:186
 msgid "Delete Path"
 msgstr "删除路径"
 
-#: templates/_sidebars.html:178
+#: templates/_sidebars.html:183
 msgid "Measure Closed Path"
 msgstr "测量闭环"
 
-#: templates/_sidebars.html:187
+#: templates/_sidebars.html:192
 msgid "Detect Grid"
 msgstr "检测网格"
 
-#: templates/_sidebars.html:197
+#: templates/_sidebars.html:202
 msgid "Pick"
 msgstr "拾取"
 
-#: templates/_sidebars.html:199
+#: templates/_sidebars.html:204
 msgid "Test"
 msgstr "测试"
 
-#: templates/_sidebars.html:202
+#: templates/_sidebars.html:207
 msgid "Background Mode"
 msgstr "背景模式"
 
-#: templates/_sidebars.html:206
+#: templates/_sidebars.html:211
 msgid "Horizontal"
 msgstr "横轴"
 
-#: templates/_sidebars.html:210
+#: templates/_sidebars.html:215
 msgid "X%"
 msgstr "X%"
 
-#: templates/_sidebars.html:214
+#: templates/_sidebars.html:219
 msgid "Vertical"
 msgstr "纵轴"
 
-#: templates/_sidebars.html:218
+#: templates/_sidebars.html:223
 msgid "Y%"
 msgstr "Y%"
 
-#: templates/_sidebars.html:224
+#: templates/_sidebars.html:229
 msgid "Detect"
 msgstr "检测"
 
-#: templates/_sidebars.html:235
+#: templates/_sidebars.html:240
 msgid "Load Image"
 msgstr "导入图片"
 
-#: templates/_sidebars.html:242 templates/_strings.html:129
+#: templates/_sidebars.html:247 templates/_strings.html:129
 msgid "Annotations"
 msgstr "标注"
 
-#: templates/_sidebars.html:244
+#: templates/_sidebars.html:249
 msgid "Select, move and resize"
 msgstr "选择、移动和调整大小"
 
-#: templates/_sidebars.html:245 templates/_strings.html:188
+#: templates/_sidebars.html:250 templates/_strings.html:188
 msgid "Arrow"
 msgstr "箭头"
 
-#: templates/_sidebars.html:246 templates/_strings.html:187
+#: templates/_sidebars.html:251 templates/_strings.html:187
 msgid "Line"
 msgstr "直线"
 
-#: templates/_sidebars.html:247 templates/_strings.html:189
+#: templates/_sidebars.html:252 templates/_strings.html:189
 msgid "Rectangle"
 msgstr "矩形"
 
-#: templates/_sidebars.html:248 templates/_strings.html:190
+#: templates/_sidebars.html:253 templates/_strings.html:190
 msgid "Ellipse"
 msgstr "椭圆"
 
-#: templates/_sidebars.html:249 templates/_strings.html:191
+#: templates/_sidebars.html:254 templates/_strings.html:191
 msgid "Polygon"
 msgstr "多边形"
 
-#: templates/_sidebars.html:250
+#: templates/_sidebars.html:255
 msgid "Pen (curves)"
 msgstr "钢笔（曲线）"
 
-#: templates/_sidebars.html:251
+#: templates/_sidebars.html:256
 msgid "Freehand"
 msgstr "手绘"
 
-#: templates/_sidebars.html:254
+#: templates/_sidebars.html:259
 msgid "Text label"
 msgstr "文本标签"
 
-#: templates/_sidebars.html:255 templates/_strings.html:193
+#: templates/_sidebars.html:260 templates/_strings.html:193
 msgid "Numbered marker"
 msgstr "编号标记"
 
-#: templates/_sidebars.html:256
+#: templates/_sidebars.html:261
 msgid "Panel label"
 msgstr "分图标签"
 
-#: templates/_sidebars.html:258
+#: templates/_sidebars.html:263
 msgid "Insert image (or paste one)"
 msgstr "插入图像（或粘贴）"
 
-#: templates/_sidebars.html:260
+#: templates/_sidebars.html:265
 msgid "Import SVG as editable shapes"
 msgstr "将 SVG 导入为可编辑形状"
 
-#: templates/_sidebars.html:263
+#: templates/_sidebars.html:268
 msgid "Show or hide annotations"
 msgstr "显示或隐藏标注"
 
-#: templates/_sidebars.html:266
+#: templates/_sidebars.html:271
 msgid "Data label (value of a digitized point)"
 msgstr "数据标签（数字化点的值）"
 
-#: templates/_sidebars.html:267 templates/_strings.html:171
+#: templates/_sidebars.html:272 templates/_strings.html:171
 msgid "Significance bracket"
 msgstr "显著性括号"
 
-#: templates/_sidebars.html:268
+#: templates/_sidebars.html:273
 msgid "Inset (magnified region)"
 msgstr "插图（放大区域）"
 
-#: templates/_sidebars.html:269 templates/_strings.html:173
+#: templates/_sidebars.html:274 templates/_strings.html:173
 msgid "Color bar"
 msgstr "颜色条"
 
-#: templates/_sidebars.html:270
+#: templates/_sidebars.html:275
 msgid "Chart of digitized data"
 msgstr "数字化数据的图表"
 
-#: templates/_sidebars.html:276 templates/_strings.html:130
+#: templates/_sidebars.html:281 templates/_strings.html:130
 #: templates/_strings.html:192
 msgid "Text"
 msgstr "文本"
 
-#: templates/_sidebars.html:292
+#: templates/_sidebars.html:297
 msgid "Dashed"
 msgstr "虚线"
 
-#: templates/_sidebars.html:296
+#: templates/_sidebars.html:301
 msgid "Arrowheads"
 msgstr "箭头样式"
 
-#: templates/_sidebars.html:298
+#: templates/_sidebars.html:303
 msgid "None"
 msgstr "无"
 
-#: templates/_sidebars.html:299
+#: templates/_sidebars.html:304
 msgid "End"
 msgstr "末端"
 
-#: templates/_sidebars.html:300
+#: templates/_sidebars.html:305
 msgid "Both ends"
 msgstr "两端"
 
-#: templates/_sidebars.html:304
+#: templates/_sidebars.html:309
 msgid "Fill"
 msgstr "填充"
 
-#: templates/_sidebars.html:312 templates/_strings.html:164
+#: templates/_sidebars.html:317 templates/_strings.html:164
 msgid "Length"
 msgstr "长度"
 
-#: templates/_sidebars.html:318
+#: templates/_sidebars.html:323
 msgid "Above"
 msgstr "上方"
 
-#: templates/_sidebars.html:319
+#: templates/_sidebars.html:324
 msgid "Below"
 msgstr "下方"
 
-#: templates/_sidebars.html:323
+#: templates/_sidebars.html:328
 msgid "Mark"
 msgstr "标记"
 
-#: templates/_sidebars.html:325
+#: templates/_sidebars.html:330
 msgid "Choose..."
 msgstr "选择..."
 
-#: templates/_sidebars.html:334 templates/_sidebars.html:592
+#: templates/_sidebars.html:339 templates/_sidebars.html:597
 msgid "Colors"
 msgstr "颜色数"
 
-#: templates/_sidebars.html:340
+#: templates/_sidebars.html:345
 msgid "Cool to warm"
 msgstr "冷到暖"
 
-#: templates/_sidebars.html:345
+#: templates/_sidebars.html:350
 msgid "Range"
 msgstr "范围"
 
-#: templates/_sidebars.html:351 templates/_sidebars.html:400
+#: templates/_sidebars.html:356 templates/_sidebars.html:405
 msgid "Show"
 msgstr "显示"
 
-#: templates/_sidebars.html:353
+#: templates/_sidebars.html:358
 msgid "All values"
 msgstr "所有值"
 
-#: templates/_sidebars.html:354
+#: templates/_sidebars.html:359
 msgid "First value (X)"
 msgstr "第一个值（X）"
 
-#: templates/_sidebars.html:355
+#: templates/_sidebars.html:360
 msgid "Last value (Y)"
 msgstr "最后一个值（Y）"
 
-#: templates/_sidebars.html:363
+#: templates/_sidebars.html:368
 msgid "Resolution"
 msgstr "分辨率"
 
-#: templates/_sidebars.html:372
+#: templates/_sidebars.html:377
 msgid "Data"
 msgstr "数据"
 
-#: templates/_sidebars.html:381 templates/_sidebars.html:388
+#: templates/_sidebars.html:386 templates/_sidebars.html:393
 msgid "Log scale"
 msgstr "对数刻度"
 
-#: templates/_sidebars.html:392
+#: templates/_sidebars.html:397
 msgid "X title"
 msgstr "X 标题"
 
-#: templates/_sidebars.html:396
+#: templates/_sidebars.html:401
 msgid "Y title"
 msgstr "Y 标题"
 
-#: templates/_sidebars.html:402
+#: templates/_sidebars.html:407
 msgid "Points"
 msgstr "点"
 
-#: templates/_sidebars.html:403
+#: templates/_sidebars.html:408
 msgid "Lines"
 msgstr "线"
 
-#: templates/_sidebars.html:404
+#: templates/_sidebars.html:409
 msgid "Points and lines"
 msgstr "点和线"
 
-#: templates/_sidebars.html:408
+#: templates/_sidebars.html:413
 msgid "Legend"
 msgstr "图例"
 
-#: templates/_sidebars.html:413
+#: templates/_sidebars.html:418
 msgid "Fit the ranges to the data"
 msgstr "使范围适应数据"
 
-#: templates/_sidebars.html:414
+#: templates/_sidebars.html:419
 msgid "Lay over the original plot (to check the extraction)"
 msgstr "叠加到原始图上（用于检查提取结果）"
 
-#: templates/_sidebars.html:420
+#: templates/_sidebars.html:425
 msgid "Labels"
 msgstr "标签"
 
-#: templates/_sidebars.html:434
+#: templates/_sidebars.html:439
 msgid "Duplicate (Ctrl+D)"
 msgstr "复制 (Ctrl+D)"
 
-#: templates/_sidebars.html:435
+#: templates/_sidebars.html:440
 msgid "Bring to front"
 msgstr "置于顶层"
 
-#: templates/_sidebars.html:436
+#: templates/_sidebars.html:441
 msgid "Send to back"
 msgstr "置于底层"
 
-#: templates/_sidebars.html:437
+#: templates/_sidebars.html:442
 msgid "Delete (Del)"
 msgstr "删除 (Del)"
 
-#: templates/_sidebars.html:439 templates/_sidebars.html:669
+#: templates/_sidebars.html:444 templates/_sidebars.html:674
 msgid "Undo"
 msgstr "撤销"
 
-#: templates/_sidebars.html:440 templates/_sidebars.html:670
+#: templates/_sidebars.html:445 templates/_sidebars.html:675
 msgid "Redo"
 msgstr "重做"
 
-#: templates/_sidebars.html:443
+#: templates/_sidebars.html:448
 msgid "Align left edges (one object: to the page)"
 msgstr "左边缘对齐（单个对象：对齐页面）"
 
-#: templates/_sidebars.html:444
+#: templates/_sidebars.html:449
 msgid "Center horizontally"
 msgstr "水平居中"
 
-#: templates/_sidebars.html:445
+#: templates/_sidebars.html:450
 msgid "Align right edges"
 msgstr "右边缘对齐"
 
-#: templates/_sidebars.html:446
+#: templates/_sidebars.html:451
 msgid "Align top edges"
 msgstr "上边缘对齐"
 
-#: templates/_sidebars.html:447
+#: templates/_sidebars.html:452
 msgid "Center vertically"
 msgstr "垂直居中"
 
-#: templates/_sidebars.html:448
+#: templates/_sidebars.html:453
 msgid "Align bottom edges"
 msgstr "下边缘对齐"
 
-#: templates/_sidebars.html:450
+#: templates/_sidebars.html:455
 msgid "Equal horizontal gaps"
 msgstr "水平等间距"
 
-#: templates/_sidebars.html:451
+#: templates/_sidebars.html:456
 msgid "Equal vertical gaps"
 msgstr "垂直等间距"
 
-#: templates/_sidebars.html:455
+#: templates/_sidebars.html:460
 msgid "Analyze"
 msgstr "分析"
 
-#: templates/_sidebars.html:457
+#: templates/_sidebars.html:462
 msgid "Intensity profile along the selected line"
 msgstr "沿所选直线的强度剖面"
 
-#: templates/_sidebars.html:458
+#: templates/_sidebars.html:463
 msgid "Statistics of the selected region"
 msgstr "所选区域的统计"
 
-#: templates/_sidebars.html:459
+#: templates/_sidebars.html:464
 msgid "Analyze particles (in the selected region or the whole image)"
 msgstr "分析颗粒（在所选区域或整幅图像中）"
 
-#: templates/_sidebars.html:460
+#: templates/_sidebars.html:465
 msgid "Count numbered markers by color"
 msgstr "按颜色统计编号标记"
 
-#: templates/_sidebars.html:461
+#: templates/_sidebars.html:466
 msgid "Table of all objects: positions, sizes, lengths, areas"
 msgstr "所有对象的表格：位置、尺寸、长度、面积"
 
-#: templates/_sidebars.html:462
+#: templates/_sidebars.html:467
 msgid "Find a scale bar in the image and set the scale"
 msgstr "在图像中查找比例尺并设置比例"
 
-#: templates/_sidebars.html:467 templates/_strings.html:158
+#: templates/_sidebars.html:472 templates/_strings.html:158
 msgid "Objects"
 msgstr "对象"
 
-#: templates/_sidebars.html:470
+#: templates/_sidebars.html:475
 msgid "Nothing drawn yet."
 msgstr "尚未绘制任何内容。"
 
-#: templates/_sidebars.html:473
+#: templates/_sidebars.html:478
 msgid "Export"
 msgstr "导出"
 
-#: templates/_sidebars.html:475
+#: templates/_sidebars.html:480
 msgid "PNG resolution"
 msgstr "PNG 分辨率"
 
-#: templates/_sidebars.html:481
+#: templates/_sidebars.html:486
 msgid "Save as PNG"
 msgstr "保存为 PNG"
 
-#: templates/_sidebars.html:482
+#: templates/_sidebars.html:487
 msgid "Save as SVG"
 msgstr "保存为 SVG"
 
-#: templates/_sidebars.html:483
+#: templates/_sidebars.html:488
 msgid "Save as PDF"
 msgstr "另存为 PDF"
 
-#: templates/_sidebars.html:484
+#: templates/_sidebars.html:489
 msgid "Print"
 msgstr "打印"
 
-#: templates/_sidebars.html:485
+#: templates/_sidebars.html:490
 msgid "Copy image to clipboard"
 msgstr "复制图像到剪贴板"
 
-#: templates/_sidebars.html:488
+#: templates/_sidebars.html:493
 msgid "Include digitized points"
 msgstr "包含数字化的点"
 
-#: templates/_sidebars.html:492
+#: templates/_sidebars.html:497
 msgid "Image Editing"
 msgstr "图像编辑"
 
-#: templates/_sidebars.html:494
+#: templates/_sidebars.html:499
 msgid "Crop"
 msgstr "剪裁"
 
-#: templates/_sidebars.html:495
+#: templates/_sidebars.html:500
 msgid "Rotate or straighten"
 msgstr "旋转或拉直"
 
-#: templates/_sidebars.html:496
+#: templates/_sidebars.html:501
 msgid "Flip horizontally"
 msgstr "水平翻转"
 
-#: templates/_sidebars.html:497
+#: templates/_sidebars.html:502
 msgid "Flip vertically"
 msgstr "垂直翻转"
 
-#: templates/_sidebars.html:498
+#: templates/_sidebars.html:503
 msgid "Fix perspective"
 msgstr "校正透视"
 
-#: templates/_sidebars.html:499
+#: templates/_sidebars.html:504
 msgid "Resize"
 msgstr "调整大小"
 
-#: templates/_sidebars.html:500
+#: templates/_sidebars.html:505
 msgid "Adjust tones"
 msgstr "调整色调"
 
-#: templates/_sidebars.html:501
+#: templates/_sidebars.html:506
 msgid "Clean up"
 msgstr "清理"
 
-#: templates/_sidebars.html:505
+#: templates/_sidebars.html:510
 msgid ""
 "Click and drag to mark the crop region. Press Enter to complete cropping,"
 " Esc to cancel"
 msgstr "点击并拖动以标记裁剪区域。按 Enter 完成裁剪，按 Esc 取消"
 
-#: templates/_sidebars.html:510
+#: templates/_sidebars.html:515
 msgid "Rotate image 90° counter-clockwise"
 msgstr "将图像逆时针旋转 90°"
 
-#: templates/_sidebars.html:511
+#: templates/_sidebars.html:516
 msgid "Rotate image 90° clockwise"
 msgstr "将图像顺时针旋转 90°"
 
-#: templates/_sidebars.html:514
+#: templates/_sidebars.html:519
 msgid "Measure the tilt of the axes and text"
 msgstr "测量坐标轴和文字的倾斜角度"
 
-#: templates/_sidebars.html:518
+#: templates/_sidebars.html:523
 msgid "Positive angles rotate clockwise."
 msgstr "正角度为顺时针旋转。"
 
-#: templates/_sidebars.html:522
+#: templates/_sidebars.html:527
 msgid ""
 "Drag the four red corners onto the corners of the plot area. Press Enter "
 "to straighten it, Esc to cancel."
 msgstr "将四个红色角点拖到绘图区域的四个角上。按 Enter 键校正，按 Esc 键取消。"
 
-#: templates/_sidebars.html:527 templates/_sidebars.html:744
-#: templates/_sidebars.html:794 templates/_sidebars.html:817
-#: templates/_sidebars.html:878
+#: templates/_sidebars.html:532 templates/_sidebars.html:749
+#: templates/_sidebars.html:799 templates/_sidebars.html:822
+#: templates/_sidebars.html:883
 msgid "Scale"
 msgstr "比例"
 
-#: templates/_sidebars.html:529
+#: templates/_sidebars.html:534
 msgid "Bicubic"
 msgstr "双三次"
 
-#: templates/_sidebars.html:530
+#: templates/_sidebars.html:535
 msgid "Lanczos"
 msgstr "Lanczos"
 
-#: templates/_sidebars.html:531
+#: templates/_sidebars.html:536
 msgid "Bilinear"
 msgstr "双线性"
 
-#: templates/_sidebars.html:532
+#: templates/_sidebars.html:537
 msgid "Nearest"
 msgstr "最近邻"
 
-#: templates/_sidebars.html:541
+#: templates/_sidebars.html:546
 msgid "Flatten background"
 msgstr "平整背景"
 
-#: templates/_sidebars.html:542
+#: templates/_sidebars.html:547
 msgid "Remove noise"
 msgstr "去除噪点"
 
-#: templates/_sidebars.html:543
+#: templates/_sidebars.html:548
 msgid "Sharpen"
 msgstr "锐化"
 
-#: templates/_sidebars.html:544
+#: templates/_sidebars.html:549
 msgid "Black and white"
 msgstr "黑白"
 
-#: templates/_sidebars.html:545
+#: templates/_sidebars.html:550
 msgid "Reduce colors"
 msgstr "减少颜色"
 
-#: templates/_sidebars.html:546
+#: templates/_sidebars.html:551
 msgid "Remove a color"
 msgstr "去除一种颜色"
 
-#: templates/_sidebars.html:547
+#: templates/_sidebars.html:552
 msgid "Erase a region"
 msgstr "擦除区域"
 
-#: templates/_sidebars.html:551 templates/_sidebars.html:575
+#: templates/_sidebars.html:556 templates/_sidebars.html:580
 msgid "Radius"
 msgstr "半径"
 
-#: templates/_sidebars.html:558
+#: templates/_sidebars.html:563
 msgid "Light"
 msgstr "亮"
 
-#: templates/_sidebars.html:559
+#: templates/_sidebars.html:564
 msgid "Dark"
 msgstr "暗"
 
-#: templates/_sidebars.html:563 templates/_sidebars.html:587
+#: templates/_sidebars.html:568 templates/_sidebars.html:592
 msgid "Window"
 msgstr "窗口"
 
-#: templates/_sidebars.html:570
+#: templates/_sidebars.html:575
 msgid "Amount"
 msgstr "强度"
 
-#: templates/_sidebars.html:580
+#: templates/_sidebars.html:585
 msgid "Level"
 msgstr "阈值"
 
-#: templates/_sidebars.html:582
+#: templates/_sidebars.html:587
 msgid "Automatic"
 msgstr "自动"
 
-#: templates/_sidebars.html:583
+#: templates/_sidebars.html:588
 msgid "Adaptive (uneven lighting)"
 msgstr "自适应（光照不均）"
 
-#: templates/_sidebars.html:605
+#: templates/_sidebars.html:610
 msgid "Tolerance"
 msgstr "容差"
 
-#: templates/_sidebars.html:610
+#: templates/_sidebars.html:615
 msgid ""
 "Drag boxes over what to erase. Each box is filled with the color around "
 "it."
 msgstr "在要擦除的内容上拖出方框。每个方框会用其周围的颜色填充。"
 
-#: templates/_sidebars.html:632
+#: templates/_sidebars.html:637
 msgid "Gamma"
 msgstr "伽马"
 
-#: templates/_sidebars.html:637
+#: templates/_sidebars.html:642
 msgid "Brightness"
 msgstr "亮度"
 
-#: templates/_sidebars.html:642
+#: templates/_sidebars.html:647
 msgid "Contrast"
 msgstr "对比度"
 
-#: templates/_sidebars.html:656
+#: templates/_sidebars.html:661
 msgid "Invert"
 msgstr "反相"
 
-#: templates/_sidebars.html:657
+#: templates/_sidebars.html:662
 msgid "Make a dark-background chart light, keeping its colors"
 msgstr "将深色背景的图表变亮，并保留其颜色"
 
-#: templates/_sidebars.html:657
+#: templates/_sidebars.html:662
 msgid "Dark background"
 msgstr "深色背景"
 
-#: templates/_sidebars.html:659
+#: templates/_sidebars.html:664
 msgid "Otherwise the adjustment only changes what you see"
 msgstr "否则调整只影响显示"
 
-#: templates/_sidebars.html:659
+#: templates/_sidebars.html:664
 msgid "Use for automatic extraction"
 msgstr "用于自动提取"
 
-#: templates/_sidebars.html:667
+#: templates/_sidebars.html:672
 msgid "Edits"
 msgstr "编辑记录"
 
-#: templates/_sidebars.html:672
+#: templates/_sidebars.html:677
 msgid "Copy the list of edits"
 msgstr "复制编辑列表"
 
-#: templates/_sidebars.html:673
+#: templates/_sidebars.html:678
 msgid "Remove all edits (back to the original image)"
 msgstr "删除所有编辑（恢复原始图像）"
 
-#: templates/_sidebars.html:677
+#: templates/_sidebars.html:682
 msgid ""
 "No edits. The original image is kept, and edits are saved with the "
 "project."
 msgstr "没有编辑。原始图像会被保留，编辑随项目一起保存。"
 
-#: templates/_sidebars.html:681
+#: templates/_sidebars.html:686
 msgid "XY Axes Calibration"
 msgstr "XY 坐标轴标定"
 
-#: templates/_sidebars.html:682
+#: templates/_sidebars.html:687
 msgid "Specify four points: X1, X2 on X-axis and Y1, Y2 on Y-axis"
 msgstr "指定四个点：X 轴上的 X1、X2 和 Y 轴上的 Y1、Y2"
 
-#: templates/_sidebars.html:685
+#: templates/_sidebars.html:690
 msgid "X-Axis"
 msgstr "X 轴"
 
-#: templates/_sidebars.html:688 templates/_sidebars.html:710
-#: templates/_sidebars.html:747 templates/_sidebars.html:820
+#: templates/_sidebars.html:693 templates/_sidebars.html:715
+#: templates/_sidebars.html:752 templates/_sidebars.html:825
 msgid "Linear"
 msgstr "线性"
 
-#: templates/_sidebars.html:689 templates/_sidebars.html:711
-#: templates/_sidebars.html:748
+#: templates/_sidebars.html:694 templates/_sidebars.html:716
+#: templates/_sidebars.html:753
 msgid "Log (any base)"
 msgstr "对数（任意底数）"
 
-#: templates/_sidebars.html:690 templates/_sidebars.html:712
-#: templates/_sidebars.html:749
+#: templates/_sidebars.html:695 templates/_sidebars.html:717
+#: templates/_sidebars.html:754
 msgid "Date/Time"
 msgstr "日期/时间"
 
-#: templates/_sidebars.html:707
+#: templates/_sidebars.html:712
 msgid "Y-Axis"
 msgstr "Y 轴"
 
-#: templates/_sidebars.html:726
+#: templates/_sidebars.html:731
 msgid "Skip rotation correction"
 msgstr "跳过旋转校正"
 
-#: templates/_sidebars.html:736 templates/_sidebars.html:777
-#: templates/_sidebars.html:966
+#: templates/_sidebars.html:741 templates/_sidebars.html:782
+#: templates/_sidebars.html:971
 msgid ""
 "Refer to the expected <a href=\"/docs/digitize/#input-format-for-"
 "calibration-values\" target=\"_blank\">input format for calibration "
@@ -1852,165 +1872,165 @@ msgstr ""
 "请参考<a href=\"/docs/digitize/#input-format-for-calibration-values\" "
 "target=\"_blank\">标定值的预期输入格式</a>，尤其是日期和指数值的格式。"
 
-#: templates/_sidebars.html:740
+#: templates/_sidebars.html:745
 msgid "Bar Chart Calibration"
 msgstr "条形图标定"
 
-#: templates/_sidebars.html:741
+#: templates/_sidebars.html:746
 msgid "Specify two points on the axes along the bars (P1, P2)"
 msgstr "指定沿条形的坐标轴上的两个点（P1、P2）"
 
-#: templates/_sidebars.html:763
+#: templates/_sidebars.html:768
 msgid "Rotated axes (not exactly vertical or horizontal)"
 msgstr "倾斜坐标轴（不完全垂直或水平）"
 
-#: templates/_sidebars.html:767
+#: templates/_sidebars.html:772
 msgid "Categories"
 msgstr "类别"
 
-#: templates/_sidebars.html:768
+#: templates/_sidebars.html:773
 msgid "optional: A, B, C"
 msgstr "可选：A, B, C"
 
-#: templates/_sidebars.html:768
+#: templates/_sidebars.html:773
 msgid "Bar labels in order, separated by commas"
 msgstr "按顺序排列的条形标签，以逗号分隔"
 
-#: templates/_sidebars.html:781
+#: templates/_sidebars.html:786
 msgid "Map Calibration"
 msgstr "地图标定"
 
-#: templates/_sidebars.html:782
+#: templates/_sidebars.html:787
 msgid "Specify two points on the scale bar/reference dimension (P1, P2)"
 msgstr "指定比例尺/参考尺寸上的两个点（P1、P2）"
 
-#: templates/_sidebars.html:785
+#: templates/_sidebars.html:790
 msgid "Origin"
 msgstr "原点"
 
-#: templates/_sidebars.html:788
+#: templates/_sidebars.html:793
 msgid "Bottom Left"
 msgstr "左下"
 
-#: templates/_sidebars.html:789
+#: templates/_sidebars.html:794
 msgid "Top Left"
 msgstr "左上"
 
-#: templates/_sidebars.html:798 templates/_sidebars.html:799
+#: templates/_sidebars.html:803 templates/_sidebars.html:804
 msgid "Units"
 msgstr "单位"
 
-#: templates/_sidebars.html:809
+#: templates/_sidebars.html:814
 msgid "Polar Diagram Calibration"
 msgstr "极坐标图标定"
 
-#: templates/_sidebars.html:810
+#: templates/_sidebars.html:815
 msgid "Specify origin and two known points (P1, P2)"
 msgstr "指定原点和两个已知点（P1、P2）"
 
-#: templates/_sidebars.html:813
+#: templates/_sidebars.html:818
 msgid "Radial"
 msgstr "径向"
 
-#: templates/_sidebars.html:821
+#: templates/_sidebars.html:826
 msgid "Log"
 msgstr "对数"
 
-#: templates/_sidebars.html:837
+#: templates/_sidebars.html:842
 msgid "Angular"
 msgstr "角度"
 
-#: templates/_sidebars.html:841
+#: templates/_sidebars.html:846
 msgid "Unit"
 msgstr "单位"
 
-#: templates/_sidebars.html:844
+#: templates/_sidebars.html:849
 msgid "Degrees"
 msgstr "角度"
 
-#: templates/_sidebars.html:845
+#: templates/_sidebars.html:850
 msgid "Radians"
 msgstr "弧度"
 
-#: templates/_sidebars.html:850
+#: templates/_sidebars.html:855
 msgid "Orientation"
 msgstr "方向"
 
-#: templates/_sidebars.html:853 templates/_sidebars.html:935
+#: templates/_sidebars.html:858 templates/_sidebars.html:940
 msgid "Anti-Clockwise"
 msgstr "逆时针方向"
 
-#: templates/_sidebars.html:854 templates/_sidebars.html:936
+#: templates/_sidebars.html:859 templates/_sidebars.html:941
 msgid "Clockwise"
 msgstr "顺时针"
 
-#: templates/_sidebars.html:874
+#: templates/_sidebars.html:879
 msgid "Ternary Diagram Calibration"
 msgstr "三元图标定"
 
-#: templates/_sidebars.html:875
+#: templates/_sidebars.html:880
 msgid "Specify three points on corners of the ternary diagram (A, B, C)"
 msgstr "指定三元图三个顶角上的点（A、B、C）"
 
-#: templates/_sidebars.html:881
+#: templates/_sidebars.html:886
 msgid "0 to 1"
 msgstr "0 到 1"
 
-#: templates/_sidebars.html:882
+#: templates/_sidebars.html:887
 msgid "0 to 100"
 msgstr "0 到 100"
 
-#: templates/_sidebars.html:887
+#: templates/_sidebars.html:892
 msgid "Normal"
 msgstr "正向"
 
-#: templates/_sidebars.html:893
+#: templates/_sidebars.html:898
 msgid "Reverse"
 msgstr "反向"
 
-#: templates/_sidebars.html:906
+#: templates/_sidebars.html:911
 msgid "Circular Chart Calibration"
 msgstr "圆形图表标定"
 
-#: templates/_sidebars.html:907
+#: templates/_sidebars.html:912
 msgid ""
 "Specify 5 points: 3 at different values, but same time. 2 at different "
 "times, but same value as R2"
 msgstr "指定5个点：3个点在不同数值但相同时间，另外2个点在不同时间但与 R2 数值相同"
 
-#: templates/_sidebars.html:910
+#: templates/_sidebars.html:915
 msgid "Time"
 msgstr "时间"
 
-#: templates/_sidebars.html:914
+#: templates/_sidebars.html:919
 msgid "Chart Start Time (T_Start)"
 msgstr "图表开始时间（T_Start）"
 
-#: templates/_sidebars.html:918
+#: templates/_sidebars.html:923
 msgid "Time (T_0)"
 msgstr "时间（T0）"
 
-#: templates/_sidebars.html:922
+#: templates/_sidebars.html:927
 msgid "Rotation Time"
 msgstr "总旋转时间"
 
-#: templates/_sidebars.html:925
+#: templates/_sidebars.html:930
 msgid "1 Week (7 days)"
 msgstr "1周（7天）"
 
-#: templates/_sidebars.html:926
+#: templates/_sidebars.html:931
 msgid "1 Day (24 hours)"
 msgstr "1天（24小时）"
 
-#: templates/_sidebars.html:927
+#: templates/_sidebars.html:932
 msgid "1 Month"
 msgstr "1个月"
 
-#: templates/_sidebars.html:932
+#: templates/_sidebars.html:937
 msgid "Rotation Direction"
 msgstr "旋转方向"
 
-#: templates/_sidebars.html:944
+#: templates/_sidebars.html:949
 msgid "Value Range"
 msgstr "数值范围"
 
