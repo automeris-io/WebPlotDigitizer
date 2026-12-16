@@ -10,19 +10,28 @@
 | `prepare <paths...> --out <dir> [--scale 3] [--pages 1,3-5]` | Images/PDFs/folders → PNGs in `<dir>/images`, listed in `<dir>/manifest.json` |
 | `crop <image> --box B --out <png> [--scale 1]` | Cut a figure out of a page |
 | `grid <image> --out <png> [--box B] [--step px] [--zoom z]` | The image or a zoomed part with a labelled pixel grid; unsmoothed pixels when zoomed |
-| `lines <image> [--box B] [--min-length 0.2]` | Straight lines within ±3° of horizontal/vertical, as below |
-| `colors <image> [--box B] [--top 12]` | Colors in the box, most common first (background left out); `gray: true` for black/gray |
-| `run <spec.json> [--project] [--projects-dir D] [--export csv,xlsx,mat,python,json] [--overwrite] [--out D] [--hide-masks]` | Calibrate and extract per the spec; writes `results.json`, `overlay-<image>.png`, and optionally the project and exports |
+| `lines <image> [--box B] [--min-length 0.2] [--raw]` | Straight lines within ±3° of horizontal/vertical, one per output line, as below |
+| `colors <image> [--box B] [--top 12] [--json]` | Colors in the box, most common first (background left out), one per line: hex, rgb, % of the box, `gray` for black/gray |
+| `run <spec.json> [--project] [--projects-dir D] [--export csv,xlsx,mat,python,json] [--overwrite] [--out D] [--hide-masks] [--quiet] [--set path=value ...]` | Calibrate and extract per the spec; writes `results.json`, `overlay-<image>.png`, and optionally the project and exports |
 
-What `lines` reports for each line:
+What `lines` prints for each line, e.g.
 
-- its centre: `y` or `x`, plus the positions at both ends
-- its extent and `angle` (degrees)
-- `thickness` and `style`: `dark` for axes and frames, `faint` for grid lines
-- for dark lines, the tick marks on each side as `[x, y, length]` (length in px). These can
-  include label glyphs and data lines touching the line; keep the evenly spaced ones.
+```
+  y 500  x 99..701  2 px dark
+      ticks below (length 6 px) at x: 100 160 220 280
+  y 544.6 (558 at x 597 to 531.2 at x 1091, -3.11°)  x 597..1091  6 px dark
+```
 
-`min-length` is a fraction of the box size. Lower it, or give a `--box`, for small panels.
+- its centre (`y` for horizontal lines, `x` for vertical ones) and its extent
+- for a tilted line, its positions at both ends and its angle in degrees
+- thickness and style: `dark` for axes and frames, `faint` for grid lines
+- for dark lines, the tick marks on each side with their length; their positions along the
+  line, or `[x,y]` points on a tilted line. These can include label glyphs and data lines
+  touching the line; keep the evenly spaced ones.
+
+Lines at another angle than the longest line (usually straight pieces of data) are left out
+and counted. `--raw` prints every line as JSON (ticks as `[x, y, length]`). `min-length` is a
+fraction of the box size. Lower it, or give a `--box`, for small panels.
 
 Pixel coordinates follow WPD: `(x + 0.5, y + 0.5)` is the centre of pixel `(x, y)`.
 
@@ -61,23 +70,8 @@ date strings such as `"2024/01/15"`.
 `noRotation` (default `true`) assumes the axes are aligned with the image. Set it to `false`
 for tilted scans; the X points then need to lie on the X axis and the Y points on the Y axis.
 
-Bar charts are calibrated on the value axis only:
-
-```json
-{"name": "Revenue", "type": "bar", "log": false, "rotated": false,
- "calibration": {"p1": [90.5, 480.5, 0], "p2": [90.5, 60.5, 80]},
- "checks": [{"px": [90.5, 270.5], "value": 40}]}
-```
-
-Polar charts: P1 and P2 are `[px, py, r, theta]` and must be at different radii.
-
-```json
-{"name": "Pattern", "type": "polar", "degrees": true, "clockwise": false, "rLog": false,
- "calibration": {"origin": [400, 430], "p1": [464, 430, 0.2, 0], "p2": [400, 110, 1.0, 90]},
- "checks": [{"px": [720, 430], "r": 1.0, "theta": 0}]}
-```
-
-`"type": "image"` gives plain pixel coordinates and needs no calibration.
+Bar axes: see [bar.md](bar.md). Polar axes: see [polar.md](polar.md). `"type": "image"` gives
+plain pixel coordinates and needs no calibration.
 
 ### Datasets
 
@@ -127,11 +121,27 @@ Params left out take WPD's defaults; for the X-step algorithms those come from t
 | `x-step-interp` | `xmin`, `delx`, `xmax`, `ymin`, `ymax`, `smoothing` (% of ΔX) | Interpolates between the curve's pixels. On log X axes, `delx` is a ratio. Functions only. |
 | `custom-x` | `ymin`, `ymax`, `curveWidth` (px), plus `"xvals": [1, 2, 5]` in `extract` | Y at the given X values. `xvals` may be dates (`["2024/01/01", "2024/02/01"]`). The tool warns when some X values found no curve pixels, typically at the line's ends or under an axis; add those as `points`. |
 | `blobs` | `minDia`, `maxDia` (px, defaults 0 / 5000) | One point per blob (its centroid), plus area and moment columns. Set the diameters to separate markers from line pieces and text. |
-| `bars` | `delX` (px, default 30), `delVal` (px, default 10), plus `"labels": [...]` in `extract` | One point at the top of each bar, labelled in order along the axis. WPD labels them Bar0, Bar1... without `labels`. |
+| `bars` | see [bar.md](bar.md) | One point at the top of each bar |
+
+`--projects-dir` only matters with `--project`: runs without it write nothing there.
+
+## Patching a spec: `--set`
+
+`run spec.json --set "<path>=<value>"` changes spec.json before the run and saves it, so you
+don't rewrite the file for a small change. Give `--set` once per change, and quote it: shells
+treat `[...]` specially, and names can have spaces.
+
+- A path is keys joined by dots; `[n]` picks a list item by index, and `[Name]` by its
+  `name`: `"datasets[Series A].extract.distance=90"`, `"axes[0].calibration.x2=[700.5,540.5,10]"`,
+  `"datasets[1].extract.params.xStep=4"`. Missing objects on the way are created.
+- The value is read as JSON when it parses (numbers, lists, `true`, `null`, `"text"`),
+  otherwise as text.
+- The run prints each change as `set <path>: <before> -> <after>`.
 
 ## Output
 
-`run` prints the check errors, a summary of each dataset and any warnings, then writes:
+`run` prints the check errors, a summary of each dataset (with its first and last rows) and
+any warnings; with `--quiet`, one line per axes and dataset and the warnings. It writes:
 
 - `results.json`, with for each dataset:
   - `fields` (column names), and `rows` (the data, as WPD exports it; dates as text)

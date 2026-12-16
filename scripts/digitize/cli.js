@@ -33,17 +33,24 @@
 //   grid <image> --out <png> [--box x0,y0,x1,y1] [--step px] [--zoom z]
 //       The image (or a zoomed part) with a labelled pixel grid, to read
 //       positions off by eye.
-//   lines <image> [--box x0,y0,x1,y1] [--min-length 0.2]
+//   lines <image> [--box x0,y0,x1,y1] [--min-length 0.2] [--raw]
 //       Long horizontal/vertical lines (axes, frame, grid lines) and the tick
-//       marks on them, with exact pixel positions, as JSON.
-//   colors <image> [--box x0,y0,x1,y1] [--top 12]
-//       The colors in a region, most common first, as JSON.
+//       marks on them, with exact pixel positions, one line each. Lines at
+//       another angle than the axes (usually pieces of data) are left out;
+//       --raw lists every line as JSON.
+//   colors <image> [--box x0,y0,x1,y1] [--top 12] [--json]
+//       The colors in a region, most common first, one line each.
 //   run <spec.json> [--out <dir>] [--project] [--projects-dir <dir>]
 //                   [--export csv,xlsx,mat,python,json] [--overwrite] [--hide-masks]
+//                   [--quiet] [--set path=value ...]
 //       Calibrate and digitize as the spec says. Writes <dir>/results.json and
 //       <dir>/overlay-<image>.png (points, calibration and masks drawn on the
-//       image; --hide-masks leaves the mask areas out). --project writes <projects-dir>/<name>.tar.gz (default:
-//       ./projects); --export writes <dir>/<name>.<ext>.
+//       image; --hide-masks leaves the mask areas out). --project writes
+//       <projects-dir>/<name>.tar.gz (default: ./projects); --export writes
+//       <dir>/<name>.<ext>. --quiet prints one line per axes and dataset.
+//       --set changes the spec file first, e.g.
+//       --set "datasets[0].extract.distance=90" --set "datasets[Series A].extract.params.xStep=5"
+//       (quoted; a value is read as JSON when it parses, otherwise as text).
 //
 // Uses Playwright's Chromium if installed (npx playwright install chromium),
 // otherwise Google Chrome.
@@ -77,11 +84,16 @@ function parseArgs(argv) {
         if (a.startsWith('--')) {
             const key = a.slice(2).replace(/-([a-z])/g, (m, c) => c.toUpperCase());
             const next = argv[i + 1];
-            if (next == null || next.startsWith('--')) {
-                args[key] = true;
-            } else {
-                args[key] = next;
+            let value = true;
+            if (next != null && !next.startsWith('--')) {
+                value = next;
                 i++;
+            }
+            if (key === 'set') {
+                // may be given several times
+                (args.set = args.set || []).push(value);
+            } else {
+                args[key] = value;
             }
         } else {
             args._.push(a);
@@ -351,22 +363,139 @@ async function cmdImageOp(args, op) {
                 box: parseBox(args.box),
                 minLength: args.minLength ? +args.minLength : 0.2
             });
-            // one line per detected line, to keep the output short
-            const show = (l) => JSON.stringify(Object.fromEntries(Object.entries(l).filter(([k, v]) =>
-                !(Array.isArray(v) && v.length === 0))));
             console.log(`background ${JSON.stringify(res.background)}, box ${JSON.stringify(res.box)}`);
-            console.log(`horizontal lines (y = centre at mid-length; angle in degrees; ticks are [x, y] points on the line):`);
-            res.horizontal.forEach((l) => console.log('  ' + show(l)));
-            console.log(`vertical lines (x = centre at mid-length; angle in degrees; ticks are [x, y] points on the line):`);
-            res.vertical.forEach((l) => console.log('  ' + show(l)));
+            if (args.raw) {
+                // every line as JSON, one per line
+                const show = (l) => JSON.stringify(Object.fromEntries(Object.entries(l).filter(([k, v]) =>
+                    !(Array.isArray(v) && v.length === 0))));
+                console.log(`horizontal lines (y = centre at mid-length; angle in degrees; ticks are [x, y, length]):`);
+                res.horizontal.forEach((l) => console.log('  ' + show(l)));
+                console.log(`vertical lines (x = centre at mid-length; angle in degrees; ticks are [x, y, length]):`);
+                res.vertical.forEach((l) => console.log('  ' + show(l)));
+                return;
+            }
+            for (const [horizontal, list] of [
+                    [true, res.horizontal],
+                    [false, res.vertical]
+                ]) {
+                const {
+                    keep,
+                    hidden
+                } = axisAligned(list);
+                console.log(`${horizontal ? 'horizontal' : 'vertical'} lines (${horizontal ? 'y' : 'x'} = centre at mid-length):` +
+                    (keep.length ? '' : ' none'));
+                keep.forEach((l) => console.log('  ' + lineText(l, horizontal)));
+                if (hidden) {
+                    console.log(`  (${hidden} line(s) at another angle left out, likely data; --raw lists them)`);
+                }
+            }
         } else if (op === 'colors') {
             const res = await call('colors', img.b64, {
                 box: parseBox(args.box),
                 top: args.top ? +args.top : 12
             });
-            console.log(JSON.stringify(res, null, 1));
+            if (args.json) {
+                console.log(JSON.stringify(res));
+                return;
+            }
+            console.log(`background rgb(${res.background.join(',')})`);
+            res.colors.forEach((c) => console.log('  ' + colorText(c)));
         }
     });
+}
+
+// Lines of `lines` in one compact line each.
+function lineText(l, horizontal) {
+    const r = (v) => +(+v).toFixed(2);
+    const [c, a0, a1, at0, at1] = horizontal ? ['y', 'x0', 'x1', 'yAtX0', 'yAtX1'] : ['x', 'y0', 'y1', 'xAtY0', 'xAtY1'];
+    const other = horizontal ? 'x' : 'y';
+    let s = `${c} ${r(l[c])}`;
+    if (l.angle) {
+        s += ` (${r(l[at0])} at ${other} ${l[a0]} to ${r(l[at1])} at ${other} ${l[a1]}, ${l.angle}°)`;
+    }
+    s += `  ${other} ${l[a0]}..${l[a1]}  ${l.thickness} px ${l.style}`;
+    for (const side of horizontal ? ['ticksAbove', 'ticksBelow'] : ['ticksLeft', 'ticksRight']) {
+        const ticks = l[side] || [];
+        if (ticks.length) {
+            // [x, y, length]: on a straight line only the position along it
+            const pos = ticks.map((t) => l.angle ? `[${r(t[0])},${r(t[1])}]` : String(r(horizontal ? t[0] : t[1])));
+            const lens = new Set(ticks.map((t) => t[2]));
+            s += `\n      ${side.replace('ticks', 'ticks ').toLowerCase()} (${lens.size === 1 ? 'length ' + [...lens][0] :
+                'lengths ' + ticks.map((t) => t[2]).join(',')} px) at ${other}: ${pos.join(' ')}`;
+        }
+    }
+    return s;
+}
+
+// lines at the axes' angle (that of the longest line); others are mostly
+// straight pieces of data
+function axisAligned(list) {
+    if (list.length === 0) {
+        return {
+            keep: [],
+            hidden: 0
+        };
+    }
+    const main = list.reduce((a, b) => (b.length > a.length ? b : a)).angle || 0;
+    const keep = list.filter((l) => Math.abs((l.angle || 0) - main) <= 0.5);
+    return {
+        keep,
+        hidden: list.length - keep.length
+    };
+}
+
+function colorText(c) {
+    return `${c.hex}  rgb(${c.rgb.join(',')})  ${c.percent}%${c.gray ? '  gray' : ''}`;
+}
+
+// Apply `--set path=value` patches to a spec; returns descriptions.
+function patchSpec(spec, sets) {
+    const done = [];
+    for (const item of sets) {
+        const k = String(item).indexOf('=');
+        if (k <= 0) {
+            fail(`--set needs path=value (got ${item})`);
+        }
+        const pathText = item.slice(0, k).trim();
+        let value = item.slice(k + 1);
+        try {
+            value = JSON.parse(value);
+        } catch (e) {
+            // text
+        }
+        const keys = [];
+        for (const part of pathText.match(/[^.[\]]+|\[[^\]]*\]/g) || []) {
+            keys.push(part.startsWith('[') ? {
+                index: part.slice(1, -1)
+            } : part);
+        }
+        let obj = spec;
+        for (let i = 0; i < keys.length; i++) {
+            const key = keys[i];
+            const last = i === keys.length - 1;
+            let prop = key;
+            if (typeof key === 'object') {
+                if (!Array.isArray(obj)) {
+                    fail(`--set ${pathText}: [${key.index}] is not on a list`);
+                }
+                prop = /^\d+$/.test(key.index) ? +key.index : obj.findIndex((o) => o && o.name === key.index);
+                if (prop < 0 || prop >= obj.length && !last) {
+                    fail(`--set ${pathText}: no item [${key.index}]`);
+                }
+            }
+            if (last) {
+                const before = obj[prop];
+                obj[prop] = value;
+                done.push(`${pathText}: ${JSON.stringify(before)} -> ${JSON.stringify(value)}`);
+            } else {
+                if (obj[prop] == null) {
+                    obj[prop] = typeof keys[i + 1] === 'object' ? [] : {};
+                }
+                obj = obj[prop];
+            }
+        }
+    }
+    return done;
 }
 
 function summarize(entry) {
@@ -384,6 +513,12 @@ async function cmdRun(args) {
         fail('usage: run <spec.json> [--out <dir>] [--project] [--export csv,xlsx,...]');
     }
     const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+    if (args.set) {
+        // patches are saved, so later runs keep them
+        const changes = patchSpec(spec, args.set);
+        fs.writeFileSync(specPath, JSON.stringify(spec, null, 2) + '\n');
+        changes.forEach((c) => console.log('set ' + c));
+    }
     const specDir = path.dirname(path.resolve(specPath));
     if (!spec.name || !PROJECT_NAME.test(spec.name) || spec.name.includes('..')) {
         fail('spec "name" must be a plain file name (letters, digits, space, _ . + ( ) -), e.g. "figure_3"');
@@ -451,11 +586,18 @@ async function cmdRun(args) {
             (bad.length ? ` <- CHECK: ${bad.map((c) => `${c.axis}=${c.expected} read as ${c.got}`).join('; ')}` : ''));
     }
     for (const d of r.datasets) {
-        console.log(summarize(d));
+        console.log(args.quiet ? `  ${d.name} [axes ${d.axes}]: ${d.count} points` : summarize(d));
     }
     if (r.warnings.length) {
         console.log('warnings:');
         r.warnings.forEach((w) => console.log('  - ' + w));
+    } else if (args.quiet) {
+        console.log('no warnings');
+    }
+    if (args.quiet) {
+        console.log(`wrote ${written.length} file(s) to ${path.relative(process.cwd(), outDir) || '.'}` +
+            (result.project ? ` and ${path.relative(process.cwd(), projectFile)}` : ''));
+        return;
     }
     console.log('wrote:');
     written.forEach((f) => console.log('  ' + f));

@@ -82,9 +82,39 @@ test('the digitize tool calibrates, extracts and writes a project the app opens'
     fs.writeFileSync(image, png);
 
     // the plot frame: strokeRect(100, 100, 600, 400), 2 px wide
+    // compact: one line per axis line
     const lines = cli('lines', image);
-    expect(lines).toMatch(/"y":500,"x0":99,"x1":701/);
-    expect(lines).toMatch(/"x":100,"y0":99,"y1":501/);
+    expect(lines).toMatch(/^  y 500  x 99\.\.701  2 px dark$/m);
+    expect(lines).toMatch(/^  x 100  y 99\.\.501  2 px dark$/m);
+    // a long, nearly flat piece of data (2°) is left out
+    const flat = path.join(dir, 'flat.png');
+    fs.writeFileSync(flat, await makeChart(page, `(ctx) => {
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(150, 300);
+        ctx.lineTo(650, 300 - 500 * Math.tan(2 * Math.PI / 180));
+        ctx.stroke();
+    }`));
+    const flatLines = cli('lines', flat);
+    expect(flatLines).toContain('(1 line(s) at another angle left out, likely data; --raw lists them)');
+    expect(flatLines).toMatch(/^  y 500  x 99\.\.701  2 px dark$/m);
+    expect(cli('lines', flat, '--raw')).toMatch(/"angle":-?2/);
+    // --raw: every line as JSON
+    const raw = cli('lines', image, '--raw');
+    expect(raw).toMatch(/"y":500,"x0":99,"x1":701/);
+    expect(raw).toMatch(/"x":100,"y0":99,"y1":501/);
+    // colors: one line each
+    const colors = cli('colors', image, '--box', '103,103,698,498');
+    const colorLines = colors.trim().split('\n').slice(1);
+    for (const l of colorLines) {
+        expect(l).toMatch(/^  #[0-9a-f]{6}  rgb\(\d+,\d+,\d+\)  [\d.]+%(  gray)?$/);
+    }
+    const rgbs = colorLines.map((l) => /rgb\((\d+),(\d+),(\d+)\)/.exec(l).slice(1).map(Number));
+    const near = (c) => rgbs.some((q) => Math.hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2]) < 40);
+    expect(near([0, 0, 255]), colors).toBe(true);
+    expect(near([255, 0, 0]), colors).toBe(true);
+    expect(JSON.parse(cli('colors', image, '--json')).colors.length).toBeGreaterThan(1);
 
     const name = `e2e_digitize_${Date.now()}_${test.info().workerIndex}`;
     const spec = {
@@ -139,6 +169,21 @@ test('the digitize tool calibrates, extracts and writes a project the app opens'
             }
         }]
     };
+    // a first run with a mistake, patched by --set; --quiet output
+    const wrong = JSON.parse(JSON.stringify(spec));
+    wrong.datasets[1].extract.params.maxDia = 3;
+    fs.writeFileSync(path.join(dir, 'spec.json'), JSON.stringify(wrong));
+    let quiet = cli('run', path.join(dir, 'spec.json'), '--quiet');
+    expect(quiet).toMatch(/^  Markers \[axes Chart\]: 0 points$/m);
+    expect(quiet).toContain('dataset "Markers": no points');
+    quiet = cli('run', path.join(dir, 'spec.json'), '--quiet', '--set', 'datasets[Markers].extract.params.maxDia=30',
+        '--set', 'axes[0].checks[1].y=50');
+    expect(quiet).toContain('set datasets[Markers].extract.params.maxDia: 3 -> 30');
+    expect(quiet).toMatch(/^  Markers \[axes Chart\]: 5 points$/m);
+    expect(quiet).toContain('no warnings');
+    expect(quiet.split('\n').length).toBeLessThan(10);
+    expect(JSON.parse(fs.readFileSync(path.join(dir, 'spec.json'), 'utf8'))).toEqual(spec);
+
     fs.writeFileSync(path.join(dir, 'spec.json'), JSON.stringify(spec));
     const out = cli('run', path.join(dir, 'spec.json'), '--project', '--projects-dir', writableDir,
         '--export', 'csv,xlsx');

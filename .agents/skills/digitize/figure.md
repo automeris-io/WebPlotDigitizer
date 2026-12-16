@@ -1,0 +1,138 @@
+# Digitize one figure
+
+You digitize one figure into a WPD project. Your brief gives the image, the work folder, the
+project name, the exports and what is known about the figure. Work from the repository root.
+Read [reference.md](reference.md) before writing the spec; for bar or polar charts also
+[bar.md](bar.md) or [polar.md](polar.md).
+
+Do not estimate coordinates from a downscaled view of an image: the image you see is often
+resized. Take positions from the tool's output (`lines`, `colors`, `run` results) or from its
+zoomed `grid` views.
+
+## 1. Understand the figure
+
+Look at the image and write down:
+
+- the chart type: XY line, scatter, bar, polar
+- for each axis: linear, log or date, its range and the tick labels
+- the panels
+- the series: their colors and markers, and the legend's names for them
+- every value printed on the chart, and the ones in your brief (annotations, data labels,
+  tables, the caption). Use these later to validate the results.
+
+## 2. Calibrate the axes
+
+1. Run `node scripts/digitize/cli.js lines <image> [--box <panel>]`, with one box per panel.
+   It lists the axis lines, frame lines and grid lines with sub-pixel positions, one per line,
+   and the tick marks on them. It handles scans tilted by up to 3° and gives each tilted line's
+   angle. Lines at another angle than the axes are left out (`--raw` lists everything).
+2. Match ticks to tick labels. Read the labels from a `grid` view of the axis. Ticks are
+   evenly spaced on linear axes, and one decade apart on log axes.
+   - **Grid line positions are tick positions too.** Use them where a tick is missing, e.g.
+     at the frame corners.
+   - **Not everything `lines` reports is an axis.** Its tick lists can include label glyphs
+     touching an axis and data lines crossing it; keep only the evenly spaced ones that
+     match labels.
+3. Calibrate on two labelled ticks far apart on each axis (`x1`, `x2`, `y1`, `y2`). Add
+   **every other labelled tick** as a `check`; `run` reports how far each check lands from
+   its label, in % of the axis. Under 0.3% is good. Over 1% means a tick paired with the
+   wrong label, the wrong log/linear setting, or a broken axis (see review.md).
+4. If an image is tilted (a line has an angle), use the tick points as reported and set
+   `"noRotation": false`.
+5. If `lines` finds no ticks (no tick marks, colored axes, ticks only outside the labels),
+   read the tick centres from a `grid` view zoomed 8–12x around each tick, to about 0.5 px.
+6. Calibrate on the line's reported centre (`y` of a horizontal line, `x` of a vertical one),
+   whatever its thickness: it is already the middle of the line in WPD's pixel coordinates.
+7. Categories with no tick marks (quarters, months, names under the points): calibrate X on
+   the category centres, numbered 1..N; the first and last centres are the first and last
+   data points (markers or line ends), or the plot width / N apart when the data stops short.
+   Use `custom-x` with `xvals` 1..N, and say in your reply what the numbers stand for. Use
+   dates instead only when the labels are dates and the spacing is uniform in time.
+8. Dates are strings (`"2024/01/15"`). Bar and polar charts: see bar.md and polar.md.
+
+## 3. Extract the data
+
+Write `<work folder>/spec.json` (format in reference.md). Pick a method for each series.
+
+First decide what the data *is*. If the series was plotted at known X values (monthly dates,
+categories, one marker per sample), the answer is those samples, not a dense trace. Use
+`custom-x` at those X values: give the dates or numbers in `xvals`. For continuous curves,
+sample densely.
+
+| What is in the chart | Method |
+| --- | --- |
+| Solid colored line (continuous curve) | `averaging-window` (xStep/yStep 3–10 px) |
+| Curve where you want regular X steps | `x-step-interp` |
+| Line through samples at known X (dates, categories), with or without markers | `custom-x` with those `xvals`; the tool warns if some X values found no line |
+| Separate markers (dots, squares, triangles) | `blobs`, with minDia/maxDia around the marker size |
+| Markers joined by a line of the same color | `custom-x` at the markers' X values; `blobs` finds nothing, because line and markers form one blob |
+| Bars | `bars`, with `labels` for the categories (bar.md) |
+| Two or more curves of the same color (e.g. both black) | one dataset per curve, each with a `band` include along its own curve (a polyline through a few points read from a `grid` view), excluding the crossings |
+| Black/gray series (same color as axes and text) | tight include areas; `exclude` labels and other marks |
+| Dashed line with markers on it | `averaging-window` with an `exclude` box around each marker |
+| Anything the algorithms can't separate (markers on the frame, hollow markers, error bars, line ends hidden by an axis) | explicit `points` with `px` from a zoomed `grid` view |
+| Values printed on the chart | explicit `points` with `data` (XY axes; dates allowed) |
+
+Get series colors from `node scripts/digitize/cli.js colors <image> --box <plot area>`, one
+line per color. A `distance` of 40–80 works for clean images; use more for anti-aliased or
+JPEG images, but stay clear of the other series' colors.
+
+Every extraction area should:
+
+- stay inside the plot frame, inset by more than the tick length (`lines` gives it); ticks
+  pointing into the plot are picked up otherwise
+- `exclude` the legend, labels, annotations and data labels
+- cover only one panel
+
+## 4. Review, fix and run again
+
+This step is required. Run:
+
+```
+node scripts/digitize/cli.js run <work folder>/spec.json
+```
+
+Then:
+
+1. Read the report: the check errors, the point counts, the first and last rows, and any
+   warnings. For each warning, look it up in [review.md](review.md).
+2. Read the overlay `overlay-<image>.png`. It shows the extracted points, the calibration
+   points (red crosses) and the boxes: blue dashed for include, red for exclude.
+3. Look closely where errors hide: curve crossings, peaks, steep parts, the ends of each
+   series, and near the legend. Use `grid --box ...` on the overlay image. If the mask
+   outlines get in the way, run with `--hide-masks`.
+4. Fix and run again. For small changes, patch the spec from the command line instead of
+   rewriting it, and print only the summary:
+   `run spec.json --quiet --set "datasets[Series A].extract.distance=90"`
+   (the patch is saved in spec.json; see reference.md).
+
+You're done when:
+
+- every series is covered along its whole length
+- no points sit on text, the legend, grid lines or other series
+- the marker count matches what you see
+- the checks are under ~0.3%
+- the values agree with any numbers printed on the chart or in the text
+
+If something can't be extracted reliably after a few tries, keep what is right and report
+what isn't.
+
+## 5. Write the project and exports
+
+```
+node scripts/digitize/cli.js run <work folder>/spec.json --quiet --project --export csv,xlsx
+```
+
+Give `--export` only the formats in your brief. The tool won't replace an existing project;
+use `--overwrite` only if your brief allows it.
+
+## 6. Reply
+
+Reply with only this block, so whoever started you can report it:
+
+```
+figure: <name>  project: projects/<name>.tar.gz  exports: <files or none>
+datasets: <name> <n> points; <name> <n> points; ...
+worst check: <x>% of axis (<axes name>)
+notes: <points placed by hand, areas you are unsure of, what you left out; or none>
+```
