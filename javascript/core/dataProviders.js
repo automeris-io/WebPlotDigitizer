@@ -48,7 +48,60 @@ wpd.plotDataProvider = (function() {
         return (label != null && label !== '') ? label : null;
     }
 
+    // which data value (index of pixelToData) an error bar measures: the
+    // one that changes most along it, per pixel of that value's own scale
+    // (so a vertical bar measures y, also in a turned image)
+    function errorBarValueIndex(axes, pt, ends) {
+        const n = axes.getDimensions();
+        if (n < 2) {
+            return 0;
+        }
+        const d0 = axes.pixelToData(pt.x, pt.y),
+            dx = axes.pixelToData(pt.x + 1, pt.y),
+            dy = axes.pixelToData(pt.x, pt.y + 1);
+        const a = axes.pixelToData(ends[0].x, ends[0].y),
+            b = axes.pixelToData(ends[1].x, ends[1].y);
+        let best = 0,
+            bestChange = -1;
+        for (let i = 0; i < 2; i++) {
+            const scale = Math.abs(dx[i] - d0[i]) + Math.abs(dy[i] - d0[i]);
+            const change = scale > 0 ? Math.abs(b[i] - a[i]) / scale : 0;
+            if (change > bestChange) {
+                bestChange = change;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    // a dataset's error bars as data values: for each value index measured
+    // (1 before 0: y before x), per point [lo, hi] or [null, null]
+    function errorBarColumns(dataSeries, axes) {
+        const byIndex = new Map();
+        for (const dir of dataSeries.errorBarDirections()) {
+            for (let rowi = 0; rowi < dataSeries.getCount(); rowi++) {
+                const ends = dataSeries.getErrorBar(rowi, dir);
+                if (ends == null) {
+                    continue;
+                }
+                const pt = dataSeries.getPixel(rowi);
+                const vi = errorBarValueIndex(axes, pt, ends);
+                const a = axes.pixelToData(ends[0].x, ends[0].y)[vi],
+                    b = axes.pixelToData(ends[1].x, ends[1].y)[vi];
+                if (!byIndex.has(vi)) {
+                    byIndex.set(vi, new Array(dataSeries.getCount()).fill(null).map(() => [null, null]));
+                }
+                byIndex.get(vi)[rowi] = [Math.min(a, b), Math.max(a, b)];
+            }
+        }
+        return [...byIndex.keys()].sort((p, q) => q - p).map(vi => ({
+            index: vi,
+            values: byIndex.get(vi)
+        }));
+    }
+
     function getBarAxesData(dataSeries, axes) {
+        const errorCols = errorBarColumns(dataSeries, axes);
         const fieldDateFormat = [],
             rawData = [],
             isFieldSortable = [false, true],
@@ -141,6 +194,11 @@ wpd.plotDataProvider = (function() {
                 }
                 rawData[rowi].push(ptoverride);
             }
+
+            // error bars
+            for (const col of errorCols) {
+                rawData[rowi].push(...col.values[rowi]);
+            }
         }
 
         if (hasPointGroups) {
@@ -162,6 +220,11 @@ wpd.plotDataProvider = (function() {
             fields = fields.concat(['Value-Override']);
 
             isFieldSortable.push(true);
+        }
+
+        for (let i = 0; i < errorCols.length; i++) {
+            fields = fields.concat(['Value Lo', 'Value Hi']);
+            isFieldSortable.push(true, true);
         }
 
         return {
@@ -202,6 +265,9 @@ wpd.plotDataProvider = (function() {
 
     function getGeneralAxesData(dataSeries, axes) {
         // 2D XY, Polar, Ternary, Image, Map
+        // error bars: on axes whose values are x and y (XY, Image, Map)
+        const errorCols = axes.getDimensions() === 2 && !(axes instanceof wpd.PolarAxes) ?
+            errorBarColumns(dataSeries, axes) : [];
         const rawData = [],
             isFieldSortable = [],
             hasMetadata = dataSeries.hasMetadata();
@@ -280,6 +346,11 @@ wpd.plotDataProvider = (function() {
                     rawData[rowi].push(ptoverride);
                 }
             }
+
+            // error bars
+            for (const col of errorCols) {
+                rawData[rowi].push(...col.values[rowi]);
+            }
         }
 
         // field labels
@@ -300,12 +371,25 @@ wpd.plotDataProvider = (function() {
             }
         }
 
+        // error bar fields: "Y Lo", "Y Hi" (dates formatted as their axis)
+        const errorFieldAxis = [];
+        for (const col of errorCols) {
+            const vi = col.index;
+            const label = axes.getAxesLabels()[vi];
+            errorFieldAxis[fields.length] = vi;
+            errorFieldAxis[fields.length + 1] = vi;
+            fields = fields.concat([label + ' Lo', label + ' Hi']);
+        }
+
         for (let coli = 0; coli < fields.length; coli++) {
             if (coli < axes.getDimensions()) {
                 connectivityFieldIndices[coli] = coli;
                 if (axes.isDate != null && axes.isDate(coli)) {
                     fieldDateFormat[coli] = axes.getInitialDateFormat(coli);
                 }
+            }
+            if (errorFieldAxis[coli] != null && axes.isDate != null && axes.isDate(errorFieldAxis[coli])) {
+                fieldDateFormat[coli] = axes.getInitialDateFormat(errorFieldAxis[coli]);
             }
 
             isFieldSortable[coli] = true; // all fields are sortable

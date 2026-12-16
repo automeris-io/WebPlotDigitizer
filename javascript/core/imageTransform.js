@@ -116,6 +116,20 @@ wpd.imageTransform = (function() {
                 const p = ds.getPixel(i);
                 const q = map(p.x, p.y);
                 ds.setPixelAt(i, q.x, q.y);
+                if (p.errorBars != null) {
+                    // error bar ends move with the image; a rotation by a
+                    // quarter turn makes vertical ones horizontal
+                    const moved = {};
+                    for (const dir of Object.keys(p.errorBars)) {
+                        const ends = p.errorBars[dir].map(e => Object.assign({}, e, map(e.x, e.y)));
+                        const dx = Math.abs(ends[1].x - ends[0].x),
+                            dy = Math.abs(ends[1].y - ends[0].y);
+                        const newDir = dx > dy ? 'x' : (dy > dx ? 'y' : dir);
+                        const key = newDir === 'x' ? 'x' : 'y';
+                        moved[newDir] = ends.slice().sort((a, b) => a[key] - b[key]);
+                    }
+                    p.errorBars = moved;
+                }
             }
         }
         for (const ms of objects.measurements || []) {

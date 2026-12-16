@@ -155,7 +155,8 @@ wpd.graphicsHelper = (function() {
     }
 
     // a polyline through image points (closed: back to the first)
-    function drawPolyline(points, strokeStyle, lineWidth, closed) {
+    // dash: optional dash pattern in screen pixels (e.g. [4, 3])
+    function drawPolyline(points, strokeStyle, lineWidth, closed, dash) {
         if (points.length < 2) {
             return;
         }
@@ -180,12 +181,20 @@ wpd.graphicsHelper = (function() {
         }
         ctx.dataCtx.strokeStyle = strokeStyle;
         ctx.dataCtx.lineWidth = w * dpr;
+        if (dash) {
+            ctx.dataCtx.setLineDash(dash.map(d => d * dpr));
+            ctx.oriDataCtx.setLineDash(dash);
+        }
         ctx.dataCtx.stroke();
         ctx.oriDataCtx.strokeStyle = strokeStyle;
         ctx.oriDataCtx.lineWidth = w;
         ctx.oriDataCtx.stroke();
         ctx.dataCtx.lineWidth = 1;
         ctx.oriDataCtx.lineWidth = 1;
+        if (dash) {
+            ctx.dataCtx.setLineDash([]);
+            ctx.oriDataCtx.setLineDash([]);
+        }
     }
 
     // text centered on an image point, on a translucent white box

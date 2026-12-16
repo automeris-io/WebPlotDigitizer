@@ -363,6 +363,8 @@ wpd.DataPointsRepainter = class {
             return;
         }
 
+        this.drawErrorBars();
+
         for (let dindex = 0; dindex < this._dataset.getCount(); dindex++) {
             let imagePos = this._dataset.getPixel(dindex);
             let isSelected = this._dataset.getSelectedPixels().indexOf(dindex) >= 0;
@@ -409,6 +411,43 @@ wpd.DataPointsRepainter = class {
     onForcedRedraw() {
         wpd.graphicsWidget.resetData();
         //this.drawPoints();
+    }
+
+    // each point's error bars: the stem through the point and a cap at each
+    // end (a half copied from the other side is dashed)
+    drawErrorBars() {
+        const ds = this._dataset;
+        if (ds.errorBarDirections().length === 0) {
+            return;
+        }
+        const color = ds.colorRGB.toRGBString();
+        const half = 5 / wpd.graphicsWidget.getZoomRatio();
+        for (let i = 0; i < ds.getCount(); i++) {
+            const p = ds.getPixel(i);
+            for (const dir of ['y', 'x']) {
+                const ends = ds.getErrorBar(i, dir);
+                if (ends == null) {
+                    continue;
+                }
+                for (const e of ends) {
+                    wpd.graphicsHelper.drawPolyline([p, e], color, 1.5, false, e.mirrored ? [4, 3] : null);
+                    const cap = dir === 'y' ? [{
+                        x: e.x - half,
+                        y: e.y
+                    }, {
+                        x: e.x + half,
+                        y: e.y
+                    }] : [{
+                        x: e.x,
+                        y: e.y - half
+                    }, {
+                        x: e.x,
+                        y: e.y + half
+                    }];
+                    wpd.graphicsHelper.drawPolyline(cap, color, 1.5, false, e.mirrored ? [4, 3] : null);
+                }
+            }
+        }
     }
 
     drawPie() {

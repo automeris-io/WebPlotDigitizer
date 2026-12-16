@@ -709,6 +709,20 @@ td.new-canvas-info {
     color: #666;
 }
 
+.sidebar p.trace-controls .error-bar-status {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+}
+
+.sidebar p.trace-controls .error-bar-status:empty {
+    display: none;
+}
+
+.sidebar p[hidden] {
+    display: none;
+}
+
 /* snap on click: where the click will land */
 #click-snap-ring {
     position: absolute;

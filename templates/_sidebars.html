@@ -40,6 +40,18 @@
         {{ _("Step") }} <input type="text" id="trace-step" value="10" size="3"> {{ _("Px") }}
         <span class="trace-hint">{{ _("Enter: add the points · Backspace: undo a click · Esc: cancel") }}</span>
     </p>
+    <p id="error-bar-row">
+        <input type="button" value="{{ _("Error Bars") }} (B)" id="error-bar-button" class="has-tooltip" data-tooltip="{{ _("Click a point to find its error bar (the stem to its cap)") }}" onclick="wpd.acquireData.errorBars();" style="width: 115px;">
+    </p>
+    <p id="error-bar-controls" class="trace-controls" hidden>
+        <select id="error-bar-direction" aria-label="{{ _("Direction") }}">
+            <option value="y">{{ _("Vertical") }}</option>
+            <option value="x">{{ _("Horizontal") }}</option>
+        </select>
+        <input type="button" id="error-bar-find-all" value="{{ _("Find All") }}" onclick="wpd.acquireData.findAllErrorBars();">
+        <span id="error-bar-status" class="error-bar-status"></span>
+        <span class="trace-hint">{{ _("Click a point: its error bar · Drag an end to move it · Delete: remove") }}</span>
+    </p>
     <br />
     <p class="sidebar-title">{{ _("Automatic Extraction") }}</p>
     <p>{{ _("Mask") }} <input type="button" value="{{ _("Box") }}" style="width:50px;" onclick="wpd.dataMask.markBox();" id="box-mask"><input type="button" value="{{ _("Pen") }}" style="width:45px;" onClick="wpd.dataMask.markPen();" id="pen-mask"><input type="button" value="{{ _("Erase") }}" style="width:50px;" onClick="wpd.dataMask.eraseMarks();" id="erase-mask"><input type="button" value="{{ _("View") }}" style="width:40px;" onclick="wpd.dataMask.viewMask();" id="view-mask" /></p>
