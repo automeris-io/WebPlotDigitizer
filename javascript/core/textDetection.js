@@ -153,15 +153,32 @@ wpd.textDetection = (function() {
             }
             return most >= 3;
         };
-        const same = (a, b) => Math.abs(a.w - b.w) <= 1 && Math.abs(a.h - b.h) <= 1 &&
-            Math.abs(a.area - b.area) <= 0.12 * Math.max(a.area, b.area);
+        // the same shape: same size and the pixels overlap (IoU 0.75, boxes
+        // aligned at the top left); a 4 and a 0 can share size and area
+        const same = (a, b) => {
+            if (Math.abs(a.w - b.w) > 1 || Math.abs(a.h - b.h) > 1 ||
+                Math.abs(a.area - b.area) > 0.12 * Math.max(a.area, b.area)) {
+                return false;
+            }
+            let both = 0;
+            for (let dy = 0; dy < Math.min(a.h, b.h); dy++) {
+                for (let dx = 0; dx < Math.min(a.w, b.w); dx++) {
+                    if (cc.labels[(a.bbox.y0 + dy) * W + a.bbox.x0 + dx] === a.label &&
+                        cc.labels[(b.bbox.y0 + dy) * W + b.bbox.x0 + dx] === b.label) {
+                        both++;
+                    }
+                }
+            }
+            return both >= 0.75 * (a.area + b.area - both);
+        };
         const outside = (c) => opts.frame != null && !opts.frame.contains(c.centroid[0] + 0.5, c.centroid[1] + 0.5);
         const lines = [];
         for (const members of groups.values()) {
             let text;
             if (members.length >= 2) {
-                // identical shapes in a row are markers, not letters
-                text = members.some(a => members.some(b => !same(a, b)));
+                // identical shapes in a row are markers, not letters (but
+                // outside the plot area, all of it is text: "00")
+                text = members.every(outside) || members.some(a => members.some(b => !same(a, b)));
             } else {
                 text = outside(members[0]) || wordLike(members[0]);
             }
