@@ -405,3 +405,82 @@ test('stacked bars: a dataset per color keeps base and segment with its labels',
         expect(Math.abs(+r[3] - STACK[1][1][c]), `segment ${c}`).toBeLessThan(0.05);
     });
 });
+
+test('series: frame, legend, and what each color draws', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-series');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    const png = await makeChart(page, `(ctx) => {
+        const P = ${CHART.toPixel.toString()};
+        const curve = (f, color, width, dash) => {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.setLineDash(dash || []);
+            ctx.beginPath();
+            for (let x = 0; x <= 10; x += 0.05) {
+                x ? ctx.lineTo(...P(x, f(x))) : ctx.moveTo(...P(x, f(x)));
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+        };
+        curve((x) => 20 + 6 * x, '#1f77b4', 2);
+        curve((x) => 80 - 5 * x, '#ff7f0e', 2, [10, 6]);
+        ctx.fillStyle = '#2ca02c';
+        for (let x = 0.5; x < 10; x += 1) {
+            ctx.beginPath();
+            ctx.arc(...P(x, 50 + 15 * Math.sin(x)), 4, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+        curve((x) => 10 + 0.8 * x * x, '#d62728', 2);
+        ctx.fillStyle = '#d62728';
+        for (let x = 1; x < 10; x += 2) {
+            const [px, py] = P(x, 10 + 0.8 * x * x);
+            ctx.fillRect(px - 5, py - 5, 10, 10);
+        }
+        // the legend, outside the plot on the right, and a title
+        ctx.font = '14px sans-serif';
+        const entries = [['#1f77b4', 'Linear'], ['#ff7f0e', 'Falling'], ['#2ca02c', 'Samples'], ['#d62728', 'Square']];
+        entries.forEach(([color, label], k) => {
+            const y = 130 + 24 * k;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.setLineDash(k === 1 ? [6, 4] : []);
+            if (k === 2) {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(728, y, 4, 0, 2 * Math.PI);
+                ctx.fill();
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(716, y);
+                ctx.lineTo(740, y);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#222';
+            ctx.fillText(label, 746, y + 5);
+        });
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText('Four series', 330, 70);
+    }`);
+    const image = path.join(dir, 'chart.png');
+    fs.writeFileSync(image, png);
+    const out = cli('series', image);
+    const lines = out.split('\n');
+    expect(lines[1]).toMatch(/^frame box \[102,102,698,498\]/);
+    expect(out).toMatch(/^legend \[\d+,\d+,\d+,\d+\]: 1 #1f77b4 stroke .*; 2 #ff7f0e stroke .*; 3 #2ca02c marker .*; 4 #d62728 stroke /m);
+    const of = (hex) => lines.find((l) => l.startsWith('  ' + hex)) || '';
+    expect(of('#1f77b4')).toMatch(/^  #1f77b4  line, [12](\.\d)? px, x 9\d%  distance \d+  legend 1 \(stroke\)/);
+    expect(of('#ff7f0e')).toMatch(/^  #ff7f0e  dashed, [12](\.\d)? px, \d+ pieces, x \d+%  distance \d+  legend 2/);
+    expect(of('#2ca02c')).toMatch(/^  #2ca02c  markers \d px circle, 10 found, x \d+%  distance \d+  legend 3 \(marker\)/);
+    expect(of('#d62728')).toMatch(/^  #d62728  line\+markers, [12](\.\d)? px, markers \d+ px, x \d+%  distance \d+  legend 4/);
+    expect(lines.find((l) => l.startsWith('  #000000'))).toMatch(/not in the plot area/);
+    const json = JSON.parse(cli('series', image, '--json'));
+    expect(json.frame.kind).toBe('box');
+    expect(json.legend.entries.length).toBe(4);
+});

@@ -8,7 +8,7 @@ Look up only the warnings `run` printed, or the problem you see in the overlay.
 | --- | --- | --- |
 | `no calibration checks` | No `checks` on the axes | Add every other labelled tick as a check |
 | `a calibration check is off by N% of the axis` (and `<- CHECK` on the axes line) | A tick paired with the wrong label; log/linear wrong; a broken axis; on tilted scans, `noRotation` still true | Check the pairing on a `grid` view; check `xLog`/`yLog`; set `"noRotation": false` when lines have an angle; split a broken axis into two axes |
-| `no points` | Wrong color or too small a `distance`; the area misses the series; `blobs` diameters exclude the markers | `colors --box` on the series to get its color; widen the area; set `minDia`/`maxDia` around the marker size measured on a `grid` view |
+| `no points` | Wrong color or too small a `distance`; the area misses the series; `blobs` diameters exclude the markers | `series` (or `colors --box` on the series) to get its color; widen the area; set `minDia`/`maxDia` around the marker size measured on a `grid` view |
 | `custom-x found n of m xvals` | No curve pixels at some X values, usually the ends of the line or under an axis | Add those as `points` with `px` from a zoomed `grid` view |
 | `point(s) lie well outside the calibrated area` | The area reaches the legend, labels or ticks outside the plot; or a calibration error | Inset the area inside the frame; `exclude` the legend and labels; recheck calibration |
 

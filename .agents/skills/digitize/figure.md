@@ -74,10 +74,24 @@ sample densely.
 | Anything the algorithms can't separate (markers on the frame, error bars, line ends hidden by an axis) | explicit `points` with `px` from `pixels` or a zoomed `grid` view |
 | Values printed on the chart | explicit `points` with `data` (XY axes; dates allowed) |
 
-Get series colors from `node scripts/digitize/cli.js colors <image> --box <plot area>`, one
-line per color (series colors first, anti-aliased edges folded in). Use the printed
-`distance`: it is half the gap to the nearest other color, so the series is in and its
-neighbors are out.
+Start with `node scripts/digitize/cli.js series <image>`: the plot frame, the legend
+(each entry's swatch color, kind and label box) and one line per color saying what it draws
+in the plot area, e.g.
+
+```
+frame box [102,102,698,498] (plot area inside the lines)
+legend [716,124,800,210]: 1 #1f77b4 stroke label [747,124,785,136]; 2 #2ca02c marker label [746,172,800,186]
+  #1f77b4  line, 2 px, x 97%  distance 71  legend 1 (stroke) label [747,124,785,136]
+  #2ca02c  markers 8 px circle, 10 found, x 13%  distance 71  legend 2 (marker) label [746,172,800,186]
+```
+
+The kind (`line`, `dashed`, `dotted`, `markers`, `line+markers`, `bars`, `area`, `mixed`)
+picks the algorithm from the table above; `x N%` is how much of the plot's width the color
+covers (a line well short of 100% has gaps or is hidden in places). Read the series names
+from the label boxes (a `crop` of the legend box). Use the printed `distance`: it is half
+the gap to the nearest other color, so the series is in and its neighbors are out. Text and
+the legend are left out of what each color draws, but not of the extraction areas: still
+`exclude` them. `colors --box B` lists the colors of any region.
 
 For exact positions and sizes, ask the tool instead of writing a script or viewing a zoom:
 `profile --color C --x 412,530` gives the runs of a color down those columns (where a line

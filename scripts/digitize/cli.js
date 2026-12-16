@@ -42,6 +42,12 @@
 //       The colors in a region (series colors first, then gray/black), one
 //       line each, with the share of anti-aliased edge pixels and a
 //       suggested color distance.
+//   series <image> [--box x0,y0,x1,y1] [--top 12] [--json]
+//       The plot frame, the legend (entries: swatch color, kind, label box)
+//       and one line per color: what it draws in the plot area with text and
+//       legend left out (line, dashed, dotted, markers, line+markers, bars,
+//       area, mixed), stroke width or marker size and shape, x coverage, the
+//       suggested color distance and its legend entry. Start here.
 //   profile <image> --color C (--x 101,215 | --y 300) [--distance D] [--box B] [--json]
 //       Runs of a color down columns (--x) or along rows (--y): where a line
 //       crosses, how thick it is, which of two crossing lines is where. One
@@ -459,6 +465,25 @@ async function cmdImageOp(args, op) {
             }
             console.log(pad + ones);
             res.rows.forEach((r) => console.log(String(r.y).padStart(6) + ' ' + r.text));
+        } else if (op === 'series') {
+            const res = await call('series', img.b64, {
+                box: parseBox(args.box),
+                top: args.top ? +args.top : 12
+            });
+            if (args.json) {
+                console.log(JSON.stringify(res));
+                return;
+            }
+            console.log(`background rgb(${res.background.join(',')})`);
+            console.log(res.frame ? `frame ${res.frame.kind} ${JSON.stringify(res.frame.box)} (plot area inside the lines` +
+                (Math.abs(res.frame.angle) >= 0.05 ? `, tilted ${res.frame.angle}°` : '') + ')' : 'frame: none found');
+            if (res.legend) {
+                console.log(`legend ${JSON.stringify(res.legend.box)}: ` + res.legend.entries.map((e, k) =>
+                    `${k + 1} ${e.hex} ${e.kind} label ${JSON.stringify(e.label)}`).join('; '));
+            } else {
+                console.log('legend: none found');
+            }
+            res.series.forEach((c) => console.log('  ' + seriesText(c)));
         } else if (op === 'colors') {
             const res = await call('colors', img.b64, {
                 box: parseBox(args.box),
@@ -517,6 +542,23 @@ function axisAligned(list) {
 function colorText(c) {
     const edges = c.edgePercent ? ` (+${c.edgePercent}% edges)` : '';
     return `${c.hex}  rgb(${c.rgb.join(',')})  ${c.percent}%${edges}  distance ${c.distance}${c.gray ? '  gray' : ''}`;
+}
+
+// One color of `series` in one compact line.
+function seriesText(c) {
+    const what = c.kind === 'none' ? 'not in the plot area' : c.kind === 'markers' ? [
+        `markers ${c.markerSize} px ${c.markerShape}`,
+        `${c.pieces} found`,
+        `x ${c.xCoverage}%`
+    ].join(', ') : [
+        c.kind,
+        c.strokeWidth != null ? `${c.strokeWidth} px` : null,
+        c.markerSize != null ? `markers ${c.markerSize} px` : null,
+        c.dashes != null ? `${c.dashes} pieces` : null,
+        `x ${c.xCoverage}%`
+    ].filter(Boolean).join(', ');
+    const legend = c.legend ? `  legend ${c.legend.index + 1} (${c.legend.kind}) label ${JSON.stringify(c.legend.label)}` : '';
+    return `${c.hex}  ${what}  distance ${c.distance}${c.gray ? '  gray' : ''}${legend}`;
 }
 
 // Apply `--set path=value` patches to a spec; returns descriptions.
@@ -679,7 +721,7 @@ async function main() {
     const args = parseArgs(rest);
     if (cmd === 'prepare') {
         await cmdPrepare(args);
-    } else if (['crop', 'grid', 'lines', 'colors', 'profile', 'pixels'].includes(cmd)) {
+    } else if (['crop', 'grid', 'lines', 'colors', 'series', 'profile', 'pixels'].includes(cmd)) {
         await cmdImageOp(args, cmd);
     } else if (cmd === 'run') {
         await cmdRun(args);
