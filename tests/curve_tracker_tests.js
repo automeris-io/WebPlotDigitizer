@@ -167,3 +167,27 @@ QUnit.test("interpolated points: flagged, cleared when placed by hand, saved and
     ds2.setManual(1, true);
     assert.ok(!ds2.isInterpolated(1) && ds2.isManual(1), "placed by hand: no longer interpolated");
 });
+
+QUnit.test("swap curves from a point on, and back", function(assert) {
+    const a = new wpd.Dataset(),
+        b = new wpd.Dataset(),
+        far = new wpd.Dataset();
+    for (let x = 0; x <= 100; x += 10) {
+        a.addPixel(x, x);
+        b.addPixel(x, 100 - x);
+        far.addPixel(x, 400);
+    }
+    a.setInterpolated(5, true);
+    b.setManual(8, true);
+    const p = a.getPixel(5); // (50, 50): where a and b cross
+    assert.equal(wpd.curveTracker.crossingPartner(a, [a, b, far], p), b, "the crossing curve is the partner");
+    assert.equal(wpd.curveTracker.crossingPartner(a, [a, far], p), null, "no curve near: none");
+    const before = [JSON.stringify(a.getAllPixels()), JSON.stringify(b.getAllPixels())];
+    const r = wpd.curveTracker.swapFrom(a, b, 50);
+    assert.deepEqual(r.moved, [6, 6], "6 points each from x = 50 on");
+    assert.deepEqual(a.getAllPixels().map(q => q.y), [0, 10, 20, 30, 40, 50, 40, 30, 20, 10, 0], "a: its start, then b's end");
+    assert.deepEqual(b.getAllPixels().map(q => q.y), [100, 90, 80, 70, 60, 50, 60, 70, 80, 90, 100], "b: its start, then a's end");
+    assert.ok(b.isInterpolated(5) && a.isManual(8), "flags go with their points");
+    wpd.curveTracker.swapFrom(a, b, 50);
+    assert.deepEqual([JSON.stringify(a.getAllPixels()), JSON.stringify(b.getAllPixels())], before, "swapping again undoes it");
+});

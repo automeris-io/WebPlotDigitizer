@@ -513,3 +513,61 @@ test('Separate Curves: one dataset per curve of one color, crossings drawn hollo
     await page.locator('#algo-run-btn').click();
     await expect.poll(async () => (await datasetValues(page)).length).toBeGreaterThan(20);
 });
+
+test('X in Adjust Point swaps two curves from the selected point on, and back', async ({
+    page
+}) => {
+    await openApp(page);
+    // two curves of one color: they cross at x = π, 2π, 3π
+    await loadImage(page, await makeChart(page, (ctx) => {
+        ctx.strokeStyle = 'rgb(31,119,180)';
+        ctx.lineWidth = 2;
+        for (const s of [1, -1]) {
+            ctx.beginPath();
+            for (let x = 0.1; x <= 9.9; x += 0.02) {
+                const p = [100 + 60 * x, 500 - 4 * (50 + s * 30 * Math.sin(x))];
+                x === 0.1 ? ctx.moveTo(...p) : ctx.lineTo(...p);
+            }
+            ctx.stroke();
+        }
+    }));
+    await calibrateXY(page);
+    await page.locator('#color-button').click();
+    await page.locator('#color-picker-dominant-colors .colorOptionBox[style*="rgb(31, 119, 180)"]').click();
+    await page.locator('#color-picker-widget button', {
+        hasText: 'X'
+    }).click();
+    await page.locator('#algo-param-xStep').fill('6');
+    await page.locator('#separate-curves-btn').click();
+    await expect.poll(() => page.evaluate(() => wpd.appData.getPlotData().getDatasets().length)).toBe(2);
+    // the share of each dataset's points past x = 2π nearer y = 50 + 30 sin(x)
+    // than the other curve
+    const upperShare = () => page.evaluate(() => wpd.appData.getPlotData().getDatasets().map((ds) => {
+        const axes = wpd.appData.getPlotData().getAxesForDataset(ds);
+        // away from the crossing at 3π, where both curves are close
+        const pts = ds.getAllPixels().map(p => axes.pixelToData(p.x, p.y)).filter(([x]) => x > 2 * Math.PI + 0.3 &&
+            Math.abs(x - 3 * Math.PI) > 0.3);
+        return pts.filter(([x, y]) => Math.abs(y - (50 + 30 * Math.sin(x))) < Math.abs(y - (50 - 30 * Math.sin(x)))).length / pts.length;
+    }));
+    expect(await upperShare()).toEqual([1, 0]);
+    // select the first dataset's point at the crossing x = 2π and press X
+    await page.locator('#manual-adjust-button').click();
+    await clickImage(page, ...CHART.toPixel(2 * Math.PI, 50));
+    await page.keyboard.press('x');
+    expect(await upperShare()).toEqual([0, 1]);
+    // and the start (x < 2π) did not move
+    const startOnUpper = await page.evaluate(() => {
+        const ds = wpd.appData.getPlotData().getDatasets()[0];
+        const axes = wpd.appData.getPlotData().getAxesForDataset(ds);
+        const pts = ds.getAllPixels().map(p => axes.pixelToData(p.x, p.y)).filter(([x]) => x < Math.PI - 0.3);
+        return pts.every(([x, y]) => Math.abs(y - (50 + 30 * Math.sin(x))) < 1.5);
+    });
+    expect(startOnUpper).toBe(true);
+    await page.keyboard.press('x');
+    expect(await upperShare()).toEqual([1, 0]);
+    // away from any other curve: a message, nothing swapped
+    await clickImage(page, ...CHART.toPixel(Math.PI / 2, 80));
+    await page.keyboard.press('x');
+    await expect(page.locator('#messagePopup')).toBeVisible();
+    expect(await upperShare()).toEqual([1, 0]);
+});

@@ -542,6 +542,11 @@ wpd.AdjustDataPointTool = class {
             wpd.dataPointValueOverrideEditor.show(this._dataset, this._axes, selIndexes, this);
             return;
         }
+        if (wpd.keyCodes.isAlphabet(ev.keyCode, 'x') && selIndexes.length === 1) {
+            wpd.acquireData.swapCurvesAt(this._dataset, selIndexes[0]);
+            ev.preventDefault();
+            return;
+        }
 
         // key strokes that need each point processed
         let lastPtCoord = {

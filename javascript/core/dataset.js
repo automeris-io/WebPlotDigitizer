@@ -107,6 +107,14 @@ wpd.Dataset = class {
         return this._dataPoints;
     }
 
+    // replace the points by these point objects (x, y, metadata and flags
+    // kept), e.g. when curves are swapped between datasets
+    setAllPixels(points) {
+        this._dataPoints = points.slice();
+        this._pixelMetadataCount = points.filter(p => p.metadata != null).length;
+        this._selections = [];
+    }
+
     setPixelAt(index, pxi, pyi) {
         if (index < this._dataPoints.length) {
             this._dataPoints[index].x = pxi;

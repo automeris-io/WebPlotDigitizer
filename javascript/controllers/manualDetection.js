@@ -140,9 +140,57 @@ wpd.acquireData = (function() {
         return false;
     }
 
+    // X in Adjust Point: the curves crossing at the selected point change
+    // places from there on (between this dataset and the nearest other one
+    // on the same axes); X again swaps them back
+    let lastSwap = null;
+
+    function swapCurvesAt(dataset, index) {
+        const plotData = wpd.appData.getPlotData();
+        const axes = plotData.getAxesForDataset(dataset);
+        const p = dataset.getPixel(index);
+        if (p == null || dataset.hasPointGroups()) {
+            return false;
+        }
+        let partner, x;
+        if (lastSwap != null && lastSwap.dataset === dataset && lastSwap.point === p &&
+            plotData.getDatasets().indexOf(lastSwap.partner) >= 0) {
+            // X again on the point selected after a swap: swap back
+            partner = lastSwap.partner;
+            x = lastSwap.x;
+        } else {
+            const others = plotData.getDatasets().filter(ds => ds !== dataset && plotData.getAxesForDataset(ds) === axes &&
+                !ds.hasPointGroups());
+            partner = wpd.curveTracker.crossingPartner(dataset, others, p, 15 / Math.min(1, wpd.graphicsWidget.getZoomRatio()));
+            x = p.x;
+        }
+        if (partner == null) {
+            wpd.messagePopup.show(wpd.gettext('swap-curves'), wpd.gettext('swap-curves-none'));
+            return false;
+        }
+        wpd.curveTracker.swapFrom(dataset, partner, x);
+        // select the first point from the swap on (X again swaps back)
+        const at = dataset.getAllPixels().findIndex(q => q.x >= x);
+        lastSwap = null;
+        if (at >= 0) {
+            dataset.selectPixel(at);
+            lastSwap = {
+                dataset: dataset,
+                partner: partner,
+                x: x,
+                point: dataset.getPixel(at)
+            };
+        }
+        wpd.graphicsWidget.forceHandlerRepaint();
+        wpd.dataPointCounter.setCount(dataset.getCount());
+        wpd.annotations.dataChanged();
+        return true;
+    }
+
     return {
         load: load,
         manualSelection: manualSelection,
+        swapCurvesAt: swapCurvesAt,
         adjustPoints: adjustPoints,
         deletePoint: deletePoint,
         clearAll: clearAll,
