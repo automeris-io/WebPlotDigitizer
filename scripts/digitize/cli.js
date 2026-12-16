@@ -619,4 +619,13 @@ async function main() {
     }
 }
 
-main().catch((err) => fail(err.stack || err.message));
+if (require.main === module) {
+    main().catch((err) => fail(err.stack || err.message));
+}
+
+// for other scripts (scripts/regression.js)
+module.exports = {
+    ROOT,
+    launchBrowser,
+    wpdScripts
+};

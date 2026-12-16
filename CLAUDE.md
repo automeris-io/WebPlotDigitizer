@@ -120,6 +120,7 @@ Services
 - `annotationModel.js` - Annotation objects (line/arrow, rect, ellipse, polygon, Bézier path, text with leader, numbered marker, scale bar, significance bracket, inset/zoom callout, color bar, chart re-plotting datasets of XY axes; a text with `data` is a data label bound to a dataset point) as JSON in image pixels: hit testing, transforms through image edits, path sampling/SVG data, stroke simplification (RDP) and smoothing (Catmull-Rom), bracket/color-bar/chart layout (linear and log scales, nice ranges), inset connector lines (hull edges), nice ticks, colormaps, panel-label and scale-bar-length helpers. DOM-free
 - `imageCleaning.js` - Cleaning ops run as pixel ops of the image pipeline: background flattening (closing filter on a reduced copy), median denoise (median-of-9 network, Huang histogram for 5×5), unsharp mask, global/adaptive (Sauvola) threshold, k-means palette and posterize, color removal, region erase. DOM-free
 - `imageAnalysis.js` - Pixel measurements for the analysis tools: bilinear intensity profiles, region statistics, Otsu threshold, connected components with sub-pixel outlines, Feret diameters, particle analysis, solid scale-bar detection. DOM-free
+- `vision.js` - `wpd.Mask` (binary mask as a `Uint8Array`, Set-compatible: `has`/`add`/`size`/iteration; `AutoDetectionData.binaryData` is one) and `wpd.vision` primitives: column/row runs, connected components (run-based union-find with area/bbox/centroid/covariance), exact Euclidean distance transform, Zhang–Suen skeleton with staircase pruning, Huber line fit, seeded `ransac1D` for evenly spaced positions (ticks). DOM-free
 - `reversibleAction.js` - `wpd.ReversibleAction`, base class of undoable actions (in core so controllers can extend it whatever their file order)
 - `imageTransform.js` - Moves calibration points, data points, measurements and masks through an image edit and recalibrates axes
 
@@ -142,7 +143,7 @@ Services
 
 **`javascript/core/point_detection/`** - Point extraction algorithms
 - `templateMatcherAlgo.js` - Template matching for point detection
-- `templateMatcherWorker.js` - Worker script for parallel processing
+- `templateMatcherWorker.js` - Worker script: normalized cross-correlation over every window, with a summed-area table to skip sparse windows and integer sums (≈140× faster than before, same matches)
 
 **`javascript/widgets/`** - UI widgets and layouts
 - `annotationView.js` - SVG layer (`#annotationLayer`, inside `#canvasDiv`) that draws annotations over the image following zoom/rotation; also builds the standalone SVG export
@@ -238,6 +239,9 @@ http://localhost:9876/debug    # Interactive debugging (after starting Karma)
 - Covered: XY/log calibration and manual extraction, adding datasets, averaging window / box mask / X step extraction, project (.tar.gz and JSON) save → reload → load, Export All (CSV/MAT/XLSX/Python), crop with undo/redo, image editing, annotations (tools, scale bar, SVG/PNG export, image edits, save/load), every edit and annotation kept through .tar.gz/JSON/server projects per image and PDF page (`persistence.spec.js`), canvases (`canvas.spec.js`), drawing tools, multi-select, snapping, align/distribute, copy/paste and SVG import (`canvas_tools.spec.js`), data labels, brackets, insets, color bars and the dpi check (`smart_objects.spec.js`), charts (`charts.spec.js`), analysis tools (`analysis.spec.js`), vector PDF export checked by rendering it with pdf.js (`pdf_export.spec.js`), cleaning (`cleaning.spec.js`), multi-page PDF and multi-image projects, language switching
 
 `tests/e2e/server_projects.spec.js` covers the projects folder; `playwright.config.js` starts two `server.js` instances: a read-only one on the repo (with the example projects) and a writable one on a temporary folder.
+
+### Regression suite for the extraction algorithms
+`tests/regression/cases.js` draws ~30 synthetic charts (curves, markers, bars, including known hard cases) with exact truth, extracts them with WPD's algorithms as a careful user would, and scores them (curve distance/coverage/outliers, marker F1, bar errors). `tests/regression_tests.js` fails if any metric gets worse than `tests/files/regression_baseline.json`. `node scripts/regression.js` prints the table (`*` marks changes); after an improvement, `--update` rewrites the baseline. Put the before/after table in algorithm PRs. For larger benchmarks, APD's `tools/wpd-baseline` scores WPD on APD-Bench.
 
 Unit tests are excluded from the main bundle (`karma.conf.js` excludes `main.js`), so all tests run without the entry point.
 

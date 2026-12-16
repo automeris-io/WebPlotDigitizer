@@ -1,0 +1,687 @@
+/*
+    WebPlotDigitizer - web based chart data extraction software (and more)
+    Copyright (C) 2026 Ankit Rohatgi
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
+
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>
+*/
+
+
+// Shared image primitives for the extraction algorithms (DOM-free):
+// - wpd.Mask: a binary mask as a Uint8Array, usable where a Set of pixel
+//   indices was (has, add, delete, size, iteration in index order)
+// - wpd.vision: column/row runs, connected components, Euclidean distance
+//   transform, skeleton, robust line fit (Huber) and evenly spaced positions
+//   (RANSAC, for ticks)
+// Pixel (x, y) has index y * width + x and its centre at (x + 0.5, y + 0.5),
+// as everywhere in WPD.
+var wpd = wpd || {};
+
+wpd.Mask = class {
+    constructor(width, height, data) {
+        this.width = width | 0;
+        this.height = height | 0;
+        this.data = data || new Uint8Array(this.width * this.height);
+        let n = 0;
+        if (data) {
+            for (let i = 0; i < data.length; i++) {
+                if (data[i]) {
+                    data[i] = 1;
+                    n++;
+                }
+            }
+        }
+        this._size = n;
+    }
+
+    // a mask of the pixel indices in `set` (any iterable)
+    static fromSet(set, width, height) {
+        const m = new wpd.Mask(width, height);
+        for (const i of set) {
+            m.add(i);
+        }
+        return m;
+    }
+
+    get size() {
+        return this._size;
+    }
+
+    has(i) {
+        return this.data[i] === 1;
+    }
+
+    add(i) {
+        if (i >= 0 && i < this.data.length && this.data[i] === 0) {
+            this.data[i] = 1;
+            this._size++;
+        }
+        return this;
+    }
+
+    delete(i) {
+        if (this.data[i] === 1) {
+            this.data[i] = 0;
+            this._size--;
+            return true;
+        }
+        return false;
+    }
+
+    clear() {
+        this.data.fill(0);
+        this._size = 0;
+    }
+
+    * values() {
+        const d = this.data;
+        for (let i = 0; i < d.length; i++) {
+            if (d[i]) {
+                yield i;
+            }
+        }
+    }
+
+    keys() {
+        return this.values();
+    }
+
+    [Symbol.iterator]() {
+        return this.values();
+    }
+
+    forEach(fn) {
+        const d = this.data;
+        for (let i = 0; i < d.length; i++) {
+            if (d[i]) {
+                fn(i, i, this);
+            }
+        }
+    }
+
+    toSet() {
+        return new Set(this.values());
+    }
+};
+
+wpd.vision = (function() {
+    // a Mask or a Set of indices -> Uint8Array
+    function bytesOf(mask, width, height) {
+        if (mask instanceof wpd.Mask) {
+            return mask.data;
+        }
+        if (mask instanceof Uint8Array) {
+            return mask;
+        }
+        const out = new Uint8Array(width * height);
+        for (const i of mask) {
+            if (i >= 0 && i < out.length) {
+                out[i] = 1;
+            }
+        }
+        return out;
+    }
+
+    function dims(mask, width, height) {
+        return {
+            w: mask && mask.width != null ? mask.width : width,
+            h: mask && mask.height != null ? mask.height : height
+        };
+    }
+
+    // Runs of set pixels down column x: [{a, b, center, weight}], a and b the
+    // first and last row (inclusive), center the run's middle in pixel
+    // coordinates ((a + b + 1) / 2), weight its length.
+    function columnRuns(mask, x, width, height) {
+        const {
+            w,
+            h
+        } = dims(mask, width, height);
+        const d = bytesOf(mask, w, h);
+        const runs = [];
+        let a = -1;
+        for (let y = 0; y <= h; y++) {
+            const on = y < h && d[y * w + x] === 1;
+            if (on && a < 0) {
+                a = y;
+            } else if (!on && a >= 0) {
+                runs.push({
+                    a: a,
+                    b: y - 1,
+                    center: (a + y) / 2,
+                    weight: y - a
+                });
+                a = -1;
+            }
+        }
+        return runs;
+    }
+
+    // Runs of set pixels along row y (a and b are columns).
+    function rowRuns(mask, y, width, height) {
+        const {
+            w,
+            h
+        } = dims(mask, width, height);
+        const d = bytesOf(mask, w, h);
+        const runs = [];
+        let a = -1;
+        const row = y * w;
+        for (let x = 0; x <= w; x++) {
+            const on = x < w && d[row + x] === 1;
+            if (on && a < 0) {
+                a = x;
+            } else if (!on && a >= 0) {
+                runs.push({
+                    a: a,
+                    b: x - 1,
+                    center: (a + x) / 2,
+                    weight: x - a
+                });
+                a = -1;
+            }
+        }
+        return runs;
+    }
+
+    // Connected components (8- or 4-connected) by runs and union-find, in one
+    // pass. Returns {labels: Int32Array (0 = background, else component
+    // number), components: [{label, area, bbox: {x0, y0, x1, y1} (inclusive),
+    // centroid: [x, y], cov: [sxx, sxy, syy]}]} with components in order of
+    // their first pixel (row by row).
+    function connectedComponents(mask, options) {
+        const opts = options || {};
+        const {
+            w,
+            h
+        } = dims(mask, opts.width, opts.height);
+        const d = bytesOf(mask, w, h);
+        const conn = opts.connectivity === 4 ? 0 : 1;
+        const parent = [0];
+        const find = (i) => {
+            while (parent[i] !== i) {
+                parent[i] = parent[parent[i]];
+                i = parent[i];
+            }
+            return i;
+        };
+        const union = (a, b) => {
+            a = find(a);
+            b = find(b);
+            if (a !== b) {
+                if (a < b) {
+                    parent[b] = a;
+                } else {
+                    parent[a] = b;
+                }
+            }
+        };
+        const runLabel = [];
+        let prev = [];
+        for (let y = 0; y < h; y++) {
+            const runs = [];
+            let a = -1;
+            const row = y * w;
+            for (let x = 0; x <= w; x++) {
+                const on = x < w && d[row + x] === 1;
+                if (on && a < 0) {
+                    a = x;
+                } else if (!on && a >= 0) {
+                    const r = {
+                        y: y,
+                        a: a,
+                        b: x - 1,
+                        label: 0
+                    };
+                    for (const p of prev) {
+                        if (p.b + conn >= r.a && p.a - conn <= r.b) {
+                            if (r.label === 0) {
+                                r.label = p.label;
+                            } else {
+                                union(r.label, p.label);
+                            }
+                        }
+                    }
+                    if (r.label === 0) {
+                        r.label = parent.length;
+                        parent.push(r.label);
+                    }
+                    runs.push(r);
+                    runLabel.push(r);
+                    a = -1;
+                }
+            }
+            prev = runs;
+        }
+        // compact labels in order of first appearance
+        const labels = new Int32Array(w * h);
+        const remap = new Map();
+        const acc = [];
+        for (const r of runLabel) {
+            const root = find(r.label);
+            let k = remap.get(root);
+            if (k == null) {
+                k = acc.length + 1;
+                remap.set(root, k);
+                acc.push({
+                    label: k,
+                    n: 0,
+                    sx: 0,
+                    sy: 0,
+                    sxx: 0,
+                    sxy: 0,
+                    syy: 0,
+                    x0: Infinity,
+                    y0: Infinity,
+                    x1: -Infinity,
+                    y1: -Infinity
+                });
+            }
+            const c = acc[k - 1];
+            const n = r.b - r.a + 1;
+            const cy = r.y + 0.5;
+            // sums over x + 0.5 for x = a..b
+            const sx = n * (r.a + r.b + 1) / 2;
+            let sxx = 0;
+            for (let x = r.a; x <= r.b; x++) {
+                labels[r.y * w + x] = k;
+                sxx += (x + 0.5) * (x + 0.5);
+            }
+            c.n += n;
+            c.sx += sx;
+            c.sy += n * cy;
+            c.sxx += sxx;
+            c.sxy += sx * cy;
+            c.syy += n * cy * cy;
+            c.x0 = Math.min(c.x0, r.a);
+            c.x1 = Math.max(c.x1, r.b);
+            c.y0 = Math.min(c.y0, r.y);
+            c.y1 = Math.max(c.y1, r.y);
+        }
+        const components = acc.map(c => {
+            const mx = c.sx / c.n,
+                my = c.sy / c.n;
+            return {
+                label: c.label,
+                area: c.n,
+                bbox: {
+                    x0: c.x0,
+                    y0: c.y0,
+                    x1: c.x1,
+                    y1: c.y1
+                },
+                centroid: [mx, my],
+                cov: [c.sxx / c.n - mx * mx, c.sxy / c.n - mx * my, c.syy / c.n - my * my]
+            };
+        });
+        return {
+            labels: labels,
+            components: components
+        };
+    }
+
+    // 1-D squared distance transform (Felzenszwalb & Huttenlocher) of f
+    // (length n) into out, with scratch arrays v (Int32) and z (Float64).
+    function edt1d(f, n, out, v, z) {
+        let k = 0;
+        v[0] = 0;
+        z[0] = -Infinity;
+        z[1] = Infinity;
+        for (let q = 1; q < n; q++) {
+            if (f[q] === Infinity) {
+                continue;
+            }
+            if (f[v[k]] === Infinity) {
+                v[k] = q;
+                continue;
+            }
+            let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+            while (s <= z[k]) {
+                k--;
+                s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+            }
+            k++;
+            v[k] = q;
+            z[k] = s;
+            z[k + 1] = Infinity;
+        }
+        if (f[v[0]] === Infinity) {
+            for (let q = 0; q < n; q++) {
+                out[q] = Infinity;
+            }
+            return;
+        }
+        k = 0;
+        for (let q = 0; q < n; q++) {
+            while (z[k + 1] < q) {
+                k++;
+            }
+            out[q] = (q - v[k]) * (q - v[k]) + f[v[k]];
+        }
+    }
+
+    // Exact Euclidean distance transform. By default, every pixel's distance
+    // to the nearest pixel outside the mask (0 outside; the stroke
+    // half-width inside); with {to: 'mask'}, the distance to the nearest
+    // mask pixel. Returns a Float32Array (Infinity when there is none).
+    function distanceTransform(mask, options) {
+        const opts = options || {};
+        const {
+            w,
+            h
+        } = dims(mask, opts.width, opts.height);
+        const d = bytesOf(mask, w, h);
+        const toMask = opts.to === 'mask';
+        const grid = new Float64Array(w * h);
+        for (let i = 0; i < w * h; i++) {
+            const inside = d[i] === 1;
+            // sources (distance 0) are the pixels we measure distance to
+            grid[i] = (toMask ? inside : !inside) ? 0 : Infinity;
+        }
+        const n = Math.max(w, h);
+        const f = new Float64Array(n),
+            out = new Float64Array(n),
+            v = new Int32Array(n),
+            z = new Float64Array(n + 1);
+        for (let x = 0; x < w; x++) {
+            for (let y = 0; y < h; y++) {
+                f[y] = grid[y * w + x];
+            }
+            edt1d(f, h, out, v, z);
+            for (let y = 0; y < h; y++) {
+                grid[y * w + x] = out[y];
+            }
+        }
+        const res = new Float32Array(w * h);
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                f[x] = grid[y * w + x];
+            }
+            edt1d(f, w, out, v, z);
+            for (let x = 0; x < w; x++) {
+                res[y * w + x] = Math.sqrt(out[x]);
+            }
+        }
+        return res;
+    }
+
+    // Zhang-Suen thinning to a one-pixel skeleton, then staircase pruning
+    // (corner pixels whose two neighbours already touch). Returns a Mask.
+    function skeleton(mask, options) {
+        const opts = options || {};
+        const {
+            w,
+            h
+        } = dims(mask, opts.width, opts.height);
+        const src = bytesOf(mask, w, h);
+        const s = new Uint8Array(w * h);
+        for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+                s[y * w + x] = src[y * w + x] ? 1 : 0;
+            }
+        }
+        // neighbours p2..p9: N, NE, E, SE, S, SW, W, NW
+        const off = [-w, -w + 1, 1, w + 1, w, w - 1, -1, -w - 1];
+        const del = [];
+        let changed = true;
+        while (changed) {
+            changed = false;
+            for (let pass = 0; pass < 2; pass++) {
+                del.length = 0;
+                for (let y = 1; y < h - 1; y++) {
+                    for (let x = 1; x < w - 1; x++) {
+                        const i = y * w + x;
+                        if (!s[i]) {
+                            continue;
+                        }
+                        const p = off.map(o => s[i + o]);
+                        let b = 0,
+                            a = 0;
+                        for (let k = 0; k < 8; k++) {
+                            b += p[k];
+                            if (!p[k] && p[(k + 1) % 8]) {
+                                a++;
+                            }
+                        }
+                        if (b < 2 || b > 6 || a !== 1) {
+                            continue;
+                        }
+                        // p2*p4*p6 and p4*p6*p8 (first pass) or p2*p4*p8 and
+                        // p2*p6*p8 (second pass)
+                        if (pass === 0 ? (p[0] && p[2] && p[4]) || (p[2] && p[4] && p[6]) :
+                            (p[0] && p[2] && p[6]) || (p[0] && p[4] && p[6])) {
+                            continue;
+                        }
+                        del.push(i);
+                    }
+                }
+                for (const i of del) {
+                    s[i] = 0;
+                }
+                if (del.length) {
+                    changed = true;
+                }
+            }
+        }
+        // staircase pruning: a pixel whose only neighbours are two 4-neighbours
+        // at a right angle (and maybe the diagonal between them)
+        const pairs = [
+            [0, 2, 1],
+            [2, 4, 3],
+            [4, 6, 5],
+            [6, 0, 7]
+        ];
+        for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+                const i = y * w + x;
+                if (!s[i]) {
+                    continue;
+                }
+                for (const [a, b, diag] of pairs) {
+                    if (!s[i + off[a]] || !s[i + off[b]]) {
+                        continue;
+                    }
+                    let others = 0;
+                    for (let k = 0; k < 8; k++) {
+                        if (k !== a && k !== b && k !== diag && s[i + off[k]]) {
+                            others++;
+                        }
+                    }
+                    if (others === 0) {
+                        s[i] = 0;
+                        break;
+                    }
+                }
+            }
+        }
+        return new wpd.Mask(w, h, s);
+    }
+
+    function median(values) {
+        const v = values.slice().sort((a, b) => a - b);
+        const n = v.length;
+        return n === 0 ? NaN : n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+    }
+
+    // Robust line y = slope * x + intercept (Huber loss, iteratively
+    // reweighted least squares; the scale from the residuals' MAD).
+    function huberFit(xs, ys, options) {
+        const opts = options || {};
+        const k = opts.k != null ? opts.k : 1.345;
+        const n = xs.length;
+        let wts = new Array(n).fill(1);
+        let slope = 0,
+            intercept = 0;
+        for (let it = 0; it < (opts.iterations || 20); it++) {
+            let sw = 0,
+                sx = 0,
+                sy = 0,
+                sxx = 0,
+                sxy = 0;
+            for (let i = 0; i < n; i++) {
+                sw += wts[i];
+                sx += wts[i] * xs[i];
+                sy += wts[i] * ys[i];
+                sxx += wts[i] * xs[i] * xs[i];
+                sxy += wts[i] * xs[i] * ys[i];
+            }
+            const det = sw * sxx - sx * sx;
+            const ns = Math.abs(det) < 1e-12 ? 0 : (sw * sxy - sx * sy) / det;
+            const ni = (sy - ns * sx) / sw;
+            const done = Math.abs(ns - slope) < 1e-10 && Math.abs(ni - intercept) < 1e-10 && it > 0;
+            slope = ns;
+            intercept = ni;
+            if (done) {
+                break;
+            }
+            const res = xs.map((x, i) => ys[i] - (slope * x + intercept));
+            const scale = 1.4826 * median(res.map(Math.abs)) || 1e-9;
+            wts = res.map(r => {
+                const a = Math.abs(r) / scale;
+                return a <= k ? 1 : k / a;
+            });
+        }
+        const residuals = xs.map((x, i) => ys[i] - (slope * x + intercept));
+        return {
+            slope: slope,
+            intercept: intercept,
+            residuals: residuals
+        };
+    }
+
+    // a seeded random generator (mulberry32) in [0, 1)
+    function random(seed) {
+        let a = seed >>> 0;
+        return function() {
+            a = (a + 0x6d2b79f5) >>> 0;
+            let t = a;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+
+    // The evenly spaced subset of `positions` (e.g. tick marks among glyph
+    // edges): positions ~ offset + k * step within `tol`. Tries every pair
+    // (or `samples` seeded random pairs when there are many) and up to
+    // `maxSteps` steps between them; keeps the best score, inliers minus
+    // `gapPenalty` (0.5) per empty slot between the first and last inlier
+    // (so half the true step, which leaves every other slot empty, loses),
+    // then the smallest residual; refined by least squares.
+    // Returns {offset, step, inliers: [index], k: [k per inlier], rms} or
+    // null.
+    function ransac1D(positions, options) {
+        const opts = options || {};
+        const tol = opts.tol != null ? opts.tol : 1;
+        const minStep = opts.minStep != null ? opts.minStep : 2 * tol;
+        const maxSteps = opts.maxSteps || 4;
+        const gapPenalty = opts.gapPenalty != null ? opts.gapPenalty : 0.5;
+        const n = positions.length;
+        if (n < 2) {
+            return null;
+        }
+        const pairs = [];
+        if (n * (n - 1) / 2 <= (opts.samples || 2000)) {
+            for (let i = 0; i < n; i++) {
+                for (let j = i + 1; j < n; j++) {
+                    pairs.push([i, j]);
+                }
+            }
+        } else {
+            const rnd = random(opts.seed != null ? opts.seed : 1);
+            for (let s = 0; s < (opts.samples || 2000); s++) {
+                const i = Math.floor(rnd() * n);
+                let j = Math.floor(rnd() * (n - 1));
+                if (j >= i) {
+                    j++;
+                }
+                pairs.push([i, j]);
+            }
+        }
+        const score = (offset, step) => {
+            const inl = [],
+                ks = [];
+            let err = 0,
+                kmin = Infinity,
+                kmax = -Infinity;
+            const slots = new Set();
+            for (let i = 0; i < n; i++) {
+                const k = Math.round((positions[i] - offset) / step);
+                const r = Math.abs(positions[i] - (offset + k * step));
+                if (r <= tol) {
+                    inl.push(i);
+                    ks.push(k);
+                    err += r * r;
+                    slots.add(k);
+                    kmin = Math.min(kmin, k);
+                    kmax = Math.max(kmax, k);
+                }
+            }
+            const empty = inl.length ? (kmax - kmin + 1) - slots.size : 0;
+            return {
+                inl: inl,
+                ks: ks,
+                err: err,
+                score: inl.length - gapPenalty * empty
+            };
+        };
+        let best = null;
+        for (const [i, j] of pairs) {
+            const span = Math.abs(positions[j] - positions[i]);
+            for (let m = 1; m <= maxSteps; m++) {
+                const step = span / m;
+                if (step < minStep) {
+                    break;
+                }
+                const s = score(positions[i], step);
+                if (best == null || s.score > best.score + 1e-9 ||
+                    (Math.abs(s.score - best.score) <= 1e-9 && s.err < best.err - 1e-9)) {
+                    best = Object.assign(s, {
+                        offset: positions[i],
+                        step: step
+                    });
+                }
+            }
+        }
+        if (best == null || best.inl.length < 2) {
+            return null;
+        }
+        // least squares on the inliers: position = offset + k * step
+        const fit = huberFit(best.ks, best.inl.map(i => positions[i]), {
+            k: 1e9,
+            iterations: 1
+        });
+        const k0 = Math.min.apply(null, best.ks);
+        const rms = Math.sqrt(fit.residuals.reduce((s, r) => s + r * r, 0) / fit.residuals.length);
+        return {
+            offset: fit.intercept + k0 * fit.slope,
+            step: fit.slope,
+            inliers: best.inl,
+            k: best.ks.map(k => k - k0),
+            rms: rms
+        };
+    }
+
+    return {
+        bytesOf: bytesOf,
+        columnRuns: columnRuns,
+        rowRuns: rowRuns,
+        connectedComponents: connectedComponents,
+        distanceTransform: distanceTransform,
+        skeleton: skeleton,
+        huberFit: huberFit,
+        ransac1D: ransac1D,
+        median: median,
+        random: random
+    };
+})();

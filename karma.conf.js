@@ -57,6 +57,7 @@ module.exports = function(config) {
             "javascript/tools/base/*.js",
             "javascript/tools/*.js",
             "javascript/controllers/*.js",
+            "tests/regression/cases.js",
             "tests/**/*_tests.js",  // qunit tests
             "tests/testhelpers.js", // test helper
             {

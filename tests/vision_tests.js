@@ -1,0 +1,421 @@
+QUnit.module("Vision primitives and template matcher");
+
+// The template matcher before the summed-area version (WPD 5.4), kept here
+// as the reference: on images under 1000 px with templates under 50 px it
+// scored every window, so the new matcher must give the same matches.
+function old_inBounds(x, y, imageWidth, imageHeight) {
+    if (x >= 0 && x < imageWidth && y >= 0 && y < imageHeight) {
+        return true;
+    }
+    return false;
+}
+
+function old_getBBoxData(bbox, binaryData, imageWidth, imageHeight) {
+    let data = new Set();
+    let w = bbox.xmax - bbox.xmin;
+    for (let y = bbox.ymin; y < bbox.ymax; y++) {
+        for (let x = bbox.xmin; x < bbox.xmax; x++) {
+            if (old_inBounds(x, y, imageWidth, imageHeight)) {
+                let i = y * imageWidth + x;
+                if (binaryData.has(i)) {
+                    let bi = (y - bbox.ymin) * w + (x - bbox.xmin);
+                    data.add(bi);
+                }
+            }
+        }
+    }
+    return data;
+}
+
+function old_getMatchScore(templData, sampleData, w, h, stride) {
+    /* 
+        Normalized cross-correlation (TM_CCORR_NORMED in OpenCV) on binary
+        masks: R = t1/sqrt(t2*t3), 1 for a perfect match
+            t1 = sum(T_ij*I_ij)
+            t2 = sum(T_ij^2)
+            t3 = sum(I_ij^2)
+    */
+    let t1 = 0.0;
+    let t2 = 0.0;
+    let t3 = 0.0;
+    for (let x = 0; x < w; x += stride) {
+        for (let y = 0; y < h; y += stride) {
+            let idx = y * w + x;
+            let Tij = templData.has(idx) ? 1.0 : 0.0;
+            let Iij = sampleData.has(idx) ? 1.0 : 0.0;
+
+            t1 += Tij * Iij;
+            t2 += Tij ** 2;
+            t3 += Iij ** 2;
+        }
+    }
+    let score = (t2 == 0.0 || t3 == 0.0) ? 0.0 : t1 / Math.sqrt(t2 * t3);
+    return score;
+}
+
+function old_matchTemplate(templ, matchThreshold, binaryData, imageWidth, imageHeight) {
+    const templData = templ.data;
+    if (templData == null) {
+        return null;
+    }
+    let w = templ.boundingBox.xmax - templ.boundingBox.xmin;
+    let h = templ.boundingBox.ymax - templ.boundingBox.ymin;
+    if (w <= 0 || h <= 0) {
+        return null;
+    }
+
+    let matches = [];
+
+    let matchStride = 1;
+    let imageStride = 1;
+    if (w > 50 && h > 50) {
+        matchStride = 2;
+    }
+    if (w > 100 && h > 100) {
+        matchStride = 4;
+    }
+    if (imageWidth > 1000 && imageHeight > 1000) {
+        imageStride = 2;
+    }
+    if (imageWidth > 2000 && imageHeight > 2000) {
+        imageStride = 4;
+    }
+
+    for (let x = 0; x < imageWidth; x += imageStride) {
+        for (let y = 0; y < imageHeight; y += imageStride) {
+            let sampleBbox = {
+                xmin: x,
+                ymin: y,
+                xmax: x + w,
+                ymax: y + h
+            };
+            let sampleData = old_getBBoxData(sampleBbox, binaryData, imageWidth, imageHeight);
+            if (sampleData.size === 0 || sampleData.size < templData.size / 2) {
+                continue;
+            }
+            let score = old_getMatchScore(templData, sampleData, w, h, matchStride);
+            if (score > matchThreshold) {
+                matches.push([x + w / 2, y + h / 2, score, false]);
+            }
+        }
+    }
+
+    // filter matches - find the largest score in (w,h)
+    let filteredMatches = [];
+    let filteredSet = new Set();
+    for (let m of matches) {
+        if (m[3] === true) { // point was already considered
+            continue;
+        }
+        let x = m[0];
+        let y = m[1];
+        let maxScore = m[2];
+        m[3] = true;
+        let xf = x;
+        let yf = y;
+        for (let mtest of matches) {
+            let xt = mtest[0];
+            let yt = mtest[1];
+            let scoret = mtest[2];
+            if (Math.abs(x - xt) < w / 2 && (Math.abs(y - yt) < h / 2)) {
+                if (scoret > maxScore) {
+                    maxScore = scoret;
+                    xf = xt;
+                    yf = yt;
+                }
+                mtest[3] = true;
+            }
+        }
+        // add to filtered list only if it's never been added
+        let i = yf * imageWidth + xf;
+        if (!filteredSet.has(i)) {
+            filteredSet.add(i);
+            filteredMatches.push([xf, yf, maxScore]);
+        }
+    }
+    return filteredMatches;
+}
+
+
+function maskFromRects(W, H, rects) {
+    const m = new wpd.Mask(W, H);
+    for (const [x0, y0, x1, y1] of rects) {
+        for (let y = y0; y < y1; y++) {
+            for (let x = x0; x < x1; x++) {
+                m.add(y * W + x);
+            }
+        }
+    }
+    return m;
+}
+
+QUnit.test("Mask works where a Set of indices did", function(assert) {
+    const m = new wpd.Mask(4, 3);
+    m.add(5).add(5).add(1).add(-1).add(12);
+    assert.equal(m.size, 2);
+    assert.ok(m.has(5) && !m.has(4));
+    assert.deepEqual(Array.from(m), [1, 5], "iterates in index order");
+    assert.ok(m.delete(5) && !m.delete(5));
+    assert.equal(m.size, 1);
+    const n = wpd.Mask.fromSet(new Set([0, 11]), 4, 3);
+    assert.deepEqual(Array.from(n.toSet()), [0, 11]);
+    let seen = [];
+    n.forEach(i => seen.push(i));
+    assert.deepEqual(seen, [0, 11]);
+});
+
+QUnit.test("binary data of an image is a Mask", function(assert) {
+    const W = 5,
+        H = 2;
+    const data = new Uint8ClampedArray(W * H * 4).fill(255);
+    data[(1 * W + 3) * 4] = 0; // a cyan-ish pixel: far from white
+    data[(1 * W + 3) * 4 + 1] = 0;
+    const ad = new wpd.AutoDetectionData();
+    ad.fgColor = [0, 0, 255];
+    ad.colorDistance = 10;
+    ad.generateBinaryData({
+        data: data,
+        width: W,
+        height: H
+    });
+    assert.ok(ad.binaryData instanceof wpd.Mask);
+    assert.deepEqual(Array.from(ad.binaryData), [8]);
+    ad.setMask(new Set([8, 9]));
+    ad.generateBinaryData({
+        data: data,
+        width: W,
+        height: H
+    });
+    assert.deepEqual(Array.from(ad.binaryData), [8], "inside the mask only");
+});
+
+QUnit.test("column and row runs", function(assert) {
+    const m = maskFromRects(6, 10, [
+        [2, 1, 3, 4],
+        [2, 6, 3, 7]
+    ]);
+    assert.deepEqual(wpd.vision.columnRuns(m, 2), [{
+        a: 1,
+        b: 3,
+        center: 2.5,
+        weight: 3
+    }, {
+        a: 6,
+        b: 6,
+        center: 6.5,
+        weight: 1
+    }]);
+    assert.deepEqual(wpd.vision.columnRuns(m, 0), []);
+    assert.deepEqual(wpd.vision.rowRuns(m, 2).map(r => [r.a, r.b]), [
+        [2, 2]
+    ]);
+    // a Set works too, with the size given
+    assert.equal(wpd.vision.columnRuns(new Set([2 * 6 + 1]), 1, 6, 10)[0].center, 2.5);
+});
+
+QUnit.test("connected components", function(assert) {
+    // a 3x2 block, a diagonal pair (one component with 8, two with 4) and a U
+    const m = maskFromRects(12, 8, [
+        [0, 0, 3, 2],
+        [5, 0, 6, 1],
+        [6, 1, 7, 2],
+        [8, 3, 9, 7],
+        [10, 3, 11, 7],
+        [8, 6, 11, 7]
+    ]);
+    const c8 = wpd.vision.connectedComponents(m);
+    assert.equal(c8.components.length, 3);
+    const block = c8.components[0];
+    assert.equal(block.area, 6);
+    assert.deepEqual(block.centroid, [1.5, 1]);
+    assert.deepEqual(block.bbox, {
+        x0: 0,
+        y0: 0,
+        x1: 2,
+        y1: 1
+    });
+    assert.ok(Math.abs(block.cov[0] - 2 / 3) < 1e-12 && Math.abs(block.cov[2] - 0.25) < 1e-12, "covariance");
+    assert.equal(c8.components[2].area, 4 + 4 + 1, "the U is one component (merged at its bottom)");
+    assert.equal(c8.labels[3 * 12 + 8], c8.labels[3 * 12 + 10], "both arms of the U have one label");
+    assert.equal(wpd.vision.connectedComponents(m, {
+        connectivity: 4
+    }).components.length, 4, "the diagonal pair splits with 4-connectivity");
+});
+
+QUnit.test("distance transform", function(assert) {
+    // a 7 px wide band: the centre is 4 px from the outside
+    const m = maskFromRects(20, 9, [
+        [0, 1, 20, 8]
+    ]);
+    const d = wpd.vision.distanceTransform(m);
+    assert.equal(d[4 * 20 + 10], 4);
+    assert.equal(d[1 * 20 + 10], 1);
+    assert.equal(d[0], 0, "outside");
+    const single = wpd.Mask.fromSet([5 * 10 + 5], 10, 10);
+    const to = wpd.vision.distanceTransform(single, {
+        to: 'mask'
+    });
+    assert.ok(Math.abs(to[8 * 10 + 9] - 5) < 1e-6, "3-4-5 triangle");
+    assert.equal(to[5 * 10 + 5], 0);
+});
+
+QUnit.test("skeleton of a thick line and an L", function(assert) {
+    const W = 40,
+        H = 20;
+    const m = maskFromRects(W, H, [
+        [5, 8, 35, 13]
+    ]);
+    const s = wpd.vision.skeleton(m);
+    for (let x = 10; x < 30; x++) {
+        const runs = wpd.vision.columnRuns(s, x);
+        assert.equal(runs.length, 1, "one pixel per column at x=" + x);
+        assert.equal(runs[0].weight, 1);
+        assert.equal(runs[0].a, 10, "in the middle");
+    }
+    // an L: no pixel with two 4-neighbours at a right angle and no others
+    const L = maskFromRects(30, 30, [
+        [5, 5, 9, 25],
+        [5, 21, 25, 25]
+    ]);
+    const sk = wpd.vision.skeleton(L);
+    let stairs = 0;
+    for (const i of sk) {
+        const x = i % 30,
+            y = Math.floor(i / 30);
+        const n = [sk.has(i - 30), sk.has(i + 1), sk.has(i + 30), sk.has(i - 1)];
+        const diag = [sk.has(i - 29), sk.has(i + 31), sk.has(i + 29), sk.has(i - 31)];
+        const count = n.filter(Boolean).length + diag.filter(Boolean).length;
+        if (x > 0 && y > 0 && count === 2 && ((n[0] && n[1]) || (n[1] && n[2]) || (n[2] && n[3]) || (n[3] && n[0]))) {
+            stairs++;
+        }
+    }
+    assert.equal(stairs, 0, "no staircase corners");
+    assert.ok(wpd.vision.connectedComponents(sk).components.length === 1, "still connected");
+});
+
+QUnit.test("robust line fit and evenly spaced positions", function(assert) {
+    const xs = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const ys = xs.map(x => 2 * x + 1);
+    ys[3] = 40; // an outlier
+    const f = wpd.vision.huberFit(xs, ys);
+    assert.ok(Math.abs(f.slope - 2) < 0.02 && Math.abs(f.intercept - 1) < 0.1, f.slope + ' ' + f.intercept);
+    // ticks every 60 px from 100, with label glyph edges mixed in
+    const ticks = [100.2, 160, 219.8, 280.1, 340, 400];
+    const pos = ticks.concat([131, 187, 255]).sort((a, b) => a - b);
+    const r = wpd.vision.ransac1D(pos, {
+        tol: 1
+    });
+    assert.deepEqual(r.inliers.map(i => pos[i]), ticks);
+    assert.ok(Math.abs(r.step - 60) < 0.1 && Math.abs(r.offset - 100) < 0.2, r.step + ' ' + r.offset);
+    assert.deepEqual(r.k, [0, 1, 2, 3, 4, 5]);
+    // seeded sampling for many positions gives the same answer each time
+    const many = [];
+    for (let k = 0; k < 60; k++) {
+        many.push(10 + 7 * k);
+    }
+    const rnd = wpd.vision.random(7);
+    for (let k = 0; k < 40; k++) {
+        many.push(rnd() * 420);
+    }
+    many.sort((a, b) => a - b);
+    const a = wpd.vision.ransac1D(many, {
+            tol: 0.5,
+            samples: 500,
+            seed: 3
+        }),
+        b = wpd.vision.ransac1D(many, {
+            tol: 0.5,
+            samples: 500,
+            seed: 3
+        });
+    assert.deepEqual(a, b, "deterministic");
+    assert.ok(Math.abs(a.step - 7) < 0.01, String(a.step));
+});
+
+QUnit.test("template matcher: same matches as before, much faster", function(assert) {
+    const rnd = wpd.vision.random(11);
+    for (let trial = 0; trial < 6; trial++) {
+        const W = 200 + trial * 30,
+            H = 150;
+        const set = new Set();
+        const disk = (cx, cy, r) => {
+            for (let y = -r; y <= r; y++) {
+                for (let x = -r; x <= r; x++) {
+                    if (x * x + y * y <= r * r && cx + x >= 0 && cy + y >= 0 && cx + x < W && cy + y < H) {
+                        set.add((cy + y) * W + cx + x);
+                    }
+                }
+            }
+        };
+        for (let k = 0; k < 15; k++) {
+            disk(Math.floor(rnd() * W), Math.floor(rnd() * H), 3 + (k % 3));
+        }
+        // noise
+        for (let k = 0; k < 200; k++) {
+            set.add(Math.floor(rnd() * W * H));
+        }
+        const r = 4;
+        const w = 2 * r + 5,
+            h = 2 * r + 5;
+        const templ = {
+            boundingBox: {
+                xmin: 0,
+                ymin: 0,
+                xmax: w,
+                ymax: h
+            },
+            data: new Set()
+        };
+        for (let y = -r; y <= r; y++) {
+            for (let x = -r; x <= r; x++) {
+                if (x * x + y * y <= r * r) {
+                    templ.data.add((y + 2 + r) * w + x + 2 + r);
+                }
+            }
+        }
+        const threshold = 0.4 + trial * 0.05;
+        const before = old_matchTemplate(templ, threshold, set, W, H);
+        const now = matchTemplate(templ, threshold, wpd.Mask.fromSet(set, W, H).data, W, H);
+        assert.ok(before.length > 0, "matches found");
+        assert.deepEqual(now, before, `trial ${trial}: ${before.length} matches`);
+        assert.deepEqual(matchTemplate(templ, threshold, set, W, H), before, "from a Set too");
+    }
+    // speed: 0.8 MP with 273 markers took ~10 s before
+    const W = 999,
+        H = 800;
+    const data = new Uint8Array(W * H);
+    let n = 0;
+    for (let x = 30; x < W - 30; x += 45) {
+        for (let y = 30; y < H - 30; y += 60) {
+            for (let dx = -4; dx <= 4; dx++) {
+                for (let dy = -4; dy <= 4; dy++) {
+                    if (dx * dx + dy * dy <= 16) {
+                        data[(y + dy) * W + x + dx] = 1;
+                    }
+                }
+            }
+            n++;
+        }
+    }
+    const templ = {
+        boundingBox: {
+            xmin: 0,
+            xmax: 12,
+            ymin: 0,
+            ymax: 12
+        },
+        data: new Set()
+    };
+    for (let x = -4; x <= 4; x++) {
+        for (let y = -4; y <= 4; y++) {
+            if (x * x + y * y <= 16) {
+                templ.data.add((6 + y) * 12 + 6 + x);
+            }
+        }
+    }
+    const t0 = performance.now();
+    const found = matchTemplate(templ, 0.5, data, W, H);
+    const ms = performance.now() - t0;
+    assert.equal(found.length, n, "every marker");
+    assert.ok(ms < 1500, `0.8 MP in ${Math.round(ms)} ms`);
+});
