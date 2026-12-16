@@ -134,18 +134,25 @@ Every extraction area should:
 This step is required. Run:
 
 ```
-node scripts/digitize/cli.js run <work folder>/spec.json
+node scripts/digitize/cli.js run <work folder>/spec.json --issue-views
 ```
 
 Then:
 
-1. Read the report: the check errors, the point counts, the first and last rows, and any
-   warnings. For each warning, look it up in [review.md](review.md).
-2. Read the overlay `overlay-<image>.png`. It shows the extracted points, the calibration
-   points (red crosses) and the boxes: blue dashed for include, red for exclude.
-3. Look closely where errors hide: curve crossings, peaks, steep parts, the ends of each
-   series, and near the legend. Use `grid --box ...` on the overlay image. If the mask
-   outlines get in the way, run with `--hide-masks`.
+1. Read the report: the calibration check errors, the point counts, the first and last
+   rows, and any warnings. Each extracted dataset gets a `check` line: its points drawn back
+   over the ink of its color inside its area. `check OK, 98% of the ink explained` needs no
+   image. Otherwise the warning lists what is wrong (ink left unexplained, points off the
+   ink, jumps between curves, a duplicate series), and `issues.png` holds a crop of the
+   overlay around each flagged spot, tagged with the dataset. Look at `issues.png` instead
+   of the whole overlay, and look each warning up in [review.md](review.md).
+2. When every check is OK, a look at the overlay `overlay-<image>.png` is still worthwhile
+   once, at a small size: it shows the extracted points, the calibration points (red
+   crosses) and the boxes (blue dashed include, red exclude).
+3. The check can't tell a wrong series from a right one of the same color, or catch values
+   off by a calibration error. Look closely where errors hide: curve crossings, peaks, steep
+   parts, the ends of each series, and near the legend. Use `grid --box ...` on the overlay
+   image. If the mask outlines get in the way, run with `--hide-masks`.
 4. Fix and run again. For small changes, patch the spec from the command line instead of
    rewriting it, and print only the summary:
    `run spec.json --quiet --set "datasets[Series A].extract.distance=90"`
