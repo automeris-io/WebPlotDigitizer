@@ -53,7 +53,7 @@ function old_getMatchScore(templData, sampleData, w, h, stride) {
     return score;
 }
 
-function old_matchTemplate(templ, matchThreshold, binaryData, imageWidth, imageHeight) {
+function old_matchTemplate(templ, matchThreshold, binaryData, imageWidth, imageHeight, raw) {
     const templData = templ.data;
     if (templData == null) {
         return null;
@@ -98,6 +98,11 @@ function old_matchTemplate(templ, matchThreshold, binaryData, imageWidth, imageH
                 matches.push([x + w / 2, y + h / 2, score, false]);
             }
         }
+    }
+
+    // every window over the threshold (the scores to compare)
+    if (raw) {
+        return matches.map(m => m.slice(0, 3));
     }
 
     // filter matches - find the largest score in (w,h)
@@ -374,7 +379,8 @@ QUnit.test("template matcher: same matches as before, much faster", function(ass
             }
         }
         const threshold = 0.4 + trial * 0.05;
-        const before = old_matchTemplate(templ, threshold, set, W, H);
+        // the same window scores as before, kept by score-sorted NMS
+        const before = filterMatches(old_matchTemplate(templ, threshold, set, W, H, true), w, h, W);
         const now = matchTemplate(templ, threshold, wpd.Mask.fromSet(set, W, H).data, W, H);
         assert.ok(before.length > 0, "matches found");
         assert.deepEqual(now, before, `trial ${trial}: ${before.length} matches`);
@@ -497,4 +503,60 @@ QUnit.test("custom-x extends the end segment to the end of the ink", function(as
     assert.equal(E(ink, xs, ys, 5.5), null, "beyond the ink");
     assert.equal(E(ink, xs, ys, -1), null);
     assert.equal(E([0, 1], [0.5], [4], 0.2), 4, "one knot: its value");
+});
+
+QUnit.test("template matching: touching markers are two matches (best score first)", function(assert) {
+    // 150 pairs of 9 px discs 5-9 px apart at random angles; the scan-order
+    // filter lost about 1 in 18 of them
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const templ = {
+        boundingBox: {
+            xmin: 0,
+            ymin: 0,
+            xmax: 11,
+            ymax: 11
+        },
+        data: new Set()
+    };
+    for (let y = 0; y < 11; y++) {
+        for (let x = 0; x < 11; x++) {
+            if ((x + 0.5 - 5.5) ** 2 + (y + 0.5 - 5.5) ** 2 <= 4.5 * 4.5) {
+                templ.data.add(y * 11 + x);
+            }
+        }
+    }
+    let missed = 0,
+        extra = 0;
+    for (let t = 0; t < 150; t++) {
+        const W = 60,
+            H = 60;
+        const d = new Uint8Array(W * H);
+        const sep = 5 + 4 * rnd(),
+            ang = Math.PI * rnd();
+        const a = [25 + rnd(), 25 + rnd()],
+            b = [a[0] + sep * Math.cos(ang), a[1] + sep * Math.sin(ang)];
+        for (const [cx, cy] of [a, b]) {
+            for (let y = 0; y < H; y++) {
+                for (let x = 0; x < W; x++) {
+                    if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= 4.5 * 4.5) {
+                        d[y * W + x] = 1;
+                    }
+                }
+            }
+        }
+        const m = refineMatches(templ, matchTemplate(templ, 0.6, d, W, H), d, W, H);
+        const used = new Set();
+        for (const p of [a, b]) {
+            const k = m.findIndex((q, j) => !used.has(j) && Math.hypot(q[0] - p[0], q[1] - p[1]) < 3);
+            if (k < 0) {
+                missed++;
+            } else {
+                used.add(k);
+            }
+        }
+        extra += m.length - used.size;
+    }
+    assert.equal(missed, 0, "no marker missed");
+    assert.equal(extra, 0, "no extra matches");
 });

@@ -690,3 +690,41 @@ test('Marker Finder: markers on their own line and overlapping pairs, no size gi
     await expect(page.locator('#algo-quality-note')).toBeVisible();
     await expect(page.locator('#algo-quality-text')).toHaveText(/^Ink explained: (9[5-9]|100)%/);
 });
+
+test('template matching finds both markers of touching pairs', async ({
+    page
+}) => {
+    await openApp(page);
+    // 16 pairs of 9 px markers 5.5-8 px apart at random angles, one alone
+    const marks = [];
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 16; k++) {
+        const x = 140 + 34 * k + rnd(),
+            y = 300 + 120 * Math.sin(k / 2.3) + rnd();
+        const a = Math.PI * rnd(),
+            s = 5.5 + 2.5 * rnd();
+        marks.push([x, y], [x + s * Math.cos(a), y + s * Math.sin(a)]);
+    }
+    marks.push([640, 160]);
+    await loadImage(page, await makeChart(page, `(ctx) => {
+        ctx.fillStyle = 'rgb(0,128,0)';
+        for (const [x, y] of ${JSON.stringify(marks)}) {
+            ctx.beginPath();
+            ctx.arc(x, y, 4.5, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+    }`));
+    await calibrateXY(page);
+    await page.locator('#color-button').click();
+    await clickImage(page, 640, 160);
+    await page.locator('#auto-extract-algo-name').selectOption('templateMatcher');
+    await page.locator('#template-selection-point-btn').click();
+    await clickImage(page, 640, 160);
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBe(marks.length);
+    const found = await page.evaluate(() => wpd.tree.getActiveDataset().getAllPixels().map(p => [p.x, p.y]));
+    for (const [x, y] of marks) {
+        expect(Math.min(...found.map(([fx, fy]) => Math.hypot(fx - x, fy - y))), `marker at (${x.toFixed(1)}, ${y.toFixed(1)})`).toBeLessThan(2);
+    }
+});
