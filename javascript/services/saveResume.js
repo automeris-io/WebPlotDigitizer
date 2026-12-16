@@ -47,10 +47,16 @@ wpd.saveResume = (function() {
             metadata.misc = metadata.misc || {};
             metadata.misc.imageEdits = imageEdits;
         }
-        const annotations = wpd.annotations.serialize();
-        if (annotations != null) {
-            metadata.misc = metadata.misc || {};
-            metadata.misc.annotations = annotations;
+        const misc = {
+            annotations: wpd.annotations.serialize(),
+            annotationAssets: wpd.annotations.serializeAssets(),
+            canvases: wpd.canvasDocs.serialize()
+        };
+        for (const key in misc) {
+            if (misc[key] != null) {
+                metadata.misc = metadata.misc || {};
+                metadata.misc[key] = misc[key];
+            }
         }
         return JSON.stringify(plotData.serialize(metadata));
     }
@@ -63,7 +69,9 @@ wpd.saveResume = (function() {
         wpd.appData.getFileManager().loadMetadata(data);
         // the objects just loaded are placed on the edited images
         wpd.imageEdits.load(data.misc ? data.misc.imageEdits : null);
-        wpd.annotations.load(data.misc ? data.misc.annotations : null);
+        const misc = data.misc || {};
+        wpd.annotations.load(misc.annotations, misc.annotationAssets);
+        wpd.canvasDocs.load(misc.canvases);
         // undo steps of the work open before refer to objects now gone
         wpd.appData.clearUndoHistory();
     }
@@ -236,7 +244,8 @@ wpd.saveResume = (function() {
     function afterProjectLoaded() {
         const plotData = wpd.appData.getPlotData();
         // if we have a bunch of datasets, then select the dataset group
-        if (plotData.getDatasetCount() > 0) {
+        // (a canvas stays in the drawing tools)
+        if (plotData.getDatasetCount() > 0 && !wpd.canvasDocs.current()) {
             wpd.tree.selectPath("/" + wpd.gettext("datasets"));
         }
     }

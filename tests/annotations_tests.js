@@ -195,3 +195,60 @@ QUnit.test("loading shows annotations that were hidden", function(assert) {
     wpd.annotations.load(null);
     assert.ok(wpd.annotationView.isVisible());
 });
+
+QUnit.test("images keep their data in the assets, not in undo steps", function(assert) {
+    sinon.stub(wpd.graphicsWidget, 'getImageSize').returns({
+        width: 1000,
+        height: 500
+    });
+    sinon.stub(wpd.graphicsWidget, 'setTool');
+    const url = 'data:image/png;base64,' + 'A'.repeat(1000);
+    wpd.annotations.insertImage(url, 2000, 1000, 'photo.png');
+    const [img] = wpd.annotations.getObjects();
+    assert.equal(img.type, 'image');
+    assert.equal(img.name, 'photo.png');
+    assert.notOk('href' in img, "no data in the object");
+    assert.equal(wpd.annotations.assetURL(img.ref), url);
+    // fits in 60% of the image, centered
+    assert.deepEqual(img.p[0], [200, 100]);
+    assert.deepEqual(img.p[2], [800, 400]);
+    assert.notOk(JSON.stringify(this.undo._actions).includes('AAAA'), "undo steps hold the reference only");
+
+    const assets = wpd.annotations.serializeAssets();
+    assert.deepEqual(assets, {
+        [img.ref]: url
+    });
+    // deleted: its data is no longer saved
+    wpd.annotations.select(0);
+    wpd.annotations.deleteSelected();
+    assert.equal(wpd.annotations.serializeAssets(), null);
+    // but undo brings it back with its data
+    this.undo.undo();
+    assert.equal(wpd.annotations.assetURL(wpd.annotations.getObjects()[0].ref), url);
+
+    const saved = wpd.annotations.serialize();
+    wpd.annotations.load(saved, assets);
+    assert.equal(wpd.annotations.assetURL(img.ref), url, "loaded with the project");
+});
+
+QUnit.test("hide and lock are undoable", function(assert) {
+    const A = wpd.annotations;
+    A.add(label('x'));
+    A.toggleFlag(0, 'hidden');
+    A.toggleFlag(0, 'locked');
+    assert.ok(A.getObjects()[0].hidden && A.getObjects()[0].locked);
+    this.undo.undo();
+    assert.notOk(A.getObjects()[0].locked);
+    A.toggleFlag(0, 'hidden');
+    assert.notOk('hidden' in A.getObjects()[0], "shown again");
+});
+
+QUnit.test("the selection is dropped when another image is shown", function(assert) {
+    const A = wpd.annotations;
+    A.add(label('a'));
+    A.add(label('b'));
+    assert.equal(A.getSelected(), 1);
+    this.page = 2;
+    A.refresh();
+    assert.equal(A.getSelected(), -1, "page 2 has no object 1");
+});

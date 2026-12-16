@@ -52,7 +52,8 @@ wpd.FileManager = class {
     }
 
     set(files) {
-        this.files = files;
+        // a FileList from a file input can't grow: keep an array (see append)
+        this.files = Array.isArray(files) ? files : Array.from(files);
         this._initializeInput();
         if (files.length > 1) {
             this._showFileInfo();
@@ -60,6 +61,15 @@ wpd.FileManager = class {
             this._hideFileInfo();
             this.$navSeparator.hidden = true;
         }
+    }
+
+    // Add a file (e.g. a new canvas) after the open ones; returns its index.
+    append(file) {
+        this.files.push(file);
+        this._initializeInput();
+        this._showFileInfo();
+        this.refreshPageInfo();
+        return this.files.length - 1;
     }
 
     reset() {
@@ -160,9 +170,11 @@ wpd.FileManager = class {
         wpd.appData.setUndoManager(undoManager);
     }
 
+    // Show file `index`; resolves once its image is loaded.
     switch (index) {
         const newIndex = parseInt(index, 10);
-        if (newIndex !== this.currentIndex && newIndex > -1 && newIndex <= this.files.length) {
+        let loaded = Promise.resolve();
+        if (newIndex !== this.currentIndex && newIndex > -1 && newIndex < this.files.length) {
             // save page manager
             this._savePageManager();
 
@@ -176,7 +188,7 @@ wpd.FileManager = class {
             this._loadUndoManager(newIndex);
 
             // load the file
-            wpd.imageManager.loadFromFile(this.files[newIndex], true);
+            loaded = wpd.imageManager.loadFromFile(this.files[newIndex], true);
 
             // update current file index
             this.currentIndex = newIndex;
@@ -186,7 +198,9 @@ wpd.FileManager = class {
 
             // refresh the tree
             wpd.tree.refresh();
+            this.$fileSelector.value = String(newIndex);
         }
+        return loaded;
     }
 
     addAxesToCurrentFile(axes) {

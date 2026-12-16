@@ -137,6 +137,15 @@ wpd.imageManager = (function() {
         }
         _firstLoad = false;
         _newLoad = false;
+        wpd.canvasDocs.onImageShown();
+    }
+
+    // Open `file` as a new session (after initializeFileManager), without
+    // asking for the axes type; resolves once it is shown.
+    function loadNewFile(file) {
+        _newLoad = true;
+        wpd.appData.setPageManager(null);
+        return loadFromFile(file, true);
     }
 
     // size of the current (edited) image
@@ -149,6 +158,7 @@ wpd.imageManager = (function() {
         fileManager.reset();
         wpd.imageEdits.clear();
         wpd.annotations.clear();
+        wpd.canvasDocs.clear();
         fileManager.set(files);
     }
 
@@ -162,6 +172,7 @@ wpd.imageManager = (function() {
         saveImage: saveImage,
         loadFromURL: loadFromURL,
         loadFromFile: loadFromFile,
+        loadNewFile: loadNewFile,
         load: load,
         getImageInfo: getImageInfo,
         initializeFileManager: initializeFileManager,

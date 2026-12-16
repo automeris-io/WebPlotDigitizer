@@ -232,6 +232,8 @@
         <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-callout" onclick="wpd.annotations.setTool('callout');" data-tooltip="{{ _("Numbered marker") }}"><i class="bi bi-1-circle"></i></button>
         <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-panel" onclick="wpd.annotations.setTool('panel');" data-tooltip="{{ _("Panel label") }}"><i class="bi bi-alphabet-uppercase"></i></button>
         <button type="button" class="toolbar-button has-tooltip" id="annotation-tool-scalebar" onclick="wpd.annotations.setTool('scalebar');" data-tooltip="{{ _("Scale bar") }}"><i class="bi bi-rulers"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="annotation-insert-image" onclick="document.getElementById('annotation-image-file').click();" data-tooltip="{{ _("Insert image (or paste one)") }}"><i class="bi bi-image"></i></button>
+        <input type="file" id="annotation-image-file" accept="image/*" style="display: none;" onchange="wpd.annotations.onImageFileChosen(this);" />
         <span class="image-editing-separator"></span>
         <button type="button" class="toolbar-button has-tooltip" id="annotation-visible" onclick="wpd.annotations.toggleVisible();" data-tooltip="{{ _("Show or hide annotations") }}"><i class="bi bi-eye"></i></button>
     </div>
@@ -311,6 +313,12 @@
     </div>
 
     <div class="image-editing-log-header">
+        <span>{{ _("Objects") }}</span>
+    </div>
+    <div id="annotation-objects" class="annotation-objects"></div>
+    <p class="image-editing-hint" id="annotation-objects-empty">{{ _("Nothing drawn yet.") }}</p>
+
+    <div class="image-editing-log-header">
         <span>{{ _("Export") }}</span>
         <span>
             <select id="annotation-export-scale" class="has-tooltip" data-tooltip="{{ _("PNG resolution") }}">
@@ -321,6 +329,7 @@
             </select>
             <button type="button" class="toolbar-button has-tooltip" id="annotation-export-png" onclick="wpd.annotations.exportPNG();" data-tooltip="{{ _("Save as PNG") }}"><i class="bi bi-filetype-png"></i></button>
             <button type="button" class="toolbar-button has-tooltip" id="annotation-export-svg" onclick="wpd.annotations.exportSVG();" data-tooltip="{{ _("Save as SVG") }}"><i class="bi bi-filetype-svg"></i></button>
+            <button type="button" class="toolbar-button has-tooltip" id="annotation-print" onclick="wpd.annotations.printPDF();" data-tooltip="{{ _("Print or save as PDF") }}"><i class="bi bi-filetype-pdf"></i></button>
             <button type="button" class="toolbar-button has-tooltip" id="annotation-copy-png" onclick="wpd.annotations.copyPNG();" data-tooltip="{{ _("Copy image to clipboard") }}"><i class="bi bi-clipboard"></i></button>
         </span>
     </div>

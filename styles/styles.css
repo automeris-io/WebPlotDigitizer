@@ -480,3 +480,57 @@ label {
 #annotation-export-scale {
     font-size: 12px;
 }
+
+.annotation-objects {
+    max-height: 160px;
+    overflow-y: auto;
+    margin: 2px 4px;
+    font-size: 12px;
+}
+
+.annotation-object {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 4px;
+    border-radius: 2px;
+}
+
+.annotation-object.selected {
+    background: var(--wpd-widget-active-color);
+}
+
+.annotation-object.hidden-object .annotation-object-label {
+    color: #999;
+}
+
+.annotation-object-label {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.annotation-object-toggle {
+    cursor: pointer;
+    color: #666;
+}
+
+.new-canvas-table {
+    margin: 10px auto 0 auto;
+    font-size: 14px;
+}
+
+.new-canvas-table td {
+    padding: 3px 6px;
+}
+
+td.new-canvas-info {
+    color: #666;
+    font-size: 12px;
+}
+
+#canvasDiv.wpd-canvas-page {
+    box-shadow: 0 0 0 1px #c8c8c8;
+}
