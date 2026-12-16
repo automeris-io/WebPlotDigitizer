@@ -134,6 +134,27 @@ wpd.imageEdits = (function() {
         wpd.graphicsWidget.setImageData(recorded.extract, previewed.view, true);
     }
 
+    // Show the edits with `op` added, without recording it (cleaning
+    // preview); null shows the recorded edits.
+    function previewOp(op) {
+        if (_source == null) {
+            return;
+        }
+        const edits = getEdits(false);
+        const recorded = wpd.imagePipeline.render(_source, edits, _cache);
+        if (op == null) {
+            wpd.graphicsWidget.setImageData(recorded.extract, recorded.view, true);
+            return;
+        }
+        // the preview's cache is separate so the recorded one stays valid
+        _previewCache = _previewCache || {};
+        const previewed = wpd.imagePipeline.render(_source, Object.assign({}, edits, {
+            ops: edits.ops.concat([op])
+        }), _previewCache);
+        wpd.graphicsWidget.setImageData(recorded.extract, previewed.view, true);
+    }
+    let _previewCache = null;
+
     // The geometric result before tone adjustment (for histograms, deskew).
     function getUnadjustedImage() {
         if (_source == null) {
@@ -242,6 +263,7 @@ wpd.imageEdits = (function() {
         onImageLoaded: onImageLoaded,
         show: show,
         preview: preview,
+        previewOp: previewOp,
         getUnadjustedImage: getUnadjustedImage,
         transformGrid: transformGrid,
         setGridRemoval: setGridRemoval,
@@ -364,6 +386,7 @@ wpd.imageEditing = (function() {
     let _panel = null; // open tool panel: rotate | resize | adjust | perspective | crop
     let _adjust = null; // tone adjustment being edited
     let _previewTimer = null;
+    let _clean = null; // cleaning op being previewed
 
     function showImageInfo() {
         let $imageDimensions = document.getElementById('image-info-dimensions');
@@ -389,18 +412,22 @@ wpd.imageEditing = (function() {
     // ------------------------------------------------------------ panels
 
     function showPanel(name) {
-        const wasAdjusting = _panel === 'adjust';
+        const wasAdjusting = _panel === 'adjust',
+            wasCleaning = _panel === 'clean';
         if (_panel === name) {
             name = null; // clicking the active tool closes it
         }
         _panel = name;
+        if (wasCleaning && name !== 'clean') {
+            discardClean();
+        }
         if (wasAdjusting && name !== 'adjust') {
             // discard an unapplied preview
             _adjust = null;
             wpd.imageEdits.show(true);
         }
         const tool = wpd.graphicsWidget.getActiveTool ? wpd.graphicsWidget.getActiveTool() : null;
-        if ((tool instanceof wpd.CropTool && name !== 'crop') ||
+        if ((tool instanceof wpd.CropTool && name !== 'crop' && name !== 'clean') ||
             (tool instanceof wpd.PerspectiveTool && name !== 'perspective')) {
             wpd.graphicsWidget.removeTool();
         }
@@ -408,7 +435,7 @@ wpd.imageEditing = (function() {
     }
 
     function updatePanels() {
-        const panels = ['crop', 'rotate', 'perspective', 'resize', 'adjust'];
+        const panels = ['crop', 'rotate', 'perspective', 'resize', 'adjust', 'clean'];
         for (const p of panels) {
             const $panel = document.getElementById('image-editing-panel-' + p);
             const $button = document.getElementById('image-editing-' + p);
@@ -422,6 +449,9 @@ wpd.imageEditing = (function() {
     }
 
     function closePanel() {
+        if (_panel === 'clean') {
+            discardClean();
+        }
         _panel = null;
         updatePanels();
     }
@@ -698,6 +728,212 @@ wpd.imageEditing = (function() {
         }
     }
 
+    // ------------------------------------------------------------ cleaning
+
+    // which inputs each cleaning op uses
+    const CLEAN_ROWS = {
+        flatten: ['radius', 'background'],
+        median: ['strength'],
+        sharpen: ['amount', 'sigma'],
+        threshold: ['method', 'window'],
+        posterize: ['colors', 'swatches'],
+        removeColor: ['swatches', 'color', 'tolerance'],
+        erase: ['erase']
+    };
+    const CLEAN_INPUTS = ['radius', 'background', 'strength', 'amount', 'sigma', 'method', 'window',
+        'colors', 'swatches', 'color', 'tolerance', 'erase'
+    ];
+    let _swatches = null;
+
+    function $(id) {
+        return document.getElementById(id);
+    }
+
+    function startClean() {
+        showPanel('clean');
+        if (_panel !== 'clean') {
+            return;
+        }
+        _swatches = null;
+        changeCleanOp();
+    }
+
+    function changeCleanOp() {
+        const op = $('image-clean-op').value;
+        for (const r of CLEAN_INPUTS) {
+            $('image-clean-row-' + r).style.display = CLEAN_ROWS[op].indexOf(r) >= 0 ? '' : 'none';
+        }
+        if (CLEAN_ROWS[op].indexOf('swatches') >= 0) {
+            renderSwatches();
+        }
+        const tool = wpd.graphicsWidget.getActiveTool ? wpd.graphicsWidget.getActiveTool() : null;
+        if (op === 'erase') {
+            if (!(tool instanceof wpd.EraseTool)) {
+                wpd.graphicsWidget.setTool(new wpd.EraseTool());
+            }
+        } else if (tool instanceof wpd.EraseTool) {
+            wpd.graphicsWidget.removeTool();
+        }
+        $('image-clean-apply').style.display = op === 'erase' ? 'none' : '';
+        changeClean();
+    }
+
+    // Main colors of the current image, as swatches to pick from.
+    function renderSwatches() {
+        const img = wpd.imageEdits.getUnadjustedImage();
+        if (img == null) {
+            return;
+        }
+        if (_swatches == null) {
+            _swatches = wpd.imageCleaning.palette(img, 8);
+        }
+        const $box = $('image-clean-swatches');
+        $box.innerHTML = '';
+        _swatches.forEach((c) => {
+            const $s = document.createElement('span');
+            $s.className = 'image-clean-swatch';
+            $s.style.background = wpd.imageCleaning.hex(c);
+            $s.title = wpd.imageCleaning.hex(c);
+            $s.onclick = () => {
+                $('image-clean-color').value = wpd.imageCleaning.hex(c);
+                changeClean();
+            };
+            $box.appendChild($s);
+        });
+    }
+
+    function hexToRGB(h) {
+        return [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
+    }
+
+    // the op described by the panel's inputs (null for erase)
+    function cleanOp() {
+        const type = $('image-clean-op').value;
+        const num = (id) => parseFloat($(id).value);
+        for (const id of ['radius', 'amount', 'sigma', 'window', 'colors', 'tolerance']) {
+            $('image-clean-' + id + '-value').textContent = $('image-clean-' + id).value;
+        }
+        switch (type) {
+            case 'flatten':
+                return {
+                    type: type,
+                        radius: num('image-clean-radius'),
+                        background: $('image-clean-background').value
+                };
+            case 'median':
+                return {
+                    type: type,
+                        radius: parseInt($('image-clean-strength').value, 10)
+                };
+            case 'sharpen':
+                return {
+                    type: type,
+                        amount: num('image-clean-amount'),
+                        radius: num('image-clean-sigma')
+                };
+            case 'threshold':
+                return $('image-clean-method').value === 'adaptive' ? {
+                    type: type,
+                    method: 'adaptive',
+                    window: num('image-clean-window')
+                } : {
+                    type: type,
+                    method: 'otsu'
+                };
+            case 'posterize': {
+                const img = wpd.imageEdits.getUnadjustedImage();
+                return {
+                    type: type,
+                    palette: img ? wpd.imageCleaning.palette(img, num('image-clean-colors')) : []
+                };
+            }
+            case 'removeColor': {
+                const img = wpd.imageEdits.getUnadjustedImage();
+                const pal = _swatches || (img ? wpd.imageCleaning.palette(img, 8) : [
+                    [255, 255, 255]
+                ]);
+                const color = hexToRGB($('image-clean-color').value);
+                // fill with the main (paper) color, unless that is the color removed
+                const paper = pal.find(c => Math.hypot(c[0] - color[0], c[1] - color[1], c[2] - color[2]) >
+                    num('image-clean-tolerance')) || [255, 255, 255];
+                return {
+                    type: type,
+                    color: color,
+                    tolerance: num('image-clean-tolerance'),
+                    fill: paper
+                };
+            }
+        }
+        return null;
+    }
+
+    // inputs changed: preview (coalesced)
+    function changeClean() {
+        _clean = cleanOp();
+        if ($('image-clean-op').value === 'posterize') {
+            // show the palette that will be used
+            const $box = $('image-clean-swatches');
+            $box.innerHTML = '';
+            for (const c of (_clean.palette || [])) {
+                const $s = document.createElement('span');
+                $s.className = 'image-clean-swatch';
+                $s.style.background = wpd.imageCleaning.hex(c);
+                $s.title = wpd.imageCleaning.hex(c);
+                $box.appendChild($s);
+            }
+        }
+        clearTimeout(_previewTimer);
+        _previewTimer = setTimeout(() => {
+            _previewTimer = null;
+            if (_panel === 'clean') {
+                wpd.imageEdits.previewOp(_clean);
+            }
+        }, 120);
+    }
+
+    function applyClean() {
+        const op = _clean || cleanOp();
+        if (op == null) {
+            return;
+        }
+        _clean = null;
+        closePanel();
+        applyOp(op);
+    }
+
+    function discardClean() {
+        clearTimeout(_previewTimer);
+        _previewTimer = null;
+        _clean = null;
+        const tool = wpd.graphicsWidget.getActiveTool ? wpd.graphicsWidget.getActiveTool() : null;
+        if (tool instanceof wpd.EraseTool) {
+            wpd.graphicsWidget.removeTool();
+        }
+        wpd.imageEdits.previewOp(null);
+    }
+
+    // Erase a box (two corners in image pixels): fill it with the color
+    // around it. The erase tool stays on for the next box.
+    function eraseBox(x0, y0, x1, y1) {
+        const size = wpd.graphicsWidget.getImageSize();
+        const xmin = Math.max(0, Math.round(Math.min(x0, x1))),
+            ymin = Math.max(0, Math.round(Math.min(y0, y1)));
+        const xmax = Math.min(size.width, Math.round(Math.max(x0, x1))),
+            ymax = Math.min(size.height, Math.round(Math.max(y0, y1)));
+        if (xmax - xmin < 1 || ymax - ymin < 1) {
+            return;
+        }
+        const img = wpd.imageEdits.getUnadjustedImage();
+        applyOp({
+            type: 'erase',
+            x: xmin,
+            y: ymin,
+            width: xmax - xmin,
+            height: ymax - ymin,
+            fill: wpd.imageCleaning.surroundingColor(img, xmin, ymin, xmax - xmin, ymax - ymin)
+        });
+    }
+
     // ------------------------------------------------------------ edit log
 
     function revert() {
@@ -736,8 +972,12 @@ wpd.imageEditing = (function() {
         }
     }
 
-    // drop an unapplied tone preview (when leaving the sidebar)
+    // drop an unapplied tone or cleaning preview (when leaving the sidebar)
     function discardPreview() {
+        if (_panel === 'clean') {
+            _panel = null;
+            discardClean();
+        }
         if (_adjust != null) {
             _adjust = null;
             _panel = null;
@@ -764,6 +1004,11 @@ wpd.imageEditing = (function() {
     }
 
     return {
+        startClean: startClean,
+        changeCleanOp: changeCleanOp,
+        changeClean: changeClean,
+        applyClean: applyClean,
+        eraseBox: eraseBox,
         showImageInfo: showImageInfo,
         init: init,
         discardPreview: discardPreview,

@@ -523,6 +523,42 @@ wpd.imagePipeline = (function() {
                 return out;
             },
             describe: (p) => p.reason === 'grid' ? 'remove grid lines' : 'paint pixels'
+        },
+        // cleaning (wpd.imageCleaning)
+        flatten: {
+            geometric: false,
+            apply: (img, p) => wpd.imageCleaning.flatten(img, p),
+            describe: (p) => `flatten ${p.background === 'dark' ? 'dark' : 'light'} background (radius ${p.radius} px)`
+        },
+        median: {
+            geometric: false,
+            apply: (img, p) => wpd.imageCleaning.median(img, p),
+            describe: (p) => `remove noise (median ${p.radius === 2 ? '5×5' : '3×3'})`
+        },
+        sharpen: {
+            geometric: false,
+            apply: (img, p) => wpd.imageCleaning.sharpen(img, p),
+            describe: (p) => `sharpen (amount ${formatNumber(p.amount)}, radius ${formatNumber(p.radius)} px)`
+        },
+        threshold: {
+            geometric: false,
+            apply: (img, p) => wpd.imageCleaning.threshold(img, p),
+            describe: (p) => p.method === 'adaptive' ? `black and white (adaptive, ${p.window} px window)` : 'black and white' + (p.level != null ? ` (level ${p.level})` : ' (automatic level)')
+        },
+        posterize: {
+            geometric: false,
+            apply: (img, p) => wpd.imageCleaning.posterize(img, p),
+            describe: (p) => `reduce to ${p.palette.length} colors`
+        },
+        removeColor: {
+            geometric: false,
+            apply: (img, p) => wpd.imageCleaning.removeColor(img, p),
+            describe: (p) => `remove color ${wpd.imageCleaning.hex(p.color)} (tolerance ${p.tolerance})`
+        },
+        erase: {
+            geometric: false,
+            apply: (img, p) => wpd.imageCleaning.erase(img, p),
+            describe: (p) => `erase ${Math.round(p.width)}×${Math.round(p.height)} px at (${Math.round(p.x)}, ${Math.round(p.y)})`
         }
     };
 
