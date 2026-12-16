@@ -230,3 +230,80 @@ test('no scale bar: a message, and no axes are added', async ({
     await expect(page.locator('#messagePopup')).toContainText('No scale bar found');
     expect(await page.evaluate(() => wpd.appData.getPlotData().getAxesColl().length)).toBe(0);
 });
+
+test('table of all objects, in the image units', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await micrograph(page), 'cells.png');
+    await calibrateAxesDialogButton(page, 'cancel').click();
+    await selectTree(page, 'Annotations');
+    await page.evaluate(() => {
+        const M = wpd.annotationModel;
+        const st = M.defaultStyle();
+        wpd.annotations.addMany([
+            M.create('line', {
+                p: [
+                    [100, 300],
+                    [300, 300]
+                ]
+            }, Object.assign({}, st, {
+                head: 'none'
+            })),
+            M.create('rect', {
+                p: [
+                    [20, 20],
+                    [120, 20],
+                    [120, 80],
+                    [20, 80]
+                ]
+            }, st),
+            M.create('ellipse', {
+                c: [200, 100],
+                a: [40, 0],
+                b: [0, 20]
+            }, st),
+            M.create('text', {
+                at: [300, 200],
+                text: 'Cell A'
+            }, st)
+        ]);
+    });
+    // in pixels without a scale
+    await page.locator('#analysis-objects').click();
+    await expectPopupVisible(page, 'analysis-popup');
+    await expect(page.locator('#analysis-title')).toHaveText('Objects');
+    await expect(page.locator('#analysis-summary')).toContainText('4 objects');
+    await expect(page.locator('#analysis-summary')).toContainText('no scale set');
+    let t = await page.evaluate(() => wpd.analysis.tables()[0]);
+    expect(t.headers.slice(0, 5)).toEqual(['#', 'Type', 'Label', 'x (px)', 'y (px)']);
+    expect(t.rows[0].slice(0, 2)).toEqual([1, 'Line']);
+    expect(t.rows[0][7]).toBe(200);
+    expect(t.rows[0][10]).toBe(0);
+    expect(t.rows[3][2]).toBe('Cell A');
+    await page.locator('#analysis-popup input[value="Close"]').click();
+
+    // with the scale bar's scale: 4 px per µm
+    await page.locator('#analysis-find-scalebar').click();
+    await page.fill('#scalebar-found-length', '50');
+    await page.fill('#scalebar-found-units', 'µm');
+    await page.locator('#scalebar-found-apply').click();
+    await page.locator('#analysis-objects').click();
+    t = await page.evaluate(() => wpd.analysis.tables()[0]);
+    expect(t.headers[7]).toBe('Length (µm)');
+    expect(t.headers[9]).toBe('Area (µm²)');
+    const line = t.rows.find(r => r[1] === 'Line');
+    expect(line[7]).toBe(50);
+    expect([line[3], line[4]]).toEqual([50, 75]);
+    const rect = t.rows.find(r => r[1] === 'Rectangle');
+    expect(rect[8]).toBe(80);
+    expect(rect[9]).toBe(375);
+    const ell = t.rows.find(r => r[1] === 'Ellipse');
+    expect(Math.abs(ell[9] - Math.PI * 10 * 5)).toBeLessThan(0.01);
+    expect(Math.abs(ell[8] - 48.44)).toBeLessThan(0.1);
+    const csv = (await download(page, () => page.locator('#analysis-csv').click())).text();
+    expect(csv.split('\n')[0]).toBe('#,Type,Label,x (µm),y (µm),Width (µm),Height (µm),Length (µm),Perimeter (µm),' +
+        'Area (µm²),Angle (°)');
+    const xlsx = await download(page, () => page.locator('#analysis-xlsx').click());
+    expect(xlsx.name).toBe('wpd_objects.xlsx');
+});

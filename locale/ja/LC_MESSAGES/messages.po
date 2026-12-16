@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 23:03-0800\n"
+"POT-Creation-Date: 2026-12-15 23:20-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: ja\n"
@@ -191,7 +191,7 @@ msgstr "読み込み"
 #: templates/_popups.html:454 templates/_popups.html:503
 #: templates/_popups.html:535 templates/_popups.html:585
 #: templates/_popups.html:656 templates/_popups.html:682
-#: templates/_strings.html:182
+#: templates/_strings.html:190
 msgid "Cancel"
 msgstr "キャンセル"
 
@@ -211,12 +211,12 @@ msgstr "倍"
 msgid "Crosshair Color"
 msgstr "十字カーソルの色"
 
-#: templates/_popups.html:68 templates/_sidebars.html:599
+#: templates/_popups.html:68 templates/_sidebars.html:601
 msgid "Black"
 msgstr "黒"
 
 #: templates/_popups.html:69 templates/_popups.html:413
-#: templates/_sidebars.html:628
+#: templates/_sidebars.html:630
 msgid "Red"
 msgstr "赤"
 
@@ -228,9 +228,9 @@ msgstr "黄"
 msgid "Show pixel tick marks"
 msgstr "ピクセルの目盛りを表示"
 
-#: templates/_popups.html:82 templates/_sidebars.html:492
-#: templates/_sidebars.html:500 templates/_sidebars.html:511
-#: templates/_sidebars.html:591 templates/_sidebars.html:639
+#: templates/_popups.html:82 templates/_sidebars.html:494
+#: templates/_sidebars.html:502 templates/_sidebars.html:513
+#: templates/_sidebars.html:593 templates/_sidebars.html:641
 msgid "Apply"
 msgstr "適用"
 
@@ -266,7 +266,7 @@ msgstr "キャプチャ"
 
 #: templates/_popups.html:110 templates/_popups.html:302
 #: templates/_popups.html:315 templates/_popups.html:515
-#: templates/_popups.html:667 templates/_strings.html:181
+#: templates/_popups.html:667 templates/_strings.html:189
 msgid "OK"
 msgstr "OK"
 
@@ -599,9 +599,9 @@ msgstr "データセットを追加"
 
 #: templates/_popups.html:376 templates/_popups.html:388
 #: templates/_popups.html:399 templates/_popups.html:462
-#: templates/_sidebars.html:707 templates/_sidebars.html:744
-#: templates/_sidebars.html:775 templates/_sidebars.html:840
-#: templates/_sidebars.html:872 templates/_sidebars.html:933
+#: templates/_sidebars.html:709 templates/_sidebars.html:746
+#: templates/_sidebars.html:777 templates/_sidebars.html:842
+#: templates/_sidebars.html:874 templates/_sidebars.html:935
 msgid "Name"
 msgstr "名前"
 
@@ -640,20 +640,20 @@ msgstr "軸名を変更"
 msgid "Axes"
 msgstr "軸"
 
-#: templates/_popups.html:410 templates/_sidebars.html:624
+#: templates/_popups.html:410 templates/_sidebars.html:626
 msgid "Channel"
 msgstr "チャンネル"
 
 #: templates/_popups.html:412 templates/_sidebars.html:318
-#: templates/_sidebars.html:627
+#: templates/_sidebars.html:629
 msgid "Gray"
 msgstr "グレー"
 
-#: templates/_popups.html:414 templates/_sidebars.html:629
+#: templates/_popups.html:414 templates/_sidebars.html:631
 msgid "Green"
 msgstr "緑"
 
-#: templates/_popups.html:415 templates/_sidebars.html:630
+#: templates/_popups.html:415 templates/_sidebars.html:632
 msgid "Blue"
 msgstr "青"
 
@@ -710,8 +710,8 @@ msgid "Draw outlines"
 msgstr "輪郭を描画"
 
 #: templates/_popups.html:448 templates/_sidebars.html:236
-#: templates/_strings.html:133 templates/_strings.html:161
-#: templates/_strings.html:165
+#: templates/_strings.html:141 templates/_strings.html:169
+#: templates/_strings.html:173
 msgid "Scale bar"
 msgstr "スケールバー"
 
@@ -772,11 +772,11 @@ msgid "Custom"
 msgstr "カスタム"
 
 #: templates/_popups.html:495 templates/_sidebars.html:56
-#: templates/_sidebars.html:287 templates/_sidebars.html:533
+#: templates/_sidebars.html:287 templates/_sidebars.html:535
 msgid "Background"
 msgstr "背景"
 
-#: templates/_popups.html:497 templates/_sidebars.html:604
+#: templates/_popups.html:497 templates/_sidebars.html:606
 msgid "White"
 msgstr "白"
 
@@ -828,7 +828,7 @@ msgid "Relabel"
 msgstr "ラベルを付け直す"
 
 #: templates/_popups.html:533 templates/_sidebars.html:205
-#: templates/_sidebars.html:638
+#: templates/_sidebars.html:640
 msgid "Reset"
 msgstr "リセット"
 
@@ -861,11 +861,11 @@ msgid ""
 "-1. The process would repeat for the next set of points."
 msgstr "例：中央値、標準誤差+1、標準誤差-1という3つの点グループが定義されているとします。点は右の画像に示す順序で入力されます。各点のセットについて、まず中央値、次に標準誤差+1、最後に標準誤差-1の順に記録されます。このプロセスが次の点のセットについて繰り返されます。"
 
-#: templates/_popups.html:570 templates/_strings.html:189
+#: templates/_popups.html:570 templates/_strings.html:197
 msgid "Group"
 msgstr "グループ"
 
-#: templates/_popups.html:573 templates/_strings.html:191
+#: templates/_popups.html:573 templates/_strings.html:199
 msgid "Primary Group"
 msgstr "主グループ"
 
@@ -902,7 +902,7 @@ msgid "Map (Scale Bar)"
 msgstr "地図（縮尺バー）"
 
 #: templates/_popups.html:599 templates/_strings.html:80
-#: templates/_strings.html:103 templates/_strings.html:162
+#: templates/_strings.html:103 templates/_strings.html:170
 #: templates/_tree.html:27
 msgid "Image"
 msgstr "画像"
@@ -956,10 +956,10 @@ msgid ""
 "R2."
 msgstr "次の2点は任意の時刻（T1、T2）ですが、R2と同じ半径方向の位置にあります。"
 
-#: templates/_popups.html:653 templates/_sidebars.html:709
-#: templates/_sidebars.html:746 templates/_sidebars.html:777
-#: templates/_sidebars.html:842 templates/_sidebars.html:874
-#: templates/_sidebars.html:935
+#: templates/_popups.html:653 templates/_sidebars.html:711
+#: templates/_sidebars.html:748 templates/_sidebars.html:779
+#: templates/_sidebars.html:844 templates/_sidebars.html:876
+#: templates/_sidebars.html:937
 msgid "Calibrate"
 msgstr "較正"
 
@@ -1047,16 +1047,17 @@ msgid "View"
 msgstr "表示"
 
 #: templates/_sidebars.html:42 templates/_sidebars.html:46
+#: templates/_strings.html:137
 msgid "Width"
 msgstr "幅"
 
-#: templates/_sidebars.html:43 templates/_strings.html:179
+#: templates/_sidebars.html:43 templates/_strings.html:187
 msgid "Erase All"
 msgstr "すべて消去"
 
 #: templates/_sidebars.html:49 templates/_sidebars.html:175
-#: templates/_sidebars.html:259 templates/_sidebars.html:578
-#: templates/_sidebars.html:626 templates/_strings.html:130
+#: templates/_sidebars.html:259 templates/_sidebars.html:580
+#: templates/_sidebars.html:628 templates/_strings.html:130
 msgid "Color"
 msgstr "色"
 
@@ -1229,23 +1230,23 @@ msgstr "注釈"
 msgid "Select, move and resize"
 msgstr "選択・移動・サイズ変更"
 
-#: templates/_sidebars.html:224 templates/_strings.html:155
+#: templates/_sidebars.html:224 templates/_strings.html:163
 msgid "Arrow"
 msgstr "矢印"
 
-#: templates/_sidebars.html:225 templates/_strings.html:154
+#: templates/_sidebars.html:225 templates/_strings.html:162
 msgid "Line"
 msgstr "直線"
 
-#: templates/_sidebars.html:226 templates/_strings.html:156
+#: templates/_sidebars.html:226 templates/_strings.html:164
 msgid "Rectangle"
 msgstr "矩形"
 
-#: templates/_sidebars.html:227 templates/_strings.html:157
+#: templates/_sidebars.html:227 templates/_strings.html:165
 msgid "Ellipse"
 msgstr "楕円"
 
-#: templates/_sidebars.html:228 templates/_strings.html:158
+#: templates/_sidebars.html:228 templates/_strings.html:166
 msgid "Polygon"
 msgstr "多角形"
 
@@ -1261,7 +1262,7 @@ msgstr "フリーハンド"
 msgid "Text label"
 msgstr "テキストラベル"
 
-#: templates/_sidebars.html:234 templates/_strings.html:160
+#: templates/_sidebars.html:234 templates/_strings.html:168
 msgid "Numbered marker"
 msgstr "番号付きマーカー"
 
@@ -1285,7 +1286,7 @@ msgstr "注釈の表示/非表示"
 msgid "Data label (value of a digitized point)"
 msgstr "データラベル（デジタル化した点の値）"
 
-#: templates/_sidebars.html:246 templates/_strings.html:138
+#: templates/_sidebars.html:246 templates/_strings.html:146
 msgid "Significance bracket"
 msgstr "有意差ブラケット"
 
@@ -1293,7 +1294,7 @@ msgstr "有意差ブラケット"
 msgid "Inset (magnified region)"
 msgstr "インセット（拡大領域）"
 
-#: templates/_sidebars.html:248 templates/_strings.html:140
+#: templates/_sidebars.html:248 templates/_strings.html:148
 msgid "Color bar"
 msgstr "カラーバー"
 
@@ -1302,7 +1303,7 @@ msgid "Chart of digitized data"
 msgstr "デジタル化したデータのグラフ"
 
 #: templates/_sidebars.html:255 templates/_strings.html:105
-#: templates/_strings.html:159
+#: templates/_strings.html:167
 msgid "Text"
 msgstr "テキスト"
 
@@ -1330,7 +1331,7 @@ msgstr "両端"
 msgid "Fill"
 msgstr "塗りつぶし"
 
-#: templates/_sidebars.html:291
+#: templates/_sidebars.html:291 templates/_strings.html:139
 msgid "Length"
 msgstr "長さ"
 
@@ -1350,7 +1351,7 @@ msgstr "マーク"
 msgid "Choose..."
 msgstr "選択..."
 
-#: templates/_sidebars.html:313 templates/_sidebars.html:569
+#: templates/_sidebars.html:313 templates/_sidebars.html:571
 msgid "Colors"
 msgstr "色数"
 
@@ -1442,11 +1443,11 @@ msgstr "最背面へ"
 msgid "Delete (Del)"
 msgstr "削除 (Del)"
 
-#: templates/_sidebars.html:418 templates/_sidebars.html:646
+#: templates/_sidebars.html:418 templates/_sidebars.html:648
 msgid "Undo"
 msgstr "元に戻す"
 
-#: templates/_sidebars.html:419 templates/_sidebars.html:647
+#: templates/_sidebars.html:419 templates/_sidebars.html:649
 msgid "Redo"
 msgstr "やり直す"
 
@@ -1503,288 +1504,296 @@ msgid "Count numbered markers by color"
 msgstr "番号付きマーカーを色ごとに数える"
 
 #: templates/_sidebars.html:440
+msgid "Table of all objects: positions, sizes, lengths, areas"
+msgstr "すべてのオブジェクトの表：位置、サイズ、長さ、面積"
+
+#: templates/_sidebars.html:441
 msgid "Find a scale bar in the image and set the scale"
 msgstr "画像内のスケールバーを探してスケールを設定"
 
-#: templates/_sidebars.html:445
+#: templates/_sidebars.html:446 templates/_strings.html:133
 msgid "Objects"
 msgstr "オブジェクト"
 
-#: templates/_sidebars.html:448
+#: templates/_sidebars.html:449
 msgid "Nothing drawn yet."
 msgstr "まだ何も描かれていません。"
 
-#: templates/_sidebars.html:451
+#: templates/_sidebars.html:452
 msgid "Export"
 msgstr "エクスポート"
 
-#: templates/_sidebars.html:453
+#: templates/_sidebars.html:454
 msgid "PNG resolution"
 msgstr "PNG の解像度"
 
-#: templates/_sidebars.html:459
+#: templates/_sidebars.html:460
 msgid "Save as PNG"
 msgstr "PNG として保存"
 
-#: templates/_sidebars.html:460
+#: templates/_sidebars.html:461
 msgid "Save as SVG"
 msgstr "SVG として保存"
 
-#: templates/_sidebars.html:461
-msgid "Print or save as PDF"
-msgstr "印刷または PDF として保存"
-
 #: templates/_sidebars.html:462
+msgid "Save as PDF"
+msgstr "PDF として保存"
+
+#: templates/_sidebars.html:463
+msgid "Print"
+msgstr "印刷"
+
+#: templates/_sidebars.html:464
 msgid "Copy image to clipboard"
 msgstr "画像をクリップボードにコピー"
 
-#: templates/_sidebars.html:465
+#: templates/_sidebars.html:467
 msgid "Include digitized points"
 msgstr "デジタル化した点を含める"
 
-#: templates/_sidebars.html:469
+#: templates/_sidebars.html:471
 msgid "Image Editing"
 msgstr "画像編集"
 
-#: templates/_sidebars.html:471
+#: templates/_sidebars.html:473
 msgid "Crop"
 msgstr "切り取り"
 
-#: templates/_sidebars.html:472
+#: templates/_sidebars.html:474
 msgid "Rotate or straighten"
 msgstr "回転・傾き補正"
 
-#: templates/_sidebars.html:473
+#: templates/_sidebars.html:475
 msgid "Flip horizontally"
 msgstr "左右反転"
 
-#: templates/_sidebars.html:474
+#: templates/_sidebars.html:476
 msgid "Flip vertically"
 msgstr "上下反転"
 
-#: templates/_sidebars.html:475
+#: templates/_sidebars.html:477
 msgid "Fix perspective"
 msgstr "遠近補正"
 
-#: templates/_sidebars.html:476
+#: templates/_sidebars.html:478
 msgid "Resize"
 msgstr "サイズ変更"
 
-#: templates/_sidebars.html:477
+#: templates/_sidebars.html:479
 msgid "Adjust tones"
 msgstr "色調補正"
 
-#: templates/_sidebars.html:478
+#: templates/_sidebars.html:480
 msgid "Clean up"
 msgstr "クリーンアップ"
 
-#: templates/_sidebars.html:482
+#: templates/_sidebars.html:484
 msgid ""
 "Click and drag to mark the crop region. Press Enter to complete cropping,"
 " Esc to cancel"
 msgstr "クリックしてドラッグし、切り取り範囲を指定します。Enterキーで切り取りを確定、Escキーでキャンセルします"
 
-#: templates/_sidebars.html:487
+#: templates/_sidebars.html:489
 msgid "Rotate image 90° counter-clockwise"
 msgstr "画像を反時計回りに 90° 回転"
 
-#: templates/_sidebars.html:488
+#: templates/_sidebars.html:490
 msgid "Rotate image 90° clockwise"
 msgstr "画像を時計回りに 90° 回転"
 
-#: templates/_sidebars.html:491
+#: templates/_sidebars.html:493
 msgid "Measure the tilt of the axes and text"
 msgstr "軸と文字の傾きを測定"
 
-#: templates/_sidebars.html:495
+#: templates/_sidebars.html:497
 msgid "Positive angles rotate clockwise."
 msgstr "正の角度で時計回りに回転します。"
 
-#: templates/_sidebars.html:499
+#: templates/_sidebars.html:501
 msgid ""
 "Drag the four red corners onto the corners of the plot area. Press Enter "
 "to straighten it, Esc to cancel."
 msgstr "4 つの赤い角をプロット領域の角までドラッグします。Enter で補正、Esc でキャンセルします。"
 
-#: templates/_sidebars.html:504 templates/_sidebars.html:721
-#: templates/_sidebars.html:767 templates/_sidebars.html:790
-#: templates/_sidebars.html:851
+#: templates/_sidebars.html:506 templates/_sidebars.html:723
+#: templates/_sidebars.html:769 templates/_sidebars.html:792
+#: templates/_sidebars.html:853
 msgid "Scale"
 msgstr "スケール"
 
-#: templates/_sidebars.html:506
+#: templates/_sidebars.html:508
 msgid "Bicubic"
 msgstr "バイキュービック"
 
-#: templates/_sidebars.html:507
+#: templates/_sidebars.html:509
 msgid "Lanczos"
 msgstr "Lanczos"
 
-#: templates/_sidebars.html:508
+#: templates/_sidebars.html:510
 msgid "Bilinear"
 msgstr "バイリニア"
 
-#: templates/_sidebars.html:509
+#: templates/_sidebars.html:511
 msgid "Nearest"
 msgstr "ニアレストネイバー"
 
-#: templates/_sidebars.html:518
+#: templates/_sidebars.html:520
 msgid "Flatten background"
 msgstr "背景を平坦化"
 
-#: templates/_sidebars.html:519
+#: templates/_sidebars.html:521
 msgid "Remove noise"
 msgstr "ノイズを除去"
 
-#: templates/_sidebars.html:520
+#: templates/_sidebars.html:522
 msgid "Sharpen"
 msgstr "シャープ"
 
-#: templates/_sidebars.html:521
+#: templates/_sidebars.html:523
 msgid "Black and white"
 msgstr "白黒"
 
-#: templates/_sidebars.html:522
+#: templates/_sidebars.html:524
 msgid "Reduce colors"
 msgstr "色数を減らす"
 
-#: templates/_sidebars.html:523
+#: templates/_sidebars.html:525
 msgid "Remove a color"
 msgstr "色を除去"
 
-#: templates/_sidebars.html:524
+#: templates/_sidebars.html:526
 msgid "Erase a region"
 msgstr "領域を消去"
 
-#: templates/_sidebars.html:528 templates/_sidebars.html:552
+#: templates/_sidebars.html:530 templates/_sidebars.html:554
 msgid "Radius"
 msgstr "半径"
 
-#: templates/_sidebars.html:535
+#: templates/_sidebars.html:537
 msgid "Light"
 msgstr "明るい"
 
-#: templates/_sidebars.html:536
+#: templates/_sidebars.html:538
 msgid "Dark"
 msgstr "暗い"
 
-#: templates/_sidebars.html:540 templates/_sidebars.html:564
+#: templates/_sidebars.html:542 templates/_sidebars.html:566
 msgid "Window"
 msgstr "ウィンドウ"
 
-#: templates/_sidebars.html:547
+#: templates/_sidebars.html:549
 msgid "Amount"
 msgstr "量"
 
-#: templates/_sidebars.html:557
+#: templates/_sidebars.html:559
 msgid "Level"
 msgstr "しきい値"
 
-#: templates/_sidebars.html:559
+#: templates/_sidebars.html:561
 msgid "Automatic"
 msgstr "自動"
 
-#: templates/_sidebars.html:560
+#: templates/_sidebars.html:562
 msgid "Adaptive (uneven lighting)"
 msgstr "適応的（照明むら）"
 
-#: templates/_sidebars.html:582
+#: templates/_sidebars.html:584
 msgid "Tolerance"
 msgstr "許容差"
 
-#: templates/_sidebars.html:587
+#: templates/_sidebars.html:589
 msgid ""
 "Drag boxes over what to erase. Each box is filled with the color around "
 "it."
 msgstr "消したい部分を矩形で囲んでください。各矩形は周囲の色で塗りつぶされます。"
 
-#: templates/_sidebars.html:609
+#: templates/_sidebars.html:611
 msgid "Gamma"
 msgstr "ガンマ"
 
-#: templates/_sidebars.html:614
+#: templates/_sidebars.html:616
 msgid "Brightness"
 msgstr "明るさ"
 
-#: templates/_sidebars.html:619
+#: templates/_sidebars.html:621
 msgid "Contrast"
 msgstr "コントラスト"
 
-#: templates/_sidebars.html:633
+#: templates/_sidebars.html:635
 msgid "Invert"
 msgstr "反転"
 
-#: templates/_sidebars.html:634
+#: templates/_sidebars.html:636
 msgid "Make a dark-background chart light, keeping its colors"
 msgstr "暗い背景のグラフを明るくします（色は保持）"
 
-#: templates/_sidebars.html:634
+#: templates/_sidebars.html:636
 msgid "Dark background"
 msgstr "暗い背景"
 
-#: templates/_sidebars.html:636
+#: templates/_sidebars.html:638
 msgid "Otherwise the adjustment only changes what you see"
 msgstr "オフの場合、補正は表示だけに適用されます"
 
-#: templates/_sidebars.html:636
+#: templates/_sidebars.html:638
 msgid "Use for automatic extraction"
 msgstr "自動抽出に使用"
 
-#: templates/_sidebars.html:644
+#: templates/_sidebars.html:646
 msgid "Edits"
 msgstr "編集"
 
-#: templates/_sidebars.html:649
+#: templates/_sidebars.html:651
 msgid "Copy the list of edits"
 msgstr "編集の一覧をコピー"
 
-#: templates/_sidebars.html:650
+#: templates/_sidebars.html:652
 msgid "Remove all edits (back to the original image)"
 msgstr "すべての編集を削除（元の画像に戻す）"
 
-#: templates/_sidebars.html:654
+#: templates/_sidebars.html:656
 msgid ""
 "No edits. The original image is kept, and edits are saved with the "
 "project."
 msgstr "編集はありません。元の画像は保持され、編集はプロジェクトと一緒に保存されます。"
 
-#: templates/_sidebars.html:658
+#: templates/_sidebars.html:660
 msgid "XY Axes Calibration"
 msgstr "XY軸較正"
 
-#: templates/_sidebars.html:659
+#: templates/_sidebars.html:661
 msgid "Specify four points: X1, X2 on X-axis and Y1, Y2 on Y-axis"
 msgstr "4点を指定してください：X軸上のX1、X2とY軸上のY1、Y2"
 
-#: templates/_sidebars.html:662
+#: templates/_sidebars.html:664
 msgid "X-Axis"
 msgstr "X軸"
 
-#: templates/_sidebars.html:665 templates/_sidebars.html:687
-#: templates/_sidebars.html:724 templates/_sidebars.html:793
+#: templates/_sidebars.html:667 templates/_sidebars.html:689
+#: templates/_sidebars.html:726 templates/_sidebars.html:795
 msgid "Linear"
 msgstr "線形"
 
-#: templates/_sidebars.html:666 templates/_sidebars.html:688
-#: templates/_sidebars.html:725
+#: templates/_sidebars.html:668 templates/_sidebars.html:690
+#: templates/_sidebars.html:727
 msgid "Log (any base)"
 msgstr "対数（任意の底）"
 
-#: templates/_sidebars.html:667 templates/_sidebars.html:689
-#: templates/_sidebars.html:726
+#: templates/_sidebars.html:669 templates/_sidebars.html:691
+#: templates/_sidebars.html:728
 msgid "Date/Time"
 msgstr "日付/時刻"
 
-#: templates/_sidebars.html:684
+#: templates/_sidebars.html:686
 msgid "Y-Axis"
 msgstr "Y軸"
 
-#: templates/_sidebars.html:703
+#: templates/_sidebars.html:705
 msgid "Skip rotation correction"
 msgstr "回転補正をスキップ"
 
-#: templates/_sidebars.html:713 templates/_sidebars.html:750
-#: templates/_sidebars.html:939
+#: templates/_sidebars.html:715 templates/_sidebars.html:752
+#: templates/_sidebars.html:941
 msgid ""
 "Refer to the expected <a href=\"/docs/digitize/#input-format-for-"
 "calibration-values\" target=\"_blank\">input format for calibration "
@@ -1793,153 +1802,153 @@ msgstr ""
 "較正値の<a href=\"/docs/digitize/#input-format-for-calibration-values\" "
 "target=\"_blank\">入力形式</a>（特に日付と指数表記の場合）をご確認ください。"
 
-#: templates/_sidebars.html:717
+#: templates/_sidebars.html:719
 msgid "Bar Chart Calibration"
 msgstr "棒グラフ較正"
 
-#: templates/_sidebars.html:718
+#: templates/_sidebars.html:720
 msgid "Specify two points on the axes along the bars (P1, P2)"
 msgstr "棒に沿った軸上の2点（P1、P2）を指定してください"
 
-#: templates/_sidebars.html:740
+#: templates/_sidebars.html:742
 msgid "Rotated axes (not exactly vertical or horizontal)"
 msgstr "傾いた軸（垂直または水平から外れている場合）"
 
-#: templates/_sidebars.html:754
+#: templates/_sidebars.html:756
 msgid "Map Calibration"
 msgstr "地図較正"
 
-#: templates/_sidebars.html:755
+#: templates/_sidebars.html:757
 msgid "Specify two points on the scale bar/reference dimension (P1, P2)"
 msgstr "縮尺バー/基準寸法上の2点（P1、P2）を指定してください"
 
-#: templates/_sidebars.html:758
+#: templates/_sidebars.html:760
 msgid "Origin"
 msgstr "原点"
 
-#: templates/_sidebars.html:761
+#: templates/_sidebars.html:763
 msgid "Bottom Left"
 msgstr "左下"
 
-#: templates/_sidebars.html:762
+#: templates/_sidebars.html:764
 msgid "Top Left"
 msgstr "左上"
 
-#: templates/_sidebars.html:771 templates/_sidebars.html:772
+#: templates/_sidebars.html:773 templates/_sidebars.html:774
 msgid "Units"
 msgstr "単位"
 
-#: templates/_sidebars.html:782
+#: templates/_sidebars.html:784
 msgid "Polar Diagram Calibration"
 msgstr "極座標グラフ較正"
 
-#: templates/_sidebars.html:783
+#: templates/_sidebars.html:785
 msgid "Specify origin and two known points (P1, P2)"
 msgstr "原点と既知の2点（P1、P2）を指定してください"
 
-#: templates/_sidebars.html:786
+#: templates/_sidebars.html:788
 msgid "Radial"
 msgstr "動径"
 
-#: templates/_sidebars.html:794
+#: templates/_sidebars.html:796
 msgid "Log"
 msgstr "対数"
 
-#: templates/_sidebars.html:810
+#: templates/_sidebars.html:812
 msgid "Angular"
 msgstr "角度"
 
-#: templates/_sidebars.html:814
+#: templates/_sidebars.html:816
 msgid "Unit"
 msgstr "単位"
 
-#: templates/_sidebars.html:817
+#: templates/_sidebars.html:819
 msgid "Degrees"
 msgstr "度"
 
-#: templates/_sidebars.html:818
+#: templates/_sidebars.html:820
 msgid "Radians"
 msgstr "ラジアン"
 
-#: templates/_sidebars.html:823
+#: templates/_sidebars.html:825
 msgid "Orientation"
 msgstr "向き"
 
-#: templates/_sidebars.html:826 templates/_sidebars.html:908
+#: templates/_sidebars.html:828 templates/_sidebars.html:910
 msgid "Anti-Clockwise"
 msgstr "反時計回り"
 
-#: templates/_sidebars.html:827 templates/_sidebars.html:909
+#: templates/_sidebars.html:829 templates/_sidebars.html:911
 msgid "Clockwise"
 msgstr "時計回り"
 
-#: templates/_sidebars.html:847
+#: templates/_sidebars.html:849
 msgid "Ternary Diagram Calibration"
 msgstr "三角図較正"
 
-#: templates/_sidebars.html:848
+#: templates/_sidebars.html:850
 msgid "Specify three points on corners of the ternary diagram (A, B, C)"
 msgstr "三角図の頂点にある3点（A、B、C）を指定してください"
 
-#: templates/_sidebars.html:854
+#: templates/_sidebars.html:856
 msgid "0 to 1"
 msgstr "0～1"
 
-#: templates/_sidebars.html:855
+#: templates/_sidebars.html:857
 msgid "0 to 100"
 msgstr "0～100"
 
-#: templates/_sidebars.html:860
+#: templates/_sidebars.html:862
 msgid "Normal"
 msgstr "通常"
 
-#: templates/_sidebars.html:866
+#: templates/_sidebars.html:868
 msgid "Reverse"
 msgstr "反転"
 
-#: templates/_sidebars.html:879
+#: templates/_sidebars.html:881
 msgid "Circular Chart Calibration"
 msgstr "円形チャート較正"
 
-#: templates/_sidebars.html:880
+#: templates/_sidebars.html:882
 msgid ""
 "Specify 5 points: 3 at different values, but same time. 2 at different "
 "times, but same value as R2"
 msgstr "5点を指定してください：異なる値だが同じ時刻の点が3点、異なる時刻だがR2と同じ値の点が2点"
 
-#: templates/_sidebars.html:883
+#: templates/_sidebars.html:885
 msgid "Time"
 msgstr "時刻"
 
-#: templates/_sidebars.html:887
+#: templates/_sidebars.html:889
 msgid "Chart Start Time (T_Start)"
 msgstr "チャート開始時刻（T_Start）"
 
-#: templates/_sidebars.html:891
+#: templates/_sidebars.html:893
 msgid "Time (T_0)"
 msgstr "時刻（T_0）"
 
-#: templates/_sidebars.html:895
+#: templates/_sidebars.html:897
 msgid "Rotation Time"
 msgstr "回転時間"
 
-#: templates/_sidebars.html:898
+#: templates/_sidebars.html:900
 msgid "1 Week (7 days)"
 msgstr "1週間（7日間）"
 
-#: templates/_sidebars.html:899
+#: templates/_sidebars.html:901
 msgid "1 Day (24 hours)"
 msgstr "1日（24時間）"
 
-#: templates/_sidebars.html:900
+#: templates/_sidebars.html:902
 msgid "1 Month"
 msgstr "1か月"
 
-#: templates/_sidebars.html:905
+#: templates/_sidebars.html:907
 msgid "Rotation Direction"
 msgstr "回転方向"
 
-#: templates/_sidebars.html:917
+#: templates/_sidebars.html:919
 msgid "Value Range"
 msgstr "値の範囲"
 
@@ -2168,7 +2177,8 @@ msgstr "データセット"
 msgid "Measurements"
 msgstr "測定"
 
-#: templates/_strings.html:77 templates/_tree.html:66 templates/_tree.html:96
+#: templates/_strings.html:77 templates/_strings.html:140
+#: templates/_tree.html:66 templates/_tree.html:96
 msgid "Angle"
 msgstr "角度"
 
@@ -2359,68 +2369,84 @@ msgid "markers"
 msgstr "個のマーカー"
 
 #: templates/_strings.html:134
+msgid "objects"
+msgstr "個のオブジェクト"
+
+#: templates/_strings.html:135
+msgid "in pixels (no scale set)"
+msgstr "ピクセル単位（スケール未設定）"
+
+#: templates/_strings.html:136
+msgid "Type"
+msgstr "種類"
+
+#: templates/_strings.html:138
+msgid "Height"
+msgstr "高さ"
+
+#: templates/_strings.html:142
 msgid "No scale bar found. Draw a line along it and use Set Scale instead."
 msgstr "スケールバーが見つかりません。バーに沿って線を引き、「スケールを設定」を使ってください。"
 
-#: templates/_strings.html:135
+#: templates/_strings.html:143
 msgid "Chart"
 msgstr "グラフ"
 
-#: templates/_strings.html:136
+#: templates/_strings.html:144
 msgid ""
 "Drag the plot frame. The chart re-plots the data of XY axes; choose the "
 "axes, datasets, ranges and titles below."
 msgstr "グラフの枠をドラッグします。XY 軸のデータを描き直します。軸、データセット、範囲、タイトルは下で選びます。"
 
-#: templates/_strings.html:137
+#: templates/_strings.html:145
 msgid "There is no digitized data on XY axes to plot yet."
 msgstr "XY 軸上にデジタル化したデータがまだありません。"
 
-#: templates/_strings.html:139
+#: templates/_strings.html:147
 msgid "Inset"
 msgstr "インセット"
 
-#: templates/_strings.html:141
+#: templates/_strings.html:149
 msgid "Data label"
 msgstr "データラベル"
 
-#: templates/_strings.html:142
+#: templates/_strings.html:150
 msgid ""
 "Click a digitized point to label it with its value. The label follows the"
 " point."
 msgstr "デジタル化した点をクリックすると、その値でラベルを付けます。ラベルは点に追従します。"
 
-#: templates/_strings.html:143
+#: templates/_strings.html:151
 msgid ""
 "Drag from one bar or group to another; the mark goes above (or, dragged "
 "vertically, to the right)."
 msgstr "一方のバーやグループからもう一方へドラッグします。マークは上に付きます（縦にドラッグすると右側）。"
 
-#: templates/_strings.html:144
+#: templates/_strings.html:152
 msgid ""
 "Drag a box around the region to magnify. Drag the copy to place it, or "
 "the source box to move it."
 msgstr "拡大する領域を矩形で囲みます。コピーをドラッグして配置し、元の枠をドラッグして移動します。"
 
-#: templates/_strings.html:145
+#: templates/_strings.html:153
 msgid ""
 "Drag the bar: taller than wide for a vertical bar. Set its colors, range "
 "and title below."
 msgstr "バーをドラッグします。幅より高さが大きいと縦向きになります。色、範囲、タイトルは下で設定します。"
 
-#: templates/_strings.html:146
+#: templates/_strings.html:154
 msgid "Click a digitized data point to label it."
 msgstr "ラベルを付けるデジタル化したデータ点をクリックしてください。"
 
-#: templates/_strings.html:147
+#: templates/_strings.html:155
 msgid "Below 300 dpi: may look blurry in print."
 msgstr "300 dpi 未満：印刷でぼやける可能性があります。"
 
-#: templates/_strings.html:148
+#: templates/_strings.html:156
 msgid "Path"
 msgstr "パス"
 
-#: templates/_strings.html:149
+#: templates/_strings.html:157
 msgid ""
 "Click for corners, drag for curves. Click the first node to close, "
 "double-click or Enter to finish. Shift: 45° steps, Alt: no snapping."
@@ -2428,39 +2454,39 @@ msgstr ""
 "クリックで角、ドラッグで曲線。最初のノードをクリックで閉じ、ダブルクリックまたは Enter で終了。Shift：45° "
 "刻み、Alt：スナップなし。"
 
-#: templates/_strings.html:150
+#: templates/_strings.html:158
 msgid ""
 "Draw freehand; the stroke is smoothed into curves. End at the start to "
 "close it."
 msgstr "フリーハンドで描きます。線は滑らかな曲線になります。始点で終えると閉じます。"
 
-#: templates/_strings.html:151
+#: templates/_strings.html:159
 msgid "Import SVG"
 msgstr "SVG を読み込む"
 
-#: templates/_strings.html:152
+#: templates/_strings.html:160
 msgid "This is not an SVG file."
 msgstr "SVG ファイルではありません。"
 
-#: templates/_strings.html:153
+#: templates/_strings.html:161
 msgid "Nothing in this SVG could be imported."
 msgstr "この SVG から読み込めるものはありませんでした。"
 
-#: templates/_strings.html:163
+#: templates/_strings.html:171
 msgid "Show or hide"
 msgstr "表示/非表示"
 
-#: templates/_strings.html:164
+#: templates/_strings.html:172
 msgid "Lock or unlock"
 msgstr "ロック/ロック解除"
 
-#: templates/_strings.html:166
+#: templates/_strings.html:174
 msgid ""
 "Set the image scale first: click Set Scale, then click the two ends of a "
 "known length."
 msgstr "先に画像のスケールを設定してください：「スケールを設定」をクリックし、長さが分かっている区間の両端をクリックします。"
 
-#: templates/_strings.html:167
+#: templates/_strings.html:175
 msgid ""
 "Click to select; Shift+click or drag a box to select several. Drag to "
 "move (it snaps to the page and other objects; Alt: no snapping), drag the"
@@ -2470,95 +2496,95 @@ msgstr ""
 "クリックで選択。Shift+クリックまたは枠をドラッグで複数選択。ドラッグで移動（ページや他のオブジェクトにスナップ。Alt：スナップなし）、ハンドルをドラッグでサイズ変更。パスをダブルクリックでノードを追加。矢印キーで微調整、Del"
 " で削除。"
 
-#: templates/_strings.html:168
+#: templates/_strings.html:176
 msgid "Drag from the tail to the tip. Hold Shift for 45° steps."
 msgstr "矢の根元から先端へドラッグします。Shift キーで 45° 単位になります。"
 
-#: templates/_strings.html:169
+#: templates/_strings.html:177
 msgid "Drag from one end to the other. Hold Shift for 45° steps."
 msgstr "一方の端からもう一方の端へドラッグします。Shift キーで 45° 単位になります。"
 
-#: templates/_strings.html:170
+#: templates/_strings.html:178
 msgid "Drag from corner to corner. Hold Shift for a square."
 msgstr "角から対角へドラッグします。Shift キーで正方形になります。"
 
-#: templates/_strings.html:171
+#: templates/_strings.html:179
 msgid "Drag from corner to corner. Hold Shift for a circle."
 msgstr "角から対角へドラッグします。Shift キーで円になります。"
 
-#: templates/_strings.html:172
+#: templates/_strings.html:180
 msgid "Click the corners. Double-click or press Enter to finish, Esc to cancel."
 msgstr "頂点をクリックします。ダブルクリックまたは Enter で完了、Esc でキャンセルします。"
 
-#: templates/_strings.html:173
+#: templates/_strings.html:181
 msgid ""
 "Click to place a label, or drag from a feature to the label position to "
 "add a leader arrow."
 msgstr "クリックしてラベルを配置するか、対象からラベルの位置までドラッグして引き出し線の矢印を付けます。"
 
-#: templates/_strings.html:174
+#: templates/_strings.html:182
 msgid "Click to place numbered markers 1, 2, 3..."
 msgstr "クリックして番号付きマーカー 1、2、3… を配置します。"
 
-#: templates/_strings.html:175
+#: templates/_strings.html:183
 msgid "Click to place the next panel label."
 msgstr "クリックして次のパネルラベルを配置します。"
 
-#: templates/_strings.html:176
+#: templates/_strings.html:184
 msgid ""
 "Click to place a scale bar. Its length and units come from the image "
 "scale."
 msgstr "クリックしてスケールバーを配置します。長さと単位は画像のスケールから決まります。"
 
-#: templates/_strings.html:177
+#: templates/_strings.html:185
 msgid "of"
 msgstr "／"
 
-#: templates/_strings.html:178
+#: templates/_strings.html:186
 msgid "Page"
 msgstr "ページ"
 
-#: templates/_strings.html:180
+#: templates/_strings.html:188
 msgid "Erase the whole mask? This can't be undone."
 msgstr "マスク全体を消去しますか？この操作は元に戻せません。"
 
-#: templates/_strings.html:183
+#: templates/_strings.html:191
 msgid "Yes"
 msgstr "はい"
 
-#: templates/_strings.html:184
+#: templates/_strings.html:192
 msgid "No"
 msgstr "いいえ"
 
-#: templates/_strings.html:185
+#: templates/_strings.html:193
 msgid "Delete Point Tuple"
 msgstr "点タプルを削除"
 
-#: templates/_strings.html:186
+#: templates/_strings.html:194
 msgid "Delete all points in the tuple?"
 msgstr "このタプル内のすべての点を削除しますか？"
 
-#: templates/_strings.html:187 templates/_strings.html:190
+#: templates/_strings.html:195 templates/_strings.html:198
 msgid "Delete Group"
 msgstr "グループを削除"
 
-#: templates/_strings.html:188
+#: templates/_strings.html:196
 msgid "Delete all points in deleted groups?"
 msgstr "削除されたグループ内のすべての点を削除しますか？"
 
-#: templates/_strings.html:192
+#: templates/_strings.html:200
 msgid "new tuple"
 msgstr "新しいタプル"
 
-#: templates/_strings.html:193
+#: templates/_strings.html:201
 msgid "Template Matching"
 msgstr "テンプレートマッチング"
 
-#: templates/_strings.html:194
+#: templates/_strings.html:202
 msgid "No clear tilt found."
 msgstr "はっきりした傾きは見つかりませんでした。"
 
-#: templates/_strings.html:195
+#: templates/_strings.html:203
 #, python-format
 msgid "Tilted by %s°: the angle above straightens it."
 msgstr "%s° 傾いています。上の角度で補正できます。"
@@ -2718,4 +2744,7 @@ msgstr "WPDを支援する"
 #~ " resize. Arrow keys nudge, Del "
 #~ "deletes."
 #~ msgstr "注釈をクリックして選択します。ドラッグで移動、ハンドルのドラッグでサイズ変更。矢印キーで微調整、Del で削除します。"
+
+#~ msgid "Print or save as PDF"
+#~ msgstr "印刷または PDF として保存"
 

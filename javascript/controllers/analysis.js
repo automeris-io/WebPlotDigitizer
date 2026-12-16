@@ -239,6 +239,78 @@ wpd.analysis = (function() {
         };
     }
 
+    // Every object of the image with its position, size, length, area and
+    // angle (in the image's units when it has a scale).
+    function computeObjects(objects, s) {
+        const M = wpd.annotationModel;
+        const pathLength = pts => {
+            let l = 0;
+            for (let k = 1; k < pts.length; k++) {
+                l += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+            }
+            return l;
+        };
+        const shoelace = pts => {
+            let a = 0;
+            for (let k = 0; k < pts.length; k++) {
+                const p = pts[k],
+                    q = pts[(k + 1) % pts.length];
+                a += p[0] * q[1] - q[0] * p[1];
+            }
+            return Math.abs(a) / 2;
+        };
+        const closed = pts => pts.concat([pts[0]]);
+        const rows = objects.map((o, k) => {
+            const b = M.bounds(o);
+            let length = '',
+                perimeter = '',
+                areaV = '',
+                angle = '';
+            if (o.type === 'line' || o.type === 'bracket') {
+                const [p0, p1] = o.p;
+                length = len(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), s);
+                angle = round(Math.atan2(p0[1] - p1[1], p1[0] - p0[0]) * 180 / Math.PI);
+            } else if (o.type === 'path') {
+                const pts = M.samplePath(o, 24);
+                if (o.closed && pts.length > 2) {
+                    perimeter = len(pathLength(closed(pts)), s);
+                    areaV = area(shoelace(pts), s);
+                } else {
+                    length = len(pathLength(pts), s);
+                }
+            } else if (o.type === 'rect' || o.type === 'polygon') {
+                perimeter = len(pathLength(closed(o.p)), s);
+                areaV = area(shoelace(o.p), s);
+            } else if (o.type === 'ellipse') {
+                perimeter = len(pathLength(closed(outlineOf(o))), s);
+                areaV = area(Math.PI * Math.abs(o.a[0] * o.b[1] - o.a[1] * o.b[0]), s);
+            } else if (o.type === 'scalebar') {
+                length = o.length;
+            }
+            const label = wpd.annotations.objectLabel(o);
+            const type = wpd.annotations.objectType(o);
+            return [k + 1, type, label === type ? '' : label, round(len(b.x + b.width / 2, s)),
+                round(len(b.y + b.height / 2, s)), round(len(b.width, s)), round(len(b.height, s)),
+                round(length), round(perimeter), round(areaV), angle
+            ];
+        });
+        const L = lengthUnit(s),
+            A = areaUnit(s);
+        return {
+            kind: 'objects',
+            title: t('analysis-objects'),
+            summary: objects.length + ' ' + t('analysis-objects-count') + (s ? '' : ' · ' + t('analysis-no-scale')),
+            tables: [{
+                name: 'objects',
+                headers: ['#', t('analysis-type'), t('analysis-label'), `x (${L})`, `y (${L})`,
+                    `${t('analysis-width')} (${L})`, `${t('analysis-height')} (${L})`, `${t('analysis-length')} (${L})`,
+                    `${t('analysis-perimeter')} (${L})`, `${t('analysis-area')} (${A})`, `${t('analysis-angle')} (°)`
+                ],
+                rows: rows
+            }]
+        };
+    }
+
     // ------------------------------------------------------------ UI
 
     function updateButtons() {
@@ -268,6 +340,8 @@ wpd.analysis = (function() {
             res = computeParticles(o, img, _options);
         } else if (kind === 'counts') {
             res = computeCounts(wpd.annotations.getObjects());
+        } else if (kind === 'objects') {
+            res = computeObjects(wpd.annotations.getObjects(), scale());
         }
         _result = res;
         show();
@@ -496,6 +570,7 @@ wpd.analysis = (function() {
         computeStats: computeStats,
         computeParticles: computeParticles,
         computeCounts: computeCounts,
+        computeObjects: computeObjects,
         updateButtons: updateButtons,
         run: run,
         rerun: rerun,
