@@ -31,7 +31,7 @@ wpd.legendDetection = (function() {
 
     // the swatch kind of component c next to a text line of height th, or
     // null
-    function swatchKind(c, th, W, H) {
+    function swatchKind(c, th, W, H, labels) {
         if (c.w < 4 || c.area < 12 || c.w > 0.15 * W || c.h > 0.08 * H) {
             return null;
         }
@@ -43,8 +43,16 @@ wpd.legendDetection = (function() {
             // a line with a marker on it
             return 'stroke';
         }
-        // a filled rectangle (a circle fills 79%, a diamond 50%)
-        if (c.fill >= 0.88 && Math.max(aspect, 1 / aspect) <= 3 && c.h <= 2.5 * th) {
+        // a filled rectangle (a circle fills 79%, a diamond 50%; a small
+        // anti-aliased circle fills more, but misses its corners)
+        const b = c.bbox;
+        const corners = labels ? [
+            [b.x0, b.y0],
+            [b.x1, b.y0],
+            [b.x0, b.y1],
+            [b.x1, b.y1]
+        ].filter(([x, y]) => labels[y * W + x] === c.label).length : 4;
+        if (c.fill >= 0.88 && corners >= 3 && Math.max(aspect, 1 / aspect) <= 3 && c.h <= 2.5 * th) {
             return 'block';
         }
         if (Math.abs(c.w - c.h) <= 0.35 * Math.max(c.w, c.h) && c.w <= 2 * th) {
@@ -82,7 +90,7 @@ wpd.legendDetection = (function() {
                 if (gap < 1 || gap > Math.max(3 * th, 25) || Math.abs(ccy - cy) > 0.5 * th + 2) {
                     continue;
                 }
-                const kind = swatchKind(c, th, W, H);
+                const kind = swatchKind(c, th, W, H, text.labels);
                 if (kind && (best == null || gap < best.gap)) {
                     best = {
                         c: c,

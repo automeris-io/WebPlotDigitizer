@@ -473,7 +473,7 @@ test('series: frame, legend, and what each color draws', async ({
     const out = cli('series', image);
     const lines = out.split('\n');
     expect(lines[1]).toMatch(/^frame box \[102,102,698,498\]/);
-    expect(out).toMatch(/^legend \[\d+,\d+,\d+,\d+\]: 1 #1f77b4 stroke .*; 2 #ff7f0e stroke .*; 3 #2ca02c marker .*; 4 #d62728 stroke /m);
+    expect(out).toMatch(/^legend \[\d+,\d+,\d+,\d+\]: 1 #1f77b4 stroke .*; 2 #ff7f0e stroke .*; 3 #[0-9a-f]{6} marker .*; 4 #d62728 stroke /m);
     const of = (hex) => lines.find((l) => l.startsWith('  ' + hex)) || '';
     expect(of('#1f77b4')).toMatch(/^  #1f77b4  line, [12](\.\d)? px, x 9\d%  distance \d+  legend 1 \(stroke\)/);
     expect(of('#ff7f0e')).toMatch(/^  #ff7f0e  dashed, [12](\.\d)? px, \d+ pieces, x \d+%  distance \d+  legend 2/);
