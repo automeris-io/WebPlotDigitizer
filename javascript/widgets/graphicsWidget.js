@@ -876,29 +876,11 @@ wpd.graphicsWidget = (function() {
         }
     }
 
+    // a pasted image: opened, added to the project or placed on the page
+    // (wpd.pasteImage)
     function pasteHandler(ev) {
-        if (ev.clipboardData !== undefined) {
-            const items = ev.clipboardData.items;
-            if (items !== undefined) {
-                for (let i = 0; i < items.length; i++) {
-                    if (items[i].kind === "file" && items[i].type.indexOf("image") !== -1 &&
-                        wpd.annotations.isActive()) {
-                        // while annotating or drawing, a pasted image is placed on it
-                        ev.preventDefault();
-                        wpd.annotations.insertImageFile(items[i].getAsFile());
-                        return;
-                    }
-                    if (items[i].kind === "file" && items[i].type.indexOf("image") !== -1) {
-                        wpd.popup.close('loadNewImage');
-                        wpd.busyNote.show();
-                        wpd.sidebar.clear();
-                        const imageFile = items[i].getAsFile();
-                        wpd.imageManager.initializeFileManager([imageFile]);
-                        wpd.appData.reset();
-                        wpd.imageManager.loadFromFile(imageFile);
-                    }
-                }
-            }
+        if (ev.clipboardData != null) {
+            wpd.pasteImage.onPaste(ev);
         }
     }
 
