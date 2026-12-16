@@ -24,8 +24,8 @@ var wpd = wpd || {};
 // Text-like ink in a chart image (DOM-free): connected components of glyph
 // size, grouped into lines when they sit side by side with similar heights,
 // the same color and small gaps. A group of identical shapes is not text (a
-// row of markers); a lone glyph is text outside the plot area (a tick label)
-// or when it is a word whose letters touch. Dots, commas and minus signs join
+// row of markers); a lone glyph is text outside the plot area when not
+// strongly colored (a tick label), or when it is a word whose letters touch. Dots, commas and minus signs join
 // the line they sit in.
 wpd.textDetection = (function() {
     const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -180,7 +180,10 @@ wpd.textDetection = (function() {
                 // outside the plot area, all of it is text: "00")
                 text = members.every(outside) || members.some(a => members.some(b => !same(a, b)));
             } else {
-                text = outside(members[0]) || wordLike(members[0]);
+                // a lone colored mark outside is a legend marker, not a label
+                const c = members[0].color;
+                const chroma = Math.max(...c) - Math.min(...c);
+                text = (outside(members[0]) && chroma < 60) || wordLike(members[0]);
             }
             if (!text) {
                 continue;

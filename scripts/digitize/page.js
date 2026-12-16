@@ -293,6 +293,115 @@ window.wpdAgent = (function() {
         };
     }
 
+    // The series of a chart: the plot frame, the legend (entries with their
+    // colors and label boxes), and per palette color what it draws inside the
+    // plot area (text and legend left out): line, dashed, dotted, markers,
+    // line+markers, bars, area, with stroke width, marker size, x coverage,
+    // and the legend entry of the same color.
+    async function series(b64, {
+        box = null,
+        top = 12
+    } = {}) {
+        const im = await decode(b64);
+        box = clampBox(box, im.width, im.height);
+        const W = im.width,
+            H = im.height;
+        const pal = wpd.colorAnalyzer.getPalette(im.imageData, {
+            box: box
+        });
+        const inBox = (x, y) => x >= box[0] && x < box[2] && y >= box[1] && y < box[3];
+        let frame = wpd.plotFrame.detect(im.imageData);
+        if (frame && !inBox(frame.box.x0 + 1, frame.box.y0 + 1)) {
+            frame = null;
+        }
+        const text = wpd.textDetection.find(im.imageData, {
+            frame: frame,
+            box: box
+        });
+        const legend = wpd.legendDetection.find(im.imageData, {
+            text: text,
+            frame: frame
+        });
+        const excluded = wpd.legendDetection.exclusionMask(text, legend, W, H);
+        const area = frame ? wpd.plotFrame.areaMask(frame, W, H) : null;
+        const plotBox = frame ? frame.box : {
+            x0: box[0],
+            y0: box[1],
+            x1: box[2],
+            y1: box[3]
+        };
+        const rgbDist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+        const hex = (rgb) => '#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+        const out = [];
+        for (const c of pal.slice(1, top + 1)) {
+            const rgb = [c.r, c.g, c.b];
+            const ad = new wpd.AutoDetectionData();
+            ad.fgColor = rgb;
+            ad.colorDistance = c.distance;
+            ad.generateBinaryData(im.imageData);
+            const m = new wpd.Mask(W, H);
+            for (const i of ad.binaryData) {
+                const x = i % W,
+                    y = Math.floor(i / W);
+                if ((area ? area.has(i) : inBox(x, y)) && !excluded.has(i)) {
+                    m.add(i);
+                }
+            }
+            const cls = wpd.strokeClass.classify(m, W, H, {
+                box: plotBox
+            });
+            let entry = null;
+            legend.entries.forEach((e, k) => {
+                if (rgbDist(e.color, rgb) <= 40 && (entry == null || rgbDist(e.color, rgb) < entry.d)) {
+                    entry = {
+                        index: k,
+                        d: rgbDist(e.color, rgb),
+                        kind: e.kind,
+                        label: [e.label.x0, e.label.y0, e.label.x1 + 1, e.label.y1 + 1]
+                    };
+                }
+            });
+            if (entry) {
+                delete entry.d;
+            }
+            out.push({
+                hex: hex(rgb),
+                rgb: rgb,
+                distance: c.distance,
+                percent: +c.percentage.toFixed(3),
+                gray: c.kind === 'neutral',
+                kind: cls.kind,
+                plotPixels: cls.pixels,
+                pieces: cls.components,
+                xCoverage: +(100 * cls.xCoverage).toFixed(0),
+                strokeWidth: cls.strokeWidth,
+                markerSize: cls.markerSize,
+                markerShape: cls.markerShape,
+                dashes: cls.dashes,
+                legend: entry
+            });
+        }
+        const r1 = (v) => +v.toFixed(1);
+        return {
+            background: pal.length ? [pal[0].r, pal[0].g, pal[0].b] : [255, 255, 255],
+            frame: frame ? {
+                kind: frame.kind,
+                box: [r1(frame.box.x0), r1(frame.box.y0), r1(frame.box.x1), r1(frame.box.y1)],
+                angle: +frame.angle.toFixed(2)
+            } : null,
+            legend: legend.box ? {
+                box: [legend.box.x0, legend.box.y0, legend.box.x1 + 1, legend.box.y1 + 1],
+                entries: legend.entries.map((e) => ({
+                    hex: hex(e.color),
+                    kind: e.kind,
+                    label: [e.label.x0, e.label.y0, e.label.x1 + 1, e.label.y1 + 1]
+                }))
+            } : null,
+            text: text.lines.length,
+            series: out
+        };
+    }
+
     // pixels of `color` (within `distance`; default: the distance of the
     // palette color it snaps to, else 60) as a wpd.Mask
     function colorMask(im, color, distance) {
@@ -1231,6 +1340,7 @@ window.wpdAgent = (function() {
         crop,
         grid,
         colors,
+        series,
         profile,
         pixels,
         lines,
