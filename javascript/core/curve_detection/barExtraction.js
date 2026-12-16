@@ -86,6 +86,54 @@ wpd.BarExtractionAlgo = class {
         return -a * 1000 / (b - a);
     }
 
+    // the category names typed for bar axes (axes metadata), or []
+    static categoriesOf(axes) {
+        const meta = axes.getMetadata ? axes.getMetadata() : {};
+        return Array.isArray(meta.categories) ? meta.categories : [];
+    }
+
+    // Bars (from wpd.barFinder) as points at their ends. Labels: the
+    // category names of the axes by slot (bar.slot, else the order), else
+    // Bar0, Bar1... Bars that float off the baseline (stack layers, floating
+    // bars) add base and segment (= value - base) columns.
+    static writeBars(dataSeries, axes, bars, vertical, baseline) {
+        dataSeries.clearAll();
+        const categories = wpd.BarExtractionAlgo.categoriesOf(axes);
+        const prefix = axes.dataPointsLabelPrefix || 'Bar';
+        const value = (v, b) => (vertical ? axes.pixelToData(b.center, v) : axes.pixelToData(v, b.center))[0];
+        const floating = baseline != null && bars.some(b => b.base != null || Math.abs(b.near - baseline) > 4.5);
+        const keys = [];
+        if (axes.dataPointsHaveLabels) {
+            keys.push('label');
+        }
+        if (floating) {
+            keys.push('base', 'segment');
+        }
+        if (keys.length) {
+            dataSeries.setMetadataKeys(keys);
+        }
+        bars.forEach((bar, k) => {
+            const slot = bar.slot != null ? bar.slot : k;
+            const meta = {};
+            if (axes.dataPointsHaveLabels) {
+                meta.label = slot < categories.length ? categories[slot] : prefix + slot;
+            }
+            if (floating) {
+                const top = value(bar.far, bar),
+                    base = Math.abs(bar.near - baseline) > 4.5 ? value(bar.near, bar) : 0;
+                meta.base = base;
+                meta.segment = top - base;
+            }
+            const x = vertical ? bar.center : bar.far,
+                y = vertical ? bar.far : bar.center;
+            if (keys.length) {
+                dataSeries.addPixel(x, y, meta);
+            } else {
+                dataSeries.addPixel(x, y);
+            }
+        });
+    }
+
     run(autoDetector, dataSeries, axes, imageData) {
         this._wasRun = true;
         dataSeries.clearAll();
@@ -108,23 +156,6 @@ wpd.BarExtractionAlgo = class {
         });
         this.lastResult = found;
 
-        if (axes.dataPointsHaveLabels) {
-            const mkeys = dataSeries.getMetadataKeys();
-            if (mkeys == null || mkeys[0] !== 'label') {
-                dataSeries.setMetadataKeys(['label']);
-            }
-        }
-        const prefix = axes.dataPointsLabelPrefix || 'Bar';
-        found.bars.forEach((bar, k) => {
-            const x = vertical ? bar.center : bar.far,
-                y = vertical ? bar.far : bar.center;
-            if (axes.dataPointsHaveLabels) {
-                dataSeries.addPixel(x, y, {
-                    "label": prefix + k
-                });
-            } else {
-                dataSeries.addPixel(x, y);
-            }
-        });
+        wpd.BarExtractionAlgo.writeBars(dataSeries, axes, found.bars, vertical, found.baseline);
     }
 };

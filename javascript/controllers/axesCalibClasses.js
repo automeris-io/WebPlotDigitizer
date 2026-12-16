@@ -135,6 +135,8 @@ wpd.BarAxesCalibrator = class extends wpd.AxesCalibrator {
                 document.getElementById('bar-axes-rotated').checked = axes.isRotated();
             }
         }
+        document.getElementById('bar-axes-categories').value = this._isEditing ?
+            wpd.BarExtractionAlgo.categoriesOf(wpd.tree.getActiveAxes()).join(', ') : '';
         if (this._calibration.getCount() < this._calibration.maxPointCount) {
             document.getElementById("bar-axes-calibrate").disabled = true;
         }
@@ -156,6 +158,16 @@ wpd.BarAxesCalibrator = class extends wpd.AxesCalibrator {
                 wpd.alignAxes.getCornerValues);
             return false;
         }
+        // optional category names for the bars, in order (axes metadata)
+        const categories = document.getElementById('bar-axes-categories').value.split(/[,;\n]/)
+            .map(c => c.trim()).filter(c => c !== '');
+        const meta = axes.getMetadata();
+        if (categories.length) {
+            meta.categories = categories;
+        } else {
+            delete meta.categories;
+        }
+        axes.setMetadata(meta);
         if (!this._isEditing) {
             axes.name = wpd.alignAxes.chooseAxesName(wpd.BarAxes);
             let plot = wpd.appData.getPlotData();

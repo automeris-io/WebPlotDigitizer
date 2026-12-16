@@ -343,3 +343,65 @@ test('probes (profile, pixels) and the markers algorithm on markers joined by a 
     fs.writeFileSync(path.join(dir, 'spec.json'), JSON.stringify(spec));
     expect(() => cli('run', path.join(dir, 'spec.json'), '--quiet')).toThrow(/markers needs params.shape and params.size/);
 });
+
+test('stacked bars: a dataset per color keeps base and segment with its labels', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-stacked');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    // values 0..100 over py 500..100; three categories, two layers
+    const STACK = [
+        ['#4c72b0', [20, 30, 15]],
+        ['#dd8452', [25, 10, 30]]
+    ];
+    await page.goto('/index.html');
+    const png = await makeChart(page, `(ctx) => {
+        const tops = [0, 0, 0];
+        for (const [color, vals] of ${JSON.stringify(STACK)}) {
+            ctx.fillStyle = color;
+            vals.forEach((v, c) => {
+                ctx.fillRect(170 + c * 180, 500 - 4 * (tops[c] + v), 80, 4 * v);
+                tops[c] += v;
+            });
+        }
+    }`);
+    fs.writeFileSync(path.join(dir, 'chart.png'), png);
+    const spec = {
+        name: 'stacked',
+        images: ['chart.png'],
+        axes: [{
+            name: 'Bars',
+            type: 'bar',
+            calibration: {
+                p1: [100, 500, 0],
+                p2: [100, 100, 100]
+            }
+        }],
+        datasets: STACK.map(([color], k) => ({
+            name: 'Layer ' + k,
+            axes: 'Bars',
+            extract: {
+                algorithm: 'bars',
+                color: color,
+                box: [103, 103, 698, 498],
+                labels: ['Q1', 'Q2', 'Q3']
+            }
+        }))
+    };
+    fs.writeFileSync(path.join(dir, 'spec.json'), JSON.stringify(spec));
+    const out = cli('run', path.join(dir, 'spec.json'), '--quiet');
+    expect(out).toMatch(/^  Layer 1 \[axes Bars\]: 3 points$/m);
+    const results = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+    const [bottom, top] = results.datasets;
+    expect(bottom.fields).toEqual(['Label', 'Value']);
+    expect(bottom.rows.map((r) => r[0])).toEqual(['Q1', 'Q2', 'Q3']);
+    expect(top.fields).toEqual(['Label', 'Value', 'Base', 'Segment']);
+    top.rows.forEach((r, c) => {
+        expect(r[0]).toBe(['Q1', 'Q2', 'Q3'][c]);
+        expect(Math.abs(+r[2] - STACK[0][1][c]), `base ${c}`).toBeLessThan(0.05);
+        expect(Math.abs(+r[3] - STACK[1][1][c]), `segment ${c}`).toBeLessThan(0.05);
+    });
+});

@@ -139,7 +139,7 @@ Services
 - `xStepWithInterpolation.js` - X-step with interpolation
 - `customIndependents.js` - Custom independent variable handling
 - `barExtraction.js` - Bar chart detection (`BarExtractionAlgo`, params ΔVal and Min Width) on top of `barFinder.js`
-- `barFinder.js` - Bar finder (DOM-free): per-column run touching the baseline (value 0), sub-pixel ends from anti-aliasing, columns grouped by agreeing ends with error-bar stems tolerated, median ends, bar-color axis lines left out, swatches/text off the baseline dropped, histogram bin grid (period aligning all sides) with empty bins
+- `barFinder.js` - Bar finder (DOM-free): per-column run touching the baseline (value 0), sub-pixel ends from anti-aliasing, columns grouped by agreeing ends with error-bar stems tolerated, median ends, bar-color axis lines left out, swatches/text off the baseline dropped, histogram bin grid (period aligning all sides) with empty bins; `findAll` runs it per palette color for grouped and stacked bars (series on the baseline, stack layers on a series' bars) and assigns bars to category slots. In the app: Bar Extraction's "All Colors" button (a dataset per color) and the bar axes' optional Categories (axes metadata `categories`, used as labels); bars off the baseline get `base`/`segment` columns
 - `blobdetector.js` - Blob/cluster detection
 
 **`javascript/core/point_detection/`** - Point extraction algorithms

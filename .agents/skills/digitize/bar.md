@@ -31,7 +31,10 @@ dropped. Histograms (touching bars) are split into equal bins, empty ones includ
   (scanned) bar ends.
 - On log axes there is no zero: the base is the axis line of the bar color, else the low end
   of the bars.
-- Grouped or stacked bars: one dataset per color, each with its own `labels`. For stacked
-  bars, the segment's own value is its end minus the end of the segment below.
+- Grouped or stacked bars: one dataset per color, each with its own `labels` (the same
+  category names in every dataset; a series missing a category gets only the names of the
+  bars it has). Bars that don't stand on the baseline (stacked segments, floating bars) get
+  `base` and `segment` columns: the segment's own value is `segment`; the point's value is
+  its end.
 - Value labels printed on the bars: use them as checks, or add them as `points` with `label`
   and `px`.

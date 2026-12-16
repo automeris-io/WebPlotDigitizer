@@ -173,6 +173,9 @@ wpd.algoManager = (function() {
         } else if (algo instanceof wpd.CustomIndependents) {
             const $ctrls = document.getElementById('custom-indeps-controls');
             $ctrls.style.display = "inline-block";
+        } else if (algo instanceof wpd.BarExtractionAlgo) {
+            const $ctrls = document.getElementById('bar-extraction-controls');
+            $ctrls.style.display = "inline-block";
         }
     }
 
@@ -265,10 +268,108 @@ wpd.algoManager = (function() {
         // save it to the algo values
     }
 
+    // a dataset name not taken yet ("Dataset 2", ...)
+    function newDatasetName(plotData) {
+        const names = new Set(plotData.getDatasets().map(d => d.name));
+        const prefix = wpd.gettext("dataset") + " ";
+        let idx = plotData.getDatasets().length;
+        while (names.has(prefix + idx)) {
+            idx++;
+        }
+        return prefix + idx;
+    }
+
+    // Bar charts with several colors (grouped or stacked bars): every color
+    // of the palette whose bars stand on the baseline, or on another
+    // series' bars, becomes a dataset (the active one first), with the bars
+    // of all series labelled by category.
+    function runAllColors() {
+        const plotData = wpd.appData.getPlotData();
+        const active = wpd.tree.getActiveDataset();
+        const barAxes = plotData.getAxesForDataset(active);
+        if (!(barAxes instanceof wpd.BarAxes)) {
+            return;
+        }
+        const autoDetector = getAutoDetectionData();
+        const algo = autoDetector.algorithm instanceof wpd.BarExtractionAlgo ? autoDetector.algorithm :
+            new wpd.BarExtractionAlgo();
+        const params = {};
+        for (const $field of document.getElementsByClassName('algo-params')) {
+            params[$field.id.replace('algo-param-', '')] = $field.value;
+        }
+        algo.setParams(params);
+        wpd.graphicsWidget.removeTool();
+        const imageData = wpd.graphicsWidget.getImageData();
+        const width = imageData.width,
+            height = imageData.height;
+        const orientation = barAxes.getOrientation();
+        const vertical = orientation.axes === 'Y';
+        const lowAtLargeV = vertical ? orientation.direction === 'increasing' : orientation.direction === 'decreasing';
+        const series = wpd.barFinder.findAll({
+            width: width,
+            height: height,
+            vertical: vertical,
+            baseline: wpd.BarExtractionAlgo.baselineOf(barAxes, vertical, width, height),
+            baseSide: lowAtLargeV ? 1 : -1,
+            imageData: imageData,
+            palette: plotData.getTopColors() || wpd.colorAnalyzer.getPalette(imageData),
+            userMask: autoDetector.mask,
+            tolerance: algo.getParams().delVal,
+            minWidth: algo.getParams().minWidth
+        });
+        if (series.length === 0) {
+            wpd.messagePopup.show(wpd.gettext('bar-all-colors'), wpd.gettext('bar-all-colors-none'));
+            return;
+        }
+        const fileManager = wpd.appData.getFileManager();
+        const added = [];
+        series.forEach((s, k) => {
+            let ds = active;
+            if (k > 0) {
+                ds = new wpd.Dataset();
+                ds.name = newDatasetName(plotData);
+                plotData.addDataset(ds);
+                plotData.setAxesForDataset(ds, barAxes);
+                fileManager.addDatasetsToCurrentFile([ds]);
+                if (wpd.appData.isMultipage()) {
+                    wpd.appData.getPageManager().addDatasetsToCurrentPage([ds]);
+                }
+                added.push(ds);
+            }
+            // points drawn in a darker shade of the series' color
+            ds.colorRGB = new wpd.Color(...s.color.map(v => Math.round(v * 0.6)));
+            // each dataset keeps its color and settings, to run again alone
+            const ad = plotData.getAutoDetectionDataForDataset(ds);
+            ad.fgColor = s.color.slice();
+            ad.colorDistance = s.distance;
+            ad.colorDetectionMode = 'fg';
+            if (autoDetector.mask != null && ad !== autoDetector) {
+                ad.setMask(new Set(autoDetector.mask));
+            }
+            const own = new wpd.BarExtractionAlgo();
+            own.setParams(algo.getParams());
+            own._wasRun = true;
+            ad.algorithm = own;
+            wpd.BarExtractionAlgo.writeBars(ds, barAxes, s.bars, vertical, s.baseline);
+        });
+        wpd.tree.refresh();
+        for (const ds of added) {
+            wpd.events.dispatch("wpd.dataset.add", {
+                dataset: ds
+            });
+        }
+        wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + active.name, true);
+        wpd.colorPicker.init();
+        wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(barAxes, active));
+        wpd.graphicsWidget.forceHandlerRepaint();
+        wpd.dataPointCounter.setCount(active.getCount());
+    }
+
     return {
         updateAlgoList: updateAlgoList,
         applyAlgoSelection: applyAlgoSelection,
         run: run,
+        runAllColors: runAllColors,
         selectTemplate: selectTemplate,
         getCustomXValues: getCustomXValues,
         setCustomXValues: setCustomXValues,

@@ -31,7 +31,25 @@ const {
     expectPopupVisible,
     calibrateAxesDialogButton,
     datasetValues,
+    closeStartPopup,
+    menu,
+    download,
 } = require('./helpers');
+
+async function calibrateBars(page, categories = '') {
+    // the axes popup opens with a new image
+    await expectPopupVisible(page, 'calibrate-axes-options');
+    await page.locator('#calibrate-axes-option-bar').click();
+    await calibrateAxesDialogButton(page, 'calibrate').click();
+    await expect(page.locator('#bar-axes-sidebar')).toBeVisible();
+    await clickImage(page, 100, 500);
+    await clickImage(page, 100, 100);
+    await page.fill('#bar-axes-p1', '0');
+    await page.fill('#bar-axes-p2', '100');
+    await page.fill('#bar-axes-categories', categories);
+    await page.locator('#bar-axes-calibrate').click();
+    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+}
 
 // values 40, 75.5, 55, 90.25 on 0..100 over py 500..100 (4 px per unit)
 const BARS = [
@@ -68,17 +86,7 @@ test('bar extraction ignores the legend swatch and error bars', async ({
 }) => {
     await openApp(page);
     await loadImage(page, await makeChart(page, draw));
-    // the axes popup opens with a new image
-    await expectPopupVisible(page, 'calibrate-axes-options');
-    await page.locator('#calibrate-axes-option-bar').click();
-    await calibrateAxesDialogButton(page, 'calibrate').click();
-    await expect(page.locator('#bar-axes-sidebar')).toBeVisible();
-    await clickImage(page, 100, 500);
-    await clickImage(page, 100, 100);
-    await page.fill('#bar-axes-p1', '0');
-    await page.fill('#bar-axes-p2', '100');
-    await page.locator('#bar-axes-calibrate').click();
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await calibrateBars(page);
 
     // the bar color from its chip
     await page.locator('#color-button').click();
@@ -106,4 +114,78 @@ test('bar extraction ignores the legend swatch and error bars', async ({
         expect(Math.abs(x - BARS[k][0]), `bar ${k} center`).toBeLessThan(0.6);
         expect(Math.abs(y - (500 - 4 * BARS[k][1])), `bar ${k} end`).toBeLessThan(0.3);
     });
+});
+
+// stacked segments (values 0..100 over py 500..100): three layers, three
+// categories
+const STACK = [
+    ['#4c72b0', [20, 30, 15]],
+    ['#dd8452', [25, 10, 30]],
+    ['#55a868', [15, 35, 20]]
+];
+
+test('All Colors: stacked bars become a dataset per color, with categories and segments', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await makeChart(page, `(ctx) => {
+        const tops = [0, 0, 0];
+        for (const [color, vals] of ${JSON.stringify(STACK)}) {
+            ctx.fillStyle = color;
+            vals.forEach((v, c) => {
+                ctx.fillRect(170 + c * 180, 500 - 4 * (tops[c] + v), 80, 4 * v);
+                tops[c] += v;
+            });
+        }
+    }`));
+    await calibrateBars(page, 'Q1, Q2, Q3');
+    await expect(page.locator('#bar-extraction-controls')).toBeVisible();
+    await page.locator('#bar-all-colors-btn').click();
+    await expect.poll(() => page.evaluate(() => wpd.appData.getPlotData().getDatasets().length)).toBe(3);
+    const result = await page.evaluate(() => {
+        const pd = wpd.appData.getPlotData();
+        return pd.getDatasets().map(ds => {
+            const ad = pd.getAutoDetectionDataForDataset(ds);
+            const rows = [];
+            for (let i = 0; i < ds.getCount(); i++) {
+                rows.push(ds.getPixel(i).metadata);
+            }
+            return {
+                name: ds.name,
+                color: ad.fgColor,
+                keys: ds.getMetadataKeys(),
+                rows: rows
+            };
+        });
+    });
+    expect(result.map(r => r.name)).toEqual(['Default Dataset', 'Dataset 1', 'Dataset 2']);
+    expect(result.map(r => r.color)).toEqual([
+        [76, 114, 176],
+        [221, 132, 82],
+        [85, 168, 104]
+    ]);
+    for (const r of result) {
+        expect(r.rows.map(m => m.label)).toEqual(['Q1', 'Q2', 'Q3']);
+    }
+    expect(result[0].keys).toEqual(['label']);
+    for (const k of [1, 2]) {
+        expect(result[k].keys).toEqual(['label', 'base', 'segment']);
+        // segments are differences of two clicked-calibration values
+        result[k].rows.forEach((m, c) => expect(Math.abs(m.segment - STACK[k][1][c]), `${k}/${c}`).toBeLessThan(0.15));
+    }
+
+    // the categories and the extraction are saved with the project
+    await closeStartPopup(page);
+    await menu(page, 'File', 'Save Project To Disk');
+    await expectPopupVisible(page, 'export-json-window');
+    await page.fill('#project-name-input', 'e2e_bars');
+    const file = await download(page, () => page.locator('#export-json-window input[value="Download JSON"]').click());
+    const json = JSON.parse(file.text());
+    expect(json.axesColl[0].metadata.categories).toEqual(['Q1', 'Q2', 'Q3']);
+    expect(json.datasetColl.map(d => d.metadataKeys)).toEqual([
+        ['label'],
+        ['label', 'base', 'segment'],
+        ['label', 'base', 'segment']
+    ]);
+    expect(json.datasetColl[1].autoDetectionData.algorithm.algoType).toBe('BarExtractionAlgo');
 });
