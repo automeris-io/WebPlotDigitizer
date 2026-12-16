@@ -59,9 +59,61 @@ wpd.dataExport = (function() {
                 headers: data.fields,
                 rows: rows
             });
+            const matrix = heatmapMatrix(dsColl[i].name, data);
+            if (matrix != null) {
+                tables.push(matrix);
+            }
         }
 
         return tables;
+    }
+
+    // a heatmap's cells (Value, Row and Col columns) as a matrix: a row per
+    // cell row (top to bottom) headed by its Y, a column per cell column
+    // headed by its X (the mean of its cells' values)
+    function heatmapMatrix(name, data) {
+        const col = (n) => data.fields.findIndex(f => String(f).toLowerCase() === n);
+        const iv = col('value'),
+            ir = col('row'),
+            ic = col('col');
+        if (iv < 0 || ir < 0 || ic < 0 || data.rawData.length === 0) {
+            return null;
+        }
+        let rows = 0,
+            cols = 0;
+        for (const r of data.rawData) {
+            rows = Math.max(rows, r[ir] + 1);
+            cols = Math.max(cols, r[ic] + 1);
+        }
+        const sum = (n) => ({
+            s: new Float64Array(n),
+            k: new Float64Array(n)
+        });
+        const xs = sum(cols),
+            ys = sum(rows);
+        const cells = [];
+        for (let r = 0; r < rows; r++) {
+            cells.push(new Array(cols).fill(''));
+        }
+        for (const row of data.rawData) {
+            const r = row[ir],
+                c = row[ic];
+            cells[r][c] = row[iv];
+            xs.s[c] += row[0];
+            xs.k[c]++;
+            ys.s[r] += row[1];
+            ys.k[r]++;
+        }
+        const mean = (a, i) => a.k[i] ? +(a.s[i] / a.k[i]).toPrecision(6) : '';
+        const headers = [data.fields[1] + ' \\ ' + data.fields[0]];
+        for (let c = 0; c < cols; c++) {
+            headers.push(String(mean(xs, c)));
+        }
+        return {
+            name: name + ' matrix',
+            headers: headers,
+            rows: cells.map((cellsRow, r) => [mean(ys, r)].concat(cellsRow))
+        };
     }
 
     // Tables rounded per the digits/style setting (numbers stay numbers),

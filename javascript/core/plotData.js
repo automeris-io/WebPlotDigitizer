@@ -159,6 +159,11 @@ wpd.PlotData = class {
         return this._objectAxesMap.get(ms);
     }
 
+    // the dataset's auto-detection data, or null (none made)
+    peekAutoDetectionDataForDataset(ds) {
+        return this._datasetAutoDetectionDataMap.get(ds) || null;
+    }
+
     getAutoDetectionDataForDataset(ds) {
         let ad = this._datasetAutoDetectionDataMap.get(ds);
         if (ad == null) { // create one if no autodetection data is present!

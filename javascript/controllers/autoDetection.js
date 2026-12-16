@@ -95,6 +95,11 @@ wpd.algoManager = (function() {
             innerHTML += '<option value="areaFill">' + wpd.gettext('area-fill') + '</option>';
         }
 
+        // Heatmap
+        if (axes instanceof wpd.XYAxes || axes instanceof wpd.ImageAxes || axes instanceof wpd.MapAxes) {
+            innerHTML += '<option value="heatmap">' + wpd.gettext('heatmap') + '</option>';
+        }
+
         $algoOptions.innerHTML = innerHTML;
 
         let autoDetector = getAutoDetectionData();
@@ -113,6 +118,8 @@ wpd.algoManager = (function() {
                 $algoOptions.value = "markerFinder";
             } else if (autoDetector.algorithm instanceof wpd.AreaFillAlgo) {
                 $algoOptions.value = "areaFill";
+            } else if (autoDetector.algorithm instanceof wpd.HeatmapAlgo) {
+                $algoOptions.value = "heatmap";
             } else if (autoDetector.algorithm instanceof wpd.BarExtractionAlgo) {
                 if (axes instanceof wpd.XYAxes) {
                     $algoOptions.value = "histogram";
@@ -150,6 +157,8 @@ wpd.algoManager = (function() {
             autoDetector.algorithm = new wpd.BlobDetectorAlgo();
         } else if (selectedValue === 'markerFinder') {
             autoDetector.algorithm = new wpd.MarkerFinderAlgo();
+        } else if (selectedValue === 'heatmap') {
+            autoDetector.algorithm = new wpd.HeatmapAlgo();
         } else if (selectedValue === 'areaFill') {
             autoDetector.algorithm = new wpd.AreaFillAlgo();
         } else if (selectedValue === 'pieWedges') {
@@ -204,7 +213,129 @@ wpd.algoManager = (function() {
             $ctrls.style.display = "inline-block";
         } else if (algo instanceof wpd.AveragingWindowAlgo && canSeparateCurves()) {
             document.getElementById('averaging-window-controls').style.display = "inline-block";
+        } else if (algo instanceof wpd.HeatmapAlgo) {
+            document.getElementById('heatmap-controls').style.display = "inline-block";
+            showColorBar(algo);
         }
+    }
+
+    // ---- heatmaps: the color bar from two clicked ticks and their values
+
+    function heatmapStatus(text, warn) {
+        const $s = document.getElementById('heatmap-status');
+        $s.textContent = text || '';
+        $s.classList.toggle('heatmap-warning', !!warn);
+        $s.hidden = !text;
+    }
+
+    // the bar's values row, its preview (the bar's colors from end to end)
+    // and the status
+    function showColorBar(algo) {
+        const bar = algo.getColorBar();
+        const $values = document.getElementById('heatmap-colorbar-values');
+        const $preview = document.getElementById('heatmap-colorbar-preview');
+        $values.hidden = bar == null;
+        if (bar == null) {
+            $preview.hidden = true;
+            heatmapStatus('');
+            return;
+        }
+        document.getElementById('heatmap-v1').value = bar.v1 == null || isNaN(bar.v1) ? '' : String(bar.v1);
+        document.getElementById('heatmap-v2').value = bar.v2 == null || isNaN(bar.v2) ? '' : String(bar.v2);
+        document.getElementById('heatmap-log').checked = bar.log;
+        if (!Number.isFinite(bar.v1) || !Number.isFinite(bar.v2)) {
+            $preview.hidden = true;
+            heatmapStatus(wpd.gettext('heatmap-values'));
+            return;
+        }
+        const imageData = wpd.graphicsWidget.getImageData();
+        const geom = algo.readColorBar(imageData);
+        if (geom == null) {
+            $preview.hidden = true;
+            heatmapStatus(wpd.gettext('heatmap-bar-not-found'), true);
+            wpd.graphicsWidget.forceHandlerRepaint();
+            return;
+        }
+        // the bar from its low end to its high end
+        const [a, b] = geom.lut[0].value <= geom.lut[geom.lut.length - 1].value ? geom.ends : geom.ends.slice().reverse();
+        const ctx = $preview.getContext('2d');
+        const w = $preview.width,
+            h = $preview.height;
+        for (let i = 0; i < w; i++) {
+            const f = (i + 0.5) / w;
+            const x = Math.max(0, Math.min(imageData.width - 1, Math.floor(a.x + (b.x - a.x) * f))),
+                y = Math.max(0, Math.min(imageData.height - 1, Math.floor(a.y + (b.y - a.y) * f)));
+            const k = (y * imageData.width + x) * 4;
+            ctx.fillStyle = `rgb(${imageData.data[k]},${imageData.data[k + 1]},${imageData.data[k + 2]})`;
+            ctx.fillRect(i, 0, 1, h);
+        }
+        $preview.hidden = false;
+        const lo = Math.min(geom.lut[0].value, geom.lut[geom.lut.length - 1].value),
+            hi = Math.max(geom.lut[0].value, geom.lut[geom.lut.length - 1].value);
+        const fmt = (v) => String(+v.toPrecision(3));
+        $preview.title = fmt(lo) + ' – ' + fmt(hi);
+        if (geom.ambiguous) {
+            heatmapStatus(wpd.gettext('heatmap-ambiguous').replace('{lo}', fmt(geom.ambiguous[0])).replace('{hi}', fmt(geom.ambiguous[1])), true);
+        } else {
+            heatmapStatus(wpd.gettext('heatmap-bar-range').replace('{lo}', fmt(lo)).replace('{hi}', fmt(hi)));
+        }
+        wpd.graphicsWidget.forceHandlerRepaint();
+    }
+
+    function pickColorBar() {
+        const algo = getAutoDetectionData().algorithm;
+        if (!(algo instanceof wpd.HeatmapAlgo)) {
+            return;
+        }
+        heatmapStatus(wpd.gettext('heatmap-pick-1'));
+        wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(axes, dataset));
+        wpd.graphicsWidget.setTool(new wpd.ColorBarTool(algo, (n) => {
+            if (n === 1) {
+                heatmapStatus(wpd.gettext('heatmap-pick-2'));
+                return;
+            }
+            showColorBar(algo);
+            const $v1 = document.getElementById('heatmap-v1');
+            if ($v1.value === '') {
+                $v1.focus();
+            }
+        }));
+    }
+
+    function colorBarValuesChanged() {
+        const algo = getAutoDetectionData().algorithm;
+        const bar = algo instanceof wpd.HeatmapAlgo ? algo.getColorBar() : null;
+        if (bar == null) {
+            return;
+        }
+        const num = (id) => {
+            const v = document.getElementById(id).value.trim();
+            return v === '' ? null : parseFloat(v);
+        };
+        algo.setColorBar(Object.assign({}, bar, {
+            v1: num('heatmap-v1'),
+            v2: num('heatmap-v2'),
+            log: document.getElementById('heatmap-log').checked
+        }));
+        showColorBar(algo);
+    }
+
+    function showHeatmapResult(algo) {
+        const r = algo.lastResult;
+        if (r == null) {
+            return;
+        }
+        if (r.error) {
+            heatmapStatus(wpd.gettext(r.error === 'no-bar' ? 'heatmap-need-bar' :
+                r.error === 'bar-not-found' ? 'heatmap-bar-not-found' : 'heatmap-no-cells'), true);
+            return;
+        }
+        const fmt = (v) => String(+v.toPrecision(3));
+        let text = wpd.gettext('heatmap-cells').replace('{cells}', r.cells).replace('{rows}', r.rows).replace('{cols}', r.cols);
+        if (r.ambiguous) {
+            text += ' · ' + wpd.gettext('heatmap-ambiguous').replace('{lo}', fmt(r.ambiguous[0])).replace('{hi}', fmt(r.ambiguous[1]));
+        }
+        heatmapStatus(text, !!r.ambiguous);
     }
 
     function selectTemplate(mode) {
@@ -267,6 +398,9 @@ wpd.algoManager = (function() {
             algo.run(autoDetector, dataset, axes, imageData);
         } else {
             algo.run(autoDetector, dataset, axes, imageData);
+            if (algo instanceof wpd.HeatmapAlgo) {
+                showHeatmapResult(algo);
+            }
             restoreManualPoints(dataset, manual);
             wpd.graphicsWidget.forceHandlerRepaint();
             wpd.dataPointCounter.setCount(dataset.getCount());
@@ -489,7 +623,7 @@ wpd.algoManager = (function() {
 
     function qualityCheck(ds, autoDetector, imageData) {
         const algo = autoDetector.algorithm;
-        if (algo instanceof wpd.BarExtractionAlgo || algo instanceof wpd.PieWedgesAlgo || algo instanceof wpd.AreaFillAlgo || ds.getCount() === 0 || autoDetector.colorDetectionMode !== 'fg') {
+        if (algo instanceof wpd.BarExtractionAlgo || algo instanceof wpd.PieWedgesAlgo || algo instanceof wpd.AreaFillAlgo || algo instanceof wpd.HeatmapAlgo || ds.getCount() === 0 || autoDetector.colorDetectionMode !== 'fg') {
             return null;
         }
         const W = imageData.width,
@@ -821,6 +955,8 @@ wpd.algoManager = (function() {
         applySuggestion: applySuggestion,
         getLastCheck: getLastCheck,
         selectTemplate: selectTemplate,
+        pickColorBar: pickColorBar,
+        colorBarValuesChanged: colorBarValuesChanged,
         getCustomXValues: getCustomXValues,
         setCustomXValues: setCustomXValues,
     };
