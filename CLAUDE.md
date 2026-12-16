@@ -153,7 +153,7 @@ Services
 
 **`javascript/core/point_detection/`** - Point extraction algorithms
 - `templateMatcherAlgo.js` - Template matching for point detection; `syntheticTemplate(shape, size)` draws marker templates
-- `templateMatcherWorker.js` - Worker script: normalized cross-correlation over every window, with a summed-area table to skip sparse windows and integer sums (≈140× faster than before, same matches); `refineMatches` for sub-pixel positions. Loads as a plain script too (for `matchTemplate`)
+- `templateMatcherWorker.js` - Worker script: normalized cross-correlation over every window, with a summed-area table to skip sparse windows and integer sums (≈140× faster than before, same window scores); non-maximum suppression best score first (touching markers stay two matches); `refineMatches` for sub-pixel positions. Loads as a plain script too (for `matchTemplate`)
 
 **`javascript/widgets/`** - UI widgets and layouts
 - `annotationView.js` - SVG layer (`#annotationLayer`, inside `#canvasDiv`) that draws annotations over the image following zoom/rotation; also builds the standalone SVG export

@@ -50,66 +50,41 @@ function summedArea(M, W, H) {
     return S;
 }
 
-// Keep the best match in each w x h neighbourhood: for each match not yet
-// covered (in scan order), the highest score among the matches within
-// (w/2, h/2) of it, the first one on ties; the same result as comparing
-// every pair, with a grid of cells to find the neighbours.
+// Non-maximum suppression, best score first: a match is kept unless a kept
+// one lies within (w/2, h/2) of it (ties: the first in scan order). Kept
+// matches come back in scan order. A grid of cells finds the neighbors.
 function filterMatches(matches, w, h, imageWidth) {
     const cw = w / 2,
         ch = h / 2;
-    const cells = new Map();
+    const order = matches.map((m, k) => k).sort((a, b) => matches[b][2] - matches[a][2] || a - b);
+    const kept = new Map();
     const cellOf = (x, y) => Math.floor(x / cw) + ',' + Math.floor(y / ch);
-    matches.forEach((m, k) => {
-        const key = cellOf(m[0], m[1]);
-        let list = cells.get(key);
-        if (!list) {
-            list = [];
-            cells.set(key, list);
-        }
-        list.push(k);
-    });
-    const covered = new Uint8Array(matches.length);
-    const filtered = [];
-    const seen = new Set();
-    for (let k = 0; k < matches.length; k++) {
-        if (covered[k]) {
-            continue;
-        }
+    const keep = [];
+    for (const k of order) {
         const m = matches[k];
-        covered[k] = 1;
         const cx = Math.floor(m[0] / cw),
             cy = Math.floor(m[1] / ch);
-        const near = [];
-        for (let dx = -1; dx <= 1; dx++) {
-            for (let dy = -1; dy <= 1; dy++) {
-                const list = cells.get((cx + dx) + ',' + (cy + dy));
+        let suppressed = false;
+        for (let dx = -1; dx <= 1 && !suppressed; dx++) {
+            for (let dy = -1; dy <= 1 && !suppressed; dy++) {
+                const list = kept.get((cx + dx) + ',' + (cy + dy));
                 if (list) {
-                    near.push(...list);
+                    suppressed = list.some(t => Math.abs(m[0] - t[0]) < cw && Math.abs(m[1] - t[1]) < ch);
                 }
             }
         }
-        near.sort((a, b) => a - b);
-        let best = m[2],
-            xf = m[0],
-            yf = m[1];
-        for (const j of near) {
-            const t = matches[j];
-            if (Math.abs(m[0] - t[0]) < w / 2 && Math.abs(m[1] - t[1]) < h / 2) {
-                if (t[2] > best) {
-                    best = t[2];
-                    xf = t[0];
-                    yf = t[1];
-                }
-                covered[j] = 1;
-            }
+        if (suppressed) {
+            continue;
         }
-        const i = yf * imageWidth + xf;
-        if (!seen.has(i)) {
-            seen.add(i);
-            filtered.push([xf, yf, best]);
+        const key = cellOf(m[0], m[1]);
+        if (!kept.has(key)) {
+            kept.set(key, []);
         }
+        kept.get(key).push(m);
+        keep.push(k);
     }
-    return filtered;
+    keep.sort((a, b) => a - b);
+    return keep.map(k => [matches[k][0], matches[k][1], matches[k][2]]);
 }
 
 function matchTemplate(templ, matchThreshold, binaryData, imageWidth, imageHeight) {
