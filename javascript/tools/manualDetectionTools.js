@@ -368,6 +368,7 @@ wpd.DataPointsRepainter = class {
             this.drawRadar();
         }
 
+        this.drawAxisBreaks();
         this.drawErrorBars();
         this.drawBoxes();
         this.drawColorBar();
@@ -422,6 +423,17 @@ wpd.DataPointsRepainter = class {
 
     // a heatmap's color bar (the dataset's Heatmap algorithm): the bar's
     // outline from end to end and the two ticks it was set from
+    // broken axes: a dashed line where the parts meet
+    drawAxisBreaks() {
+        const axes = this._axes;
+        if (!(axes instanceof wpd.XYAxes) || !axes.hasBreaks()) {
+            return;
+        }
+        for (const line of axes.getBreakLines()) {
+            wpd.graphicsHelper.drawPolyline([line.a, line.b], 'rgba(0,120,200,0.7)', 1.5, false, [6, 4]);
+        }
+    }
+
     drawColorBar() {
         const plotData = wpd.appData && wpd.appData.getPlotData();
         const ad = plotData && plotData.peekAutoDetectionDataForDataset ? plotData.peekAutoDetectionDataForDataset(this._dataset) : null;

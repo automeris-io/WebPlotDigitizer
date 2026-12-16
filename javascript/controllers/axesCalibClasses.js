@@ -64,6 +64,7 @@ wpd.XYAxesCalibrator = class extends wpd.AxesCalibrator {
                 }
                 document.getElementById('xy-axes-skip-rotation').checked = axes.noRotation();
             }
+            this._calibration.breakAxes = axes;
         }
         if (this._calibration.getCount() < this._calibration.maxPointCount) {
             document.getElementById("xy-axes-calibrate").disabled = true;
@@ -699,6 +700,95 @@ wpd.RadarAxesCalibrator = class extends wpd.AxesCalibrator {
             const plot = wpd.appData.getPlotData();
             plot.addAxes(axes, wpd.appData.isMultipage());
             wpd.alignAxes.postProcessAxesAdd(axes);
+        }
+        return true;
+    }
+};
+
+// A break in an XY axes' X or Y axis (a broken axis): two labeled ticks of
+// the other part and their values. The parts meet halfway between their
+// nearest ticks; each reads with its own scale (wpd.XYAxes addBreak).
+wpd.XYBreakCalibrator = class extends wpd.AxesCalibrator {
+    static get typeString() {
+        return "xy-break";
+    }
+    static get axesClass() {
+        return wpd.XYAxes;
+    }
+    static get calibrationSpec() {
+        return {
+            dimensions: 2,
+            labels: ['P1', 'P2'],
+            labelPositions: ['W', 'W'],
+            maxPointCount: 2
+        };
+    }
+    get calibrateButtonId() {
+        return "xy-break-apply";
+    }
+
+    setAxes(axes) {
+        this._axes = axes;
+    }
+
+    pickCorners() {
+        wpd.graphicsWidget.setTool(new wpd.AxesCornersTool(this._calibration, false));
+        wpd.sidebar.show("xy-break-sidebar");
+        document.getElementById('xy-break-v1').value = '';
+        document.getElementById('xy-break-v2').value = '';
+        this.showBreaks();
+        if (this._calibration.getCount() < this._calibration.maxPointCount) {
+            document.getElementById("xy-break-apply").disabled = true;
+        }
+    }
+
+    // the breaks the axes has, and Remove Breaks
+    showBreaks() {
+        const br = this._axes ? this._axes.getBreaks() : {
+            x: [],
+            y: []
+        };
+        const n = br.x.length + br.y.length;
+        const $list = document.getElementById('xy-break-list');
+        $list.textContent = n === 0 ? '' : wpd.gettext('axis-breaks-count').replace('{x}', br.x.length).replace('{y}', br.y.length);
+        document.getElementById('xy-break-remove').hidden = n === 0;
+    }
+
+    removeBreaks() {
+        if (this._axes == null) {
+            return;
+        }
+        this._axes.setBreaks({
+            x: [],
+            y: []
+        });
+        this.showBreaks();
+        wpd.graphicsWidget.forceHandlerRepaint();
+    }
+
+    align() {
+        const axes = this._axes;
+        if (axes == null || this._calibration.getCount() < 2) {
+            return false;
+        }
+        const axis = document.getElementById('xy-break-axis').value === 'x' ? 'x' : 'y';
+        const p1 = this._calibration.getPoint(0),
+            p2 = this._calibration.getPoint(1);
+        const ok = axes.addBreak(axis, {
+            p1: {
+                x: p1.px,
+                y: p1.py
+            },
+            p2: {
+                x: p2.px,
+                y: p2.py
+            },
+            v1: document.getElementById('xy-break-v1').value.trim(),
+            v2: document.getElementById('xy-break-v2').value.trim()
+        });
+        if (!ok) {
+            wpd.messagePopup.show(wpd.gettext('axis-break-invalid'), wpd.gettext('axis-break-invalid-text'));
+            return false;
         }
         return true;
     }

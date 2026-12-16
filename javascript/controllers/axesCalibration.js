@@ -26,7 +26,7 @@ wpd.alignAxes = (function() {
     const ALL_CALIBRATORS = [
         wpd.XYAxesCalibrator, wpd.BarAxesCalibrator, wpd.PolarAxesCalibrator,
         wpd.TernaryAxesCalibrator, wpd.MapAxesCalibrator, wpd.CircularChartRecorderCalibrator,
-        wpd.PieAxesCalibrator, wpd.RadarAxesCalibrator, wpd.XYSecondaryYCalibrator
+        wpd.PieAxesCalibrator, wpd.RadarAxesCalibrator, wpd.XYSecondaryYCalibrator, wpd.XYBreakCalibrator
     ];
     const BY_TYPE = Object.fromEntries(ALL_CALIBRATORS.map(C => [C.typeString, C]));
     const BY_AXES_CLASS = ALL_CALIBRATORS.map(C => [C.axesClass, C]);
@@ -208,6 +208,34 @@ wpd.alignAxes = (function() {
 
     function addCalibration() {
         wpd.calibrateAxesDialog.open();
+    }
+
+    // a break in the active XY axes' X or Y axis: two ticks of the other
+    // part (wpd.XYBreakCalibrator)
+    function addAxisBreak() {
+        const axes = wpd.tree.getActiveAxes();
+        if (!(axes instanceof wpd.XYAxes) || !axes.isCalibrated()) {
+            return;
+        }
+        const spec = wpd.XYBreakCalibrator.calibrationSpec;
+        calibration = new wpd.Calibration(spec.dimensions);
+        calibration.labels = spec.labels;
+        calibration.labelPositions = spec.labelPositions;
+        calibration.maxPointCount = spec.maxPointCount;
+        calibration.breakAxes = axes;
+        calibrator = new wpd.XYBreakCalibrator(calibration);
+        calibrator.setAxes(axes);
+        calibrator._nameFilled = true;
+        calibrator.pickCorners();
+        wpd.graphicsWidget.setRepainter(new wpd.AlignmentCornersRepainter(calibration, 'xy-break'));
+        wpd.graphicsWidget.forceHandlerRepaint();
+    }
+
+    // the break sidebar's Remove Breaks
+    function removeAxisBreaks() {
+        if (calibrator instanceof wpd.XYBreakCalibrator) {
+            calibrator.removeBreaks();
+        }
     }
 
     // a secondary Y axis for the active XY axes: two clicks on the other Y
@@ -428,6 +456,8 @@ wpd.alignAxes = (function() {
         reloadCalibrationForEditing: reloadCalibrationForEditing,
         addCalibration: addCalibration,
         addSecondaryY: addSecondaryY,
+        addAxisBreak: addAxisBreak,
+        removeAxisBreaks: removeAxisBreaks,
         deleteCalibration: deleteCalibration,
         showRenameAxes: showRenameAxes,
         makeAxesName: makeAxesName,
