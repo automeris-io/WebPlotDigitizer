@@ -469,6 +469,10 @@ wpd.PlotData = class {
                     if (dsData.data[pxIdx].interpolated === true) {
                         ds.setInterpolated(added, true);
                     }
+                    const box = dsData.data[pxIdx].box;
+                    if (box != null && Array.isArray(box.edges) && box.edges.length === 2) {
+                        ds.setBox(added, box);
+                    }
                     const errorBars = dsData.data[pxIdx].errorBars;
                     if (errorBars != null) {
                         for (const dir of ['y', 'x']) {

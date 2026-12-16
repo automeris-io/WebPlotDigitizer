@@ -364,6 +364,7 @@ wpd.DataPointsRepainter = class {
         }
 
         this.drawErrorBars();
+        this.drawBoxes();
 
         for (let dindex = 0; dindex < this._dataset.getCount(); dindex++) {
             let imagePos = this._dataset.getPixel(dindex);
@@ -411,6 +412,54 @@ wpd.DataPointsRepainter = class {
     onForcedRedraw() {
         wpd.graphicsWidget.resetData();
         //this.drawPoints();
+    }
+
+    // each box plot box: the box between its edges, the median through the
+    // point, whiskers with caps
+    drawBoxes() {
+        const ds = this._dataset;
+        if (!ds.hasBoxes()) {
+            return;
+        }
+        const color = ds.colorRGB.toRGBString();
+        for (let i = 0; i < ds.getCount(); i++) {
+            const b = ds.getBox(i);
+            if (b == null) {
+                continue;
+            }
+            const p = ds.getPixel(i);
+            // across the box: ±h from a point
+            const across = (q, h) => b.dir === 'x' ? [{
+                x: q.x,
+                y: q.y - h
+            }, {
+                x: q.x,
+                y: q.y + h
+            }] : [{
+                x: q.x - h,
+                y: q.y
+            }, {
+                x: q.x + h,
+                y: q.y
+            }];
+            const [a0, a1] = across(b.edges[0], b.half),
+                [b0, b1] = across(b.edges[1], b.half);
+            wpd.graphicsHelper.drawPolyline([a0, a1, b1, b0], color, 1.5, true);
+            const med = b.dir === 'x' ? {
+                x: p.x,
+                y: (b.edges[0].y + b.edges[1].y) / 2
+            } : {
+                x: (b.edges[0].x + b.edges[1].x) / 2,
+                y: p.y
+            };
+            wpd.graphicsHelper.drawPolyline(across(med, b.half), color, 2.5);
+            b.whiskers.forEach((w, k) => {
+                if (w != null) {
+                    wpd.graphicsHelper.drawPolyline([b.edges[k], w], color, 1.5);
+                    wpd.graphicsHelper.drawPolyline(across(w, b.half / 2), color, 1.5);
+                }
+            });
+        }
     }
 
     // each point's error bars: the stem through the point and a cap at each

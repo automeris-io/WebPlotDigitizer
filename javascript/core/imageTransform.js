@@ -130,6 +130,32 @@ wpd.imageTransform = (function() {
                     }
                     p.errorBars = moved;
                 }
+                if (p.box != null) {
+                    // the box's ends and width through the edit
+                    const b = p.box;
+                    const mid = map((b.edges[0].x + b.edges[1].x) / 2, (b.edges[0].y + b.edges[1].y) / 2);
+                    const edges = b.edges.map(e => map(e.x, e.y));
+                    const whiskers = b.whiskers.map(e => e == null ? null : map(e.x, e.y));
+                    const vertical = b.dir !== 'x';
+                    const m0 = (b.edges[0].x + b.edges[1].x) / 2,
+                        m1 = (b.edges[0].y + b.edges[1].y) / 2;
+                    const side = vertical ? map(m0 + b.half, m1) : map(m0, m1 + b.half);
+                    const dx = Math.abs(edges[1].x - edges[0].x),
+                        dy = Math.abs(edges[1].y - edges[0].y);
+                    const dir = dx > dy ? 'x' : (dy > dx ? 'y' : b.dir);
+                    const key = dir === 'x' ? 'x' : 'y';
+                    // edges (with their whiskers) in order along the value axis
+                    let order = [0, 1];
+                    if (edges[0][key] > edges[1][key]) {
+                        order = [1, 0];
+                    }
+                    p.box = {
+                        dir: dir,
+                        edges: order.map(i => edges[i]),
+                        whiskers: order.map(i => whiskers[i]),
+                        half: Math.hypot(side.x - mid.x, side.y - mid.y)
+                    };
+                }
             }
         }
         for (const ms of objects.measurements || []) {
