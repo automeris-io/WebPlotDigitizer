@@ -434,13 +434,42 @@ var wpdRegression = (function() {
             base: 0,
             truth: bars.map(([x, v]) => [px(x), v])
         }, opts || {});
+        // style: 'outline' (o.color strokes), 'hatched' (outline plus
+        // diagonal hatching, both o.color) or 'edge' (o.color fill with a
+        // dark edge); strokes are centered on the bar's sides
         o.draw = (ctx) => {
             frame(ctx);
             const b0 = py(o.base);
             ctx.fillStyle = o.color;
             for (const [x, v] of bars) {
                 const top = py(o.base + v);
-                ctx.fillRect(px(x) - width / 2, Math.min(top, b0), width, Math.abs(top - b0));
+                const x0 = px(x) - width / 2,
+                    y0 = Math.min(top, b0),
+                    h = Math.abs(top - b0);
+                if (o.style) {
+                    if (o.style === 'edge') {
+                        ctx.fillRect(x0, y0, width, h);
+                    }
+                    ctx.strokeStyle = o.style === 'edge' ? '#222222' : o.color;
+                    ctx.lineWidth = o.lineWidth || 2;
+                    ctx.strokeRect(x0, y0, width, h);
+                    if (o.style === 'hatched') {
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.rect(x0, y0, width, h);
+                        ctx.clip();
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        for (let d = -h; d < width; d += 8) {
+                            ctx.moveTo(x0 + d, y0 + h);
+                            ctx.lineTo(x0 + d + h, y0);
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    continue;
+                }
+                ctx.fillRect(x0, y0, width, h);
                 if (o.errorBars) {
                     ctx.strokeStyle = o.color;
                     ctx.lineWidth = 2;
@@ -527,6 +556,30 @@ var wpdRegression = (function() {
             [5.5, 40],
             [6.5, 12]
         ], 42),
+        barCase('bars: outline, with axis line', BARS, 40, {
+            style: 'outline',
+            color: '#222222',
+            axisLine: true
+        }),
+        barCase('bars: hatched', BARS, 40, {
+            style: 'hatched',
+            color: '#222222'
+        }),
+        barCase('bars: filled with a dark edge', BARS, 40, {
+            style: 'edge'
+        }),
+        barCase('bars: outline histogram, dip and empty bin', [
+            [0.5, 30],
+            [1.5, 55],
+            [2.5, 20],
+            [3.5, 45],
+            [4.5, 0],
+            [5.5, 35],
+            [6.5, 12]
+        ], 42, {
+            style: 'outline',
+            color: '#222222'
+        }),
         barCase('bars: histogram (touching)', [
             [0.5, 20],
             [1.5, 45],
@@ -981,6 +1034,12 @@ var wpdRegression = (function() {
         runCase: runCase,
         runAll: runAll,
         compare: compare,
+        // for debugging a case
+        helpers: {
+            barAxes: barAxes,
+            plotMask: plotMask,
+            extract: extract
+        },
         size: {
             width: W,
             height: H

@@ -462,3 +462,167 @@ QUnit.test("category slots across series", function(assert) {
     }];
     assert.equal(wpd.barFinder.assignSlots(one), 3);
 });
+
+// bars drawn on a 400×300 white canvas, with a black frame (50..350,
+// 20..250); value 0 at y = 250, 100 at y = 50
+function strokedBars(draw) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 400;
+    canvas.height = 300;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 400, 300);
+    draw(ctx);
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(50, 20, 300, 230);
+    return ctx.getImageData(0, 0, 400, 300);
+}
+
+// pixels of a color, optionally only inside box [x0, y0, x1, y1)
+function maskOfColor(im, rgb, distance, box) {
+    const m = new wpd.Mask(im.width, im.height);
+    const d = im.data;
+    for (let i = 0; i < im.width * im.height; i++) {
+        const x = i % im.width,
+            y = Math.floor(i / im.width);
+        if (box && (x < box[0] || y < box[1] || x >= box[2] || y >= box[3])) {
+            continue;
+        }
+        if (Math.hypot(d[4 * i] - rgb[0], d[4 * i + 1] - rgb[1], d[4 * i + 2] - rgb[2]) <= distance) {
+            m.add(i);
+        }
+    }
+    return m;
+}
+
+// inside the frame, as a user's box mask would be
+const INSIDE = [53, 23, 348, 252];
+
+const STROKED = [
+    [100, 40],
+    [170, 75],
+    [240, 55],
+    [300, 20]
+];
+
+function findStroked(im, rgb, extra, box) {
+    return wpd.barFinder.find(Object.assign({
+        mask: maskOfColor(im, rgb, 60, box || INSIDE),
+        width: im.width,
+        height: im.height,
+        vertical: true,
+        baseline: 250,
+        imageData: im
+    }, extra || {}));
+}
+
+QUnit.test("outline bars", function(assert) {
+    const im = strokedBars((ctx) => {
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        for (const [x, v] of STROKED) {
+            ctx.strokeRect(x - 20, 250 - 2 * v, 40, 2 * v);
+        }
+    });
+    const res = findStroked(im, [0, 0, 0]);
+    assert.equal(res.bars.length, 4, "four bars");
+    res.bars.forEach((b, k) => {
+        assert.ok(Math.abs(b.center - STROKED[k][0]) <= 0.5, "center " + b.center);
+        assert.ok(Math.abs(b.far - (250 - 2 * STROKED[k][1])) <= 0.25, "end at the stroke's middle: " + b.far);
+        assert.ok(Math.abs(b.width - 40) <= 1, "width " + b.width);
+    });
+    const plain = findStroked(im, [0, 0, 0], {
+        outline: false
+    });
+    assert.notEqual(plain.bars.length, 4, "outline: false leaves them alone");
+});
+
+QUnit.test("a frame around solid bars of its color is not an outline bar", function(assert) {
+    const im = strokedBars((ctx) => {
+        ctx.fillStyle = '#000';
+        for (const [x, v] of STROKED) {
+            ctx.fillRect(x - 20, 250 - 2 * v, 40, 2 * v);
+        }
+    });
+    // the whole image: the frame's sides stand on the baseline too
+    const res = findStroked(im, [0, 0, 0], {}, [0, 0, 400, 300]);
+    assert.ok(res.bars.every(b => b.width < 60), "no bar spans the frame");
+    const solid = res.bars.filter(b => b.width > 30);
+    assert.deepEqual(solid.map(b => b.far), STROKED.map(s => 250 - 2 * s[1]));
+});
+
+QUnit.test("vertical hatching in the outline's color", function(assert) {
+    const im = strokedBars((ctx) => {
+        ctx.strokeStyle = '#000';
+        for (const [x, v] of STROKED) {
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x - 20, 250 - 2 * v, 40, 2 * v);
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let h = x - 14; h < x + 20; h += 7) {
+                ctx.moveTo(h + 0.5, 250 - 2 * v);
+                ctx.lineTo(h + 0.5, 250);
+            }
+            ctx.stroke();
+        }
+    });
+    const res = findStroked(im, [0, 0, 0]);
+    assert.deepEqual(res.bars.map(b => Math.round(b.center)), STROKED.map(s => s[0]));
+    res.bars.forEach((b, k) => assert.ok(Math.abs(b.far - (250 - 2 * STROKED[k][1])) <= 0.25, "end " + b.far));
+});
+
+QUnit.test("a filled bar's dark edge is crossed to its middle, sub-pixel", function(assert) {
+    const im = strokedBars((ctx) => {
+        for (const [x, v] of STROKED) {
+            ctx.fillStyle = '#4c72b0';
+            ctx.fillRect(x - 20, 250 - 2 * v - 0.4, 40, 2 * v + 0.4);
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x - 20, 250 - 2 * v - 0.4, 40, 2 * v + 0.4);
+        }
+    });
+    const res = findStroked(im, [76, 114, 176]);
+    assert.equal(res.bars.length, 4);
+    res.bars.forEach((b, k) => assert.ok(Math.abs(b.far - (250 - 2 * STROKED[k][1] - 0.4)) <= 0.2, "end " + b.far));
+    // a light gap before a legend swatch of the same color is not an edge
+    const im2 = strokedBars((ctx) => {
+        ctx.fillStyle = '#4c72b0';
+        ctx.fillRect(80, 170, 40, 80);
+        ctx.fillRect(130, 170, 40, 80);
+        ctx.fillRect(85, 164, 14, 2);
+    });
+    const res2 = findStroked(im2, [76, 114, 176]);
+    assert.deepEqual(res2.bars.map(b => b.far), [170, 170]);
+});
+
+QUnit.test("horizontal outline bars", function(assert) {
+    // value 0 at x = 60, bars growing right
+    const canvas = document.createElement('canvas');
+    canvas.width = 300;
+    canvas.height = 200;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 300, 200);
+    ctx.strokeStyle = '#222';
+    ctx.lineWidth = 2;
+    const H = [
+        [40, 120],
+        [90, 60],
+        [140, 180]
+    ];
+    for (const [y, len] of H) {
+        ctx.strokeRect(60, y - 15, len, 30);
+    }
+    const im = ctx.getImageData(0, 0, 300, 200);
+    const res = wpd.barFinder.find({
+        mask: maskOfColor(im, [34, 34, 34], 60),
+        width: 300,
+        height: 200,
+        vertical: false,
+        baseline: 60,
+        imageData: im
+    });
+    assert.deepEqual(res.bars.map(b => Math.round(b.center)), [40, 90, 140]);
+    res.bars.forEach((b, k) => assert.ok(Math.abs(b.far - (60 + H[k][1])) <= 0.25, "end " + b.far));
+});

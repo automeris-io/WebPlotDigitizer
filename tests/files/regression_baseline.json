@@ -265,6 +265,34 @@
   "extra": 0,
   "error": 0
  },
+ "bars: outline, with axis line": {
+  "points": 5,
+  "found": 5,
+  "missed": 0,
+  "extra": 0,
+  "error": 0
+ },
+ "bars: hatched": {
+  "points": 5,
+  "found": 5,
+  "missed": 0,
+  "extra": 0,
+  "error": 0
+ },
+ "bars: filled with a dark edge": {
+  "points": 5,
+  "found": 5,
+  "missed": 0,
+  "extra": 0,
+  "error": 0
+ },
+ "bars: outline histogram, dip and empty bin": {
+  "points": 7,
+  "found": 7,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.012
+ },
  "bars: histogram (touching)": {
   "points": 6,
   "found": 6,
