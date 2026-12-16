@@ -402,6 +402,54 @@
     </center>
 </div>
 
+<!-- New canvas -->
+<div id="new-canvas-popup" class="popup" style="width:400px;">
+    <div class="popupheading">{{ _("New Canvas") }}</div>
+    <table class="new-canvas-table">
+        <tr>
+            <td>{{ _("Name") }}</td>
+            <td><input type="text" id="new-canvas-name" style="width: 200px;" /></td>
+        </tr>
+        <tr>
+            <td>{{ _("Size") }}</td>
+            <td><select id="new-canvas-preset" onchange="wpd.canvasDocs.applyPreset();">
+                    <option value="a4">{{ _("A4 portrait") }}</option>
+                    <option value="a4-landscape">{{ _("A4 landscape") }}</option>
+                    <option value="letter">{{ _("US Letter") }}</option>
+                    <option value="journal-1">{{ _("Journal figure, 1 column") }}</option>
+                    <option value="journal-2">{{ _("Journal figure, 2 columns") }}</option>
+                    <option value="slide">{{ _("Slide 16:9") }}</option>
+                    <option value="custom">{{ _("Custom") }}</option>
+                </select></td>
+        </tr>
+        <tr>
+            <td></td>
+            <td><input type="number" id="new-canvas-width" min="0" step="any" style="width: 64px;" oninput="wpd.canvasDocs.onSizeEdited();" /> ×
+                <input type="number" id="new-canvas-height" min="0" step="any" style="width: 64px;" oninput="wpd.canvasDocs.onSizeEdited();" />
+                <select id="new-canvas-unit" onchange="wpd.canvasDocs.onSizeEdited();">
+                    <option value="mm">mm</option>
+                    <option value="in">in</option>
+                    <option value="px">px</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td></td>
+            <td class="new-canvas-info" id="new-canvas-info"></td>
+        </tr>
+        <tr>
+            <td>{{ _("Background") }}</td>
+            <td><select id="new-canvas-background">
+                    <option value="white">{{ _("White") }}</option>
+                    <option value="transparent">{{ _("Transparent") }}</option>
+                </select></td>
+        </tr>
+    </table>
+    <center>
+        <p><input type="button" id="new-canvas-create" value="{{ _("Create") }}" onclick="wpd.canvasDocs.createFromPopup();" /> <input type="button" value="{{ _("Cancel") }}" onclick="wpd.popup.close('new-canvas-popup');" /></p>
+    </center>
+</div>
+
 <!-- Image info -->
 <div id="image-info-popup" class="popup" style="width:400px;">
     <div class="popupheading">{{ _("Image Info") }}</div>

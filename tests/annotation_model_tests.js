@@ -268,3 +268,46 @@ QUnit.test("fitTo scales into a new box", (assert) => {
     assert.deepEqual(c.at, [20, 15], "a callout stays round, centered in the box");
     assert.equal(c.size, 30);
 });
+
+QUnit.test("image objects: hit inside, move with their corners", (assert) => {
+    const img = {
+        type: 'image',
+        ref: 'img1',
+        width: 2,
+        p: [
+            [10, 10],
+            [110, 10],
+            [110, 60],
+            [10, 60]
+        ]
+    };
+    assert.ok(AM().hitTest(img, 50, 30, 1), "anywhere on the picture");
+    assert.notOk(AM().hitTest(img, 150, 30, 1));
+    const moved = AM().transform(img, (x, y) => ({
+        x: 2 * x,
+        y: 2 * y
+    }));
+    assert.deepEqual(moved.p[2], [220, 120]);
+    assert.equal(moved.ref, 'img1');
+    assert.deepEqual(AM().bounds(img), {
+        x: 10,
+        y: 10,
+        width: 100,
+        height: 50
+    });
+});
+
+QUnit.test("findAt skips hidden and locked objects", (assert) => {
+    const objects = [square(0, 0, 100, 100, {
+        fill: '#ff0000'
+    }), Object.assign(square(0, 0, 100, 100, {
+        fill: '#00ff00'
+    }), {
+        locked: true
+    }), Object.assign(square(0, 0, 100, 100, {
+        fill: '#0000ff'
+    }), {
+        hidden: true
+    })];
+    assert.equal(AM().findAt(objects, 50, 50, 1), 0);
+});

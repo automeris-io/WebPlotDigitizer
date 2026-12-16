@@ -431,10 +431,22 @@ wpd.AnnotationSelectTool = class {
             se: [b.x, b.y],
             sw: [b.x + b.width, b.y]
         } [kind];
-        const q = wpd.annotationToolUtils.constrain({
+        let q = wpd.annotationToolUtils.constrain({
             x: fixed[0],
             y: fixed[1]
-        }, imagePos, 'box', ev.shiftKey);
+        }, imagePos, 'box', ev.shiftKey && o.type !== 'image');
+        if (o.type === 'image' && !ev.shiftKey) {
+            // pictures keep their aspect ratio (Shift frees it): the pointer
+            // is projected onto the diagonal from the fixed corner
+            const dx = d.handle.x - fixed[0],
+                dy = d.handle.y - fixed[1];
+            const s = Math.max(0.01, ((imagePos.x - fixed[0]) * dx + (imagePos.y - fixed[1]) * dy) /
+                (dx * dx + dy * dy));
+            q = {
+                x: fixed[0] + dx * s,
+                y: fixed[1] + dy * s
+            };
+        }
         const to = {
             x: Math.min(fixed[0], q.x),
             y: Math.min(fixed[1], q.y),

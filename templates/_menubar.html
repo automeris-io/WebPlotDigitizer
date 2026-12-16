@@ -22,6 +22,7 @@
     <div class="wpd-menu-dropdown">
         <ul>
             <li onclick="wpd.popup.show('loadNewImage');">{{ _("Load Image(s)/PDF(s)") }}</li>
+            <li id="wpd-filemenu-new-canvas" onclick="wpd.canvasDocs.showNewCanvas();">{{ _("New Canvas...") }}</li>
             <li onclick="wpd.saveResume.load();">{{ _("Load Project From Disk") }}</li>
             {% if app_mode != 'offline' %}
             <li onclick="wpd.serverProjects.showList();">{{ _("Load Project From Server") }}</li>

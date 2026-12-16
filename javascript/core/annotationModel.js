@@ -34,9 +34,14 @@ var wpd = wpd || {};
 //   callout  {at: [x, y] (center), text, size}
 //   scalebar {at: [x, y] (left end), length, unit, axes, size, labelPos}
 //            the bar is `length` units long using the map axes `axes`
+//   image    {p: corners top-left, top-right, bottom-right, bottom-left
+//            of the picture, ref (key of its data URL in the project's
+//            assets, so undo steps don't copy it), name}
+// Optional on any object: hidden (not drawn or exported), locked (not
+// picked on the image; still editable from the objects list).
 wpd.annotationModel = (function() {
 
-    const TYPES = ['line', 'rect', 'ellipse', 'polygon', 'text', 'callout', 'scalebar'];
+    const TYPES = ['line', 'rect', 'ellipse', 'polygon', 'text', 'callout', 'scalebar', 'image'];
 
     function defaultStyle() {
         return {
@@ -103,6 +108,7 @@ wpd.annotationModel = (function() {
             case 'line':
             case 'rect':
             case 'polygon':
+            case 'image':
                 return obj.p;
             case 'ellipse': {
                 // sample the outline
@@ -203,9 +209,10 @@ wpd.annotationModel = (function() {
                 return distToOutline(x, y, obj.p, false) <= tol + obj.width / 2;
             case 'rect':
             case 'polygon':
-            case 'ellipse': {
+            case 'ellipse':
+            case 'image': {
                 const pts = points(obj);
-                if (obj.fill && insidePolygon(x, y, pts)) {
+                if ((obj.fill || obj.type === 'image') && insidePolygon(x, y, pts)) {
                     return true;
                 }
                 return distToOutline(x, y, pts, true) <= tol + obj.width / 2;
@@ -230,9 +237,12 @@ wpd.annotationModel = (function() {
         }
     }
 
-    // Topmost object at (x, y), or -1.
+    // Topmost object at (x, y), or -1. Hidden and locked objects are skipped.
     function findAt(objects, x, y, tol, opts) {
         for (let i = objects.length - 1; i >= 0; i--) {
+            if (objects[i].hidden || objects[i].locked) {
+                continue;
+            }
             if (hitTest(objects[i], x, y, tol, opts)) {
                 return i;
             }

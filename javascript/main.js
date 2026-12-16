@@ -39,6 +39,8 @@ wpd.loadDefaultImage = function(showLoadPopup = true) {
             type: "image/png"
         };
         let file = new File([data], "start.png", metadata);
+        // a new canvas replaces the start image (see canvasDocs)
+        file.wpdStartImage = true;
         wpd.imageManager.initializeFileManager([file]);
         await wpd.imageManager.loadFromFile(file);
         wpd.busyNote.close();

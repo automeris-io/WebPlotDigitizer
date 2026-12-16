@@ -33,6 +33,7 @@ wpd.annotationView = (function() {
     let _visible = true;
     let _boxes = {}; // index -> measured text box (image px)
     let _scale = 1; // screen px per image px
+    let _assetURL = () => null; // image object ref -> data URL
 
     function init() {
         $svg = document.getElementById('annotationLayer');
@@ -288,15 +289,40 @@ wpd.annotationView = (function() {
             case 'scalebar':
                 drawScaleBar(o, g);
                 break;
+            case 'image':
+                drawImage(o, g);
+                break;
         }
     }
 
-    // Draw the objects into `g` (also used for export).
+    // a unit square mapped onto the corners (an affine map from three)
+    function drawImage(o, g) {
+        const [p0, p1, , p3] = o.p;
+        el('image', {
+            x: 0,
+            y: 0,
+            width: 1,
+            height: 1,
+            preserveAspectRatio: 'none',
+            href: _assetURL(o.ref) || '',
+            transform: `matrix(${fmt(p1[0] - p0[0])} ${fmt(p1[1] - p0[1])} ${fmt(p3[0] - p0[0])} ${fmt(p3[1] - p0[1])} ${fmt(p0[0])} ${fmt(p0[1])})`
+        }, g);
+    }
+
+    function setAssetResolver(fn) {
+        _assetURL = fn;
+    }
+
+    // Draw the objects into `g` (also used for export); hidden ones are skipped.
     function drawAll(objects, g, measure) {
-        objects.forEach((o, i) => drawObject(o, el('g', {
-            'data-index': i,
-            'data-type': o.type
-        }, g), i, measure));
+        objects.forEach((o, i) => {
+            if (!o.hidden) {
+                drawObject(o, el('g', {
+                    'data-index': i,
+                    'data-type': o.type
+                }, g), i, measure);
+            }
+        });
     }
 
     function render(objects, axes, selected) {
@@ -418,9 +444,10 @@ wpd.annotationView = (function() {
         return _scale || 1;
     }
 
-    // Standalone SVG of the annotations over the image (`imageURL`) and the
-    // data layer (`dataURL`), both optional, in image pixels; `scale` sets
-    // the output size.
+    // Standalone SVG of the annotations over a background color
+    // (`background`), the image (`imageURL`) and the data layer (`dataURL`),
+    // all optional, in image pixels. `scale` sets the output size, or `size`
+    // ({width, height} with units) the physical size.
     function toSVG(options) {
         const w = options.width,
             h = options.height,
@@ -428,14 +455,26 @@ wpd.annotationView = (function() {
         const svg = document.createElementNS(NS, 'svg');
         svg.setAttribute('xmlns', NS);
         svg.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
-        svg.setAttribute('width', fmt(w * scale));
-        svg.setAttribute('height', fmt(h * scale));
+        // a canvas gives its physical size, e.g. 210mm x 297mm
+        svg.setAttribute('width', options.size ? options.size.width : fmt(w * scale));
+        svg.setAttribute('height', options.size ? options.size.height : fmt(h * scale));
         svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
         if (options.metadata) {
             const md = el('metadata', {
                 id: 'wpd-metadata'
             }, svg);
             md.textContent = JSON.stringify(options.metadata);
+        }
+        if (options.background) {
+            el('rect', {
+                id: 'wpd-background',
+                x: 0,
+                y: 0,
+                width: w,
+                height: h,
+                fill: options.background,
+                stroke: 'none'
+            }, svg);
         }
         if (options.imageURL) {
             el('image', {
@@ -486,6 +525,7 @@ wpd.annotationView = (function() {
         init: init,
         updateTransform: updateTransform,
         render: render,
+        setAssetResolver: setAssetResolver,
         handles: handles,
         getBounds: getBounds,
         textBoxOf: textBoxOf,
