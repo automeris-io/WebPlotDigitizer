@@ -224,3 +224,84 @@ QUnit.test("inset placement avoids other objects", function(assert) {
     }, page, []);
     assert.ok(big.width <= 320, "no room: a smaller copy");
 });
+
+QUnit.test("chart scales, ticks and ranges", function(assert) {
+    const M = M_();
+    assert.equal(M.axisFraction({
+        min: 0,
+        max: 10
+    }, 2.5), 0.25);
+    assert.equal(M.axisFraction({
+        min: 1,
+        max: 1000,
+        log: true
+    }, 10), 1 / 3);
+    assert.ok(isNaN(M.axisFraction({
+        min: 1,
+        max: 1000,
+        log: true
+    }, 0)), "no log of 0");
+    assert.deepEqual(M.axisTicks({
+        min: 1,
+        max: 1000,
+        log: true
+    }), [1, 10, 100, 1000]);
+    assert.deepEqual(M.axisTicks({
+        min: 1,
+        max: 50,
+        log: true
+    }), [1, 2, 5, 10, 20, 50], "under two decades: 2x and 5x too");
+    assert.deepEqual(M.axisTicks({
+        min: 0,
+        max: 10
+    }), [0, 2, 4, 6, 8, 10]);
+    assert.deepEqual(M.niceRange(0.3, 9.7), [0, 10]);
+    assert.deepEqual(M.niceRange(-13, 42), [-20, 60], "steps of 20");
+    assert.deepEqual(M.niceRange(3, 450, true), [1, 1000]);
+    assert.deepEqual(M.niceRange(5, 5), [4.4, 5.6], "one value: padded by 10%, rounded out");
+    assert.deepEqual(M.niceRange(NaN, 1), [0, 1]);
+});
+
+QUnit.test("chart mapping and layout", function(assert) {
+    const M = M_();
+    const chart = M.create('chart', {
+        p: [
+            [100, 100],
+            [300, 100],
+            [300, 200],
+            [100, 200]
+        ],
+        axes: 'XY',
+        datasets: null,
+        x: {
+            min: 0,
+            max: 10,
+            title: 'Time'
+        },
+        y: {
+            min: 1,
+            max: 100,
+            log: true,
+            title: 'Signal'
+        },
+        show: 'both',
+        legend: true
+    }, {
+        size: 10
+    });
+    assert.deepEqual(M.chartPoint(chart, 0, 1), [100, 200], "origin at the bottom left");
+    assert.deepEqual(M.chartPoint(chart, 10, 100), [300, 100]);
+    assert.deepEqual(M.chartPoint(chart, 5, 10), [200, 150], "log: 10 is half way");
+    assert.equal(M.chartPoint(chart, 5, -1), null);
+    const L = M.chartLayout(chart);
+    assert.deepEqual(L.xTicks.map(t => t.label), ['0', '2', '4', '6', '8', '10']);
+    assert.deepEqual(L.yTicks.map(t => t.label), ['1', '2', '5', '10', '20', '50', '100']);
+    assert.ok(L.xTicks[0].center[1] > 200, "x labels below");
+    assert.ok(L.yTicks[0].center[0] < 100, "y labels on the left");
+    assert.ok(L.yTitle.center[0] < L.yTicks[0].center[0], "y title left of its labels");
+    assert.ok(L.xTitle.center[1] > L.xTicks[0].center[1], "x title below its labels");
+    const b = M.bounds(chart);
+    assert.ok(b.x < 90 && b.y + b.height > 215, "bounds include labels and titles");
+    const moved = M.translate(chart, 10, 0);
+    assert.deepEqual(M.chartPoint(moved, 0, 1), [110, 200]);
+});

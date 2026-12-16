@@ -91,6 +91,7 @@ wpd.annotations = (function() {
         syncDataLabels(getObjects());
         wpd.annotationView.setAssetResolver(assetURL);
         wpd.annotationView.setImageResolver(currentImageURL);
+        wpd.annotationView.setChartResolver(chartSeries);
         wpd.annotationView.render(getObjects(), axes, _sel);
         updateSidebar();
     }
@@ -184,6 +185,11 @@ wpd.annotations = (function() {
             } catch (e) {
                 return; // no image
             }
+            if (objects.some(o => o.type === 'chart')) {
+                // charts draw the data as it is now
+                refresh();
+                return;
+            }
             if (!objects.some(o => o.type === 'text' && o.data)) {
                 return;
             }
@@ -193,6 +199,259 @@ wpd.annotations = (function() {
                 refresh();
             }
         });
+    }
+
+    // ------------------------------------------------------------ charts
+
+    function chartAxes(name) {
+        return wpd.appData.getPlotData().getAxesColl().find(a => a.name === name && a instanceof wpd.XYAxes) || null;
+    }
+
+    // datasets of XY axes `axes`
+    function axesDatasets(axes) {
+        const plotData = wpd.appData.getPlotData();
+        return plotData.getDatasets().filter(ds => plotData.getAxesForDataset(ds) === axes);
+    }
+
+    // What a chart plots: [{name, color, points: [[x, y], ...]}].
+    function chartSeries(o) {
+        const axes = chartAxes(o.axes);
+        if (axes == null) {
+            return [];
+        }
+        return axesDatasets(axes).filter(ds => o.datasets == null || o.datasets.indexOf(ds.name) >= 0).map(ds => {
+            const points = [];
+            for (let i = 0; i < ds.getCount(); i++) {
+                const px = ds.getPixel(i);
+                const v = axes.pixelToData(px.x, px.y);
+                points.push([v[0], v[1]]);
+            }
+            return {
+                name: ds.name,
+                color: ds.colorRGB.toRGBString(),
+                points: points
+            };
+        });
+    }
+
+    // Round ranges holding all the data of a chart.
+    function chartAutoRange(o) {
+        const M = wpd.annotationModel;
+        const xs = [],
+            ys = [];
+        for (const sr of chartSeries(o)) {
+            for (const q of sr.points) {
+                if (isFinite(q[0]) && (!o.x.log || q[0] > 0)) {
+                    xs.push(q[0]);
+                }
+                if (isFinite(q[1]) && (!o.y.log || q[1] > 0)) {
+                    ys.push(q[1]);
+                }
+            }
+        }
+        const r = (vals, log) => vals.length ? M.niceRange(Math.min.apply(null, vals), Math.max.apply(null, vals), log) :
+            (log ? [1, 10] : [0, 1]);
+        const x = r(xs, o.x.log),
+            y = r(ys, o.y.log);
+        return Object.assign({}, o, {
+            x: Object.assign({}, o.x, {
+                min: x[0],
+                max: x[1]
+            }),
+            y: Object.assign({}, o.y, {
+                min: y[0],
+                max: y[1]
+            })
+        });
+    }
+
+    // XY axes with data: those of the current image first.
+    function chartableAxes() {
+        const plotData = wpd.appData.getPlotData();
+        let here = [];
+        try {
+            here = wpd.imageEdits.currentObjects().axes;
+        } catch (e) {
+            here = [];
+        }
+        const all = plotData.getAxesColl().filter(a => a instanceof wpd.XYAxes && axesDatasets(a).length > 0);
+        return all.filter(a => here.indexOf(a) >= 0).concat(all.filter(a => here.indexOf(a) < 0));
+    }
+
+    // A new chart in frame `p`, of the first chartable axes; null if none.
+    function newChart(p, style) {
+        const axes = chartableAxes()[0];
+        if (axes == null) {
+            return null;
+        }
+        const o = wpd.annotationModel.create('chart', {
+            p: p,
+            axes: axes.name,
+            datasets: null,
+            x: {
+                min: 0,
+                max: 1,
+                log: axes.isLogX(),
+                title: 'X'
+            },
+            y: {
+                min: 0,
+                max: 1,
+                log: axes.isLogY(),
+                title: 'Y'
+            },
+            show: 'markers',
+            legend: true
+        }, Object.assign({}, style, {
+            color: '#000000',
+            fill: null,
+            width: 1.5,
+            size: Math.max(8, style.size * 0.6)
+        }));
+        return chartAutoRange(o);
+    }
+
+    // Lay the chart's frame on its axes' calibration, so the re-plot sits on
+    // the original data (same image only). Its scales follow the axes.
+    function fitChartToPlot() {
+        const i = getSelected();
+        const o = i >= 0 ? getObjects()[i] : null;
+        const axes = o && o.type === 'chart' ? chartAxes(o.axes) : null;
+        if (axes == null || !chartOnItsImage(o)) {
+            return;
+        }
+        let c = clone(o);
+        c.x.log = axes.isLogX();
+        c.y.log = axes.isLogY();
+        if ((c.x.log && !(c.x.min > 0)) || (c.y.log && !(c.y.min > 0))) {
+            c = chartAutoRange(c);
+        }
+        const px = (x, y) => {
+            const q = axes.dataToPixel(x, y);
+            return [q.x, q.y];
+        };
+        c.p = [px(c.x.min, c.y.max), px(c.x.max, c.y.max), px(c.x.max, c.y.min), px(c.x.min, c.y.min)];
+        update(i, c);
+    }
+
+    function chartOnItsImage(o) {
+        const axes = chartAxes(o.axes);
+        try {
+            return axes != null && wpd.imageEdits.currentObjects().axes.indexOf(axes) >= 0;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    // A chart input of the sidebar changed.
+    function changeChart(field) {
+        const i = getSelected();
+        const o = i >= 0 ? getObjects()[i] : null;
+        if (o == null || o.type !== 'chart') {
+            return;
+        }
+        let c = clone(o);
+        const num = (id) => parseFloat($(id).value);
+        switch (field) {
+            case 'axes':
+                c.axes = $('annotation-chart-axes').value;
+                c.datasets = null;
+                c.x.log = chartAxes(c.axes).isLogX();
+                c.y.log = chartAxes(c.axes).isLogY();
+                c = chartAutoRange(c);
+                break;
+            case 'datasets':
+                c.datasets = Array.from(document.querySelectorAll('#annotation-chart-datasets input:checked'))
+                    .map(e => e.value);
+                if (c.datasets.length === axesDatasets(chartAxes(c.axes)).length) {
+                    c.datasets = null;
+                }
+                break;
+            case 'xmin':
+            case 'xmax':
+            case 'ymin':
+            case 'ymax': {
+                const v = num('annotation-chart-' + field);
+                const axis = c[field[0]];
+                if (!isFinite(v) || (axis.log && !(v > 0))) {
+                    updateSidebar();
+                    return;
+                }
+                axis[field.slice(1)] = v;
+                break;
+            }
+            case 'xlog':
+            case 'ylog':
+                c[field[0]].log = $('annotation-chart-' + field).checked;
+                c = chartAutoRange(c);
+                break;
+            case 'xtitle':
+            case 'ytitle':
+                c[field[0]].title = $('annotation-chart-' + field).value;
+                break;
+            case 'show':
+                c.show = $('annotation-chart-show').value;
+                break;
+            case 'legend':
+                c.legend = $('annotation-chart-legend').checked;
+                break;
+            case 'auto':
+                c = chartAutoRange(c);
+                break;
+        }
+        update(i, c);
+    }
+
+    function updateChartPanel(o) {
+        const $row = $('annotation-row-chart');
+        if ($row == null) {
+            return;
+        }
+        const show = o != null && o.type === 'chart';
+        $row.style.display = show ? '' : 'none';
+        if (!show) {
+            return;
+        }
+        const $axes = $('annotation-chart-axes');
+        const names = chartableAxes().map(a => a.name);
+        if (names.indexOf(o.axes) < 0) {
+            names.unshift(o.axes);
+        }
+        $axes.innerHTML = '';
+        for (const n of names) {
+            const $o = document.createElement('option');
+            $o.value = n;
+            $o.textContent = n;
+            $axes.appendChild($o);
+        }
+        $axes.value = o.axes;
+        const $ds = $('annotation-chart-datasets');
+        $ds.innerHTML = '';
+        const axes = chartAxes(o.axes);
+        for (const ds of axes ? axesDatasets(axes) : []) {
+            const $l = document.createElement('label');
+            const $c = document.createElement('input');
+            $c.type = 'checkbox';
+            $c.value = ds.name;
+            $c.checked = o.datasets == null || o.datasets.indexOf(ds.name) >= 0;
+            $c.onchange = () => changeChart('datasets');
+            const $sw = document.createElement('span');
+            $sw.className = 'image-clean-swatch';
+            $sw.style.background = ds.colorRGB.toRGBString();
+            $l.append($c, $sw, document.createTextNode(ds.name));
+            $ds.appendChild($l);
+        }
+        for (const a of ['x', 'y']) {
+            $('annotation-chart-' + a + 'min').value = o[a].min;
+            $('annotation-chart-' + a + 'max').value = o[a].max;
+            $('annotation-chart-' + a + 'log').checked = !!o[a].log;
+            if (document.activeElement !== $('annotation-chart-' + a + 'title')) {
+                $('annotation-chart-' + a + 'title').value = o[a].title || '';
+            }
+        }
+        $('annotation-chart-show').value = o.show || 'markers';
+        $('annotation-chart-legend').checked = !!o.legend;
+        $('annotation-chart-fit').disabled = !chartOnItsImage(o);
     }
 
     // Nearest digitized point of the current image within `tol` image px:
@@ -538,8 +797,25 @@ wpd.annotations = (function() {
         for (const file in _docs) {
             for (const page in _docs[file]) {
                 for (const o of _docs[file][page]) {
-                    if (o.type === 'scalebar' && o.axes === from) {
+                    if ((o.type === 'scalebar' || o.type === 'chart') && o.axes === from) {
                         o.axes = to;
+                    }
+                }
+            }
+        }
+        refresh();
+    }
+
+    // Dataset `from` was renamed `to`: keep its data labels and charts.
+    function renameDataset(from, to) {
+        for (const file in _docs) {
+            for (const page in _docs[file]) {
+                for (const o of _docs[file][page]) {
+                    if (o.type === 'text' && o.data && o.data.ds === from) {
+                        o.data.ds = to;
+                    }
+                    if (o.type === 'chart' && Array.isArray(o.datasets)) {
+                        o.datasets = o.datasets.map(n => n === from ? to : n);
                     }
                 }
             }
@@ -609,7 +885,8 @@ wpd.annotations = (function() {
         datalabel: () => new wpd.AnnotationClickTool('datalabel'),
         bracket: () => new wpd.AnnotationDragTool('bracket'),
         inset: () => new wpd.AnnotationDragTool('inset'),
-        colorbar: () => new wpd.AnnotationDragTool('colorbar')
+        colorbar: () => new wpd.AnnotationDragTool('colorbar'),
+        chart: () => new wpd.AnnotationDragTool('chart')
     };
 
     function start() {
@@ -666,6 +943,7 @@ wpd.annotations = (function() {
         bracket: ['color', 'width', 'size', 'text', 'mark'],
         inset: ['color', 'width', 'dash'],
         colorbar: ['color', 'size', 'text', 'cmap', 'range'],
+        chart: ['color', 'width', 'size'],
         datalabel: ['color', 'size', 'bg', 'show', 'digits']
     };
 
@@ -727,6 +1005,7 @@ wpd.annotations = (function() {
         $('annotation-show').value = (o && o.data ? o.data.show : style().show) || 'xy';
         $('annotation-digits').value = (o && o.data ? o.data.digits : style().digits) || 3;
         updateDPI(o);
+        updateChartPanel(o);
         const none = _sel.length === 0;
         $('annotation-delete').disabled = none;
         $('annotation-duplicate').disabled = none;
@@ -1050,7 +1329,8 @@ wpd.annotations = (function() {
         path: 'bi-bezier2',
         bracket: 'bi-asterisk',
         inset: 'bi-zoom-in',
-        colorbar: 'bi-rainbow'
+        colorbar: 'bi-rainbow',
+        chart: 'bi-graph-up'
     };
 
     function objectLabel(o) {
@@ -1062,6 +1342,9 @@ wpd.annotations = (function() {
         }
         if (o.type === 'image' && o.name) {
             return o.name;
+        }
+        if (o.type === 'chart') {
+            return wpd.gettext('annotation-type-chart') + ': ' + o.axes;
         }
         const id = o.type === 'line' && o.head !== 'none' ? 'arrow' : o.type;
         return wpd.gettext('annotation-type-' + id);
@@ -1344,6 +1627,12 @@ wpd.annotations = (function() {
     }
 
     return {
+        renameDataset: renameDataset,
+        newChart: newChart,
+        chartSeries: chartSeries,
+        chartAutoRange: chartAutoRange,
+        changeChart: changeChart,
+        fitChartToPlot: fitChartToPlot,
         dataChanged: dataChanged,
         nearestDataPoint: nearestDataPoint,
         imageDPI: imageDPI,

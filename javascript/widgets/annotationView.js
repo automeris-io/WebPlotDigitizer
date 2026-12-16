@@ -39,6 +39,7 @@ wpd.annotationView = (function() {
     let _imageURL = () => null; // the image itself (insets magnify it)
     let _imageHref = null; // what insets <use>: '#id' of the image element
     let _gradientId = 0;
+    let _chartSeries = () => []; // chart -> [{name, color, points: [[x, y]]}]
 
     function init() {
         $svg = document.getElementById('annotationLayer');
@@ -309,7 +310,132 @@ wpd.annotationView = (function() {
             case 'colorbar':
                 drawColorbar(o, g);
                 break;
+            case 'chart':
+                drawChart(o, g);
+                break;
         }
+    }
+
+    function label(text, at, o, attrs, parent) {
+        const t = el('text', Object.assign({
+            x: fmt(at[0]),
+            y: fmt(at[1] + o.size * 0.35),
+            fill: o.color,
+            'font-family': FONT,
+            'font-size': fmt(o.size),
+            'text-anchor': 'middle'
+        }, attrs || {}), parent);
+        t.textContent = text;
+        return t;
+    }
+
+    // a chart of datasets: frame, ticks, labels, titles, the data (clipped
+    // to the frame) and a legend
+    function drawChart(o, g) {
+        const M = wpd.annotationModel;
+        const L = M.chartLayout(o);
+        const F = L.frame;
+        const axisLine = {
+            fill: 'none',
+            stroke: o.color,
+            'stroke-width': fmt(Math.max(0.5, o.size / 14)),
+            'stroke-linecap': 'square'
+        };
+        el('path', Object.assign({
+            d: pathOf(o.p, true)
+        }, axisLine), g);
+        for (const t of L.xTicks.concat(L.yTicks)) {
+            el('path', Object.assign({
+                d: pathOf([t.a, t.b], false)
+            }, axisLine), g);
+        }
+        for (const t of L.xTicks) {
+            label(t.label, t.center, o, {}, g);
+        }
+        for (const t of L.yTicks) {
+            label(t.label, t.center, o, {}, g);
+        }
+        if (L.xTitle) {
+            label(L.xTitle.text, L.xTitle.center, o, {}, g);
+        }
+        if (L.yTitle) {
+            const c = L.yTitle.center;
+            label(L.yTitle.text, c, o, {
+                transform: `rotate(-90 ${fmt(c[0])} ${fmt(c[1])})`
+            }, g);
+        }
+        const id = 'wpd-chart-clip-' + (++_gradientId);
+        const clip = el('clipPath', {
+            id: id
+        }, el('defs', {}, g));
+        el('path', {
+            d: pathOf(o.p, true)
+        }, clip);
+        const data = el('g', {
+            'clip-path': `url(#${id})`
+        }, g);
+        const series = _chartSeries(o) || [];
+        const r = Math.max(1, o.size * 0.18);
+        const lines = o.show !== 'markers',
+            markers = o.show !== 'lines';
+        for (const sr of series) {
+            const pts = sr.points.slice().sort((a, b) => a[0] - b[0])
+                .map(q => M.chartPoint(o, q[0], q[1])).filter(q => q != null);
+            if (lines && pts.length > 1) {
+                el('path', {
+                    d: pathOf(pts, false),
+                    fill: 'none',
+                    stroke: sr.color,
+                    'stroke-width': fmt(o.width),
+                    'stroke-linejoin': 'round'
+                }, data);
+            }
+            if (markers) {
+                for (const q of pts) {
+                    el('circle', {
+                        cx: fmt(q[0]),
+                        cy: fmt(q[1]),
+                        r: fmt(r),
+                        fill: sr.color,
+                        'class': 'chart-marker'
+                    }, data);
+                }
+            }
+        }
+        if (o.legend && series.length > 0) {
+            // top right, inside the frame
+            const row = o.size * 1.25,
+                pad = o.size * 0.5;
+            const w = Math.max.apply(null, series.map(sr => String(sr.name).length)) * o.size * 0.55 + o.size * 1.6;
+            const corner = F.at(1, 0);
+            const x1 = corner[0] - pad,
+                y0 = corner[1] + pad;
+            el('rect', {
+                x: fmt(x1 - w - pad * 0.6),
+                y: fmt(y0 - pad * 0.4),
+                width: fmt(w + pad * 0.6),
+                height: fmt(series.length * row + pad * 0.4),
+                fill: '#ffffff',
+                'fill-opacity': 0.85,
+                stroke: 'none'
+            }, g);
+            series.forEach((sr, k) => {
+                const cy = y0 + row * (k + 0.5);
+                el('circle', {
+                    cx: fmt(x1 - o.size * 0.4),
+                    cy: fmt(cy),
+                    r: fmt(r * 1.2),
+                    fill: sr.color
+                }, g);
+                label(String(sr.name), [x1 - o.size * 1.1, cy], o, {
+                    'text-anchor': 'end'
+                }, g);
+            });
+        }
+    }
+
+    function setChartResolver(fn) {
+        _chartSeries = fn;
     }
 
     function drawBracket(o, g) {
@@ -931,6 +1057,7 @@ wpd.annotationView = (function() {
         setOverlay: setOverlay,
         setAssetResolver: setAssetResolver,
         setImageResolver: setImageResolver,
+        setChartResolver: setChartResolver,
         handles: handles,
         getBounds: getBounds,
         textBoxOf: textBoxOf,
