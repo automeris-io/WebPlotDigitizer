@@ -115,13 +115,20 @@ QUnit.test("text lines: title, axis label, tick labels, legend labels; not marke
         frame: frame
     });
     const lineAt = (x, y) => text.lines.find(l => inBox(l, x, y));
+    // what is near (x, y), for the failure message
+    const around = (x, y) => JSON.stringify(text.components.filter(c => Math.abs((c.bbox.x0 + c.bbox.x1) / 2 - x) < 25 &&
+        Math.abs((c.bbox.y0 + c.bbox.y1) / 2 - y) < 15).map(c => [c.bbox.x0, c.bbox.y0, c.w, c.h, c.area,
+        +c.fill.toFixed(2), c.color.map(Math.round)
+    ])) + ' lines ' + JSON.stringify(text.lines.filter(l => Math.abs(l.y0 - y) < 20 && Math.abs(l.x0 - x) < 40)
+        .map(l => [l.x0, l.y0, l.x1, l.y1, l.members.length]));
     assert.ok(lineAt(300, 32), "the title");
     const title = lineAt(300, 32);
     assert.ok(title.x0 <= 202 && title.x1 >= 420, "the whole title is one line: " + title.x0 + ".." + title.x1);
     assert.ok(lineAt(320, 445), "the axis label");
     for (let k = 0; k <= 5; k++) {
-        assert.ok(lineAt(80 + k * 100, 416), "tick label " + k + " (a lone digit, outside the plot area)");
-        assert.ok(lineAt(50, 400 - k * 68), "tick label " + k * 20);
+        assert.ok(lineAt(80 + k * 100, 416), "tick label " + k + " (a lone digit, outside the plot area) " +
+            around(80 + k * 100, 416));
+        assert.ok(lineAt(50, 400 - k * 68), "tick label " + k * 20 + " " + around(52, 400 - k * 68));
     }
     for (let k = 0; k < 3; k++) {
         assert.ok(lineAt(500, 90 + k * 22), "legend label " + LEGEND[k][2]);
@@ -130,7 +137,13 @@ QUnit.test("text lines: title, axis label, tick labels, legend labels; not marke
         "the red circles are markers");
     assert.notOk(text.lines.some(l => inBox(l, 300, 222) || inBox(l, 200, 239)), "the dashes are a line");
     const m = wpd.textDetection.mask(text, 640, 480);
-    assert.ok(m.has(32 * 640 + 300) || m.has(33 * 640 + 300) || m.has(30 * 640 + 300), "title pixels masked");
+    let titleMasked = 0;
+    for (let y = title.y0; y <= title.y1; y++) {
+        for (let x = title.x0; x <= title.x1; x++) {
+            titleMasked += m.has(y * 640 + x) ? 1 : 0;
+        }
+    }
+    assert.ok(titleMasked > 0.5 * (title.x1 - title.x0 + 1) * (title.y1 - title.y0 + 1), "title pixels masked");
     assert.notOk(m.has(300 * 640 + 120), "circle not masked");
 });
 
