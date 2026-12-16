@@ -108,7 +108,7 @@ test('the digitize tool calibrates, extracts and writes a project the app opens'
     const colors = cli('colors', image, '--box', '103,103,698,498');
     const colorLines = colors.trim().split('\n').slice(1);
     for (const l of colorLines) {
-        expect(l).toMatch(/^  #[0-9a-f]{6}  rgb\(\d+,\d+,\d+\)  [\d.]+%(  gray)?$/);
+        expect(l).toMatch(/^  #[0-9a-f]{6}  rgb\(\d+,\d+,\d+\)  [\d.]+%( \(\+[\d.]+% edges\))?  distance \d+(  gray)?$/);
     }
     const rgbs = colorLines.map((l) => /rgb\((\d+),(\d+),(\d+)\)/.exec(l).slice(1).map(Number));
     const near = (c) => rgbs.some((q) => Math.hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2]) < 40);

@@ -284,51 +284,32 @@ window.wpdAgent = (function() {
         return [((bestKey >> 10) & 31) * 8 + 4, ((bestKey >> 5) & 31) * 8 + 4, (bestKey & 31) * 8 + 4];
     }
 
-    // Colors in a region, most common first (the background left out).
+    // The colors in a region (WPD's palette: modes in CIELAB with the
+    // anti-aliased edge pixels folded into their color), the background left
+    // out: series colors first, then gray/black, each with the share of its
+    // edge blends and a suggested color distance.
     async function colors(b64, {
         box = null,
-        top = 12,
-        tolerance = 40
+        top = 12
     } = {}) {
         const im = await decode(b64);
         box = clampBox(box, im.width, im.height);
-        const bg = backgroundColor(im, box);
-        const [x0, y0, x1, y1] = box;
-        const groups = [];
-        let total = 0;
-        for (let y = y0; y < y1; y++) {
-            for (let x = x0; x < x1; x++) {
-                const c = pixelAt(im.imageData.data, im.width, x, y);
-                total++;
-                if (dist(c, bg) < tolerance) {
-                    continue;
-                }
-                let g = groups.find((g) => dist(g.seed, c) < tolerance);
-                if (g == null) {
-                    g = {
-                        seed: c,
-                        sum: [0, 0, 0],
-                        n: 0
-                    };
-                    groups.push(g);
-                }
-                g.sum[0] += c[0];
-                g.sum[1] += c[1];
-                g.sum[2] += c[2];
-                g.n++;
-            }
-        }
-        groups.sort((a, b) => b.n - a.n);
+        const pal = wpd.colorAnalyzer.getPalette(im.imageData, {
+            box: box
+        });
+        const bg = pal.length ? [pal[0].r, pal[0].g, pal[0].b] : [255, 255, 255];
         return {
             background: bg,
-            colors: groups.slice(0, top).map((g) => {
-                const rgb = g.sum.map((v) => Math.round(v / g.n));
+            colors: pal.slice(1, top + 1).map((c) => {
+                const rgb = [c.r, c.g, c.b];
                 return {
                     rgb,
                     hex: '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join(''),
-                    pixels: g.n,
-                    percent: +(100 * g.n / total).toFixed(3),
-                    gray: Math.max(...rgb) - Math.min(...rgb) < 25
+                    pixels: c.pixels,
+                    percent: +c.percentage.toFixed(3),
+                    edgePercent: +c.aaPercentage.toFixed(3),
+                    distance: c.distance,
+                    gray: c.kind === 'neutral'
                 };
             })
         };

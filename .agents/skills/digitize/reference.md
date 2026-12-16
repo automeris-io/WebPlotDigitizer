@@ -11,7 +11,7 @@
 | `crop <image> --box B --out <png> [--scale 1]` | Cut a figure out of a page |
 | `grid <image> --out <png> [--box B] [--step px] [--zoom z]` | The image or a zoomed part with a labelled pixel grid; unsmoothed pixels when zoomed |
 | `lines <image> [--box B] [--min-length 0.2] [--raw]` | Straight lines within ±3° of horizontal/vertical, one per output line, as below |
-| `colors <image> [--box B] [--top 12] [--json]` | Colors in the box, most common first (background left out), one per line: hex, rgb, % of the box, `gray` for black/gray |
+| `colors <image> [--box B] [--top 12] [--json]` | Colors in the box (background left out; series colors first, then black/gray), one per line: hex, rgb, % of the box, `(+N% edges)` for anti-aliased edge pixels folded in, a suggested `distance`, `gray` for black/gray |
 | `run <spec.json> [--project] [--projects-dir D] [--export csv,xlsx,mat,python,json] [--overwrite] [--out D] [--hide-masks] [--quiet] [--set path=value ...]` | Calibrate and extract per the spec; writes `results.json`, `overlay-<image>.png`, and optionally the project and exports |
 
 What `lines` prints for each line, e.g.
