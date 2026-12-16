@@ -430,10 +430,7 @@ var wpdRegression = (function() {
             color: '#4c72b0',
             distance: 60,
             algorithm: 'bars',
-            params: {
-                delX: 30,
-                delVal: 10
-            },
+            params: {},
             base: 0,
             truth: bars.map(([x, v]) => [px(x), v])
         }, opts || {});
@@ -457,6 +454,9 @@ var wpdRegression = (function() {
             }
             if (o.swatch) {
                 ctx.fillRect(px(8.5), py(97), 18, 10);
+            }
+            if (o.axisLine) {
+                ctx.fillRect(F.x0 + 3, b0, F.x1 - F.x0 - 6, 2);
             }
         };
         return o;
@@ -494,6 +494,39 @@ var wpdRegression = (function() {
         barCase('bars: same-color error bars', BARS, 40, {
             errorBars: true
         }),
+        barCase('bars: same-color axis line', BARS, 40, {
+            axisLine: true
+        }),
+        barCase('bars: equal heights, narrow gaps', [
+            [1, 60],
+            [2, 60],
+            [3, 60],
+            [4, 60],
+            [5, 60],
+            [6, 60]
+        ], 36),
+        barCase('bars: short', [
+            [1, 3],
+            [3, 5],
+            [5, 2],
+            [7, 4]
+        ], 40),
+        barCase('bars: anti-aliased ends', [
+            [1, 41.3],
+            [3, 76.1],
+            [5, 55.7],
+            [7, 88.4],
+            [9, 26.2]
+        ], 40),
+        barCase('bars: histogram, equal neighbors and an empty bin', [
+            [0.5, 30],
+            [1.5, 30],
+            [2.5, 55],
+            [3.5, 0],
+            [4.5, 40],
+            [5.5, 40],
+            [6.5, 12]
+        ], 42),
         barCase('bars: histogram (touching)', [
             [0.5, 20],
             [1.5, 45],
@@ -714,7 +747,8 @@ var wpdRegression = (function() {
             if (k >= 0) {
                 used.add(k);
                 found++;
-                worst = Math.max(worst, Math.abs(pts[k][1] - v) / Math.abs(v));
+                // relative error (of at least 10 units, so an empty bin counts)
+                worst = Math.max(worst, Math.abs(pts[k][1] - v) / Math.max(10, Math.abs(v)));
             }
         }
         return {

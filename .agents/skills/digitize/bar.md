@@ -17,17 +17,20 @@ value axis not exactly vertical or horizontal).
 
 | algorithm | params | notes |
 | --- | --- | --- |
-| `bars` | `delX` (px, default 30), `delVal` (px, default 10), plus `"labels": [...]` in `extract` | One point per bar at its end, labelled in order along the axis. WPD labels them Bar0, Bar1... without `labels`. |
+| `bars` | `delVal` (px, default 1.5), `minWidth` (px, default 2), plus `"labels": [...]` in `extract` | One point per bar at its end, labelled in order along the axis. WPD labels them Bar0, Bar1... without `labels`. |
 
-How it works: for every pixel column (row, for horizontal bars) it takes the first and the last
-matching pixel, and joins neighboring columns into one bar while their position is within
-`delX` of the bar's centre and their ends within `delVal`. A bar's value is its far end from
-zero (its bottom when the bar goes below zero).
+How it works: in every pixel column (row, for horizontal bars) it takes the run of the bar
+color that touches the baseline (value 0), so error bars, value labels and the legend above
+the bars don't count. Neighboring columns form one bar while both ends agree within
+`delVal`; a few columns that differ (an error bar's stem) stay in the bar. A bar's end is the
+median of its columns', to a fraction of a pixel. An axis line of the bar color is left out,
+and pieces off the baseline that are narrower than the bars (legend swatches, text) are
+dropped. Histograms (touching bars) are split into equal bins, empty ones included.
 
-- `delX` must be more than half a bar's width and less than the distance to the next bar's
-  centre minus half a width.
-- Each column is read whole, so the area must leave out anything of the bar color above or
-  below the bars: axis lines, text, error bars, the legend.
+- Equal neighbors and narrow gaps need nothing special; raise `delVal` only for ragged
+  (scanned) bar ends.
+- On log axes there is no zero: the base is the axis line of the bar color, else the low end
+  of the bars.
 - Grouped or stacked bars: one dataset per color, each with its own `labels`. For stacked
   bars, the segment's own value is its end minus the end of the segment below.
 - Value labels printed on the bars: use them as checks, or add them as `points` with `label`

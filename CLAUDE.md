@@ -138,7 +138,8 @@ Services
 - `averagingWindowWithStepSize.js` - X-step algorithm
 - `xStepWithInterpolation.js` - X-step with interpolation
 - `customIndependents.js` - Custom independent variable handling
-- `barExtraction.js` - Bar chart detection
+- `barExtraction.js` - Bar chart detection (`BarExtractionAlgo`, params ΔVal and Min Width) on top of `barFinder.js`
+- `barFinder.js` - Bar finder (DOM-free): per-column run touching the baseline (value 0), sub-pixel ends from anti-aliasing, columns grouped by agreeing ends with error-bar stems tolerated, median ends, bar-color axis lines left out, swatches/text off the baseline dropped, histogram bin grid (period aligning all sides) with empty bins
 - `blobdetector.js` - Blob/cluster detection
 
 **`javascript/core/point_detection/`** - Point extraction algorithms

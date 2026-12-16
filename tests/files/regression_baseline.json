@@ -200,41 +200,76 @@
   "found": 5,
   "missed": 0,
   "extra": 0,
-  "error": 0.007
+  "error": 0
  },
  "bars: narrow gaps": {
   "points": 6,
   "found": 6,
   "missed": 0,
   "extra": 0,
-  "error": 0.007
+  "error": 0
  },
  "bars: positive and negative": {
   "points": 5,
   "found": 5,
   "missed": 0,
   "extra": 0,
-  "error": 0.018
+  "error": 0
  },
  "bars: same-color legend swatch": {
-  "points": 7,
+  "points": 5,
   "found": 5,
   "missed": 0,
-  "extra": 2,
-  "error": 0.007
+  "extra": 0,
+  "error": 0
  },
  "bars: same-color error bars": {
-  "points": 10,
+  "points": 5,
   "found": 5,
   "missed": 0,
-  "extra": 5,
-  "error": 0.007
+  "extra": 0,
+  "error": 0
+ },
+ "bars: same-color axis line": {
+  "points": 5,
+  "found": 5,
+  "missed": 0,
+  "extra": 0,
+  "error": 0
+ },
+ "bars: equal heights, narrow gaps": {
+  "points": 6,
+  "found": 6,
+  "missed": 0,
+  "extra": 0,
+  "error": 0
+ },
+ "bars: short": {
+  "points": 4,
+  "found": 4,
+  "missed": 0,
+  "extra": 0,
+  "error": 0
+ },
+ "bars: anti-aliased ends": {
+  "points": 5,
+  "found": 5,
+  "missed": 0,
+  "extra": 0,
+  "error": 0
+ },
+ "bars: histogram, equal neighbors and an empty bin": {
+  "points": 7,
+  "found": 7,
+  "missed": 0,
+  "extra": 0,
+  "error": 0
  },
  "bars: histogram (touching)": {
   "points": 6,
   "found": 6,
   "missed": 0,
   "extra": 0,
-  "error": 0.012
+  "error": 0
  }
 }

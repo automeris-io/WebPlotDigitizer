@@ -19,213 +19,112 @@
 
 var wpd = wpd || {};
 
-wpd.BarValue = class {
-
-    constructor() {
-        this.npoints = 0;
-        this.avgValTop = 0;
-        this.avgValBot = 0;
-        this.avgX = 0;
-    }
-
-    append(x, valTop, valBot) {
-        this.avgX = (this.npoints * this.avgX + x) / (this.npoints + 1.0);
-        this.avgValTop = (this.npoints * this.avgValTop + valTop) / (this.npoints + 1.0);
-        this.avgValBot = (this.npoints * this.avgValBot + valBot) / (this.npoints + 1.0);
-        this.npoints++;
-    }
-
-    isPointInGroup(x, valTop, valBot, del_x, del_val) {
-        if (this.npoints === 0) {
-            return true;
-        }
-        if (Math.abs(this.avgX - x) <= del_x && Math.abs(this.avgValTop - valTop) <= del_val &&
-            Math.abs(this.avgValBot - valBot) <= del_val) {
-            return true;
-        }
-        return false;
-    }
-};
-
+// Bar extraction: one point per bar at its end (wpd.barFinder does the
+// work). Params: delVal, how far (px) a column's ends may be from the bar's
+// to belong to it, and minWidth, the narrowest bar (px).
 wpd.BarExtractionAlgo = class {
 
     constructor() {
-        this._delX = 30;
-        this._delVal = 10;
+        this._delVal = 1.5;
+        this._minWidth = 2;
         this._wasRun = false;
     }
 
     getParamList(axes) {
-        var orientationAxes = axes.getOrientation().axes;
-        if (orientationAxes === 'Y') {
-            return {
-                delX: ['ΔX', 'Px', this._delX],
-                delVal: ['ΔVal', 'Px', this._delVal]
-            };
-        } else {
-            return {
-                delX: ['ΔY', 'Px', this._delX],
-                delVal: ['ΔVal', 'Px', this._delVal]
-            };
-        }
+        return {
+            delVal: ['ΔVal', 'Px', this._delVal],
+            minWidth: ['Min Width', 'Px', this._minWidth]
+        };
     }
 
     setParams(params) {
-        this._delX = parseFloat(params.delX);
-        this._delVal = parseFloat(params.delVal);
+        if (params.delVal != null && isFinite(parseFloat(params.delVal))) {
+            this._delVal = parseFloat(params.delVal);
+        }
+        if (params.minWidth != null && isFinite(parseFloat(params.minWidth))) {
+            this._minWidth = parseFloat(params.minWidth);
+        }
     }
 
-    getParams(params) {
+    getParams() {
         return {
-            delX: this._delX,
-            delVal: this._delVal
+            delVal: this._delVal,
+            minWidth: this._minWidth
         };
     }
 
     serialize() {
         return this._wasRun ? {
                 algoType: "BarExtractionAlgo",
-                delX: this._delX,
-                delVal: this._delVal
+                version: 2,
+                delVal: this._delVal,
+                minWidth: this._minWidth
             } :
             null;
     }
 
     deserialize(obj) {
-        this._delX = obj.delX;
-        this._delVal = obj.delVal;
+        // projects before version 2 saved a grouping distance (default 10 px)
+        // that would merge neighboring bars here: keep the defaults
+        if (obj.version >= 2) {
+            this.setParams(obj);
+        }
         this._wasRun = true;
+    }
+
+    // where the value 0 lies on the value axis (v, in pixels), or null (log)
+    static baselineOf(axes, vertical, width, height) {
+        if (axes.isLog && axes.isLog()) {
+            return null;
+        }
+        const at = (v) => (vertical ? axes.pixelToData(width / 2, v) : axes.pixelToData(v, height / 2))[0];
+        const a = at(0),
+            b = at(1000);
+        if (!isFinite(a) || !isFinite(b) || a === b) {
+            return null;
+        }
+        return -a * 1000 / (b - a);
     }
 
     run(autoDetector, dataSeries, axes, imageData) {
         this._wasRun = true;
-        var orientation = axes.getOrientation(),
-            barValueColl = [],
-            valTop, valBot, valCount, val,
-            px, py, width = autoDetector.imageWidth,
-            height = autoDetector.imageHeight,
-            pixelAdded,
-            barValuei, bv, dataVal, pxVal, mkeys, topVal, botVal,
-
-            appendData = function(x, valTop, valBot, delX, delVal) {
-                pixelAdded = false;
-                for (barValuei = 0; barValuei < barValueColl.length; barValuei++) {
-                    bv = barValueColl[barValuei];
-
-                    if (bv.isPointInGroup(x, valTop, valBot, delX, delVal)) {
-                        bv.append(x, valTop, valBot);
-                        pixelAdded = true;
-                        break;
-                    }
-                }
-                if (!pixelAdded) {
-                    bv = new wpd.BarValue();
-                    bv.append(x, valTop, valBot);
-                    barValueColl.push(bv);
-                }
-            };
-
         dataSeries.clearAll();
-
-        // Switch directions based on axes orientation and direction of data along that axes:
-        // For each direction, look for both top and bottom side of the bar to account for cases
-        // where some bars are oriented in the increasing direction, while others are in a
-        // decreasing direction
-        if (orientation.axes === 'Y') {
-            for (px = 0; px < width; px++) {
-                valTop = 0;
-                valBot = height - 1;
-                valCount = 0;
-
-                for (py = 0; py < height; py++) {
-                    if (autoDetector.binaryData.has(py * width + px)) {
-                        valTop = py;
-                        valCount++;
-                        break;
-                    }
-                }
-                for (py = height - 1; py >= 0; py--) {
-                    if (autoDetector.binaryData.has(py * width + px)) {
-                        valBot = py;
-                        valCount++;
-                        break;
-                    }
-                }
-                if (valCount === 2) { // found both top and bottom ends
-                    appendData(px, valTop, valBot, this._delX, this._delVal);
-                }
-            }
-        } else {
-            for (py = 0; py < height; py++) {
-                valTop = width - 1;
-                valBot = 0;
-                valCount = 0;
-
-                for (px = width - 1; px >= 0; px--) {
-                    if (autoDetector.binaryData.has(py * width + px)) {
-                        valTop = px;
-                        valCount++;
-                        break;
-                    }
-                }
-                for (px = 0; px < width; px++) {
-                    if (autoDetector.binaryData.has(py * width + px)) {
-                        valBot = px;
-                        valCount++;
-                        break;
-                    }
-                }
-                if (valCount === 2) {
-                    appendData(py, valTop, valBot, this._delX, this._delVal);
-                }
-            }
-        }
+        const orientation = axes.getOrientation();
+        const vertical = orientation.axes === 'Y';
+        const width = autoDetector.imageWidth,
+            height = autoDetector.imageHeight;
+        // without a baseline, the base is where the values are low
+        const lowAtLargeV = vertical ? orientation.direction === 'increasing' : orientation.direction === 'decreasing';
+        const found = wpd.barFinder.find({
+            mask: autoDetector.binaryData,
+            width: width,
+            height: height,
+            vertical: vertical,
+            baseline: wpd.BarExtractionAlgo.baselineOf(axes, vertical, width, height),
+            baseSide: lowAtLargeV ? 1 : -1,
+            imageData: imageData && imageData.data && imageData.width === width ? imageData : null,
+            tolerance: this._delVal,
+            minWidth: this._minWidth
+        });
+        this.lastResult = found;
 
         if (axes.dataPointsHaveLabels) {
-            mkeys = dataSeries.getMetadataKeys();
+            const mkeys = dataSeries.getMetadataKeys();
             if (mkeys == null || mkeys[0] !== 'label') {
                 dataSeries.setMetadataKeys(['label']);
             }
         }
-
-        for (barValuei = 0; barValuei < barValueColl.length; barValuei++) {
-
-            bv = barValueColl[barValuei];
-
-            if (orientation.axes === 'Y') {
-                valTop = axes.pixelToData(bv.avgX, bv.avgValTop)[0];
-                valBot = axes.pixelToData(bv.avgX, bv.avgValBot)[0];
-            } else {
-                valTop = axes.pixelToData(bv.avgValTop, bv.avgX)[0];
-                valBot = axes.pixelToData(bv.avgValBot, bv.avgX)[0];
-            }
-
-            if (valTop + valBot < 0) {
-                val = orientation.direction === 'increasing' ? bv.avgValBot : bv.avgValTop;
-            } else {
-                val = orientation.direction === 'increasing' ? bv.avgValTop : bv.avgValBot;
-            }
-
+        const prefix = axes.dataPointsLabelPrefix || 'Bar';
+        found.bars.forEach((bar, k) => {
+            const x = vertical ? bar.center : bar.far,
+                y = vertical ? bar.far : bar.center;
             if (axes.dataPointsHaveLabels) {
-
-                if (orientation.axes === 'Y') {
-                    dataSeries.addPixel(bv.avgX + 0.5, val + 0.5, {
-                        "label": "Bar" + barValuei
-                    });
-                } else {
-                    dataSeries.addPixel(val + 0.5, bv.avgX + 0.5, {
-                        "label": "Bar" + barValuei
-                    });
-                }
-
+                dataSeries.addPixel(x, y, {
+                    "label": prefix + k
+                });
             } else {
-
-                if (orientation.axes === 'Y') {
-                    dataSeries.addPixel(bv.avgX + 0.5, val + 0.5);
-                } else {
-                    dataSeries.addPixel(val + 0.5, bv.avgX + 0.5);
-                }
+                dataSeries.addPixel(x, y);
             }
-        }
+        });
     }
 };
