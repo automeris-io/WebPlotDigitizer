@@ -54,7 +54,9 @@ wpd.barFinder = (function() {
     function find(opts) {
         const W = opts.width,
             H = opts.height;
-        const M = wpd.vision.bytesOf(opts.mask, W, H);
+        // M may get outline bars filled in (a copy then); orig stays as given
+        const orig = wpd.vision.bytesOf(opts.mask, W, H);
+        let M = orig;
         const vertical = opts.vertical !== false;
         const U = vertical ? W : H,
             V = vertical ? H : W;
@@ -160,19 +162,116 @@ wpd.barFinder = (function() {
             const t = ((c[0] - bg[0]) * d[0] + (c[1] - bg[1]) * d[1] + (c[2] - bg[2]) * d[2]) / L;
             return Math.max(0, Math.min(1, t));
         };
+        const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+        // distance of c from the segment p..q (blends of p and q are near it)
+        const offSegment = (c, p, q) => {
+            const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
+            const L = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+            const t = L > 0 ? Math.max(0, Math.min(1, ((c[0] - p[0]) * d[0] + (c[1] - p[1]) * d[1] +
+                (c[2] - p[2]) * d[2]) / L)) : 0;
+            return dist(c, [p[0] + t * d[0], p[1] + t * d[1], p[2] + t * d[2]]);
+        };
+        // A thin dark stroke (a bar's edge) just past the end pixel e of a
+        // filled bar: the bar ends at the stroke's middle (its center of
+        // mass), so the value is where the edge is drawn.
+        const strokeEnd = (u, e, dir, fill) => {
+            const far = e + 6 * dir;
+            if (far < 0 || far >= V) {
+                return null;
+            }
+            const bg = color(u, far);
+            // the same color past a gap: not an edge of the bar
+            if (dist(bg, fill) < 60) {
+                return null;
+            }
+            let best = -1,
+                bestD = 0;
+            for (let j = 1; j <= 3; j++) {
+                const c = color(u, e + j * dir);
+                const d = offSegment(c, fill, bg);
+                if (d > bestD) {
+                    bestD = d;
+                    best = j;
+                }
+            }
+            const stroke = color(u, e + best * dir);
+            // edges are drawn darker than the fill and what lies beyond (a
+            // light gap, e.g. before a legend, is not an edge)
+            const lum = (c) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+            if (bestD < 80 || lum(stroke) > Math.min(lum(fill), lum(bg)) - 30) {
+                return null;
+            }
+            let mass = 0,
+                moment = 0;
+            for (let j = 0; j <= 6; j++) {
+                const v = e + j * dir;
+                const t = coverage(u, v, stroke, j <= best ? fill : bg);
+                if (t == null) {
+                    return null;
+                }
+                if (j === 6 && t > 0.3) {
+                    // a large object, not a thin edge
+                    return null;
+                }
+                mass += t;
+                moment += t * (v + 0.5);
+            }
+            if (mass < 0.5 || mass > 4) {
+                return null;
+            }
+            return moment / mass;
+        };
+        // the middle of the stroke (in the given mask) whose outer pixel is e,
+        // the bar growing outward in dir: the center of mass of the stroke
+        // color's coverage, or the middle of its pixels without the image
+        const strokeMiddle = (u, e, dir) => {
+            let k = 0;
+            while (k < 6 && e - k * dir >= 0 && e - k * dir < V && orig[idx(u, e - k * dir)]) {
+                k++;
+            }
+            const hardMid = (dir < 0 ? e : e + 1) - dir * k / 2;
+            const out2 = e + 2 * dir;
+            if (px == null || k === 0 || out2 < 0 || out2 >= V) {
+                return hardMid;
+            }
+            const fg = color(u, e - dir * Math.floor((k - 1) / 2)),
+                bg = color(u, out2);
+            let mass = 0,
+                moment = 0;
+            for (let j = -1; j <= k; j++) {
+                const v = e - j * dir;
+                const t = coverage(u, v, fg, bg);
+                if (t == null) {
+                    return hardMid;
+                }
+                mass += t;
+                moment += t * (v + 0.5);
+            }
+            return mass > 0 ? moment / mass : hardMid;
+        };
         // the continuous position of a run's end pixel e going outward (dir)
         const endEdge = (u, e, dir, a, b) => {
             const hard = dir > 0 ? e + 1 : e;
             if (px == null) {
                 return hard;
             }
-            const inside = e - 2 * dir;
+            // in a filled outline bar, the stroke itself is the bar's color
+            let inside = e - 2 * dir;
+            if (filled && filled[u] && !orig[idx(u, inside)]) {
+                inside = orig[idx(u, e - dir)] ? e - dir : e;
+            }
             const out2 = e + 2 * dir;
             if (inside < a || inside > b || out2 < 0 || out2 >= V || M[idx(u, e + dir)] && !lineRow[e + dir]) {
                 return hard;
             }
             const fg = color(u, inside),
                 bg = color(u, out2);
+            if (!(filled && filled[u])) {
+                const crossed = strokeEnd(u, e, dir, fg);
+                if (crossed != null) {
+                    return crossed;
+                }
+            }
             const t0 = coverage(u, e, fg, bg),
                 t1 = coverage(u, e + dir, fg, bg);
             if (t0 == null || t1 == null) {
@@ -180,11 +279,9 @@ wpd.barFinder = (function() {
             }
             return (dir > 0 ? e : e + 1) + dir * (t0 + t1);
         };
-        const cols = new Array(U).fill(null);
-        for (let u = 0; u < U; u++) {
-            if (!colAny[u]) {
-                continue;
-            }
+        // the run of column u touching the baseline (allowing for a line
+        // between), else the longest; touches: whether it is on the baseline
+        const columnRun = (u) => {
             const runs = [];
             let a = -1;
             for (let v = 0; v <= V; v++) {
@@ -205,12 +302,11 @@ wpd.barFinder = (function() {
                 }
             }
             if (runs.length === 0) {
-                continue;
+                return null;
             }
-            let run = null;
             if (v0 != null) {
-                // the run touching the baseline (allowing for a line between)
-                let bd = Infinity;
+                let run = null,
+                    bd = Infinity;
                 for (const r of runs) {
                     const d = r.a > v0 ? r.a - v0 : r.b + 1 < v0 ? v0 - (r.b + 1) : 0;
                     if (d <= baseTol && d < bd) {
@@ -218,12 +314,38 @@ wpd.barFinder = (function() {
                         run = r;
                     }
                 }
+                if (run) {
+                    run.touches = true;
+                    return run;
+                }
             }
+            return runs.reduce((p, r) => (r.b - r.a > p.b - p.a ? r : p));
+        };
+
+        // 1b. outline (and hatched) bars: thin sides standing on the
+        // baseline, joined by a line at the far end, are filled in
+        let outlineSides = [];
+        const filled = v0 != null && opts.outline !== false ? fillOutlines() : null;
+
+        const cols = new Array(U).fill(null);
+        for (let u = 0; u < U; u++) {
+            if (!colAny[u]) {
+                continue;
+            }
+            const run = columnRun(u);
             if (run == null) {
-                run = runs.reduce((p, r) => (r.b - r.a > p.b - p.a ? r : p));
+                continue;
             }
-            const lo = endEdge(u, run.a, -1, run.a, run.b),
+            let lo = endEdge(u, run.a, -1, run.a, run.b),
                 hi = endEdge(u, run.b, 1, run.a, run.b);
+            if (filled && filled[u]) {
+                // an outline bar's end is the middle of its far stroke
+                if (Math.abs(run.b + 1 - v0) < Math.abs(run.a - v0)) {
+                    lo = strokeMiddle(u, run.a, -1);
+                } else {
+                    hi = strokeMiddle(u, run.b, 1);
+                }
+            }
             // near: the end at the baseline (or on the base side)
             let nearIsHi;
             if (v0 != null) {
@@ -245,6 +367,108 @@ wpd.barFinder = (function() {
                 }
             }
             return false;
+        }
+
+        // Sides: groups of at most 4 columns whose baseline run is at least
+        // 6 px long. Between two neighboring sides that grow the same way,
+        // the farthest row set in 80% of the columns, up to the shorter
+        // side's end, is the bar's end (a dip between taller neighbors
+        // included); the columns between are filled from it to the sides'
+        // near ends.
+        // Not when a solid bar stands between (a frame around solid bars).
+        function fillOutlines() {
+            const runOf = new Array(U).fill(null);
+            for (let u = 0; u < U; u++) {
+                if (colAny[u]) {
+                    const r = columnRun(u);
+                    if (r && r.touches && r.b - r.a + 1 >= 6) {
+                        runOf[u] = r;
+                    }
+                }
+            }
+            const sides = [];
+            for (let u = 0; u < U; u++) {
+                if (runOf[u] && (u === 0 || !runOf[u - 1])) {
+                    let e = u;
+                    while (e + 1 < U && runOf[e + 1]) {
+                        e++;
+                    }
+                    const rs = runOf.slice(u, e + 1);
+                    const a = Math.min(...rs.map(r => r.a)),
+                        b = Math.max(...rs.map(r => r.b));
+                    sides.push({
+                        u0: u,
+                        u1: e + 1,
+                        a: a,
+                        b: b,
+                        // -1: the bar grows toward smaller v
+                        dir: Math.abs(b + 1 - v0) < Math.abs(a - v0) ? -1 : 1
+                    });
+                }
+            }
+            const thin = sides.filter(sd => sd.u1 - sd.u0 <= 4);
+            if (thin.length < 2) {
+                return null;
+            }
+            const out = new Uint8Array(U);
+            let copy = null;
+            const used = new Set();
+            for (let k = 1; k < thin.length; k++) {
+                const L = thin[k - 1],
+                    R = thin[k];
+                const n = R.u0 - L.u1;
+                if (n < 2 || L.dir !== R.dir) {
+                    continue;
+                }
+                // a solid bar (a wide side) between: not one outline bar
+                if (sides.some(sd => sd.u0 >= L.u1 && sd.u1 <= R.u0 && sd.u1 - sd.u0 > 4)) {
+                    continue;
+                }
+                const dir = L.dir;
+                // rows from the shorter side's end toward the baseline
+                const start = dir < 0 ? Math.max(L.a, R.a) : Math.min(L.b, R.b);
+                const base = dir < 0 ? Math.floor(v0) - 1 : Math.ceil(v0);
+                let top = -1;
+                for (let v = start; dir < 0 ? v < base - 2 : v > base + 2; v -= dir) {
+                    if (lineRow[v]) {
+                        continue;
+                    }
+                    let on = 0;
+                    for (let u = L.u1; u < R.u0; u++) {
+                        on += M[idx(u, v)];
+                    }
+                    if (on >= 0.8 * n) {
+                        top = v;
+                        break;
+                    }
+                }
+                if (top < 0) {
+                    continue;
+                }
+                if (copy == null) {
+                    copy = new Uint8Array(M);
+                }
+                // to the sides' near ends (the mask may stop short of the
+                // baseline)
+                const v1 = dir < 0 ? top : Math.max(L.a, R.a),
+                    v2 = dir < 0 ? Math.min(L.b, R.b) : top;
+                for (let u = L.u1; u < R.u0; u++) {
+                    for (let v = v1; v <= v2; v++) {
+                        if (!lineRow[v]) {
+                            copy[idx(u, v)] = 1;
+                        }
+                    }
+                    out[u] = 1;
+                }
+                used.add(L);
+                used.add(R);
+            }
+            if (copy == null) {
+                return null;
+            }
+            outlineSides = [...used].map(sd => (sd.u0 + sd.u1) / 2);
+            M = copy;
+            return out;
         }
 
         // 3. columns -> bars
@@ -321,6 +545,26 @@ wpd.barFinder = (function() {
                 touchesBaseline: v0 != null && Math.abs(s.near - v0) <= baseTol
             };
         }).filter(b => b.width >= minWidth && Math.abs(b.far - b.near) >= 0.5);
+        // an outline bar's sides are the middles of its side strokes
+        if (outlineSides.length) {
+            const snap = (x) => {
+                let best = x;
+                for (const c of outlineSides) {
+                    if (Math.abs(c - x) <= 4 && Math.abs(c - x) < Math.abs(best - x) + (best === x ? 5 : 0)) {
+                        best = c;
+                    }
+                }
+                return best;
+            };
+            for (const b of bars) {
+                if (filled[Math.floor(b.center)]) {
+                    b.u0 = snap(b.u0);
+                    b.u1 = snap(b.u1);
+                    b.center = (b.u0 + b.u1) / 2;
+                    b.width = b.u1 - b.u0;
+                }
+            }
+        }
 
         // 4. baseline filter
         if (v0 != null && bars.length >= 2) {
@@ -361,8 +605,12 @@ wpd.barFinder = (function() {
         for (const b of bars) {
             sides.push(b.u0, b.u1);
         }
-        // up to the widest bar (a bar cut by the mask can be the narrowest)
+        // up to the widest bar (a bar cut by the mask can be the narrowest),
+        // from about half the typical bar (a bar is a bin, or a few equal
+        // ones merged; sides all on even or all on odd columns must not
+        // make a 2 px grid)
         const widest = Math.max(...bars.map(b => b.width));
+        const pMin = Math.max(2, 0.45 * median(bars.map(b => b.width)));
         const resultant = (p) => {
             let c = 0,
                 s = 0;
@@ -377,8 +625,8 @@ wpd.barFinder = (function() {
         };
         let best = null;
         const found = [];
-        for (let k = 0; 2 + k * 0.02 <= widest + 1.001; k++) {
-            const p = 2 + k * 0.02;
+        for (let k = 0; pMin + k * 0.02 <= widest + 1.001; k++) {
+            const p = pMin + k * 0.02;
             const r = resultant(p);
             found.push([p, r]);
             if (best == null || r.r > best.r) {
@@ -389,7 +637,7 @@ wpd.barFinder = (function() {
             return null;
         }
         // the largest period about as good (smaller ones are its fractions)
-        let p = 2,
+        let p = pMin,
             phase = 0;
         for (const [q, r] of found) {
             if (r.r >= best.r - 0.01) {

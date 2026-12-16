@@ -27,6 +27,11 @@ median of its columns', to a fraction of a pixel. An axis line of the bar color 
 and pieces off the baseline that are narrower than the bars (legend swatches, text) are
 dropped. Histograms (touching bars) are split into equal bins, empty ones included.
 
+- Outline (unfilled) and hatched bars: use the outline's color. Thin sides standing on the
+  baseline, joined by a line at the far end, are filled in, and the end is the middle of that
+  line (where the edge is drawn). As for any bars in the frame's color, keep the frame and
+  the tick marks out of the box.
+- Filled bars with a dark edge: use the fill color. The end crosses the edge to its middle.
 - Equal neighbors and narrow gaps need nothing special; raise `delVal` only for ragged
   (scanned) bar ends.
 - On log axes there is no zero: the base is the axis line of the bar color, else the low end
