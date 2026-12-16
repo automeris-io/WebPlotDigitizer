@@ -464,6 +464,15 @@ label {
     width: 60px;
 }
 
+.annotation-properties input.annotation-range-input {
+    width: 56px;
+}
+
+.annotation-dpi-low,
+.annotation-dpi-warning {
+    color: #b36b00;
+}
+
 .annotation-properties input[type="color"] {
     width: 36px;
     height: 20px;
