@@ -653,6 +653,26 @@ wpd.graphicsWidget = (function() {
         return zoomRatio;
     }
 
+    // zoom and scroll so that an image rectangle (plus a margin) fills the
+    // view, e.g. one panel of a multi-panel figure
+    function zoomToImageRect(x0, y0, x1, y1, margin) {
+        const m = margin == null ? 0.08 : margin;
+        const w = Math.max(1, x1 - x0),
+            h = Math.max(1, y1 - y0);
+        const viewportSize = wpd.layoutManager.getGraphicsViewportSize();
+        const quarter = Math.abs(Math.round(rotation / 90)) % 2 === 1;
+        const rw = quarter ? h : w,
+            rh = quarter ? w : h;
+        const ratio = Math.min(viewportSize.width * dpRatio / (rw * (1 + 2 * m)),
+            viewportSize.height * dpRatio / (rh * (1 + 2 * m)));
+        setZoomRatio(ratio);
+        if ($graphicsContainer != null) {
+            const c = imageToScreenPx((x0 + x1) / 2, (y0 + y1) / 2);
+            $graphicsContainer.scrollLeft = c.x - $graphicsContainer.clientWidth / 2;
+            $graphicsContainer.scrollTop = c.y - $graphicsContainer.clientHeight / 2;
+        }
+    }
+
     function resetData() {
         $oriDataCanvas.width = $oriDataCanvas.width;
         $dataCanvas.width = $dataCanvas.width;
@@ -1233,6 +1253,7 @@ wpd.graphicsWidget = (function() {
         zoom100perc: zoom100perc,
         toggleExtendedCrosshairBtn: toggleExtendedCrosshairBtn,
         setZoomRatio: setZoomRatio,
+        zoomToImageRect: zoomToImageRect,
         getZoomRatio: getZoomRatio,
         getMaxZoomRatio: getMaxZoomRatio,
         getMinZoomRatio: getMinZoomRatio,

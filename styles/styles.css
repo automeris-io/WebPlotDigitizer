@@ -761,6 +761,21 @@ td.new-canvas-info {
     color: #b35900;
 }
 
+.sidebar p.panel-status {
+    text-align: center;
+    margin: 4px 8px;
+    padding: 4px;
+    font-size: 12px;
+    color: #a04800;
+    background: #fff3e6;
+    border-radius: 3px;
+}
+
+#calibrate-axes-options p.calibrate-axes-panels {
+    text-align: center;
+    margin: 4px 0 0 0;
+}
+
 .sidebar p.radar-status {
     text-align: center;
     margin: 2px 0;

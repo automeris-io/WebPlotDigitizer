@@ -42,6 +42,10 @@
 //       The colors in a region (series colors first, then gray/black), one
 //       line each, with the share of anti-aliased edge pixels and a
 //       suggested color distance.
+//   panels <image> [--json]
+//       The plots of a multi-panel figure in reading order: each frame (box
+//       or x/y axes) and a crop box with room for its tick labels, to crop
+//       or pass as --box.
 //   series <image> [--box x0,y0,x1,y1] [--top 12] [--json]
 //       The plot frame, the legend (entries: swatch color, kind, label box)
 //       and one line per color: what it draws in the plot area with text and
@@ -547,6 +551,18 @@ async function cmdImageOp(args, op) {
                 return;
             }
             console.log(`next: axes ${file} --labels "x:${Array(count(res.x)).fill('?').join(',')} y:${Array(count(res.y)).fill('?').join(',')}"`);
+        } else if (op === 'panels') {
+            const res = await call('panels', img.b64);
+            if (args.json) {
+                console.log(JSON.stringify(res));
+                return;
+            }
+            if (res.length === 0) {
+                console.log('panels: none found (no frames or x/y axes of dark lines)');
+                return;
+            }
+            console.log(`${res.length} panel${res.length > 1 ? 's' : ''} (reading order)`);
+            res.forEach((p, k) => console.log(`  ${k + 1} ${p.kind} frame [${p.frame.join(',')}] crop ${p.crop.join(',')}`));
         } else if (op === 'series') {
             const res = await call('series', img.b64, {
                 box: parseBox(args.box),
@@ -847,7 +863,7 @@ async function main() {
     const args = parseArgs(rest);
     if (cmd === 'prepare') {
         await cmdPrepare(args);
-    } else if (['crop', 'grid', 'lines', 'colors', 'series', 'axes', 'profile', 'pixels', 'snap'].includes(cmd)) {
+    } else if (['crop', 'grid', 'lines', 'colors', 'panels', 'series', 'axes', 'profile', 'pixels', 'snap'].includes(cmd)) {
         await cmdImageOp(args, cmd);
     } else if (cmd === 'run') {
         await cmdRun(args);

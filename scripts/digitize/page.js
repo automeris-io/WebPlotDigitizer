@@ -872,6 +872,26 @@ window.wpdAgent = (function() {
     // plot area (text and legend left out): line, dashed, dotted, markers,
     // line+markers, bars, area, with stroke width, marker size, x coverage,
     // and the legend entry of the same color.
+    // the panels of a multi-panel figure (wpd.plotFrame.panels), in reading
+    // order: each frame and a crop box with room for its tick labels
+    async function panels(b64) {
+        const im = await decode(b64);
+        const W = im.width,
+            H = im.height;
+        const r1 = (v) => Math.round(v * 10) / 10;
+        return wpd.plotFrame.panels(im.imageData).map((p) => {
+            const r = p.rect,
+                c = wpd.plotFrame.labelRegion(r);
+            return {
+                kind: p.kind,
+                frame: [r1(r.x0), r1(r.y0), r1(r.x1), r1(r.y1)],
+                crop: [Math.max(0, Math.floor(c.x0)), Math.max(0, Math.floor(c.y0)),
+                    Math.min(W, Math.ceil(c.x1)), Math.min(H, Math.ceil(c.y1))
+                ]
+            };
+        });
+    }
+
     async function series(b64, {
         box = null,
         top = 12
@@ -2299,6 +2319,7 @@ window.wpdAgent = (function() {
         crop,
         grid,
         colors,
+        panels,
         series,
         axes,
         profile,

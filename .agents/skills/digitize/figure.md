@@ -15,7 +15,7 @@ Look at the image and write down:
 
 - the chart type: XY line, scatter, bar, polar
 - for each axis: linear, log or date, its range and the tick labels
-- the panels
+- the panels (`node scripts/digitize/cli.js panels <image>` lists their frames and crop boxes)
 - the series: their colors and markers, and the legend's names for them
 - every value printed on the chart, and the ones in your brief (annotations, data labels,
   tables, the caption). Use these later to validate the results.
