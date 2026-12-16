@@ -66,12 +66,16 @@
 //       per palette color ('.' background, ':' blends).
 //   run <spec.json> [--out <dir>] [--project] [--projects-dir <dir>]
 //                   [--export csv,xlsx,mat,python,json] [--overwrite] [--hide-masks]
-//                   [--quiet] [--set path=value ...]
+//                   [--quiet] [--issue-views] [--set path=value ...]
 //       Calibrate and digitize as the spec says. Writes <dir>/results.json and
 //       <dir>/overlay-<image>.png (points, calibration and masks drawn on the
 //       image; --hide-masks leaves the mask areas out). --project writes
 //       <projects-dir>/<name>.tar.gz (default: ./projects); --export writes
 //       <dir>/<name>.<ext>. --quiet prints one line per axes and dataset.
+//       Each extracted dataset is checked by drawing its points back over its
+//       color's ink: the share of ink explained, unexplained ink regions,
+//       points off the ink, jumps (switching curves). --issue-views writes
+//       <dir>/issues.png with only the flagged spots, cropped from the overlay.
 //       --set changes the spec file first, e.g.
 //       --set "datasets[0].extract.distance=90" --set "datasets[Series A].extract.params.xStep=5"
 //       (quoted; a value is read as JSON when it parses, otherwise as text).
@@ -704,7 +708,8 @@ function summarize(entry) {
     const head = rows.length <= 8 ? rows : [...rows.slice(0, 4), '...', ...rows.slice(-3)];
     const fmt = (r) => r === '...' ? '    ...' : '    ' + r.map((v) => typeof v === 'number' ? +v.toPrecision(5) : v).join(', ');
     return [`  ${entry.name} [axes ${entry.axes}]: ${entry.count} points (${(entry.fields || []).join(', ')})`,
-        ...head.map(fmt)
+        ...head.map(fmt),
+        ...(entry.check ? [`    check: ${entry.check.text}`] : [])
     ].join('\n');
 }
 
@@ -754,7 +759,8 @@ async function cmdRun(args) {
     })), {
         project: !!args.project,
         exports: exportsList,
-        hideMasks: !!args.hideMasks
+        hideMasks: !!args.hideMasks,
+        issueViews: !!args.issueViews
     })).catch((err) => fail(err.message.replace(/^page\.evaluate: (Error: )?/, '').split('\n')[0]));
 
     fs.mkdirSync(outDir, {
@@ -768,6 +774,11 @@ async function cmdRun(args) {
         writeB64(f, b64);
         written.push(f);
     });
+    if (result.issues) {
+        const f = path.join(outDir, 'issues.png');
+        writeB64(f, result.issues.png);
+        written.push(f);
+    }
     if (result.project) {
         writeB64(projectFile, result.project);
         written.push(projectFile);
@@ -787,13 +798,18 @@ async function cmdRun(args) {
             (bad.length ? ` <- CHECK: ${bad.map((c) => `${c.axis}=${c.expected} read as ${c.got}`).join('; ')}` : ''));
     }
     for (const d of r.datasets) {
-        console.log(args.quiet ? `  ${d.name} [axes ${d.axes}]: ${d.count} points` : summarize(d));
+        console.log(args.quiet ? `  ${d.name} [axes ${d.axes}]: ${d.count} points` + (d.check ? `; check ${d.check.ok ? d.check.text : 'FAILED (see warnings)'}` : '') :
+            summarize(d));
     }
     if (r.warnings.length) {
         console.log('warnings:');
         r.warnings.forEach((w) => console.log('  - ' + w));
     } else if (args.quiet) {
         console.log('no warnings');
+    }
+    if (args.issueViews) {
+        console.log(result.issues ? `issues.png: ${result.issues.count} flagged spot(s), the overlay cropped around each` :
+            'no flagged spots (no issues.png)');
     }
     if (args.quiet) {
         console.log(`wrote ${written.length} file(s) to ${path.relative(process.cwd(), outDir) || '.'}` +

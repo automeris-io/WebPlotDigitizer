@@ -1581,6 +1581,108 @@ window.wpdAgent = (function() {
 
     const OVERLAY_COLORS = ['#ff00ff', '#00b4ff', '#ff7f00', '#00c000', '#ff0040', '#7f3fff', '#b8a000', '#00a090'];
 
+    // the overlays of the last run, for the issue views
+    let overlayCanvases = [];
+
+    // Render-and-compare check of an extracted dataset (wpd.inkCheck): its
+    // points drawn back over the ink of its color inside its mask
+    function inkCheckOf(ds, im, ad, ex) {
+        if (!ex || ex.algorithm === 'bars' || ds.getCount() === 0) {
+            return null;
+        }
+        const pts = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            const p = ds.getPixel(i);
+            pts.push([p.x, p.y]);
+        }
+        const markers = ['markers', 'blobs', 'template'].includes(ex.algorithm);
+        const res = wpd.inkCheck.check(im.imageData, [{
+            name: ds.name,
+            points: pts,
+            color: hexToRgb(ex.color),
+            distance: ex.distance != null ? ex.distance : 60,
+            area: ad.mask,
+            kind: markers ? 'markers' : 'line',
+            markerSize: markers && ex.params && ex.params.size > 0 ? +ex.params.size : undefined
+        }])[0];
+        const sum = wpd.inkCheck.summary(res);
+        return {
+            ok: sum.ok,
+            text: sum.text,
+            kind: res.kind,
+            explained: +res.explained.toFixed(3),
+            unexplained: res.unexplained.slice(0, 5),
+            offInk: res.offInk.slice(0, 10).map((i) => pts[i].map((v) => +v.toFixed(1))),
+            offInkCount: res.offInk.length,
+            jumps: res.jumps.slice(0, 10),
+            jumpSegments: res.jumpSegments.slice(0, 10),
+            jumpCount: res.jumps.length
+        };
+    }
+
+    // One image of only the flagged spots of the checks, cropped from the
+    // overlays (points drawn on the chart), tagged with the dataset and issue
+    async function issueViews(report) {
+        const cells = [];
+        for (const d of report.datasets) {
+            const ck = d.check;
+            if (!ck || ck.ok || !overlayCanvases[d.image]) {
+                continue;
+            }
+            const add = (what, box) => cells.push({
+                tag: `${d.name}: ${what}`,
+                image: d.image,
+                box: box
+            });
+            ck.unexplained.slice(0, 3).forEach((u, k) => add(`unexplained ink ${k + 1}`, u.slice(0, 4)));
+            ck.jumpSegments.slice(0, 2).forEach((j, k) => add(`jump ${k + 1}`, [Math.min(j[0], j[2]) - 2, Math.min(j[1], j[3]) - 2,
+                Math.max(j[0], j[2]) + 2, Math.max(j[1], j[3]) + 2
+            ]));
+            ck.offInk.slice(0, 2).forEach((p, k) => add(`off the ink ${k + 1}`, [p[0] - 1, p[1] - 1, p[0] + 1, p[1] + 1]));
+        }
+        if (!cells.length) {
+            return null;
+        }
+        const size = 160,
+            tagH = 16,
+            perRow = 4;
+        const width = perRow * (size + 8) + 4;
+        const rows = Math.ceil(cells.length / perRow);
+        const canvas = makeCanvas(width, rows * (size + tagH + 10) + 4);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        cells.forEach((c, k) => {
+            const src = overlayCanvases[c.image];
+            const [x0, y0, x1, y1] = c.box;
+            // the spot with some context around it, square
+            const side = Math.min(Math.max(100, 1.4 * (x1 - x0), 1.4 * (y1 - y0)), src.width, src.height);
+            const cx = (x0 + x1) / 2,
+                cy = (y0 + y1) / 2;
+            const sx = Math.max(0, Math.min(src.width - side, cx - side / 2)),
+                sy = Math.max(0, Math.min(src.height - side, cy - side / 2));
+            const ox = 4 + (k % perRow) * (size + 8),
+                oy = 4 + Math.floor(k / perRow) * (size + tagH + 10);
+            ctx.fillStyle = '#d00000';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText(c.tag.length > 28 ? c.tag.slice(0, 27) + '…' : c.tag, ox, oy + 11);
+            ctx.imageSmoothingEnabled = side < size;
+            ctx.drawImage(src, sx, sy, side, side, ox, oy + tagH, size, size);
+            // the flagged box
+            const sc = size / side;
+            ctx.strokeStyle = '#d00000';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(ox + (x0 - sx) * sc - 3, oy + tagH + (y0 - sy) * sc - 3, (x1 - x0) * sc + 6, (y1 - y0) * sc + 6);
+            ctx.strokeStyle = '#c8c8c8';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(ox - 0.5, oy + tagH - 0.5, size + 1, size + 1);
+        });
+        return {
+            png: await canvasToB64(canvas),
+            count: cells.length
+        };
+    }
+
     async function overlay(im, imageIndex, plotData, axesByImage, datasets, extractsByImage, hideMasks) {
         const canvas = makeCanvas(im.width, im.height);
         const ctx = canvas.getContext('2d');
@@ -1702,6 +1804,7 @@ window.wpdAgent = (function() {
                 ctx.fillText(t, 24 * s, y + 4 * s);
             });
         }
+        overlayCanvases[imageIndex] = canvas;
         return canvasToB64(canvas);
     }
 
@@ -1710,8 +1813,10 @@ window.wpdAgent = (function() {
     async function run(spec, images, {
         project = false,
         exports = [],
-        hideMasks = false
+        hideMasks = false,
+        issueViews: wantIssueViews = false
     } = {}) {
+        overlayCanvases = [];
         wpd.appData.reset();
         const plotData = wpd.appData.getPlotData();
         const decoded = [];
@@ -1822,6 +1927,12 @@ window.wpdAgent = (function() {
             }
             const warnings = datasetWarnings(ds, axes, axesSpecByName.get(d.axes), table);
             warnings.forEach((w) => report.warnings.push(`dataset "${d.name}": ${w}`));
+            if (d.extract) {
+                entry.check = inkCheckOf(ds, decoded[imageIndex], plotData.getAutoDetectionDataForDataset(ds), d.extract);
+                if (entry.check && !entry.check.ok) {
+                    report.warnings.push(`dataset "${d.name}": check: ${entry.check.text}`);
+                }
+            }
             report.datasets.push(entry);
             datasets.push({
                 ds,
@@ -1838,6 +1949,9 @@ window.wpdAgent = (function() {
             report,
             overlays
         };
+        if (wantIssueViews) {
+            result.issues = await issueViews(report);
+        }
 
         // project file, as the app saves it (saveResume.buildProjectFile)
         if (project) {

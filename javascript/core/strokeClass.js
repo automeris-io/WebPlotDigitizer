@@ -341,6 +341,7 @@ wpd.strokeClass = (function() {
     }
 
     return {
-        classify: classify
+        classify: classify,
+        strokeWidth: strokeWidth
     };
 })();

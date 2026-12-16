@@ -179,7 +179,8 @@ test('the digitize tool calibrates, extracts and writes a project the app opens'
     quiet = cli('run', path.join(dir, 'spec.json'), '--quiet', '--set', 'datasets[Markers].extract.params.maxDia=30',
         '--set', 'axes[0].checks[1].y=50');
     expect(quiet).toContain('set datasets[Markers].extract.params.maxDia: 3 -> 30');
-    expect(quiet).toMatch(/^  Markers \[axes Chart\]: 5 points$/m);
+    expect(quiet).toMatch(/^  Markers \[axes Chart\]: 5 points; check OK, 100% of the ink explained$/m);
+    expect(quiet).toMatch(/^  Line \[axes Chart\]: \d+ points; check OK, \d+% of the ink explained$/m);
     expect(quiet).toContain('no warnings');
     expect(quiet.split('\n').length).toBeLessThan(10);
     expect(JSON.parse(fs.readFileSync(path.join(dir, 'spec.json'), 'utf8'))).toEqual(spec);
@@ -325,7 +326,7 @@ test('probes (profile, pixels) and the markers algorithm on markers joined by a 
     };
     fs.writeFileSync(path.join(dir, 'spec.json'), JSON.stringify(spec));
     const out = cli('run', path.join(dir, 'spec.json'), '--quiet');
-    expect(out).toMatch(/^  Circles \[axes Chart\]: 5 points$/m);
+    expect(out).toMatch(/^  Circles \[axes Chart\]: 5 points; check OK, 100% of the ink explained$/m);
     const results = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
     const circles = results.datasets.find((d) => d.name === 'Circles');
     const sorted = circles.rows.map((r) => [+r[0], +r[1]]).sort((a, b) => a[0] - b[0]);
@@ -334,9 +335,13 @@ test('probes (profile, pixels) and the markers algorithm on markers joined by a 
         expect(Math.abs(x - MARKERS[k][0]), `x of marker ${k}`).toBeLessThan(0.02);
         expect(Math.abs(y - MARKERS[k][1]), `y of marker ${k}`).toBeLessThan(0.15);
     });
-    // the seed marker is cut out of the line, so it only matches itself well
+    // the seed marker is cut out of the line, so the template is the whole
+    // joined network and its point lands off the marker: the check says so
     const seeded = results.datasets.find((d) => d.name === 'Seeded');
     expect(seeded.count).toBeGreaterThanOrEqual(1);
+    if (!seeded.check.ok) {
+        expect(out).toMatch(/dataset "Seeded": check: .*point\(s\) off the ink/);
+    }
     // a spec mistake is explained
     spec.datasets = [spec.datasets[0]];
     delete spec.datasets[0].extract.params.size;
@@ -648,4 +653,74 @@ test('axes: labels between the ticks, an image border, the rotated axis title', 
     const axes = JSON.parse(spec.trim().split('\n').pop());
     expect(axes.calibration.x1[0]).toBeCloseTo(170.5, 1);
     expect(axes.calibration.y2[2]).toBe(100);
+});
+
+test('run checks each dataset against its ink; --issue-views shows only the flagged spots', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-check');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // a blue curve and a blue note inside the plot
+    const png = await makeChart(page, `(ctx) => {
+        ctx.strokeStyle = '#1f77b4';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = 0; x <= 10; x += 0.05) {
+            const [px, py] = [100 + 60 * x, 500 - 4 * (20 + 5 * x)];
+            x ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#1f77b4';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText('Note: rising trend', 380, 180);
+    }`);
+    fs.writeFileSync(path.join(dir, 'chart.png'), png);
+    const spec = {
+        name: 'check',
+        images: ['chart.png'],
+        axes: [{
+            name: 'Chart',
+            calibration: {
+                x1: [100, 500, 0],
+                x2: [700, 500, 10],
+                y1: [100, 500, 0],
+                y2: [100, 100, 100]
+            }
+        }],
+        datasets: [{
+            name: 'Curve',
+            axes: 'Chart',
+            extract: {
+                algorithm: 'averaging-window',
+                color: '#1f77b4',
+                box: [103, 103, 698, 498]
+            }
+        }]
+    };
+    const specFile = path.join(dir, 'spec.json');
+    fs.writeFileSync(specFile, JSON.stringify(spec));
+    const out = cli('run', specFile, '--quiet', '--issue-views');
+    expect(out).toMatch(/^  Curve \[axes Chart\]: \d+ points; check FAILED \(see warnings\)$/m);
+    expect(out).toMatch(/dataset "Curve": check: .*unexplained ink region\(s\) \[[3-5]\d\d,1[5-8]\d,/);
+    expect(out).toMatch(/issues\.png: \d+ flagged spot\(s\)/);
+    const issues = path.join(dir, 'issues.png');
+    expect(fs.existsSync(issues)).toBe(true);
+    const check = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8')).datasets[0].check;
+    expect(check.ok).toBe(false);
+    expect(check.unexplained.length).toBeGreaterThan(0);
+
+    // leaving the note out: the check passes and no issues image is written
+    fs.rmSync(issues);
+    spec.datasets[0].extract.exclude = [
+        [370, 160, 580, 190]
+    ];
+    fs.writeFileSync(specFile, JSON.stringify(spec));
+    const ok = cli('run', specFile, '--quiet', '--issue-views');
+    expect(ok).toMatch(/^  Curve \[axes Chart\]: \d+ points; check OK, \d+% of the ink explained$/m);
+    expect(ok).toContain('no flagged spots (no issues.png)');
+    expect(fs.existsSync(issues)).toBe(false);
 });
