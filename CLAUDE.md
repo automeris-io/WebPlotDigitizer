@@ -109,7 +109,7 @@ Services
 
 **`javascript/core/`** - Data structures and algorithms
 - `plotData.js` - Main data container (PlotData class)
-- `dataset.js` - Dataset model with data points and connections; points placed or moved by hand are flagged `manual` (saved on the point) and an algorithm run keeps them (`algoManager.run`), dropping automatic points within 3 px
+- `dataset.js` - Dataset model with data points and connections; points placed or moved by hand are flagged `manual`, estimated points (curve crossings) `interpolated` and drawn hollow (both saved on the point) and an algorithm run keeps them (`algoManager.run`), dropping automatic points within 3 px
 - `autoDetection.js` - Auto-detection algorithm management
 - `colorAnalysis.js` - Series color palette (`wpd.colorAnalyzer.getPalette`): modes in CIELAB from a 5-bit histogram, anti-aliased edge blends folded into their color, background/chromatic/neutral kinds, a suggested color distance per color; eyedropper sampling (3×3 similar pixels) and snapping to the palette. The color picker's chips and the digitize tool's `colors` use it
 - `dateConversion.js` - Date/time value parsing
@@ -146,6 +146,7 @@ Services
 - `customIndependents.js` - Custom independent variable handling
 - `barExtraction.js` - Bar chart detection (`BarExtractionAlgo`, params ΔVal and Min Width) on top of `barFinder.js`
 - `barFinder.js` - Bar finder (DOM-free): per-column run touching the baseline (value 0), sub-pixel ends from anti-aliasing (a thin dark edge crossed to its middle), outline/hatched bars filled between thin sides on the baseline (end at the far stroke's middle), columns grouped by agreeing ends with error-bar stems tolerated, median ends, bar-color axis lines left out, swatches/text off the baseline dropped, histogram bin grid (period aligning all sides) with empty bins; `findAll` runs it per palette color for grouped and stacked bars (series on the baseline, stack layers on a series' bars) and assigns bars to category slots. In the app: Bar Extraction's "All Colors" button (a dataset per color) and the bar axes' optional Categories (axes metadata `categories`, used as labels); bars off the baseline get `base`/`segment` columns
+- `curveTracker.js` - `wpd.curveTracker.track(mask, W, H, {box, xStep})`: same-color curves that cross or touch, followed column by column (each track predicts y from a line through its last points; runs go to the nearest prediction; a run two tracks claim is a crossing, where each follows its prediction and the points are flagged interpolated), pieces joined across gaps (dashed curves). The Averaging Window's "Separate Curves" button (`wpd.algoManager.separateCurves`) makes one dataset per track
 - `blobdetector.js` - Blob/cluster detection
 
 **`javascript/core/point_detection/`** - Point extraction algorithms

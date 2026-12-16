@@ -83,6 +83,11 @@
             <button id="bar-all-colors-btn" onclick="wpd.algoManager.runAllColors();" class="has-tooltip" data-tooltip="{{ _("One dataset per bar color, for grouped and stacked bars") }}"><i class="bi bi-bar-chart-steps"></i> {{ _("All Colors") }}</button>
         </p>
     </div>
+    <div id="averaging-window-controls" class="algo-controls">
+        <p>
+            <button id="separate-curves-btn" onclick="wpd.algoManager.separateCurves();" class="has-tooltip" data-tooltip="{{ _("One dataset per curve, for curves of this color that cross or touch") }}"><i class="bi bi-bezier2"></i> {{ _("Separate Curves") }}</button>
+        </p>
+    </div>
     <div id="custom-indeps-controls" class="algo-controls">
         <p>
             <button onclick="wpd.algoManager.getCustomXValues();">{{ _("Set Custom X Values") }}</button>

@@ -452,3 +452,64 @@ test('markers are suggested the blob detector with their size', async ({
     await page.locator('#algo-run-btn').click();
     await expect.poll(async () => (await datasetValues(page)).length).toBe(9);
 });
+
+test('Separate Curves: one dataset per curve of one color, crossings drawn hollow', async ({
+    page
+}) => {
+    await openApp(page);
+    // two curves of one color crossing three times: y = 50 ± 30 sin(x)
+    await loadImage(page, await makeChart(page, (ctx) => {
+        ctx.strokeStyle = 'rgb(31,119,180)';
+        ctx.lineWidth = 2;
+        for (const s of [1, -1]) {
+            ctx.beginPath();
+            for (let x = 0.1; x <= 9.9; x += 0.02) {
+                const p = [100 + 60 * x, 500 - 4 * (50 + s * 30 * Math.sin(x))];
+                x === 0.1 ? ctx.moveTo(...p) : ctx.lineTo(...p);
+            }
+            ctx.stroke();
+        }
+    }));
+    await calibrateXY(page);
+    await page.locator('#color-button').click();
+    await page.locator('#color-picker-dominant-colors .colorOptionBox[style*="rgb(31, 119, 180)"]').click();
+    await page.locator('#color-picker-widget button', {
+        hasText: 'X'
+    }).click();
+    await expect(page.locator('#separate-curves-btn')).toBeVisible();
+    await page.locator('#algo-param-xStep').fill('6');
+    await page.locator('#separate-curves-btn').click();
+    await expect.poll(() => page.evaluate(() => wpd.appData.getPlotData().getDatasets().length)).toBe(2);
+    const result = await page.evaluate(() => wpd.appData.getPlotData().getDatasets().map((ds) => {
+        const axes = wpd.appData.getPlotData().getAxesForDataset(ds);
+        const pts = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            const p = ds.getPixel(i);
+            pts.push([...axes.pixelToData(p.x, p.y), ds.isInterpolated(i)]);
+        }
+        return {
+            name: ds.name,
+            pts: pts
+        };
+    }));
+    // the active dataset is the top curve at its start: y = 50 + 30 sin(x)
+    const sign = [1, -1];
+    result.forEach((r, k) => {
+        expect(r.pts.length).toBeGreaterThan(50);
+        const off = r.pts.filter(([x, y]) => Math.abs(y - (50 + sign[k] * 30 * Math.sin(x))) > 1.5);
+        expect(off.length, `${r.name}: points off its curve ${JSON.stringify(off.slice(0, 3))}`).toBe(0);
+        const xs = r.pts.map(p => p[0]);
+        expect(Math.min(...xs)).toBeLessThan(0.4);
+        expect(Math.max(...xs)).toBeGreaterThan(9.6);
+        // estimated only near the crossings (x = π, 2π, 3π)
+        const interp = r.pts.filter(p => p[2]);
+        expect(interp.length).toBeGreaterThan(0);
+        for (const [x] of interp) {
+            expect(Math.min(...[1, 2, 3].map(n => Math.abs(x - n * Math.PI)))).toBeLessThan(0.4);
+        }
+    });
+    expect(result[1].name).toBe('Dataset 1');
+    // a run again of the averaging window on the first dataset still works
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBeGreaterThan(20);
+});
