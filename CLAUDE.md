@@ -100,7 +100,7 @@ UI Layer
 Services
   ├── Events - Custom event dispatch system
   ├── Save/Resume - Project save/load (.tar.gz project file or JSON)
-  ├── Data Export - CSV, MATLAB (.mat), Excel (.xlsx), Python (.py), Plotly
+  ├── Data Export - CSV, MATLAB (.mat), Excel (.xlsx), Python (.py)
   ├── Cloud Integration - Loading projects from the cloud build (`cloud.js`)
   └── File Manager - Load images, PDFs, tarballs
 ```
@@ -213,7 +213,7 @@ Services
 **`javascript/services/`** - Singleton services
 - `events.js` - Custom event system (registers/dispatches events)
 - `saveResume.js` - Project save/load: gzip-compressed `.tar.gz` project files (older `.tar` files still load; gzip is detected by magic number) and JSON
-- `dataExport.js` - "Export All Datasets" dialog: CSV, MAT/XLSX/Python (via `tableExport.js`) and Plotly
+- `dataExport.js` - "Export All Datasets" dialog: CSV and MAT/XLSX/Python (via `tableExport.js`)
 - `tableExport.js` - Shared MAT/XLSX/Python export entry point; tables are `{name, headers, rows}`
 - `matWriter.js`, `xlsxWriter.js`, `zipWriter.js` - Dependency-free MAT-file Level 5, .xlsx and ZIP writers
 - `pdfWriter.js` - Dependency-free vector PDF writer (`wpd.pdfWriter.fromSVG`): draws SVG documents (paths, shapes, dashes, opacity, linear gradients, clip paths, nested viewports, `<use>`, images with alpha, text) as PDF pages; text uses the standard 14 fonts (Helvetica with WinAnsi, Symbol for Greek and math signs), other characters become small images

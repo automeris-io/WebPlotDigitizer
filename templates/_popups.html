@@ -156,11 +156,8 @@
                         <option value="python">{{ _("Python (.py)") }}</option>
                     </select>
                     <input type="button" value="{{ _("Download") }}" onclick="wpd.dataTable.download();" />
-                    <input type="button" value="{{ _("Graph in Plotly*") }}" onclick="wpd.dataTable.exportToPlotly();" />
                     <input type="button" value="{{ _("Close") }}" onclick="wpd.popup.close('csvWindow');" />
                 </p>
-                <p align="center" class="footnote">{{ _("*Plotly is a secure data analysis and graphing site with data sharing and access controls.") }}</p>
-                <p align="center" class="footnote">{{ _("Visit <a href=\"https://chart-studio.plotly.com\" target=\"plotlyWebsite\">https://chart-studio.plotly.com</a> for details.") }}</p>
             </td>
             <td valign="top" style="width:250px;">
                 <!-- data side controls -->
@@ -382,7 +379,6 @@
             <option value="python">{{ _("Python (.py)") }}</option>
         </select>
         <input type="button" value="{{ _("Download") }}" onclick="wpd.dataExport.download();" />
-        <input type="button" value="{{ _("Export to Plotly") }}" onclick="wpd.dataExport.exportToPlotly();" />
         <input type="button" value="{{ _("Cancel") }}" onclick="wpd.popup.close('export-all-data-popup');" />
     </p>
 </div>
