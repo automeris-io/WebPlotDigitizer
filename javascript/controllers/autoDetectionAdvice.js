@@ -27,7 +27,24 @@ wpd.extractionAdvice = (function() {
     let pendingSuggestion = null;
 
     // where the color's ink is looked at: the dataset's mask, else the plot
-    // area without the legend and text
+    // area without the legend and text. The plot area depends only on the
+    // image and the calibration points (the panel holding them), so it is
+    // found once per image (getImageData gives the same object until the
+    // image changes) and calibration, not on every color pick and run.
+    let areas = new WeakMap(); // imageData -> Map(calibration key -> area)
+
+    function calibrationKey() {
+        const axes = wpd.appData.getPlotData().getAxesForDataset(wpd.tree.getActiveDataset());
+        const pts = [];
+        if (axes && axes.calibration) {
+            for (let i = 0; i < axes.calibration.getCount(); i++) {
+                const p = axes.calibration.getPoint(i);
+                pts.push(p.px, p.py);
+            }
+        }
+        return pts.join(',');
+    }
+
     function checkArea(imageData, autoDetector) {
         const W = imageData.width,
             H = imageData.height;
@@ -38,18 +55,29 @@ wpd.extractionAdvice = (function() {
                 box: null
             };
         }
-        const frame = wpd.dataMask.detectFrame(imageData);
-        const text = wpd.textDetection.find(imageData, {
-            frame: frame
-        });
-        return {
-            area: frame ? wpd.plotFrame.areaMask(frame, W, H) : null,
-            exclude: wpd.legendDetection.exclusionMask(text, wpd.legendDetection.find(imageData, {
-                text: text,
+        let byKey = areas.get(imageData);
+        if (byKey == null) {
+            byKey = new Map();
+            areas.set(imageData, byKey);
+        }
+        const key = calibrationKey();
+        let where = byKey.get(key);
+        if (where == null) {
+            const frame = wpd.dataMask.detectFrame(imageData);
+            const text = wpd.textDetection.find(imageData, {
                 frame: frame
-            }), W, H),
-            box: frame ? frame.box : null
-        };
+            });
+            where = {
+                area: frame ? wpd.plotFrame.areaMask(frame, W, H) : null,
+                exclude: wpd.legendDetection.exclusionMask(text, wpd.legendDetection.find(imageData, {
+                    text: text,
+                    frame: frame
+                }), W, H),
+                box: frame ? frame.box : null
+            };
+            byKey.set(key, where);
+        }
+        return where;
     }
 
     function hideSuggestion() {
@@ -207,13 +235,24 @@ wpd.extractionAdvice = (function() {
             return null;
         }
         const markers = entry.check === 'markers';
+        // the stroke width and marker size of the ink, measured once for the
+        // checks below (as inkCheck.check measures them; the ink is the same)
+        const W = imageData.width,
+            H = imageData.height;
+        const ink = wpd.inkCheck.inkMask(imageData, autoDetector.fgColor,
+            autoDetector.colorDistance != null ? autoDetector.colorDistance : wpd.tuning.colorDistance, area || null, exclude);
+        const cls = wpd.strokeClass.classify(ink, W, H);
+        const strokeWidth = cls.strokeWidth || wpd.strokeClass.strokeWidth(ink, W, H) || 2;
+        const markerSize = cls.markerSize || 8;
         const checkOf = (points) => wpd.inkCheck.check(imageData, [{
             name: ds.name,
             points: points,
             color: autoDetector.fgColor,
             distance: autoDetector.colorDistance,
             area: area,
-            kind: markers ? 'markers' : 'line'
+            kind: markers ? 'markers' : 'line',
+            strokeWidth: strokeWidth,
+            markerSize: markerSize
         }], {
             exclude: exclude
         })[0];
@@ -236,7 +275,6 @@ wpd.extractionAdvice = (function() {
             // a point taken for a stray one but on the curve through the
             // others (among points that alternate between the curve and a
             // label) is a good one
-            const W = imageData.width;
             const onCurve = (i) => res.redraw.has(Math.floor(pts[i][1]) * W + Math.floor(pts[i][0])) &&
                 res.ink.has(Math.floor(pts[i][1]) * W + Math.floor(pts[i][0]));
             const keep = first.offInk.filter((o) => !onCurve(o.index));
