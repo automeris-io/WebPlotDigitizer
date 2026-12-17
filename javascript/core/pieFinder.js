@@ -176,28 +176,41 @@ wpd.pieFinder = (function() {
         const paper = paperColor(img);
         const paperLab = lab(paper[0], paper[1], paper[2]);
         const ink = new Uint8Array(N);
+        // whether a color is ink, by 24-bit RGB (far fewer colors than
+        // pixels); data other than bytes: by pixel
+        const bytes = d instanceof Uint8ClampedArray || d instanceof Uint8Array;
+        const isInk = new Map();
         for (let i = 0; i < N; i++) {
             const k = 4 * i;
-            if (d[k + 3] > 0 && dE(lab(d[k], d[k + 1], d[k + 2]), paperLab) > opts.threshold) {
-                ink[i] = 1;
+            if (d[k + 3] === 0) {
+                continue;
             }
+            const key = (d[k] << 16) | (d[k + 1] << 8) | d[k + 2];
+            let v = bytes ? isInk.get(key) : undefined;
+            if (v === undefined) {
+                v = dE(lab(d[k], d[k + 1], d[k + 2]), paperLab) > opts.threshold ? 1 : 0;
+                if (bytes) {
+                    isInk.set(key, v);
+                }
+            }
+            ink[i] = v;
         }
-        // closing (separators up to ~6 px), then opening (strokes under ~8 px)
+        // closing (separators up to ~6 px), then opening (strokes under ~8 px):
+        // within r of the mask (distance transform to it <= r), and farther
+        // than r from the pixels off it
         const V = wpd.vision;
-        const dt = (m, to) => V.distanceTransform(m, {
+        const dilate = (m, r) => V.dilateDisc(m, r, {
             width: W,
-            height: H,
-            to: to
+            height: H
         });
-        const thresholdMask = (f, test) => {
-            const m = new Uint8Array(N);
+        const flip = (m) => {
+            const o = new Uint8Array(N);
             for (let i = 0; i < N; i++) {
-                m[i] = test(f[i]) ? 1 : 0;
+                o[i] = m[i] ? 0 : 1;
             }
-            return m;
+            return o;
         };
-        const dilate = (m, r) => thresholdMask(dt(m, 'mask'), (v) => v <= r);
-        const erode = (m, r) => thresholdMask(dt(m), (v) => v > r);
+        const erode = (m, r) => flip(dilate(flip(m), r));
         const closed = erode(dilate(ink, 3), 3);
         const opened = dilate(erode(closed, 4), 4);
         const cc = V.connectedComponents(opened, {
