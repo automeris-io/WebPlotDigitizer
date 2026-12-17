@@ -124,6 +124,7 @@ wpd.AddMeasurementTool = class {
         }
         const plist = this._plist;
         this._plist = [];
+        this._hover = null;
         wpd.graphicsWidget.resetHover();
         wpd.measurement.addConnection(this._mode, plist);
         return true;
@@ -131,6 +132,7 @@ wpd.AddMeasurementTool = class {
 
     _cancel() {
         this._plist = [];
+        this._hover = null;
         wpd.graphicsWidget.resetHover();
     }
 
@@ -145,7 +147,8 @@ wpd.AddMeasurementTool = class {
         if (pts.length === 0) {
             return;
         }
-        const all = this._hover ? pts.concat([this._hover]) : pts;
+        // the cursor (image px), the next point
+        const all = this._hover ? pts.concat([wpd.graphicsWidget.imageToCanvasPx(this._hover.x, this._hover.y)]) : pts;
         ctx.save();
         ctx.setLineDash([]);
         ctx.lineWidth = 1.5 * this._dpr;
@@ -157,6 +160,9 @@ wpd.AddMeasurementTool = class {
             ctx.lineTo(all[0].x, all[0].y);
         }
         ctx.stroke();
+        if (this._mode.connectivity === 3 && all.length === 3 && this._hover) {
+            this._drawDraftAngle(ctx, all);
+        }
         for (const p of pts) {
             ctx.beginPath();
             ctx.fillStyle = 'rgb(200, 0, 0)';
@@ -164,6 +170,33 @@ wpd.AddMeasurementTool = class {
             ctx.fill();
         }
         ctx.restore();
+    }
+
+    // an angle being placed: its arc at the vertex and its value
+    _drawDraftAngle(ctx, all) {
+        const [a, v, b] = all;
+        const t1 = Math.atan2(a.y - v.y, a.x - v.x);
+        const t2 = Math.atan2(b.y - v.y, b.x - v.x);
+        ctx.setLineDash([]);
+        ctx.lineWidth = this._dpr;
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, 15 * this._dpr, t1, t2, true);
+        ctx.stroke();
+        // as wpd.AngleMeasurement.getAngle (image px)
+        const p = this._plist;
+        const ang1 = wpd.taninverse(-(this._hover.y - p[3]), this._hover.x - p[2]);
+        const ang2 = wpd.taninverse(-(p[1] - p[3]), p[0] - p[2]);
+        let ang = 180 * (ang1 - ang2) / Math.PI;
+        ang = ang < 0 ? ang + 360 : ang;
+        const lab = ang.toFixed(2) + '°';
+        ctx.font = (14 * this._dpr) + 'px sans-serif';
+        const w = ctx.measureText(lab).width;
+        const lx = v.x + 10 * this._dpr,
+            ly = v.y + 15 * this._dpr;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.fillRect(lx - 5 * this._dpr, ly - 15 * this._dpr, w + 10 * this._dpr, 20 * this._dpr);
+        ctx.fillStyle = 'rgb(200, 0, 0)';
+        ctx.fillText(lab, lx, ly);
     }
 
     onMouseClick(ev, pos, imagePos) {
@@ -183,6 +216,10 @@ wpd.AddMeasurementTool = class {
             return;
         }
         this._plist.push(imagePos.x, imagePos.y);
+        this._hover = {
+            x: imagePos.x,
+            y: imagePos.y
+        };
         if (this._count() === this._mode.connectivity) {
             this._finish();
         } else {
@@ -193,7 +230,10 @@ wpd.AddMeasurementTool = class {
 
     onMouseMove(ev, pos, imagePos) {
         if (this._count() >= 1) {
-            this._hover = wpd.graphicsWidget.imageToCanvasPx(imagePos.x, imagePos.y);
+            this._hover = {
+                x: imagePos.x,
+                y: imagePos.y
+            };
             this._drawDraft();
         }
     }
