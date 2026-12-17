@@ -258,3 +258,12 @@ QUnit.test("grid detection data: transparent pixels are white inside a grid mask
     gd.generateBinaryData(img);
     assert.deepEqual([...gd.binaryData], [1], "inside a grid mask");
 });
+
+QUnit.test("tuning constants", function(assert) {
+    const T = wpd.tuning;
+    assert.equal(T.colorDistance, 60);
+    assert.equal(T.paperDeltaE, 12);
+    assert.equal(T.fullInkDeltaE, 60);
+    assert.equal(T.madToSigma, 1.4826);
+    assert.ok(Object.isFrozen(T), "read-only");
+});

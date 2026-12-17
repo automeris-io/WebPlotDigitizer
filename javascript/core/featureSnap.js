@@ -44,7 +44,7 @@ wpd.featureSnap = (function() {
         const px = (x, y) => wpd.colorUtils.rgbAt(d, 4 * (y * W + x), 'over-white');
         if (opts.color) {
             const c = opts.color,
-                dist = opts.distance || 60;
+                dist = opts.distance || wpd.tuning.colorDistance;
             for (let y = 0; y < h; y++) {
                 for (let x = 0; x < w; x++) {
                     const p = px(x + x0, y + y0);
