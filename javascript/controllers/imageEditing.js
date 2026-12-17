@@ -75,20 +75,11 @@ wpd.imageEdits = (function() {
     // Everything placed on the current image.
     function currentObjects() {
         const plotData = wpd.appData.getPlotData();
-        const fileManager = wpd.appData.getFileManager();
-        let axes = fileManager.filterToCurrentFileAxes(plotData.getAxesColl());
-        let datasets = fileManager.filterToCurrentFileDatasets(plotData.getDatasets());
-        let measurements = fileManager.filterToCurrentFileMeasurements(plotData.getMeasurementColl());
-        if (wpd.appData.isMultipage()) {
-            const pageManager = wpd.appData.getPageManager();
-            axes = pageManager.filterToCurrentPageAxes(axes);
-            datasets = pageManager.filterToCurrentPageDatasets(datasets);
-            measurements = pageManager.filterToCurrentPageMeasurements(measurements);
-        }
+        const datasets = wpd.appData.getCurrentDatasets();
         return {
-            axes: axes,
+            axes: wpd.appData.getCurrentAxes(),
             datasets: datasets,
-            measurements: measurements,
+            measurements: wpd.appData.getCurrentMeasurements(),
             detectionData: datasets.map(ds => plotData.getAutoDetectionDataForDataset(ds))
                 .filter(dd => dd != null),
             gridData: plotData.getGridDetectionData()

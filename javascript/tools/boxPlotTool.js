@@ -94,16 +94,8 @@ wpd.BoxPlotTool = class {
             if (this._axes.dataPointsHaveLabels) {
                 ds.setMetadataKeys(['label']);
             }
-            plotData.addDataset(ds);
-            plotData.setAxesForDataset(ds, this._axes);
-            wpd.appData.getFileManager().addDatasetsToCurrentFile([ds]);
-            if (wpd.appData.isMultipage()) {
-                wpd.appData.getPageManager().addDatasetsToCurrentPage([ds]);
-            }
+            wpd.appData.addDataset(ds, this._axes);
             wpd.tree.refresh();
-            wpd.events.dispatch("wpd.dataset.add", {
-                dataset: ds
-            });
             wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + this._dataset.name, true);
         }
         return ds;

@@ -100,6 +100,121 @@ wpd.appData = (function() {
         return pageManager.pageCount() > 1;
     }
 
+    // ------------------------------------------------------------------
+    // The project's axes, datasets and measurements belong to an image (and
+    // a page of a PDF): PlotData holds them all, the file and page managers
+    // which image and page each is on. These keep the three in step (and
+    // go through wpd.appData's getters, so tests can stand in their own).
+
+    const KINDS = {
+        axes: {
+            file: (fm, list) => fm.filterToCurrentFileAxes(list),
+            page: (pm, list) => pm.filterToCurrentPageAxes(list)
+        },
+        datasets: {
+            file: (fm, list) => fm.filterToCurrentFileDatasets(list),
+            page: (pm, list) => pm.filterToCurrentPageDatasets(list)
+        },
+        measurements: {
+            file: (fm, list) => fm.filterToCurrentFileMeasurements(list),
+            page: (pm, list) => pm.filterToCurrentPageMeasurements(list)
+        }
+    };
+
+    // the objects of `list` on the current image (and page)
+    function filterToCurrent(kind, list) {
+        let out = KINDS[kind].file(wpd.appData.getFileManager(), list);
+        if (wpd.appData.isMultipage()) {
+            out = KINDS[kind].page(wpd.appData.getPageManager(), out);
+        }
+        return out;
+    }
+
+    // the axes, datasets and measurements of the current image (and page)
+    function getCurrentAxes() {
+        return filterToCurrent('axes', wpd.appData.getPlotData().getAxesColl());
+    }
+
+    function getCurrentDatasets() {
+        return filterToCurrent('datasets', wpd.appData.getPlotData().getDatasets());
+    }
+
+    // `type` (e.g. wpd.DistanceMeasurement): only those
+    function getCurrentMeasurements(type) {
+        const plotData = wpd.appData.getPlotData();
+        return filterToCurrent('measurements', type ? plotData.getMeasurementsByType(type) :
+            plotData.getMeasurementColl());
+    }
+
+    // Add axes to the project, on the current image (and page).
+    function addAxes(axes) {
+        wpd.appData.getPlotData().addAxes(axes);
+        wpd.appData.getFileManager().addAxesToCurrentFile([axes]);
+        if (wpd.appData.isMultipage()) {
+            wpd.appData.getPageManager().addAxesToCurrentPage([axes]);
+        }
+        wpd.events.dispatch("wpd.axes.add", {
+            axes: axes
+        });
+    }
+
+    // Add a dataset to the project, on the current image (and page), read
+    // against `axes` when given.
+    function addDataset(dataset, axes) {
+        const plotData = wpd.appData.getPlotData();
+        plotData.addDataset(dataset);
+        if (axes != null) {
+            plotData.setAxesForDataset(dataset, axes);
+        }
+        wpd.appData.getFileManager().addDatasetsToCurrentFile([dataset]);
+        if (wpd.appData.isMultipage()) {
+            wpd.appData.getPageManager().addDatasetsToCurrentPage([dataset]);
+        }
+        wpd.events.dispatch("wpd.dataset.add", {
+            dataset: dataset
+        });
+    }
+
+    // Add a measurement to the project, on the current image (and page);
+    // `axes`: the axes for its units (distances and areas).
+    function addMeasurement(measurement, axes) {
+        const plotData = wpd.appData.getPlotData();
+        plotData.addMeasurement(measurement, true);
+        if (axes != null) {
+            plotData.setAxesForMeasurement(measurement, axes);
+        }
+        wpd.appData.getFileManager().addMeasurementsToCurrentFile([measurement]);
+        if (wpd.appData.isMultipage()) {
+            wpd.appData.getPageManager().addMeasurementsToCurrentPage([measurement]);
+        }
+    }
+
+    // Remove axes (of the current image) from the project; datasets read
+    // against them keep no axes.
+    function removeAxes(axes) {
+        wpd.appData.getPlotData().deleteAxes(axes);
+        wpd.appData.getFileManager().deleteAxesFromCurrentFile([axes]);
+        if (wpd.appData.isMultipage()) {
+            wpd.appData.getPageManager().deleteAxesFromCurrentPage([axes]);
+        }
+        wpd.events.dispatch("wpd.axes.delete", {
+            axes: axes
+        });
+    }
+
+    // Remove datasets (of the current image) from the project.
+    function removeDatasets(datasets) {
+        const plotData = wpd.appData.getPlotData();
+        datasets.forEach(ds => plotData.deleteDataset(ds));
+        wpd.appData.getFileManager().deleteDatasetsFromCurrentFile(datasets);
+        if (wpd.appData.isMultipage()) {
+            wpd.appData.getPageManager().deleteDatasetsFromCurrentPage(datasets);
+        }
+        datasets.forEach(ds => wpd.events.dispatch("wpd.dataset.delete", {
+            dataset: ds
+        }));
+    }
+
     function plotLoaded(imageData) {
         getPlotData().setTopColors(wpd.colorAnalyzer.getTopColors(imageData));
         getUndoManager().updateUI();
@@ -117,6 +232,14 @@ wpd.appData = (function() {
         setPageManager: setPageManager,
         setUndoManager: setUndoManager,
         reset: reset,
-        plotLoaded: plotLoaded
+        plotLoaded: plotLoaded,
+        getCurrentAxes: getCurrentAxes,
+        getCurrentDatasets: getCurrentDatasets,
+        getCurrentMeasurements: getCurrentMeasurements,
+        addAxes: addAxes,
+        addDataset: addDataset,
+        addMeasurement: addMeasurement,
+        removeAxes: removeAxes,
+        removeDatasets: removeDatasets
     };
 })();

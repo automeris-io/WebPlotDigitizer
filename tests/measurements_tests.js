@@ -24,9 +24,7 @@ QUnit.module("Measurement tests", {
         sinon.stub(this.plotData, "getAxesColl").callsFake(() => this.axesColl);
         sinon.stub(wpd.appData, "getPlotData").returns(this.plotData);
         sinon.stub(wpd.appData, "isMultipage").returns(false);
-        sinon.stub(wpd.appData, "getFileManager").returns({
-            filterToCurrentFileAxes: (axes) => axes
-        });
+        sinon.stub(wpd.appData, "getCurrentAxes").callsFake(() => this.axesColl);
     },
     afterEach: () => {
         sinon.restore();

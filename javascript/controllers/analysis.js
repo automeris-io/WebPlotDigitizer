@@ -107,8 +107,7 @@ wpd.analysis = (function() {
         const axes = new wpd.MapAxes();
         axes.calibrate(cal, length, unit, 'top-left', wpd.graphicsWidget.getImageSize().height);
         axes.name = wpd.alignAxes.chooseAxesName(wpd.MapAxes);
-        wpd.appData.getPlotData().addAxes(axes, wpd.appData.isMultipage());
-        wpd.alignAxes.postProcessAxesAdd(axes, true);
+        wpd.alignAxes.addAxes(axes, true);
         cancelScaleBar();
         wpd.tree.refresh();
         wpd.tree.selectPath('/' + wpd.gettext('annotations'));

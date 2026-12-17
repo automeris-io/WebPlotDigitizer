@@ -981,20 +981,12 @@ wpd.algoManager = (function() {
             wpd.messagePopup.show(wpd.gettext('bar-all-colors'), wpd.gettext('bar-all-colors-none'));
             return;
         }
-        const fileManager = wpd.appData.getFileManager();
-        const added = [];
         series.forEach((s, k) => {
             let ds = active;
             if (k > 0) {
                 ds = new wpd.Dataset();
                 ds.name = newDatasetName(plotData);
-                plotData.addDataset(ds);
-                plotData.setAxesForDataset(ds, barAxes);
-                fileManager.addDatasetsToCurrentFile([ds]);
-                if (wpd.appData.isMultipage()) {
-                    wpd.appData.getPageManager().addDatasetsToCurrentPage([ds]);
-                }
-                added.push(ds);
+                wpd.appData.addDataset(ds, barAxes);
             }
             // points drawn in a darker shade of the series' color
             ds.colorRGB = new wpd.Color(...s.color.map(v => Math.round(v * 0.6)));
@@ -1013,11 +1005,6 @@ wpd.algoManager = (function() {
             wpd.BarExtractionAlgo.writeBars(ds, barAxes, s.bars, vertical, s.baseline);
         });
         wpd.tree.refresh();
-        for (const ds of added) {
-            wpd.events.dispatch("wpd.dataset.add", {
-                dataset: ds
-            });
-        }
         wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + active.name, true);
         wpd.colorPicker.init();
         wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(barAxes, active));
@@ -1068,22 +1055,14 @@ wpd.algoManager = (function() {
         }
         // top curve first, where it starts
         tracks.sort((a, b) => a.points[0][1] - b.points[0][1]);
-        const fileManager = wpd.appData.getFileManager();
         const manual = keepManualPoints(active);
-        const added = [];
         tracks.forEach((t, k) => {
             let ds = active;
             if (k > 0) {
                 ds = new wpd.Dataset();
                 ds.name = newDatasetName(plotData);
                 ds.colorRGB = new wpd.Color(...wpd.curveTracker.trackColor(k));
-                plotData.addDataset(ds);
-                plotData.setAxesForDataset(ds, curveAxes);
-                fileManager.addDatasetsToCurrentFile([ds]);
-                if (wpd.appData.isMultipage()) {
-                    wpd.appData.getPageManager().addDatasetsToCurrentPage([ds]);
-                }
-                added.push(ds);
+                wpd.appData.addDataset(ds, curveAxes);
                 const ad = plotData.getAutoDetectionDataForDataset(ds);
                 ad.fgColor = autoDetector.fgColor.slice();
                 ad.colorDistance = autoDetector.colorDistance;
@@ -1109,11 +1088,6 @@ wpd.algoManager = (function() {
         hideQualityNote();
         hideSuggestion();
         wpd.tree.refresh();
-        for (const ds of added) {
-            wpd.events.dispatch("wpd.dataset.add", {
-                dataset: ds
-            });
-        }
         wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + active.name, true);
         wpd.colorPicker.init();
         wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(curveAxes, active));

@@ -178,43 +178,17 @@ wpd.tree = (function() {
         let itemColors = {};
 
         const plotData = wpd.appData.getPlotData();
-        const fileManager = wpd.appData.getFileManager();
-        const pageManager = wpd.appData.getPageManager();
-        const currentFileIndex = fileManager.currentFileIndex();
 
         // Image item
         treeData.push(wpd.gettext('image'));
 
-        // Axes folder
-        let axesNames = plotData.getAxesNames();
-        const axesFileMap = fileManager.getAxesNameMap();
-        axesNames = axesNames.filter(name => axesFileMap[name] === currentFileIndex);
+        // Axes and datasets of the current image (and page)
         let axesFolder = {};
-        if (wpd.appData.isMultipage()) {
-            const currentPage = pageManager.currentPage();
-            const axesPageMap = pageManager.getAxesNameMap();
-            axesFolder[wpd.gettext("axes")] = axesNames.filter(
-                name => axesPageMap[name] === currentPage
-            );
-        } else {
-            axesFolder[wpd.gettext("axes")] = axesNames;
-        }
+        axesFolder[wpd.gettext("axes")] = wpd.appData.getCurrentAxes().map(ax => ax.name);
         treeData.push(axesFolder);
 
-        // Datasets folder
-        let datasetNames = plotData.getDatasetNames();
-        const datasetFileMap = fileManager.getDatasetNameMap();
-        datasetNames = datasetNames.filter(name => datasetFileMap[name] === currentFileIndex);
         let datasetsFolder = {};
-        if (wpd.appData.isMultipage()) {
-            const currentPage = pageManager.currentPage();
-            const datasetPageMap = pageManager.getDatasetNameMap();
-            datasetsFolder[wpd.gettext("datasets")] = datasetNames.filter(
-                name => datasetPageMap[name] === currentPage
-            );
-        } else {
-            datasetsFolder[wpd.gettext("datasets")] = datasetNames;
-        }
+        datasetsFolder[wpd.gettext("datasets")] = wpd.appData.getCurrentDatasets().map(ds => ds.name);
         treeData.push(datasetsFolder);
 
         // Dataset colors
@@ -225,20 +199,9 @@ wpd.tree = (function() {
         }
 
         // Measurements folder
-        let distMeasures = fileManager.filterToCurrentFileMeasurements(
-            plotData.getMeasurementsByType(wpd.DistanceMeasurement)
-        );
-        let angleMeasures = fileManager.filterToCurrentFileMeasurements(
-            plotData.getMeasurementsByType(wpd.AngleMeasurement)
-        );
-        let areaMeasures = fileManager.filterToCurrentFileMeasurements(
-            plotData.getMeasurementsByType(wpd.AreaMeasurement)
-        );
-        if (wpd.appData.isMultipage()) {
-            distMeasures = pageManager.filterToCurrentPageMeasurements(distMeasures);
-            angleMeasures = pageManager.filterToCurrentPageMeasurements(angleMeasures);
-            areaMeasures = pageManager.filterToCurrentPageMeasurements(areaMeasures);
-        }
+        const distMeasures = wpd.appData.getCurrentMeasurements(wpd.DistanceMeasurement);
+        const angleMeasures = wpd.appData.getCurrentMeasurements(wpd.AngleMeasurement);
+        const areaMeasures = wpd.appData.getCurrentMeasurements(wpd.AreaMeasurement);
 
         let measurementItems = [];
         if (areaMeasures.length > 0) {
@@ -315,30 +278,9 @@ wpd.tree = (function() {
     function onDatasetGroupSelection() {
         resetGraphics();
 
-        let axesList = [];
-        let datasetList = [];
-
         const plotData = wpd.appData.getPlotData();
-        const fileManager = wpd.appData.getFileManager();
-        const datasetFileMap = fileManager.getDatasetNameMap();
-        const currentFileIndex = fileManager.currentFileIndex();
-
-        let datasets = plotData.getDatasets().filter(d => datasetFileMap[d.name] === currentFileIndex);
-
-        if (wpd.appData.isMultipage()) {
-            const pageManager = wpd.appData.getPageManager();
-            const currentPage = pageManager.currentPage();
-            const datasetPageMap = pageManager.getDatasetNameMap();
-            for (let ds of datasets.filter(d => datasetPageMap[d.name] === currentPage)) {
-                axesList.push(plotData.getAxesForDataset(ds));
-                datasetList.push(ds);
-            }
-        } else {
-            for (let ds of datasets) {
-                axesList.push(plotData.getAxesForDataset(ds));
-                datasetList.push(ds);
-            }
-        }
+        const datasetList = wpd.appData.getCurrentDatasets();
+        const axesList = datasetList.map(ds => plotData.getAxesForDataset(ds));
         wpd.graphicsWidget.setRepainter(new wpd.MultipleDatasetRepainter(axesList, datasetList));
     }
 
@@ -346,39 +288,21 @@ wpd.tree = (function() {
         if (activeDataset == null)
             return;
         const plotData = wpd.appData.getPlotData();
-        const axesNames = plotData.getAxesNames();
+        const axesColl = plotData.getAxesColl();
         const dsaxes = plotData.getAxesForDataset(activeDataset);
         const $selection = document.getElementById("dataset-item-axes-select");
 
-        const fileManager = wpd.appData.getFileManager();
-        const axesFileMap = fileManager.getAxesNameMap();
-        const currentFileIndex = fileManager.currentFileIndex();
+        // the axes of the current image (and page)
         let innerHTML = "<option value='-1'>None</option>";
-        if (wpd.appData.isMultipage()) {
-            const pageManager = wpd.appData.getPageManager();
-            const currentPage = pageManager.currentPage();
-            const axesPageMap = pageManager.getAxesNameMap();
-            for (let axIdx = 0; axIdx < axesNames.length; axIdx++) {
-                if (
-                    axesFileMap[axesNames[axIdx]] === currentFileIndex &&
-                    axesPageMap[axesNames[axIdx]] === currentPage
-                ) {
-                    innerHTML += "<option value='" + axIdx + "'>" + wpd.utils.escapeHTML(axesNames[axIdx]) + "</option>";
-                }
-            }
-        } else {
-            for (let axIdx = 0; axIdx < axesNames.length; axIdx++) {
-                if (axesFileMap[axesNames[axIdx]] === currentFileIndex) {
-                    innerHTML += "<option value='" + axIdx + "'>" + wpd.utils.escapeHTML(axesNames[axIdx]) + "</option>";
-                }
-            }
+        for (const ax of wpd.appData.getCurrentAxes()) {
+            innerHTML += "<option value='" + axesColl.indexOf(ax) + "'>" + wpd.utils.escapeHTML(ax.name) + "</option>";
         }
         $selection.innerHTML = innerHTML;
 
         if (dsaxes == null) {
             $selection.value = "-1";
         } else {
-            $selection.value = axesNames.indexOf(dsaxes.name);
+            $selection.value = axesColl.indexOf(dsaxes);
         }
         activeAxes = dsaxes;
     }
@@ -403,52 +327,12 @@ wpd.tree = (function() {
         const plotData = wpd.appData.getPlotData();
         const axesColl = plotData.getAxesColl();
         const isDist = mode == wpd.measurementModes.distance;
+        const ms = mode.getData();
 
-        const fileManager = wpd.appData.getFileManager();
-        const axesFileMap = fileManager.getAxesNameMap();
-        const currentFileIndex = fileManager.currentFileIndex();
-
-        let msColl = fileManager.filterToCurrentFileMeasurements(
-            isDist ? plotData.getMeasurementsByType(wpd.DistanceMeasurement) :
-            plotData.getMeasurementsByType(wpd.AreaMeasurement)
-        );
-        let ms;
-
+        // the Image and Map axes of the current image (and page)
         let innerHTML = "<option value='-1'>None</option>";
-        if (wpd.appData.isMultipage()) {
-            const pageManager = wpd.appData.getPageManager();
-            const currentPage = pageManager.currentPage();
-            const axesPageMap = pageManager.getAxesNameMap();
-
-            msColl = pageManager.filterToCurrentPageMeasurements(msColl);
-            ms = msColl[msColl.length - 1];
-
-            for (let axIdx = 0; axIdx < axesColl.length; axIdx++) {
-                if (
-                    axesFileMap[axesColl[axIdx].name] === currentFileIndex &&
-                    axesPageMap[axesColl[axIdx].name] === currentPage &&
-                    (
-                        axesColl[axIdx] instanceof wpd.ImageAxes ||
-                        axesColl[axIdx] instanceof wpd.MapAxes
-                    )
-                ) {
-                    innerHTML += "<option value='" + axIdx + "'>" + wpd.utils.escapeHTML(axesColl[axIdx].name) + "</option>";
-                }
-            }
-        } else {
-            ms = msColl[0];
-
-            for (let axIdx = 0; axIdx < axesColl.length; axIdx++) {
-                if (
-                    axesFileMap[axesColl[axIdx].name] === currentFileIndex &&
-                    (
-                        axesColl[axIdx] instanceof wpd.ImageAxes ||
-                        axesColl[axIdx] instanceof wpd.MapAxes
-                    )
-                ) {
-                    innerHTML += "<option value='" + axIdx + "'>" + wpd.utils.escapeHTML(axesColl[axIdx].name) + "</option>";
-                }
-            }
+        for (const ax of wpd.measurementModes.scaleAxesChoices()) {
+            innerHTML += "<option value='" + axesColl.indexOf(ax) + "'>" + wpd.utils.escapeHTML(ax.name) + "</option>";
         }
 
         const $selection = isDist ? document.getElementById("distance-item-axes-select") :

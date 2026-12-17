@@ -6,7 +6,7 @@ QUnit.module("Secondary Y axis", {
             '<select id="xy2-axes-yscale"><option value="linear">linear</option><option value="log">log</option></select>' +
             '<input id="xy2-axes-y1"><input id="xy2-axes-y2"><input id="xy2-axes-name">';
         this.sandbox = sinon.createSandbox();
-        this.sandbox.stub(wpd.alignAxes, 'postProcessAxesAdd');
+        this.sandbox.stub(wpd.alignAxes, 'addAxes').callsFake((axes) => wpd.appData.getPlotData().addAxes(axes));
         this.sandbox.stub(wpd.messagePopup, 'show');
         // the primary: x 0..10 over px 100..700, y 0..100 over px 500..100
         const cal = new wpd.Calibration(2);
@@ -54,7 +54,7 @@ QUnit.test("A second Y scale sharing the X calibration", function(assert) {
     assert.ok(Math.abs(y - 2500) < 1e-9, `y ${y}`);
     // the same pixel on the primary
     assert.ok(Math.abs(this.primary.pixelToData(400, 300)[1] - 50) < 1e-9);
-    assert.ok(wpd.alignAxes.postProcessAxesAdd.calledWith(axes, true), 'no default dataset made');
+    assert.ok(wpd.alignAxes.addAxes.calledWith(axes, true), 'no default dataset made');
 });
 
 QUnit.test("Log scale, a taken name, bad input", function(assert) {

@@ -111,9 +111,7 @@ wpd.XYAxesCalibrator = class extends wpd.AxesCalibrator {
 
         if (!this._isEditing) {
             axes.name = wpd.alignAxes.chooseAxesName(wpd.XYAxes);
-            let plot = wpd.appData.getPlotData();
-            plot.addAxes(axes, wpd.appData.isMultipage());
-            wpd.alignAxes.postProcessAxesAdd(axes);
+            wpd.alignAxes.addAxes(axes);
         }
         return true;
     }
@@ -183,9 +181,7 @@ wpd.BarAxesCalibrator = class extends wpd.AxesCalibrator {
         axes.setMetadata(meta);
         if (!this._isEditing) {
             axes.name = wpd.alignAxes.chooseAxesName(wpd.BarAxes);
-            let plot = wpd.appData.getPlotData();
-            plot.addAxes(axes, wpd.appData.isMultipage());
-            wpd.alignAxes.postProcessAxesAdd(axes);
+            wpd.alignAxes.addAxes(axes);
         }
         return true;
     }
@@ -253,9 +249,7 @@ wpd.PolarAxesCalibrator = class extends wpd.AxesCalibrator {
         }
         if (!this._isEditing) {
             axes.name = wpd.alignAxes.chooseAxesName(wpd.PolarAxes);
-            let plot = wpd.appData.getPlotData();
-            plot.addAxes(axes, wpd.appData.isMultipage());
-            wpd.alignAxes.postProcessAxesAdd(axes);
+            wpd.alignAxes.addAxes(axes);
         }
         return true;
     }
@@ -304,9 +298,7 @@ wpd.TernaryAxesCalibrator = class extends wpd.AxesCalibrator {
         axes.calibrate(this._calibration, range100, ternaryNormal);
         if (!this._isEditing) {
             axes.name = wpd.alignAxes.chooseAxesName(wpd.TernaryAxes);
-            let plot = wpd.appData.getPlotData();
-            plot.addAxes(axes, wpd.appData.isMultipage());
-            wpd.alignAxes.postProcessAxesAdd(axes);
+            wpd.alignAxes.addAxes(axes);
         }
 
         return true;
@@ -356,9 +348,7 @@ wpd.MapAxesCalibrator = class extends wpd.AxesCalibrator {
         axes.calibrate(this._calibration, scaleLength, scaleUnits, originLocation, imageHeight);
         if (!this._isEditing) {
             axes.name = wpd.alignAxes.chooseAxesName(wpd.MapAxes);
-            let plot = wpd.appData.getPlotData();
-            plot.addAxes(axes, wpd.appData.isMultipage());
-            wpd.alignAxes.postProcessAxesAdd(axes);
+            wpd.alignAxes.addAxes(axes);
         }
         return true;
     }
@@ -422,9 +412,7 @@ wpd.CircularChartRecorderCalibrator = class extends wpd.AxesCalibrator {
         axes.calibrate(this._calibration, tstart, rotationTime, rotationDirection);
         if (!this._isEditing) {
             axes.name = wpd.alignAxes.chooseAxesName(wpd.CircularChartRecorderAxes);
-            const plot = wpd.appData.getPlotData();
-            plot.addAxes(axes, wpd.appData.isMultipage());
-            wpd.alignAxes.postProcessAxesAdd(axes);
+            wpd.alignAxes.addAxes(axes);
         }
         return true;
     }
@@ -534,9 +522,7 @@ wpd.PieAxesCalibrator = class extends wpd.AxesCalibrator {
         axes.setMetadata(meta);
         if (!this._isEditing) {
             axes.name = wpd.alignAxes.chooseAxesName(wpd.PieAxes);
-            let plot = wpd.appData.getPlotData();
-            plot.addAxes(axes, wpd.appData.isMultipage());
-            wpd.alignAxes.postProcessAxesAdd(axes);
+            wpd.alignAxes.addAxes(axes);
         }
         return true;
     }
@@ -621,8 +607,7 @@ wpd.XYSecondaryYCalibrator = class extends wpd.AxesCalibrator {
         axes.setMetadata(Object.assign({}, axes.getMetadata(), {
             secondaryOf: primary.name
         }));
-        plotData.addAxes(axes, wpd.appData.isMultipage());
-        wpd.alignAxes.postProcessAxesAdd(axes, true);
+        wpd.alignAxes.addAxes(axes, true);
         return true;
     }
 };
@@ -743,9 +728,7 @@ wpd.RadarAxesCalibrator = class extends wpd.AxesCalibrator {
         axes.setMetadata(meta);
         if (!this._isEditing) {
             axes.name = wpd.alignAxes.chooseAxesName(wpd.RadarAxes);
-            const plot = wpd.appData.getPlotData();
-            plot.addAxes(axes, wpd.appData.isMultipage());
-            wpd.alignAxes.postProcessAxesAdd(axes);
+            wpd.alignAxes.addAxes(axes);
         }
         return true;
     }
