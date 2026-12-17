@@ -256,6 +256,18 @@ select>option {
     padding: 2px;
 }
 
+/* a sidebar title with buttons at its right (undo/redo) */
+.sidebar-title-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.sidebar-title-actions .toolbar-button {
+    padding: 0 4px;
+    line-height: 1.2;
+}
+
 .sidebar {
     padding: 0px 0px;
     margin: 0;

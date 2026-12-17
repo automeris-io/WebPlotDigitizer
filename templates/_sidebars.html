@@ -26,7 +26,13 @@
 
 <!-- acquire data -->
 <div id="acquireDataSidebar" class="sidebar">
-    <p class="sidebar-title">{{ _("Manual Extraction") }}</p>
+    <p class="sidebar-title sidebar-title-actions">
+        <span>{{ _("Manual Extraction") }}</span>
+        <span>
+            <button type="button" class="toolbar-button has-tooltip" id="point-undo" onclick="wpd.pointUndo.undo();" data-tooltip="{{ _("Undo (Ctrl+Z)") }}" aria-label="{{ _("Undo") }}"><i class="bi bi-arrow-90deg-left"></i></button>
+            <button type="button" class="toolbar-button has-tooltip" id="point-redo" onclick="wpd.pointUndo.redo();" data-tooltip="{{ _("Redo (Ctrl+Shift+Z)") }}" aria-label="{{ _("Redo") }}"><i class="bi bi-arrow-90deg-right"></i></button>
+        </span>
+    </p>
     <p>
         <input type="button" value="{{ _("Add Point") }} (A)" onclick="wpd.acquireData.manualSelection();" style="width:115px;" id="manual-select-button">
         <input type="button" value="{{ _("Adjust Point") }} (S)" onClick="wpd.acquireData.adjustPoints();" style="width: 115px;" id="manual-adjust-button">

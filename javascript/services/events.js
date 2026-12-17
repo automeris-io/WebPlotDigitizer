@@ -138,8 +138,9 @@ wpd.events = (function() {
 // them as events: "wpd.dataset.change" for any edit ({axes, dataset, kind,
 // index}, kinds as in dataset.js) and, for points added and deleted, the
 // older "wpd.dataset.point.add" / "wpd.dataset.point.delete" ({axes,
-// dataset, index}).
+// dataset, index}). Undo for point edits (wpd.pointUndo) sees them too.
 wpd.Dataset.onChange = function(dataset, change) {
+    wpd.pointUndo.onChange(dataset, change);
     const axes = wpd.appData.getPlotData().getAxesForDataset(dataset);
     wpd.events.dispatch("wpd.dataset.change", {
         axes: axes,

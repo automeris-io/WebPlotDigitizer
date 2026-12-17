@@ -526,6 +526,25 @@ wpd.Dataset = class {
         }
     }
 
+    // A copy of the points with their point groups (and the keys of their
+    // metadata), e.g. for undo; setState puts one back (a 'reset' change)
+    getState() {
+        return JSON.parse(JSON.stringify({
+            points: this._dataPoints,
+            metadataKeys: this._pixelMetadataKeys,
+            groupNames: this._groupNames,
+            tuples: this._tuples
+        }));
+    }
+
+    setState(state) {
+        const copy = JSON.parse(JSON.stringify(state));
+        this._pixelMetadataKeys = copy.metadataKeys;
+        this._groupNames = copy.groupNames;
+        this._tuples = copy.tuples;
+        this.setAllPixels(copy.points);
+    }
+
     getMetadata() {
         // deep clone
         return JSON.parse(JSON.stringify(this._metadata));
