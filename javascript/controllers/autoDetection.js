@@ -399,9 +399,12 @@ wpd.algoManager = (function() {
         // rest)
         const manual = keepManualPoints(dataset);
         const isTemplateMatching = algo instanceof wpd.TemplateMatcherAlgo;
+        // the run is one undo step
+        wpd.pointUndo.begin();
         if (isTemplateMatching) {
             algo.setOnCompleteCallback(() => {
                 restoreManualPoints(dataset, manual);
+                wpd.pointUndo.end();
                 wpd.graphicsWidget.forceHandlerRepaint();
                 wpd.dataPointCounter.setCount(dataset.getCount());
                 document.getElementById('algo-run-btn').disabled = false;
@@ -416,6 +419,7 @@ wpd.algoManager = (function() {
             }
             restoreManualPoints(dataset, manual, axes instanceof wpd.RadarAxes ?
                 (p, q) => axes.spokeAt(p.x, p.y) === axes.spokeAt(q.x, q.y) : null);
+            wpd.pointUndo.end();
             wpd.graphicsWidget.forceHandlerRepaint();
             wpd.dataPointCounter.setCount(dataset.getCount());
             document.getElementById('algo-run-btn').disabled = false;

@@ -36,6 +36,8 @@ wpd.acquireData = (function() {
             wpd.dataPointCounter.setCount();
             wpd.graphicsWidget.removeTool();
             wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(axes, dataset));
+            // undo for the edits of its points
+            wpd.pointUndo.track(dataset);
 
             manualSelection();
 
@@ -122,13 +124,6 @@ wpd.acquireData = (function() {
         wpd.okCancelPopup.show(wpd.gettext('clear-data-points'),
             wpd.gettext('clear-data-points-text'), confirmedClearAll,
             function() {});
-    }
-
-    function undo() {
-        dataset.removeLastPixel();
-        wpd.graphicsWidget.resetData();
-        wpd.graphicsWidget.forceHandlerRepaint();
-        wpd.dataPointCounter.setCount(dataset.getCount());
     }
 
     function showSidebar() {
@@ -257,7 +252,6 @@ wpd.acquireData = (function() {
         boxPlots: boxPlots,
         findAllBoxes: findAllBoxes,
         clearAll: clearAll,
-        undo: undo,
         showSidebar: showSidebar,
         switchToolOnKeyPress: switchToolOnKeyPress,
         isToolSwitchKey: isToolSwitchKey,
