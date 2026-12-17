@@ -78,8 +78,9 @@ wpd.EraseTool = class extends wpd.BoundingBoxTool {
 
 // Four draggable corners; Enter straightens the quadrilateral they mark
 // into a rectangle (perspective correction).
-wpd.PerspectiveTool = class {
+wpd.PerspectiveTool = class extends wpd.Tool {
     constructor(corners) {
+        super();
         const size = wpd.graphicsWidget.getImageSize();
         const mx = size.width * 0.15,
             my = size.height * 0.15;

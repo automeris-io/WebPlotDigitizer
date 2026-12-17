@@ -58,8 +58,9 @@ wpd.TemplateMatcherBoxTool = class extends wpd.BoundingBoxTool {
     }
 };
 
-wpd.TemplateMatcherPointTool = class {
+wpd.TemplateMatcherPointTool = class extends wpd.Tool {
     constructor(algo, autoDetector) {
+        super();
         this._algo = algo;
         this._autoDetector = autoDetector;
     }

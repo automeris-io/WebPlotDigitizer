@@ -25,7 +25,7 @@ var wpd = wpd || {};
 wpd.measurementToolUtils = {
     // image px for `px` screen pixels
     tol(px) {
-        return px * (window.devicePixelRatio || 1) / wpd.graphicsWidget.getZoomRatio();
+        return wpd.toolUtils.reach(px);
     },
 
     // nearest point of any kind within `tol`: {mode, ms, connectionIndex, pointIndex} or null
@@ -94,15 +94,16 @@ wpd.measurementToolUtils = {
     }
 };
 
-wpd.AddMeasurementTool = class {
+wpd.AddMeasurementTool = class extends wpd.Tool {
     constructor(mode) {
+        super();
         this._mode = mode;
         this._plist = [];
         this._hover = null;
     }
 
     // measurement points snap to the feature under the click
-    snapsClicks() {
+    get snapsClicks() {
         return true;
     }
 
@@ -261,7 +262,7 @@ wpd.AddMeasurementTool = class {
 };
 
 // Click a measurement (a point or a line of it) to delete it.
-wpd.DeleteMeasurementTool = class {
+wpd.DeleteMeasurementTool = class extends wpd.Tool {
     onKeyDown(ev) {
         if (wpd.measurement.onToolKey(ev)) {
             ev.preventDefault();
@@ -296,8 +297,9 @@ wpd.DeleteMeasurementTool = class {
 
 // Select a point of any measurement and drag it (or nudge it with the arrow
 // keys); Delete removes its measurement.
-wpd.AdjustMeasurementTool = class {
+wpd.AdjustMeasurementTool = class extends wpd.Tool {
     constructor() {
+        super();
         this._drag = null;
     }
 
@@ -367,35 +369,15 @@ wpd.AdjustMeasurementTool = class {
             ev.preventDefault();
             return;
         }
-        const stepSize = ev.shiftKey === true ? 5 / wpd.graphicsWidget.getZoomRatio() :
-            0.5 / wpd.graphicsWidget.getZoomRatio();
         const pointPx = sel.ms.getPointAt(sel.connectionIndex, sel.pointIndex);
-
-        // rotate to current rotation
-        const currentRotation = wpd.graphicsWidget.getRotation();
-        let {
-            x,
-            y
-        } = wpd.graphicsWidget.getRotatedCoordinates(0, currentRotation, pointPx.x, pointPx.y);
-
-        if (wpd.keyCodes.isUp(ev.keyCode)) {
-            y = y - stepSize;
-        } else if (wpd.keyCodes.isDown(ev.keyCode)) {
-            y = y + stepSize;
-        } else if (wpd.keyCodes.isLeft(ev.keyCode)) {
-            x = x - stepSize;
-        } else if (wpd.keyCodes.isRight(ev.keyCode)) {
-            x = x + stepSize;
-        } else {
+        const moved = wpd.toolUtils.nudge(ev, pointPx.x, pointPx.y);
+        if (moved == null) {
             return;
         }
-
-        // rotate back to original rotation
-        ({
+        const {
             x,
             y
-        } = wpd.graphicsWidget.getRotatedCoordinates(currentRotation, 0, x, y));
-
+        } = moved;
         sel.ms.setPointAt(sel.connectionIndex, sel.pointIndex, x, y);
         wpd.measurement.changed(false);
         wpd.graphicsWidget.updateZoomToImagePosn(x, y);

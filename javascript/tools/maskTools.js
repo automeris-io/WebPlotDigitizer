@@ -19,8 +19,9 @@
 
 var wpd = wpd || {};
 
-wpd.BoxMaskTool = class {
+wpd.BoxMaskTool = class extends wpd.Tool {
     constructor() {
+        super();
         this.isDrawing = false;
         this.topImageCorner = null;
         this.topScreenCorner = null;
@@ -113,8 +114,9 @@ wpd.BoxMaskTool = class {
     }
 };
 
-wpd.PenMaskTool = class {
+wpd.PenMaskTool = class extends wpd.Tool {
     constructor() {
+        super();
         this._ctx = wpd.graphicsWidget.getAllContexts();
         this._isDrawing = false;
         this._moveTimer = null;
@@ -197,8 +199,9 @@ wpd.PenMaskTool = class {
     }
 };
 
-wpd.EraseMaskTool = class {
+wpd.EraseMaskTool = class extends wpd.Tool {
     constructor() {
+        super();
         this._ctx = wpd.graphicsWidget.getAllContexts();
         this._isDrawing = false;
         this._moveTimer = null;
@@ -287,7 +290,7 @@ wpd.EraseMaskTool = class {
     }
 };
 
-wpd.ViewMaskTool = class {
+wpd.ViewMaskTool = class extends wpd.Tool {
     onAttach() {
         wpd.graphicsWidget.setRepainter(new wpd.MaskPainter());
         document.getElementById('view-mask').classList.add('pressed-button');

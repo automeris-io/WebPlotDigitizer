@@ -26,8 +26,9 @@ var wpd = wpd || {};
 // Outliers" on the same axes. Drag an edge, a whisker end or the median to
 // move it along the value axis; Delete removes the selected box and its
 // outliers.
-wpd.BoxPlotTool = class {
+wpd.BoxPlotTool = class extends wpd.Tool {
     constructor(axes, dataset) {
+        super();
         this._axes = axes;
         this._dataset = dataset;
         this._drag = null;
@@ -61,7 +62,7 @@ wpd.BoxPlotTool = class {
 
     _reach(px) {
         // the zoom ratio is in device pixels per image pixel
-        return px * (window.devicePixelRatio || 1) / wpd.graphicsWidget.getZoomRatio();
+        return wpd.toolUtils.reach(px);
     }
 
     // the plot area (from the frame), else the whole image

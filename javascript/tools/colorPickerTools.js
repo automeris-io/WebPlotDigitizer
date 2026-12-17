@@ -19,8 +19,9 @@
 
 var wpd = wpd || {};
 
-wpd.ColorPickerTool = class {
+wpd.ColorPickerTool = class extends wpd.Tool {
     constructor() {
+        super();
         this._ctx = wpd.graphicsWidget.getAllContexts();
     }
 
