@@ -25,8 +25,9 @@ var wpd = wpd || {};
 // tilt, from "Detect Pie"). Data points are wedge boundaries: each wedge
 // runs from its boundary to the next one in the direction, so the wedges
 // always add up to 100% whatever order the boundaries were added in.
-wpd.PieAxes = class {
+wpd.PieAxes = class extends wpd.AxesBase {
     constructor() {
+        super();
         this.name = "Pie";
         this.calibration = null;
         this.dataPointsHaveLabels = true;
@@ -170,13 +171,6 @@ wpd.PieAxes = class {
         return pts;
     }
 
-    getMetadata() {
-        return JSON.parse(JSON.stringify(this._metadata));
-    }
-
-    setMetadata(obj) {
-        this._metadata = JSON.parse(JSON.stringify(obj));
-    }
 
     numCalibrationPointsRequired() {
         return 2;
@@ -189,4 +183,29 @@ wpd.PieAxes = class {
     getAxesLabels() {
         return ['Angle', 'Percent'];
     }
+
+    getSettings() {
+        const shape = this.getShape();
+        return {
+            isClockwise: this.isClockwise(),
+            ratio: shape.ratio,
+            tilt: shape.tilt,
+            inner: shape.inner
+        };
+    }
+
+    calibrateWithSettings(calibration, settings) {
+        return this.calibrate(calibration, settings.isClockwise !== false, {
+            ratio: settings.ratio,
+            tilt: settings.tilt,
+            inner: settings.inner
+        });
+    }
 };
+
+wpd.axesTypes.register(wpd.PieAxes, 'PieAxes', {
+    dimensions: 2,
+    labels: ['Center', 'Start'],
+    labelPositions: ['E', 'N'],
+    maxPointCount: 2
+});

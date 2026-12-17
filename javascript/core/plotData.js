@@ -327,100 +327,9 @@ wpd.PlotData = class {
             for (let axIdx = 0; axIdx < data.axesColl.length; axIdx++) {
                 const axData = data.axesColl[axIdx];
 
-                // get calibration
-                let calibration = null;
-                if (axData.type !== "ImageAxes") {
-                    if (axData.type === "TernaryAxes") {
-                        calibration = new wpd.Calibration(3);
-                    } else {
-                        calibration = new wpd.Calibration(2);
-                    }
-                    for (let calIdx = 0; calIdx < axData.calibrationPoints.length; calIdx++) {
-                        calibration.addPoint(axData.calibrationPoints[calIdx].px,
-                            axData.calibrationPoints[calIdx].py,
-                            axData.calibrationPoints[calIdx].dx,
-                            axData.calibrationPoints[calIdx].dy,
-                            axData.calibrationPoints[calIdx].dz);
-                    }
-                }
-
-                // create axes
-                let axes = null;
-                if (axData.type === "XYAxes") {
-                    axes = new wpd.XYAxes();
-                    calibration.labels = ['X1', 'X2', 'Y1', 'Y2'];
-                    calibration.labelPositions = ['N', 'N', 'E', 'E'];
-                    calibration.maxPointCount = 4;
-                    axes.calibrate(calibration, axData.isLogX, axData.isLogY, axData.noRotation);
-                    if (axData.breaks != null) {
-                        axes.setBreaks(axData.breaks);
-                    }
-                } else if (axData.type === "BarAxes") {
-                    axes = new wpd.BarAxes();
-                    calibration.labels = ['P1', 'P2'];
-                    calibration.labelPositions = ['S', 'S'];
-                    calibration.maxPointCount = 2;
-                    axes.calibrate(calibration, axData.isLog,
-                        axData.isRotated == null ? false : axData.isRotated);
-                } else if (axData.type === "PolarAxes") {
-                    axes = new wpd.PolarAxes();
-                    calibration.labels = ['Origin', 'P1', 'P2'];
-                    calibration.labelPositions = ['E', 'S', 'S'];
-                    calibration.maxPointCount = 3;
-                    axes.calibrate(calibration, axData.isDegrees, axData.isClockwise, axData.isLog);
-                } else if (axData.type === "TernaryAxes") {
-                    axes = new wpd.TernaryAxes();
-                    calibration.labels = ['A', 'B', 'C'];
-                    calibration.labelPositions = ['S', 'S', 'E'];
-                    calibration.maxPointCount = 3;
-                    axes.calibrate(calibration, axData.isRange100, axData.isNormalOrientation);
-                } else if (axData.type === "MapAxes") {
-                    axes = new wpd.MapAxes();
-                    calibration.labels = ['P1', 'P2'];
-                    calibration.labelPositions = ['S', 'S'];
-                    calibration.maxPointCount = 2;
-                    let originLocation = axData.originLocation != null ? axData.originLocation : "top-left";
-                    let imageHeight = axData.imageHeight != null ? parseInt(axData.imageHeight, 10) : 0;
-                    axes.calibrate(calibration, axData.scaleLength, axData.unitString, originLocation, imageHeight);
-                } else if (axData.type === "ImageAxes") {
-                    axes = new wpd.ImageAxes();
-                } else if (axData.type === "PieAxes") {
-                    axes = new wpd.PieAxes();
-                    calibration.labels = ['Center', 'Start'];
-                    calibration.labelPositions = ['E', 'N'];
-                    calibration.maxPointCount = 2;
-                    axes.calibrate(calibration, axData.isClockwise !== false, {
-                        ratio: axData.ratio,
-                        tilt: axData.tilt,
-                        inner: axData.inner
-                    });
-                } else if (axData.type === "RadarAxes") {
-                    axes = new wpd.RadarAxes();
-                    calibration.labels = ['Center', 'Tip'];
-                    calibration.labelPositions = ['E', 'N'];
-                    calibration.maxPointCount = 2;
-                    axes.calibrate(calibration, {
-                        spokes: axData.spokes,
-                        clockwise: axData.isClockwise !== false,
-                        min: axData.min,
-                        max: axData.max,
-                        ranges: axData.ranges
-                    });
-                } else if (axData.type === "CircularChartRecorderAxes") {
-                    axes = new wpd.CircularChartRecorderAxes();
-                    calibration.labels = ['(T0,R0)', '(T0,R1)', '(T0,R2)', '(T1,R2)', '(T2,R2)'];
-                    calibration.labelPositions = ['S', 'S', 'S', 'S', 'S'];
-                    calibration.maxPointCount = 5;
-                    axes.calibrate(calibration, axData.startTime, axData.rotationTime == null ? "week" : axData.rotationTime, axData.rotationDirection == null ? "anticlockwise" : axData.rotationDirection);
-                }
-
+                // each axes type reads its own settings (wpd.axesTypes)
+                const axes = wpd.axesTypes.fromJSON(axData);
                 if (axes != null) {
-                    axes.name = axData.name;
-
-                    if (axData.metadata !== undefined) {
-                        axes.setMetadata(axData.metadata);
-                    }
-
                     this._axesColl.push(axes);
 
                     // collect document metadata
@@ -603,8 +512,8 @@ wpd.PlotData = class {
         // axes data
         for (let axIdx = 0; axIdx < this._axesColl.length; axIdx++) {
             const axes = this._axesColl[axIdx];
-            let axData = {};
-            axData.name = axes.name;
+            // name, type, settings, metadata and calibration points (wpd.axesTypes)
+            const axData = wpd.axesTypes.toJSON(axes);
 
             // file and page metadata
             if (documentMetadata) {
@@ -613,71 +522,6 @@ wpd.PlotData = class {
                 }
                 if (documentMetadata.page && documentMetadata.page.axes[axes.name] !== undefined) {
                     axData.page = documentMetadata.page.axes[axes.name];
-                }
-            }
-
-            // axes data
-            if (axes instanceof wpd.XYAxes) {
-                axData.type = "XYAxes";
-                axData.isLogX = axes.isLogX();
-                axData.isLogY = axes.isLogY();
-                axData.noRotation = axes.noRotation();
-                if (axes.hasBreaks()) {
-                    axData.breaks = axes.getBreaks();
-                }
-            } else if (axes instanceof wpd.BarAxes) {
-                axData.type = "BarAxes";
-                axData.isLog = axes.isLog();
-                axData.isRotated = axes.isRotated();
-            } else if (axes instanceof wpd.PolarAxes) {
-                axData.type = "PolarAxes";
-                axData.isDegrees = axes.isThetaDegrees();
-                axData.isClockwise = axes.isThetaClockwise();
-                axData.isLog = axes.isRadialLog();
-            } else if (axes instanceof wpd.TernaryAxes) {
-                axData.type = "TernaryAxes";
-                axData.isRange100 = axes.isRange100();
-                axData.isNormalOrientation = axes.isNormalOrientation();
-            } else if (axes instanceof wpd.MapAxes) {
-                axData.type = "MapAxes";
-                axData.scaleLength = axes.getScaleLength();
-                axData.unitString = axes.getUnits();
-                axData.originLocation = axes.getOriginLocation();
-                axData.imageHeight = axes.getImageHeight();
-            } else if (axes instanceof wpd.ImageAxes) {
-                axData.type = "ImageAxes";
-            } else if (axes instanceof wpd.PieAxes) {
-                axData.type = "PieAxes";
-                axData.isClockwise = axes.isClockwise();
-                const shape = axes.getShape();
-                axData.ratio = shape.ratio;
-                axData.tilt = shape.tilt;
-                axData.inner = shape.inner;
-            } else if (axes instanceof wpd.RadarAxes) {
-                axData.type = "RadarAxes";
-                const opts = axes.getOptions();
-                axData.spokes = opts.spokes;
-                axData.isClockwise = opts.clockwise;
-                axData.min = opts.min;
-                axData.max = opts.max;
-                axData.ranges = opts.ranges;
-            } else if (axes instanceof wpd.CircularChartRecorderAxes) {
-                axData.type = "CircularChartRecorderAxes";
-                axData.startTime = axes.getStartTime();
-                axData.rotationTime = axes.getRotationTime();
-                axData.rotationDirection = axes.getRotationDirection();
-            }
-
-            // include axes metadata, if present
-            if (Object.keys(axes.getMetadata()).length > 0) {
-                axData.metadata = axes.getMetadata();
-            }
-
-            // calibration points
-            if (!(axes instanceof wpd.ImageAxes)) {
-                axData.calibrationPoints = [];
-                for (let calIdx = 0; calIdx < axes.calibration.getCount(); calIdx++) {
-                    axData.calibrationPoints.push(axes.calibration.getPoint(calIdx));
                 }
             }
 

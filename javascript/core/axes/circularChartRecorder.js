@@ -19,7 +19,7 @@
 
 var wpd = wpd || {};
 
-wpd.CircularChartRecorderAxes = class {
+wpd.CircularChartRecorderAxes = class extends wpd.AxesBase {
     isCalibrated() {
         return false;
     }
@@ -194,16 +194,6 @@ wpd.CircularChartRecorderAxes = class {
         return (col === 0) ? true : false;
     }
 
-    getMetadata() {
-        // deep clone
-        return JSON.parse(JSON.stringify(this._metadata));
-    };
-
-    setMetadata(obj) {
-        // deep clone
-        this._metadata = JSON.parse(JSON.stringify(obj));
-    };
-
     numCalibrationPointsRequired() {
         return 5;
     }
@@ -215,4 +205,25 @@ wpd.CircularChartRecorderAxes = class {
     getAxesLabels() {
         return ['Time', 'Magnitude'];
     }
+
+    getSettings() {
+        return {
+            startTime: this.getStartTime(),
+            rotationTime: this.getRotationTime(),
+            rotationDirection: this.getRotationDirection()
+        };
+    }
+
+    calibrateWithSettings(calibration, settings) {
+        return this.calibrate(calibration, settings.startTime,
+            settings.rotationTime == null ? "week" : settings.rotationTime,
+            settings.rotationDirection == null ? "anticlockwise" : settings.rotationDirection);
+    }
 };
+
+wpd.axesTypes.register(wpd.CircularChartRecorderAxes, 'CircularChartRecorderAxes', {
+    dimensions: 2,
+    labels: ['(T0,R0)', '(T0,R1)', '(T0,R2)', '(T1,R2)', '(T2,R2)'],
+    labelPositions: ['S', 'S', 'S', 'S', 'S'],
+    maxPointCount: 5
+});

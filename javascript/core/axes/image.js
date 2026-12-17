@@ -21,7 +21,6 @@ var wpd = wpd || {};
 
 wpd.ImageAxes = (function() {
     var AxesObj = function() {
-        let metadata = {};
 
         this.isCalibrated = function() {
             return true;
@@ -48,15 +47,6 @@ wpd.ImageAxes = (function() {
             return dataVal[0].toFixed(2) + ', ' + dataVal[1].toFixed(2);
         };
 
-        this.getMetadata = function() {
-            // deep clone
-            return JSON.parse(JSON.stringify(metadata));
-        };
-
-        this.setMetadata = function(obj) {
-            // deep clone
-            metadata = JSON.parse(JSON.stringify(obj));
-        };
 
         this.name = "Image";
     };
@@ -71,6 +61,12 @@ wpd.ImageAxes = (function() {
 
     AxesObj.prototype.getAxesLabels = function() {
         return ['X', 'Y'];
+    };
+
+    wpd.axesTypes.register(AxesObj, 'ImageAxes', null);
+
+    AxesObj.prototype.calibrateWithSettings = function() {
+        return this.calibrate();
     };
 
     return AxesObj;

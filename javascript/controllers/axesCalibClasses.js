@@ -34,12 +34,7 @@ wpd.XYAxesCalibrator = class extends wpd.AxesCalibrator {
         return wpd.XYAxes;
     }
     static get calibrationSpec() {
-        return {
-            dimensions: 2,
-            labels: ['X1', 'X2', 'Y1', 'Y2'],
-            labelPositions: ['N', 'N', 'E', 'E'],
-            maxPointCount: 4
-        };
+        return wpd.XYAxes.calibrationSpec;
     }
     get calibrateButtonId() {
         return "xy-axes-calibrate";
@@ -132,12 +127,7 @@ wpd.BarAxesCalibrator = class extends wpd.AxesCalibrator {
         return wpd.BarAxes;
     }
     static get calibrationSpec() {
-        return {
-            dimensions: 2,
-            labels: ['P1', 'P2'],
-            labelPositions: ['S', 'S'],
-            maxPointCount: 2
-        };
+        return wpd.BarAxes.calibrationSpec;
     }
     get calibrateButtonId() {
         return "bar-axes-calibrate";
@@ -209,12 +199,7 @@ wpd.PolarAxesCalibrator = class extends wpd.AxesCalibrator {
         return wpd.PolarAxes;
     }
     static get calibrationSpec() {
-        return {
-            dimensions: 2,
-            labels: ['Origin', 'P1', 'P2'],
-            labelPositions: ['E', 'S', 'S'],
-            maxPointCount: 3
-        };
+        return wpd.PolarAxes.calibrationSpec;
     }
     get calibrateButtonId() {
         return "polar-axes-calibrate";
@@ -284,12 +269,7 @@ wpd.TernaryAxesCalibrator = class extends wpd.AxesCalibrator {
         return wpd.TernaryAxes;
     }
     static get calibrationSpec() {
-        return {
-            dimensions: 2,
-            labels: ['A', 'B', 'C'],
-            labelPositions: ['S', 'S', 'E'],
-            maxPointCount: 3
-        };
+        return wpd.TernaryAxes.calibrationSpec;
     }
     get calibrateButtonId() {
         return "ternary-axes-calibrate";
@@ -341,12 +321,7 @@ wpd.MapAxesCalibrator = class extends wpd.AxesCalibrator {
         return wpd.MapAxes;
     }
     static get calibrationSpec() {
-        return {
-            dimensions: 2,
-            labels: ['P1', 'P2'],
-            labelPositions: ['S', 'S'],
-            maxPointCount: 2
-        };
+        return wpd.MapAxes.calibrationSpec;
     }
     get calibrateButtonId() {
         return "map-axes-calibrate";
@@ -397,12 +372,7 @@ wpd.CircularChartRecorderCalibrator = class extends wpd.AxesCalibrator {
         return wpd.CircularChartRecorderAxes;
     }
     static get calibrationSpec() {
-        return {
-            dimensions: 2,
-            labels: ['(T0,R0)', '(T0,R1)', '(T0,R2)', '(T1,R2)', '(T2,R2)'],
-            labelPositions: ['S', 'S', 'S', 'S', 'S'],
-            maxPointCount: 5
-        };
+        return wpd.CircularChartRecorderAxes.calibrationSpec;
     }
     get calibrateButtonId() {
         return "ccr-axes-calibrate";
@@ -468,12 +438,7 @@ wpd.PieAxesCalibrator = class extends wpd.AxesCalibrator {
         return wpd.PieAxes;
     }
     static get calibrationSpec() {
-        return {
-            dimensions: 2,
-            labels: ['Center', 'Start'],
-            labelPositions: ['E', 'N'],
-            maxPointCount: 2
-        };
+        return wpd.PieAxes.calibrationSpec;
     }
     get calibrateButtonId() {
         return "pie-axes-calibrate";
@@ -673,12 +638,7 @@ wpd.RadarAxesCalibrator = class extends wpd.AxesCalibrator {
         return wpd.RadarAxes;
     }
     static get calibrationSpec() {
-        return {
-            dimensions: 2,
-            labels: ['Center', 'Tip'],
-            labelPositions: ['E', 'N'],
-            maxPointCount: 2
-        };
+        return wpd.RadarAxes.calibrationSpec;
     }
     get calibrateButtonId() {
         return "radar-axes-calibrate";

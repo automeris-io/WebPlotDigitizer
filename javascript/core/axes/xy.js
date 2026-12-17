@@ -31,7 +31,6 @@ wpd.XYAxes = (function() {
             isYDate = false,
             noRotation = false,
 
-            metadata = {},
 
             initialFormattingX, initialFormattingY,
 
@@ -520,15 +519,6 @@ wpd.XYAxes = (function() {
             return out;
         };
 
-        this.getMetadata = function() {
-            // deep clone
-            return JSON.parse(JSON.stringify(metadata));
-        };
-
-        this.setMetadata = function(obj) {
-            // deep clone
-            metadata = JSON.parse(JSON.stringify(obj));
-        };
 
         this.name = "XY";
     };
@@ -543,6 +533,43 @@ wpd.XYAxes = (function() {
 
     AxesObj.prototype.getAxesLabels = function() {
         return ['X', 'Y'];
+    };
+
+    wpd.axesTypes.register(AxesObj, 'XYAxes', {
+        dimensions: 2,
+        labels: ['X1', 'X2', 'Y1', 'Y2'],
+        labelPositions: ['N', 'N', 'E', 'E'],
+        maxPointCount: 4
+    });
+
+    // a secondary Y axes (metadata secondaryOf) has its Y points on the right
+    AxesObj.calibrationSpecFor = function(saved) {
+        const spec = AxesObj.calibrationSpec;
+        if (saved.metadata && saved.metadata.secondaryOf != null) {
+            spec.labelPositions = ['N', 'N', 'W', 'W'];
+        }
+        return spec;
+    };
+
+    AxesObj.prototype.getSettings = function() {
+        const settings = {
+            isLogX: this.isLogX(),
+            isLogY: this.isLogY(),
+            noRotation: this.noRotation()
+        };
+        if (this.hasBreaks()) {
+            settings.breaks = this.getBreaks();
+        }
+        return settings;
+    };
+
+    AxesObj.prototype.calibrateWithSettings = function(calibration, settings, context) {
+        const ok = this.calibrate(calibration, settings.isLogX, settings.isLogY, settings.noRotation);
+        // breaks are moved with the image edit itself
+        if (settings.breaks != null && !(context && context.recalibrate)) {
+            this.setBreaks(settings.breaks);
+        }
+        return ok;
     };
 
     return AxesObj;

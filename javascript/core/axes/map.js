@@ -23,7 +23,6 @@ wpd.MapAxes = (function() {
     var AxesObj = function() {
         var isCalibrated = false,
 
-            metadata = {},
 
             scaleLength, scaleUnits, dist, originLocation, imageHeight,
 
@@ -99,15 +98,6 @@ wpd.MapAxes = (function() {
             return imageHeight;
         };
 
-        this.getMetadata = function() {
-            // deep clone
-            return JSON.parse(JSON.stringify(metadata));
-        };
-
-        this.setMetadata = function(obj) {
-            // deep clone
-            metadata = JSON.parse(JSON.stringify(obj));
-        };
 
         this.name = "Map";
     };
@@ -122,6 +112,33 @@ wpd.MapAxes = (function() {
 
     AxesObj.prototype.getAxesLabels = function() {
         return ['X', 'Y'];
+    };
+
+    wpd.axesTypes.register(AxesObj, 'MapAxes', {
+        dimensions: 2,
+        labels: ['P1', 'P2'],
+        labelPositions: ['S', 'S'],
+        maxPointCount: 2
+    });
+
+    AxesObj.prototype.getSettings = function() {
+        return {
+            scaleLength: this.getScaleLength(),
+            unitString: this.getUnits(),
+            originLocation: this.getOriginLocation(),
+            imageHeight: this.getImageHeight()
+        };
+    };
+
+    // the origin may be at the bottom: the image height comes from the
+    // context when the image changed
+    AxesObj.prototype.calibrateWithSettings = function(calibration, settings, context) {
+        let imageHeight = settings.imageHeight != null ? parseInt(settings.imageHeight, 10) : 0;
+        if (context && context.imageHeight != null) {
+            imageHeight = context.imageHeight;
+        }
+        return this.calibrate(calibration, settings.scaleLength, settings.unitString,
+            settings.originLocation != null ? settings.originLocation : "top-left", imageHeight);
     };
 
     return AxesObj;

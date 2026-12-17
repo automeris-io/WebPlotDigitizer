@@ -139,6 +139,7 @@ Services
 - `imageTransform.js` - Moves calibration points, data points, measurements and masks through an image edit and recalibrates axes
 
 **`javascript/core/axes/`** - Axis type definitions
+- `axesBase.js` - `wpd.AxesBase` (metadata, default settings) and `wpd.axesTypes`, the registry of axes types by their saved name: each type registers itself with its calibration spec (labels, sides, point count; the calibrators use it too) and has `getSettings()`/`calibrateWithSettings(calibration, settings, context)`; `fromJSON`/`toJSON` (project load/save) and `recalibrate` (image edits) go through them, so a new axes type is added in its own file
 - `xy.js` - Standard Cartesian axes; broken axes (`addBreak`/`setBreaks`/`getBreaks`: other parts of the X or Y axis, each from two ticks with its own linear or log scale over the main calibration's positions; parts meet halfway between their nearest ticks, `getBreakLines` for drawing; saved as `breaks`, moved by image edits)
 - `bar.js` - Bar chart axes
 - `polar.js` - Polar coordinate axes
