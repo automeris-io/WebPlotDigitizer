@@ -148,3 +148,55 @@ test('two images keep calibration and data per image', async ({
         [1, 10]
     ], [0.05, 0.6]);
 });
+
+test('Delete All Datasets deletes the datasets of the image shown, not of other images', async ({
+    page
+}) => {
+    await openApp(page);
+    const chart = await makeChart(page);
+    await loadFiles(page, [{
+        name: 'first.png',
+        mimeType: 'image/png',
+        buffer: chart
+    }, {
+        name: 'second.png',
+        mimeType: 'image/png',
+        buffer: chart
+    }]);
+    await calibrateXY(page);
+    await addPoints(page, [CHART.toPixel(1, 10)]);
+    await page.locator('button[data-tooltip="Add Dataset"]').click();
+    await page.fill('#add-single-dataset-name-input', 'Second');
+    await page.locator('#add-dataset-popup input[value="Add Single Dataset"]').click();
+    await addPoints(page, [CHART.toPixel(3, 30)]);
+
+    await page.selectOption('#image-file-select', {
+        index: 1
+    });
+    await calibrateXY(page, {
+        name: 'Other Axes'
+    });
+    await addPoints(page, [CHART.toPixel(5, 50)]);
+    const names = () => page.evaluate(() => wpd.appData.getPlotData().getDatasets().map((ds) => ds.name));
+    expect(await names(page)).toHaveLength(3);
+
+    await page.selectOption('#image-file-select', {
+        index: 0
+    });
+    await page.locator('#tree-container').getByText('Datasets', {
+        exact: true
+    }).click();
+    await page.locator('#dataset-group-tree-widget input[value="Delete All Datasets"]').click();
+    await page.locator('#ok-cancel-popup-ok-button').click();
+    // the first image's two datasets are gone, from the data and the tree
+    await expect.poll(() => names(page)).toHaveLength(1);
+    await expect(page.locator('#tree-container')).not.toContainText('Second');
+    expect(await page.evaluate(() => wpd.appData.getPlotData().getAxesColl().length)).toBe(2);
+
+    // the second image keeps its dataset and point
+    await page.selectOption('#image-file-select', {
+        index: 1
+    });
+    await expect(page.locator('#tree-container')).toContainText('Other Axes');
+    expect(await page.evaluate(() => wpd.appData.getPlotData().getDatasets()[0].getCount())).toBe(1);
+});

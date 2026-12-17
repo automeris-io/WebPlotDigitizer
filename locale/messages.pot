@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 16:05-0800\n"
+"POT-Creation-Date: 2026-12-16 16:28-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2422,13 +2422,13 @@ msgid "Clear data points?"
 msgstr ""
 
 #: templates/_strings.html:62
-msgid "Clear all datasets?"
+msgid "Delete all datasets?"
 msgstr ""
 
 #: templates/_strings.html:63
 msgid ""
-"This will delete all data points and point group definitions from every "
-"dataset on this image. The datasets themselves are kept."
+"This will delete every dataset on this image, with its data points and "
+"point groups. Datasets on other images are kept."
 msgstr ""
 
 #: templates/_strings.html:64
@@ -3185,7 +3185,7 @@ msgid "Export All Data"
 msgstr ""
 
 #: templates/_tree.html:60
-msgid "Clear All Data"
+msgid "Delete All Datasets"
 msgstr ""
 
 #: templates/_tree.html:77

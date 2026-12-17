@@ -247,21 +247,29 @@ wpd.dataSeriesManagement = (function() {
         return datasets;
     }
 
-    // Remove the points (and point groups) from every dataset on the current
-    // image, keeping the datasets themselves (#318)
+    // Delete every dataset on the current image (or PDF page), with its
+    // points and point groups; other images' datasets are kept
     function clearAllDatasets() {
-        const datasets = getCurrentDatasets().filter(ds =>
-            ds.getCount() > 0 || ds.hasPointGroups());
+        const datasets = getCurrentDatasets();
         if (datasets.length === 0) {
             return;
         }
         wpd.okCancelPopup.show(wpd.gettext('clear-all-datasets'),
             wpd.gettext('clear-all-datasets-text'),
             function() {
-                datasets.forEach(ds => ds.clearAll());
+                const plotData = wpd.appData.getPlotData();
                 wpd.graphicsWidget.removeTool();
+                datasets.forEach(ds => plotData.deleteDataset(ds));
+                wpd.appData.getFileManager().deleteDatasetsFromCurrentFile(datasets);
+                if (wpd.appData.isMultipage()) {
+                    wpd.appData.getPageManager().deleteDatasetsFromCurrentPage(datasets);
+                }
                 wpd.graphicsWidget.resetData();
-                wpd.tree.refreshPreservingSelection(true);
+                wpd.tree.refresh();
+                wpd.tree.selectPath("/" + wpd.gettext("datasets"));
+                datasets.forEach(ds => wpd.events.dispatch("wpd.dataset.delete", {
+                    dataset: ds
+                }));
             });
     }
 

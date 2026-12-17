@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 16:05-0800\n"
+"POT-Creation-Date: 2026-12-16 16:28-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: ja\n"
@@ -2436,14 +2436,14 @@ msgid "Clear data points?"
 msgstr "データ点をクリアしますか？"
 
 #: templates/_strings.html:62
-msgid "Clear all datasets?"
-msgstr "すべてのデータセットを空にしますか？"
+msgid "Delete all datasets?"
+msgstr "すべてのデータセットを削除しますか？"
 
 #: templates/_strings.html:63
 msgid ""
-"This will delete all data points and point group definitions from every "
-"dataset on this image. The datasets themselves are kept."
-msgstr "この画像のすべてのデータセットから、すべてのデータ点とポイントグループの定義を削除します。データセット自体は残ります。"
+"This will delete every dataset on this image, with its data points and "
+"point groups. Datasets on other images are kept."
+msgstr "この画像のすべてのデータセットを、そのデータ点と点グループとともに削除します。他の画像のデータセットは保持されます。"
 
 #: templates/_strings.html:64
 msgid ""
@@ -3205,8 +3205,8 @@ msgid "Export All Data"
 msgstr "すべてのデータをエクスポート"
 
 #: templates/_tree.html:60
-msgid "Clear All Data"
-msgstr "すべてのデータを消去"
+msgid "Delete All Datasets"
+msgstr "すべてのデータセットを削除"
 
 #: templates/_tree.html:77
 msgid "Display Color"
@@ -3340,4 +3340,14 @@ msgstr "WPDを支援する"
 #~ "詳細は<a href=\"https://chart-studio.plotly.com\" "
 #~ "target=\"plotlyWebsite\">https://chart-"
 #~ "studio.plotly.com</a>をご覧ください。"
+
+#~ msgid ""
+#~ "This will delete all data points "
+#~ "and point group definitions from every"
+#~ " dataset on this image. The datasets"
+#~ " themselves are kept."
+#~ msgstr "この画像のすべてのデータセットから、すべてのデータ点とポイントグループの定義を削除します。データセット自体は残ります。"
+
+#~ msgid "Clear All Data"
+#~ msgstr "すべてのデータを消去"
 

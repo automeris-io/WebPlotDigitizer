@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 16:05-0800\n"
+"POT-Creation-Date: 2026-12-16 16:28-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: ru\n"
@@ -2528,16 +2528,16 @@ msgid "Clear data points?"
 msgstr "Очистить точки данных?"
 
 #: templates/_strings.html:62
-msgid "Clear all datasets?"
-msgstr "Очистить все наборы данных?"
+msgid "Delete all datasets?"
+msgstr "Удалить все наборы данных?"
 
 #: templates/_strings.html:63
 msgid ""
-"This will delete all data points and point group definitions from every "
-"dataset on this image. The datasets themselves are kept."
+"This will delete every dataset on this image, with its data points and "
+"point groups. Datasets on other images are kept."
 msgstr ""
-"Будут удалены все точки данных и определения групп точек из всех наборов "
-"данных на этом изображении. Сами наборы данных сохранятся."
+"Будут удалены все наборы данных этого изображения вместе с их точками и "
+"группами точек. Наборы данных других изображений сохранятся."
 
 #: templates/_strings.html:64
 msgid ""
@@ -3342,8 +3342,8 @@ msgid "Export All Data"
 msgstr "Экспортировать все данные"
 
 #: templates/_tree.html:60
-msgid "Clear All Data"
-msgstr "Очистить все данные"
+msgid "Delete All Datasets"
+msgstr "Удалить все наборы данных"
 
 #: templates/_tree.html:77
 msgid "Display Color"
@@ -3499,4 +3499,18 @@ msgstr "Поддержать WPD"
 #~ "Подробности см. на сайте <a href=\"https"
 #~ "://chart-studio.plotly.com\" target=\"plotlyWebsite\">https"
 #~ "://chart-studio.plotly.com</a>."
+
+#~ msgid ""
+#~ "This will delete all data points "
+#~ "and point group definitions from every"
+#~ " dataset on this image. The datasets"
+#~ " themselves are kept."
+#~ msgstr ""
+#~ "Будут удалены все точки данных и "
+#~ "определения групп точек из всех наборов"
+#~ " данных на этом изображении. Сами "
+#~ "наборы данных сохранятся."
+
+#~ msgid "Clear All Data"
+#~ msgstr "Очистить все данные"
 
