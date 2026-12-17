@@ -19,8 +19,8 @@
 
 var wpd = wpd || {};
 
-// Annotations drawn on an image: labels, arrows, shapes (ROIs), numbered
-// callouts, panel letters and scale bars. Plain JSON objects in image pixel
+// Annotations drawn on an image: labels, arrows, shapes, panel letters and
+// scale bars. Plain JSON objects in image pixel
 // coordinates, so they are saved with the project and move with geometric
 // image edits. Nothing here touches the DOM.
 //
@@ -35,36 +35,16 @@ var wpd = wpd || {};
 //   polygon  {p: [[x, y], ...]}
 //   text     {at: [x, y] (top-left), text, size, bold, bg, target}
 //            `target` [x, y] draws a leader arrow to that point
-//   callout  {at: [x, y] (center), text, size}
 //   scalebar {at: [x, y] (left end), length, unit, axes, size, labelPos}
 //            the bar is `length` units long using the map axes `axes`
 //   image    {p: corners top-left, top-right, bottom-right, bottom-left
 //            of the picture, ref (key of its data URL in the project's
 //            assets, so undo steps don't copy it), name}
-//   bracket  {p: [[x, y], [x, y]] (the ends), drop (tick length, away
-//            from the label), text ('*', 'ns', a p-value...), size}
-//            significance bracket; the label is on the left of p0 -> p1
-//            (above a left-to-right bracket)
-//   inset    {s: source corners, p: corners of the magnified copy}
-//            zoom callout: the image in the source box, shown in the
-//            destination box, joined by two connector lines
-//   colorbar {p: corners of the bar, cmap, min, max, ticks (count), text
-//            (title), size} vertical when taller than wide (min at the
-//            bottom), else horizontal (min on the left)
-//   chart    {p: corners of the plot frame, axes (name of XY axes), datasets
-//            (names, or null for all of the axes), x and y: {min, max, log,
-//            title}, show ('markers' | 'lines' | 'both'), legend, size}
-//            re-plots digitized data as a vector chart
-// A text object with `data: {ds (dataset name), i (point index), show
-// ('xy' | 'x' | 'y'), digits}` is a data label: its text and leader target
-// follow the data point (see dataLabelText).
 // Optional on any object: hidden (not drawn or exported), locked (not
 // picked on the image; still editable from the objects list).
 wpd.annotationModel = (function() {
 
-    const TYPES = ['line', 'rect', 'ellipse', 'polygon', 'text', 'callout', 'scalebar', 'image', 'path', 'bracket',
-        'inset', 'colorbar', 'chart'
-    ];
+    const TYPES = ['line', 'rect', 'ellipse', 'polygon', 'text', 'scalebar', 'image', 'path'];
 
     function defaultStyle() {
         return {
@@ -89,11 +69,7 @@ wpd.annotationModel = (function() {
         if (type === 'line') {
             obj.head = s.head;
         }
-        if (type === 'bracket') {
-            obj.drop = s.size * 0.5;
-        }
-        if (type === 'text' || type === 'callout' || type === 'scalebar' || type === 'bracket' || type === 'colorbar' ||
-            type === 'chart') {
+        if (type === 'text' || type === 'scalebar') {
             obj.size = s.size;
         }
         return Object.assign(obj, geometry);
@@ -285,11 +261,6 @@ wpd.annotationModel = (function() {
                 }
                 return pts;
             }
-            case 'callout':
-                return [
-                    [obj.at[0] - obj.size / 2, obj.at[1] - obj.size / 2],
-                    [obj.at[0] + obj.size / 2, obj.at[1] + obj.size / 2]
-                ];
             case 'scalebar': {
                 const len = scaleBarPixels(obj, opts && opts.axes) || obj.size * 4;
                 const h = obj.size * 1.4;
@@ -299,424 +270,8 @@ wpd.annotationModel = (function() {
                     [obj.at[0] + len, top + h + obj.size * 0.3]
                 ];
             }
-            case 'bracket': {
-                const g = bracketGeometry(obj);
-                const b = g.textBox;
-                return g.line.concat([
-                    [b.x, b.y],
-                    [b.x + b.width, b.y + b.height]
-                ]);
-            }
-            case 'inset':
-                return obj.p;
-            case 'chart': {
-                const L = chartLayout(obj);
-                const pts = obj.p.slice();
-                for (const b of L.boxes) {
-                    pts.push([b.x, b.y], [b.x + b.width, b.y + b.height]);
-                }
-                return pts;
-            }
-            case 'colorbar': {
-                const L = colorbarLayout(obj);
-                const pts = obj.p.slice();
-                for (const b of L.boxes) {
-                    pts.push([b.x, b.y], [b.x + b.width, b.y + b.height]);
-                }
-                return pts;
-            }
         }
         return [];
-    }
-
-    // ------------------------------------------------------------ smart objects
-
-    // Bracket: the line (tick, p0, p1, tick), the label's center and box.
-    function bracketGeometry(obj) {
-        const [p0, p1] = obj.p;
-        const dx = p1[0] - p0[0],
-            dy = p1[1] - p0[1];
-        const len = Math.hypot(dx, dy) || 1;
-        const ux = dx / len,
-            uy = dy / len;
-        // normal on the label's side (up for a left-to-right bracket)
-        const nx = uy,
-            ny = -ux;
-        const drop = obj.drop != null ? obj.drop : obj.size * 0.5;
-        const line = [
-            [p0[0] - nx * drop, p0[1] - ny * drop], p0, p1, [p1[0] - nx * drop, p1[1] - ny * drop]
-        ];
-        const text = String(obj.text == null ? '' : obj.text);
-        const w = Math.max(1, text.length) * obj.size * 0.6,
-            h = obj.size * 1.1;
-        const gap = obj.size * 0.15 + obj.width / 2;
-        const off = gap + Math.abs(nx) * w / 2 + Math.abs(ny) * h / 2;
-        const c = [(p0[0] + p1[0]) / 2 + nx * off, (p0[1] + p1[1]) / 2 + ny * off];
-        return {
-            line: line,
-            normal: [nx, ny],
-            center: c,
-            textBox: {
-                x: c[0] - w / 2,
-                y: c[1] - h / 2,
-                width: w,
-                height: h
-            }
-        };
-    }
-
-    // The lines joining an inset's source box to its copy: the edges of the
-    // convex hull of both boxes that go from one box to the other (none
-    // when one box holds the other).
-    function insetLinks(obj) {
-        const pts = obj.s.map(p => ({
-            p: p,
-            src: true
-        })).concat(obj.p.map(p => ({
-            p: p,
-            src: false
-        })));
-        pts.sort((a, b) => a.p[0] - b.p[0] || a.p[1] - b.p[1]);
-        const cross = (o, a, b) => (a.p[0] - o.p[0]) * (b.p[1] - o.p[1]) - (a.p[1] - o.p[1]) * (b.p[0] - o.p[0]);
-        const half = (list) => {
-            const out = [];
-            for (const q of list) {
-                while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], q) <= 1e-9) {
-                    out.pop();
-                }
-                out.push(q);
-            }
-            out.pop();
-            return out;
-        };
-        const hull = half(pts).concat(half(pts.slice().reverse()));
-        const links = [];
-        for (let k = 0; k < hull.length; k++) {
-            const a = hull[k],
-                b = hull[(k + 1) % hull.length];
-            if (a.src !== b.src) {
-                links.push(a.src ? [a.p, b.p] : [b.p, a.p]);
-            }
-        }
-        return links;
-    }
-
-    // "Nice" tick values (1, 2, 2.5 or 5 x 10^n apart) from min to max.
-    function niceTicks(min, max, count) {
-        const lo = Math.min(min, max),
-            hi = Math.max(min, max);
-        if (!(hi > lo) || !isFinite(lo) || !isFinite(hi)) {
-            return isFinite(lo) ? [lo] : [];
-        }
-        const raw = (hi - lo) / Math.max(1, (count || 5) - 1);
-        const exp = Math.floor(Math.log10(raw));
-        const base = Math.pow(10, exp);
-        let step = 10 * base;
-        for (const m of [1, 2, 2.5, 5, 10]) {
-            if (m * base >= raw * 0.999) {
-                step = m * base;
-                break;
-            }
-        }
-        const out = [];
-        for (let k = Math.ceil(lo / step - 1e-9); k * step <= hi + step * 1e-9; k++) {
-            out.push(parseFloat((k * step).toPrecision(12)));
-        }
-        return out;
-    }
-
-    function formatNumber(v) {
-        return parseFloat(v.toPrecision(6)).toString();
-    }
-
-    const COLORMAPS = {
-        viridis: ['#440154', '#472d7b', '#3b528b', '#2c728e', '#21918c', '#28ae80', '#5ec962', '#addc30', '#fde725'],
-        magma: ['#000004', '#1c1044', '#4f127b', '#812581', '#b5367a', '#e55964', '#fb8761', '#fec287', '#fcfdbf'],
-        plasma: ['#0d0887', '#46039f', '#7201a8', '#9c179e', '#bd3786', '#d8576b', '#ed7953', '#fb9f3a', '#fdca26',
-            '#f0f921'
-        ],
-        gray: ['#000000', '#ffffff'],
-        coolwarm: ['#3b4cc0', '#6f92f3', '#aac7fd', '#dddddd', '#f7b89c', '#e7745b', '#b40426'],
-        jet: ['#00007f', '#0000ff', '#007fff', '#00ffff', '#7fff7f', '#ffff00', '#ff7f00', '#ff0000', '#7f0000']
-    };
-
-    // Color bar: frame vectors, tick marks and labels, title, and the boxes
-    // its text takes (for bounds). Text stays upright.
-    function colorbarLayout(obj) {
-        const [p0, p1, , p3] = obj.p;
-        const ex = [p1[0] - p0[0], p1[1] - p0[1]],
-            ey = [p3[0] - p0[0], p3[1] - p0[1]];
-        const lx = Math.hypot(ex[0], ex[1]) || 1,
-            ly = Math.hypot(ey[0], ey[1]) || 1;
-        const vertical = ly > lx;
-        const at = (u, v) => [p0[0] + u * ex[0] + v * ey[0], p0[1] + u * ex[1] + v * ey[1]];
-        const size = obj.size;
-        const tickLen = size * 0.3,
-            gap = size * 0.2;
-        // outward: right of a vertical bar, below a horizontal one
-        const out = vertical ? [ex[0] / lx, ex[1] / lx] : [ey[0] / ly, ey[1] / ly];
-        const min = obj.min != null ? obj.min : 0,
-            max = obj.max != null ? obj.max : 1;
-        const ticks = [];
-        const boxes = [];
-        const range = max - min;
-        for (const v of niceTicks(min, max, obj.ticks || 5)) {
-            const t = range !== 0 ? (v - min) / range : 0;
-            const a = vertical ? at(1, 1 - t) : at(t, 1);
-            const b = [a[0] + out[0] * tickLen, a[1] + out[1] * tickLen];
-            const label = formatNumber(v);
-            const w = label.length * size * 0.55,
-                h = size;
-            let c;
-            if (vertical) {
-                c = [b[0] + out[0] * gap + w / 2, b[1] + out[1] * gap];
-            } else {
-                c = [b[0] + out[0] * (gap + h / 2), b[1] + out[1] * (gap + h / 2)];
-            }
-            const box = {
-                x: c[0] - w / 2,
-                y: c[1] - h / 2,
-                width: w,
-                height: h
-            };
-            boxes.push(box);
-            ticks.push({
-                value: v,
-                a: a,
-                b: b,
-                label: label,
-                center: c
-            });
-        }
-        let title = null;
-        if (obj.text) {
-            const top = at(0.5, 0);
-            const up = vertical ? [-ey[0] / ly, -ey[1] / ly] : [-ey[0] / ly, -ey[1] / ly];
-            const h = size * 1.1,
-                w = String(obj.text).length * size * 0.6;
-            // clear of the end tick's label on a vertical bar
-            const off = gap + h / 2 + (vertical ? size * 0.6 : 0);
-            const c = [top[0] + up[0] * off, top[1] + up[1] * off];
-            title = {
-                text: String(obj.text),
-                center: c
-            };
-            boxes.push({
-                x: c[0] - w / 2,
-                y: c[1] - h / 2,
-                width: w,
-                height: h
-            });
-        }
-        return {
-            vertical: vertical,
-            ticks: ticks,
-            title: title,
-            boxes: boxes
-        };
-    }
-
-    // ------------------------------------------------------------ charts
-
-    // Position (0..1) of value v on a chart axis {min, max, log}; NaN when
-    // it can't be shown (log of v <= 0).
-    function axisFraction(axis, v) {
-        if (axis.log) {
-            if (!(v > 0) || !(axis.min > 0) || !(axis.max > 0)) {
-                return NaN;
-            }
-            return (Math.log10(v) - Math.log10(axis.min)) / (Math.log10(axis.max) - Math.log10(axis.min));
-        }
-        return (v - axis.min) / (axis.max - axis.min);
-    }
-
-    // frame vectors of a chart: point(u, v) with u right, v down (0..1)
-    function chartFrame(obj) {
-        const [p0, p1, , p3] = obj.p;
-        const ex = [p1[0] - p0[0], p1[1] - p0[1]],
-            ey = [p3[0] - p0[0], p3[1] - p0[1]];
-        const lx = Math.hypot(ex[0], ex[1]) || 1,
-            ly = Math.hypot(ey[0], ey[1]) || 1;
-        return {
-            at: (u, v) => [p0[0] + u * ex[0] + v * ey[0], p0[1] + u * ex[1] + v * ey[1]],
-            right: [ex[0] / lx, ex[1] / lx],
-            down: [ey[0] / ly, ey[1] / ly]
-        };
-    }
-
-    // Image position of data (x, y) on the chart, or null.
-    function chartPoint(obj, x, y) {
-        const u = axisFraction(obj.x, x),
-            t = axisFraction(obj.y, y);
-        if (!isFinite(u) || !isFinite(t)) {
-            return null;
-        }
-        return chartFrame(obj).at(u, 1 - t);
-    }
-
-    // Tick values of a chart axis: round numbers, or powers of ten (with
-    // 2x and 5x when the range spans two decades or less) on log axes.
-    function axisTicks(axis, count) {
-        const lo = Math.min(axis.min, axis.max),
-            hi = Math.max(axis.min, axis.max);
-        if (axis.log) {
-            if (!(lo > 0)) {
-                return [];
-            }
-            const out = [];
-            const e0 = Math.floor(Math.log10(lo)),
-                e1 = Math.ceil(Math.log10(hi));
-            const mults = Math.log10(hi / lo) <= 2 + 1e-9 ? [1, 2, 5] : [1];
-            for (let e = e0; e <= e1; e++) {
-                for (const m of mults) {
-                    const v = parseFloat((m * Math.pow(10, e)).toPrecision(12));
-                    if (v >= lo * (1 - 1e-9) && v <= hi * (1 + 1e-9)) {
-                        out.push(v);
-                    }
-                }
-            }
-            return out;
-        }
-        return niceTicks(lo, hi, count || 6);
-    }
-
-    // A range with round ends that holds lo..hi.
-    function niceRange(lo, hi, log) {
-        if (!isFinite(lo) || !isFinite(hi)) {
-            return log ? [1, 10] : [0, 1];
-        }
-        if (log) {
-            if (!(lo > 0)) {
-                return [1, 10];
-            }
-            const a = Math.pow(10, Math.floor(Math.log10(lo) + 1e-9)),
-                b = Math.pow(10, Math.ceil(Math.log10(hi) - 1e-9));
-            return [parseFloat(a.toPrecision(12)), parseFloat((b > a ? b : a * 10).toPrecision(12))];
-        }
-        if (hi === lo) {
-            const d = Math.abs(lo) * 0.1 || 1;
-            lo -= d;
-            hi += d;
-        }
-        const ticks = niceTicks(lo, hi, 6);
-        const step = ticks.length > 1 ? ticks[1] - ticks[0] : (hi - lo);
-        return [parseFloat((Math.floor(lo / step + 1e-9) * step).toPrecision(12)),
-            parseFloat((Math.ceil(hi / step - 1e-9) * step).toPrecision(12))
-        ];
-    }
-
-    // Ticks, labels and titles of a chart, and the boxes its text takes.
-    function chartLayout(obj) {
-        const F = chartFrame(obj);
-        const size = obj.size;
-        const tick = size * 0.4,
-            gap = size * 0.25;
-        const boxes = [];
-        const box = (c, w, h) => {
-            const b = {
-                x: c[0] - w / 2,
-                y: c[1] - h / 2,
-                width: w,
-                height: h
-            };
-            boxes.push(b);
-            return b;
-        };
-        const xTicks = [],
-            yTicks = [];
-        for (const v of axisTicks(obj.x)) {
-            const u = axisFraction(obj.x, v);
-            const a = F.at(u, 1);
-            const b = [a[0] + F.down[0] * tick, a[1] + F.down[1] * tick];
-            const label = formatNumber(v);
-            const c = [b[0] + F.down[0] * (gap + size / 2), b[1] + F.down[1] * (gap + size / 2)];
-            box(c, label.length * size * 0.55, size);
-            xTicks.push({
-                value: v,
-                a: a,
-                b: b,
-                label: label,
-                center: c
-            });
-        }
-        let widest = 0;
-        for (const v of axisTicks(obj.y)) {
-            const t = axisFraction(obj.y, v);
-            const a = F.at(0, 1 - t);
-            const b = [a[0] - F.right[0] * tick, a[1] - F.right[1] * tick];
-            const label = formatNumber(v);
-            const w = label.length * size * 0.55;
-            widest = Math.max(widest, w);
-            const c = [b[0] - F.right[0] * (gap + w / 2), b[1] - F.right[1] * (gap + w / 2)];
-            box(c, w, size);
-            yTicks.push({
-                value: v,
-                a: a,
-                b: b,
-                label: label,
-                center: c
-            });
-        }
-        let xTitle = null,
-            yTitle = null;
-        if (obj.x.title) {
-            const off = tick + gap + size + gap + size * 0.6;
-            const c = F.at(0.5, 1);
-            const cc = [c[0] + F.down[0] * off, c[1] + F.down[1] * off];
-            box(cc, String(obj.x.title).length * size * 0.6, size * 1.1);
-            xTitle = {
-                text: String(obj.x.title),
-                center: cc
-            };
-        }
-        if (obj.y.title) {
-            const off = tick + gap + widest + gap + size * 0.6;
-            const c = F.at(0, 0.5);
-            const cc = [c[0] - F.right[0] * off, c[1] - F.right[1] * off];
-            // written upward: tall and narrow
-            box(cc, size * 1.1, String(obj.y.title).length * size * 0.6);
-            yTitle = {
-                text: String(obj.y.title),
-                center: cc
-            };
-        }
-        return {
-            frame: F,
-            xTicks: xTicks,
-            yTicks: yTicks,
-            xTitle: xTitle,
-            yTitle: yTitle,
-            boxes: boxes
-        };
-    }
-
-    function colormapStops(name) {
-        return COLORMAPS[name] || COLORMAPS.viridis;
-    }
-
-    // Text of a data label from the point's values (`values`, as the axes
-    // give them; `dates[k]` formats value k as a date) for `show`:
-    // 'xy' all values, 'x' the first, 'y' the last.
-    function dataLabelText(values, show, digits, dates) {
-        const fmt = (v, k) => {
-            if (typeof v !== 'number' || !isFinite(v)) {
-                return String(v);
-            }
-            if (dates && dates[k]) {
-                return dates[k](v);
-            }
-            return parseFloat(v.toPrecision(Math.max(1, Math.min(15, digits || 3)))).toString();
-        };
-        if (values == null || values.length === 0) {
-            return '?';
-        }
-        if (show === 'x' || values.length === 1) {
-            return fmt(values[0], 0);
-        }
-        if (show === 'y') {
-            return fmt(values[values.length - 1], values.length - 1);
-        }
-        return '(' + values.map(fmt).join(', ') + ')';
     }
 
     function bounds(obj, opts) {
@@ -806,26 +361,12 @@ wpd.annotationModel = (function() {
                 }
                 return false;
             }
-            case 'bracket': {
-                const g = bracketGeometry(obj);
-                const b = g.textBox;
-                return distToOutline(x, y, g.line, false) <= tol + obj.width / 2 ||
-                    (x >= b.x - tol && x <= b.x + b.width + tol && y >= b.y - tol && y <= b.y + b.height + tol);
-            }
-            case 'inset':
-                return insidePolygon(x, y, obj.p) || distToOutline(x, y, obj.p, true) <= tol + obj.width / 2 ||
-                    insetSourceHit(obj, x, y, tol);
             default: {
                 const b = bounds(obj, opts);
                 return x >= b.x - tol && x <= b.x + b.width + tol &&
                     y >= b.y - tol && y <= b.y + b.height + tol;
             }
         }
-    }
-
-    // On (or inside) an inset's source box?
-    function insetSourceHit(obj, x, y, tol) {
-        return insidePolygon(x, y, obj.s) || distToOutline(x, y, obj.s, true) <= tol + obj.width / 2;
     }
 
     // Topmost object at (x, y), or -1. Hidden and locked objects are skipped.
@@ -905,16 +446,12 @@ wpd.annotationModel = (function() {
         return out;
     }
 
-    // Move an object (by hand: an inset's source box stays where it is).
+    // Move an object.
     function translate(obj, dx, dy) {
-        const o = transform(obj, (x, y) => ({
+        return transform(obj, (x, y) => ({
             x: x + dx,
             y: y + dy
         }));
-        if (obj.type === 'inset') {
-            o.s = JSON.parse(JSON.stringify(obj.s));
-        }
-        return o;
     }
 
     // Scale the object's geometry from box `from` to box `to` (resize handles).
@@ -934,20 +471,10 @@ wpd.annotationModel = (function() {
             o.a = [o.a[0] * sx, o.a[1] * sy];
             o.b = [o.b[0] * sx, o.b[1] * sy];
         }
-        if (o.type === 'bracket') {
-            // ends move with the box; tick and text keep their size
-            const g = bracketGeometry(obj);
-            const horizontal = Math.abs(g.normal[1]) >= Math.abs(g.normal[0]);
-            o.drop = (obj.drop != null ? obj.drop : obj.size * 0.5) * (horizontal ? sy : sx);
-        }
-        if (o.type === 'text' || o.type === 'callout') {
+        if (o.type === 'text') {
             // keep text proportions: scale size by the height change
             o.size = o.size * (sy > 0 ? sy : 1);
             o.at = m(o.at);
-            if (o.type === 'callout') {
-                o.at = [to.x + to.width / 2, to.y + to.height / 2];
-                o.size = Math.min(to.width, to.height);
-            }
         }
         return o;
     }
@@ -993,16 +520,6 @@ wpd.annotationModel = (function() {
         return toLetters(max + 1, style !== 'a');
     }
 
-    function nextCalloutNumber(objects) {
-        let max = 0;
-        for (const o of objects) {
-            if (o.type === 'callout' && /^\d+$/.test(String(o.text))) {
-                max = Math.max(max, parseInt(o.text, 10));
-            }
-        }
-        return String(max + 1);
-    }
-
     // A "nice" scale bar length (1, 2 or 5 x 10^n units) close to
     // `fraction` of the image width.
     function niceLength(pxPerUnit, imageWidth, fraction) {
@@ -1046,23 +563,7 @@ wpd.annotationModel = (function() {
         translate: translate,
         fitTo: fitTo,
         nextPanelLabel: nextPanelLabel,
-        nextCalloutNumber: nextCalloutNumber,
         niceLength: niceLength,
-        formatLength: formatLength,
-        bracketGeometry: bracketGeometry,
-        insetLinks: insetLinks,
-        insetSourceHit: insetSourceHit,
-        niceTicks: niceTicks,
-        formatNumber: formatNumber,
-        COLORMAPS: COLORMAPS,
-        colormapStops: colormapStops,
-        colorbarLayout: colorbarLayout,
-        dataLabelText: dataLabelText,
-        axisFraction: axisFraction,
-        axisTicks: axisTicks,
-        niceRange: niceRange,
-        chartFrame: chartFrame,
-        chartPoint: chartPoint,
-        chartLayout: chartLayout
+        formatLength: formatLength
     };
 })();

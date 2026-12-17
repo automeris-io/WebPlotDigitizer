@@ -75,10 +75,7 @@ wpd.dataSeriesManagement = (function() {
             return;
         }
         const ds = wpd.tree.getActiveDataset();
-        const oldName = ds.name;
         ds.name = $dsName.value.trim();
-        // data labels and charts refer to datasets by name
-        wpd.annotations.renameDataset(oldName, ds.name);
         wpd.tree.refresh();
         wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + ds.name, true);
     }

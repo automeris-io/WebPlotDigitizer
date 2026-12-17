@@ -18,7 +18,7 @@
 */
 
 // Drawing tools: pen and node editing, freehand, multi-select (band and
-// Shift+click), snapping guides, align/distribute, copy/paste, and SVG
+// Shift+click), snapping guides, copy/paste, and SVG
 // import (with WPD's own SVG round trip).
 
 const {
@@ -165,7 +165,7 @@ test('pen, node editing and freehand', async ({
     expect(await objects(page)).toHaveLength(1);
 });
 
-test('select several, snap, align, distribute, copy and paste', async ({
+test('select several, snap, copy and paste', async ({
     page
 }) => {
     await canvas(page);
@@ -208,17 +208,6 @@ test('select several, snap, align, distribute, copy and paste', async ({
     await dragImage(page, [50, 50], [650, 350]);
     expect(await selection(page)).toEqual([0, 1, 2]);
     await expect(page.locator('#annotationLayer .annotation-band')).toHaveCount(0);
-    await expect(page.locator('#annotation-distribute-h')).toBeEnabled();
-
-    await page.locator('#annotation-align-top').click();
-    objs = await objects(page);
-    expect(objs.map(o => o.p[0][1])).toEqual([100, 100, 100]);
-    await page.locator('#annotation-distribute-h').click();
-    objs = await objects(page);
-    // span 100..600, widths 210: gaps of 145
-    expect(objs.map(o => o.p[0][0])).toEqual([100, 345, 550]);
-    await page.locator('#annotation-undo').click();
-    await page.locator('#annotation-undo').click();
 
     // Shift+click takes one out
     await page.keyboard.down('Shift');
@@ -310,7 +299,13 @@ test('import SVG as shapes; WPD SVG round trip', async ({
     await expect(page.locator('#annotationLayer [data-type="path"]')).toHaveCount(1);
 
     // move them, export as SVG, clear, import the export: the same objects
-    await page.locator('#annotation-align-hcenter').click();
+    await page.evaluate(() => {
+        const changes = {};
+        wpd.annotations.getObjects().forEach((o, i) => {
+            changes[i] = wpd.annotationModel.translate(o, 40, 30);
+        });
+        wpd.annotations.updateMany(changes);
+    });
     objs = await objects(page);
     const exported = (await download(page, () => page.locator('#annotation-export-svg').click())).text();
     await page.evaluate(() => {

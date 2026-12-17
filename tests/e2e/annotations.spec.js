@@ -94,9 +94,6 @@ test('draw with each tool; select, move, resize, delete; undo and redo', async (
         await clickImage(page, x, y);
     }
     await page.keyboard.press('Enter');
-    await tool(page, 'callout');
-    await clickImage(page, 450, 400);
-    await clickImage(page, 500, 400);
     await tool(page, 'panel');
     await clickImage(page, 20, 20);
     await clickImage(page, 420, 20);
@@ -107,9 +104,7 @@ test('draw with each tool; select, move, resize, delete; undo and redo', async (
     await page.locator('#annotation-text').dispatchEvent('change');
 
     let objs = await objects(page);
-    expect(objs.map(o => o.type)).toEqual(['rect', 'ellipse', 'line', 'line', 'polygon', 'callout',
-        'callout', 'text', 'text', 'text'
-    ]);
+    expect(objs.map(o => o.type)).toEqual(['rect', 'ellipse', 'line', 'line', 'polygon', 'text', 'text', 'text']);
     const [rect, ellipse, arrow, line, polygon] = objs;
     near(rect.p[0][0], 200);
     near(rect.p[2][1], 250);
@@ -118,12 +113,11 @@ test('draw with each tool; select, move, resize, delete; undo and redo', async (
     expect(arrow.head).toBe('end');
     expect(line.head).toBe('none');
     expect(polygon.p.length).toBe(3);
-    expect(objs.slice(5, 7).map(o => o.text)).toEqual(['1', '2']);
-    expect(objs.slice(7, 9).map(o => o.text)).toEqual(['A', 'B']);
-    expect(objs[9].text).toBe('peak');
-    near(objs[9].target[0], 300);
+    expect(objs.slice(5, 7).map(o => o.text)).toEqual(['A', 'B']);
+    expect(objs[7].text).toBe('peak');
+    near(objs[7].target[0], 300);
     // the SVG layer shows them
-    await expect(page.locator('#annotationLayer [data-index]')).toHaveCount(10);
+    await expect(page.locator('#annotationLayer [data-index]')).toHaveCount(8);
     await expect(page.locator('#annotationLayer text').filter({
         hasText: 'peak'
     })).toHaveCount(1);
@@ -157,14 +151,14 @@ test('draw with each tool; select, move, resize, delete; undo and redo', async (
     await page.keyboard.press('ArrowRight');
     expect((await objects(page))[0].p[0][0]).toBeGreaterThan(230);
     await page.keyboard.press('Delete');
-    expect((await objects(page)).length).toBe(9);
+    expect((await objects(page)).length).toBe(7);
 
     // undo: delete, nudge, width, resize, move
     for (let i = 0; i < 5; i++) {
         await page.locator('#annotation-undo').click();
     }
     objs = await objects(page);
-    expect(objs.length).toBe(10);
+    expect(objs.length).toBe(8);
     near(objs[0].p[0][0], 200);
     expect(objs[0].width).toBe(2);
     // keyboard shortcuts work while the image has the focus

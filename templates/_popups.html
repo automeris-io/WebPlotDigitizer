@@ -415,48 +415,7 @@
     </center>
 </div>
 
-<!-- New canvas -->
-<div id="analysis-popup" class="popup" style="width:560px;">
-    <div class="popupheading" id="analysis-title"></div>
-    <table class="new-canvas-table analysis-options">
-        <tr id="analysis-row-channel">
-            <td>{{ _("Channel") }}</td>
-            <td><select id="analysis-channel" onchange="wpd.analysis.rerun();">
-                    <option value="l">{{ _("Gray") }}</option>
-                    <option value="r">{{ _("Red") }}</option>
-                    <option value="g">{{ _("Green") }}</option>
-                    <option value="b">{{ _("Blue") }}</option>
-                </select>
-                <span id="analysis-row-width">{{ _("Line width") }} <input type="number" id="analysis-width" min="1" max="100" step="1" style="width: 50px;" onchange="wpd.analysis.rerun();" /> px</span>
-            </td>
-        </tr>
-        <tr id="analysis-row-particles">
-            <td>{{ _("Particles") }}</td>
-            <td><select id="analysis-polarity" onchange="wpd.analysis.rerun();">
-                    <option value="dark">{{ _("Dark on light") }}</option>
-                    <option value="light">{{ _("Light on dark") }}</option>
-                </select>
-                {{ _("Threshold") }} <input type="number" id="analysis-threshold" min="0" max="255" step="1" style="width: 56px;" onchange="wpd.analysis.rerun();" />
-                {{ _("Min. area") }} <input type="number" id="analysis-min-area" min="1" step="1" style="width: 56px;" onchange="wpd.analysis.rerun();" /> px²
-                <br /><label><input type="checkbox" id="analysis-exclude-edges" onchange="wpd.analysis.rerun();" /> {{ _("Exclude particles on the edges") }}</label>
-            </td>
-        </tr>
-    </table>
-    <div id="analysis-plot"></div>
-    <p class="analysis-summary" id="analysis-summary"></p>
-    <div class="analysis-tables" id="analysis-tables"></div>
-    <p class="analysis-actions">
-        <button type="button" class="toolbar-button has-tooltip" id="analysis-copy" onclick="wpd.analysis.copy();" data-tooltip="{{ _("Copy table to clipboard") }}"><i class="bi bi-clipboard"></i></button>
-        <button type="button" class="toolbar-button has-tooltip" id="analysis-csv" onclick="wpd.analysis.exportAs('csv');" data-tooltip="{{ _("Save as CSV") }}"><i class="bi bi-filetype-csv"></i></button>
-        <button type="button" class="toolbar-button has-tooltip" id="analysis-xlsx" onclick="wpd.analysis.exportAs('xlsx');" data-tooltip="{{ _("Save as Excel (.xlsx)") }}"><i class="bi bi-filetype-xlsx"></i></button>
-        <button type="button" class="toolbar-button has-tooltip" id="analysis-mat" onclick="wpd.analysis.exportAs('mat');" data-tooltip="{{ _("Save as MATLAB (.mat)") }}"><i class="bi bi-file-earmark-binary"></i></button>
-        <button type="button" class="toolbar-button has-tooltip" id="analysis-python" onclick="wpd.analysis.exportAs('python');" data-tooltip="{{ _("Save as Python (.py)") }}"><i class="bi bi-filetype-py"></i></button>
-        <span class="image-editing-separator"></span>
-        <input type="button" value="{{ _("Draw outlines") }}" id="analysis-outline" onclick="wpd.analysis.addOutlines();" />
-        <input type="button" value="{{ _("Close") }}" onclick="wpd.analysis.close();" style="float: right;" />
-    </p>
-</div>
-
+<!-- Find scale bar -->
 <div id="scalebar-found-popup" class="popup" style="width:360px;">
     <div class="popupheading">{{ _("Scale bar") }}</div>
     <p>{{ _("Found a bar (outlined in blue) of length") }} <b id="scalebar-found-info"></b>. {{ _("What length does it show?") }}</p>
@@ -468,6 +427,7 @@
     </p>
 </div>
 
+<!-- New canvas -->
 <div id="new-canvas-popup" class="popup" style="width:400px;">
     <div class="popupheading">{{ _("New Canvas") }}</div>
     <table class="new-canvas-table">

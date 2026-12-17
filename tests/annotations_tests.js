@@ -104,14 +104,11 @@ QUnit.test("reorder and duplicate", function(assert) {
     A.reorder(true);
     assert.deepEqual(A.getObjects().map(o => o.text), ['a', 'b', 'c']);
 
-    A.add(wpd.annotationModel.create('callout', {
-        at: [10, 10],
-        text: '1'
-    }, {}));
+    A.add(label('d', 10));
     A.duplicateSelected();
     const objects = A.getObjects();
     assert.equal(objects.length, 5);
-    assert.equal(objects[4].text, '2', "a duplicated marker gets the next number");
+    assert.equal(objects[4].text, 'd');
     assert.ok(objects[4].at[0] > 10, "the copy is offset");
 });
 
@@ -306,38 +303,6 @@ QUnit.test("multi-select: toggle, delete, duplicate, reorder, restyle", function
     assert.deepEqual(A.getSelection(), []);
 });
 
-QUnit.test("align and distribute", function(assert) {
-    const A = wpd.annotations;
-    sinon.stub(wpd.graphicsWidget, 'getImageSize').returns({
-        width: 200,
-        height: 100
-    });
-    A.addMany([box(10, 5, 10, 10), box(50, 30, 20, 10), box(100, 60, 10, 30)]);
-    A.align('left');
-    assert.deepEqual(A.getObjects().map(boxX), [10, 10, 10]);
-    this.undo.undo();
-    A.align('right');
-    assert.deepEqual(A.getObjects().map(o => o.p[1][0]), [110, 110, 110]);
-    this.undo.undo();
-    A.align('vcenter');
-    assert.deepEqual(A.getObjects().map(o => boxY(o) + (o.p[2][1] - o.p[0][1]) / 2), [47.5, 47.5, 47.5]);
-    this.undo.undo();
-    A.distribute('h');
-    // span 10..110, widths 40: gaps of 30
-    assert.deepEqual(A.getObjects().map(boxX), [10, 50, 100]);
-    A.setSelection([0, 1, 2]);
-    A.distribute('v');
-    // span 5..90, heights 50: gaps of 17.5
-    assert.deepEqual(A.getObjects().map(boxY), [5, 32.5, 60]);
-
-    // one object: to the page
-    A.select(1);
-    A.align('hcenter');
-    assert.equal(boxX(A.getObjects()[1]), 90);
-    A.align('bottom');
-    assert.equal(A.getObjects()[1].p[2][1], 100);
-});
-
 QUnit.test("copy, cut and paste objects with their pictures", function(assert) {
     const A = wpd.annotations;
     sinon.stub(wpd.annotationView, 'getScale').returns(2);
@@ -364,39 +329,43 @@ QUnit.test("copy, cut and paste objects with their pictures", function(assert) {
     assert.notOk(A.pasteText('hello'), "other text is not ours");
 });
 
-QUnit.test("renaming a dataset or axes keeps data labels and charts", function(assert) {
+QUnit.test("older projects: data labels load as text, removed kinds are left out", function(assert) {
     const A = wpd.annotations;
-    sinon.stub(A, 'refresh');
-    A.addMany([Object.assign(label('(1, 2)'), {
-        data: {
-            ds: 'Run',
-            i: 0,
-            show: 'xy',
-            digits: 3
-        }
-    }), {
-        type: 'chart',
-        axes: 'XY',
-        datasets: ['Run', 'Other'],
+    const old = (type, extra) => Object.assign({
+        type: type,
+        color: '#000000',
+        width: 2,
         p: [
             [0, 0],
-            [1, 0],
-            [1, 1],
-            [0, 1]
-        ],
-        x: {
-            min: 0,
-            max: 1
-        },
-        y: {
-            min: 0,
-            max: 1
+            [10, 0],
+            [10, 10],
+            [0, 10]
+        ]
+    }, extra);
+    A.load({
+        '0': {
+            '1': [Object.assign(label('(1, 2)'), {
+                    target: [5, 5],
+                    data: {
+                        ds: 'Run',
+                        i: 0,
+                        show: 'xy',
+                        digits: 3
+                    }
+                }), old('callout', {
+                    at: [1, 1],
+                    text: '1'
+                }), old('bracket', {
+                    text: '*'
+                }), old('inset', {
+                    s: []
+                }), old('colorbar'), old('chart'),
+                label('kept')
+            ]
         }
-    }]);
-    A.renameDataset('Run', 'Run 1');
-    A.renameAxes('XY', 'Plot A');
-    const [lab, chart] = A.getObjects();
-    assert.equal(lab.data.ds, 'Run 1');
-    assert.deepEqual(chart.datasets, ['Run 1', 'Other']);
-    assert.equal(chart.axes, 'Plot A');
+    });
+    const objects = A.getObjects();
+    assert.deepEqual(objects.map(o => o.type + ':' + o.text), ['text:(1, 2)', 'text:kept']);
+    assert.notOk('data' in objects[0], "the label no longer follows a point");
+    assert.deepEqual(objects[0].target, [5, 5], "its leader stays");
 });

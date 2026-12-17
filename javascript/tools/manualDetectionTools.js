@@ -339,11 +339,6 @@ wpd.DataPointsRepainter = class {
     drawPoints() {
         let mkeys = this._dataset.getMetadataKeys();
         let hasLabels = false;
-        if (wpd.annotations && wpd.annotations.dataChanged) {
-            // data labels follow their points
-            wpd.annotations.dataChanged();
-        }
-
         if (this._axes == null) {
             return; // this can happen when removing widgets when a new file is loaded:
         }
