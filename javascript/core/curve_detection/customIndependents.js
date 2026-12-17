@@ -20,7 +20,7 @@
 var wpd = wpd || {};
 
 // Simple curve extraction with interpolation, but at user provided independents (x, theta etc.)
-wpd.CustomIndependents = class {
+wpd.CustomIndependents = class extends wpd.ExtractionAlgo {
     // y at x beyond the ends of the knots (xs, ys), along the end segment, when x
     // is within the range where ink was found (inkXs); null otherwise
     static extendEnd(inkXs, xs, ys, x) {
@@ -40,61 +40,57 @@ wpd.CustomIndependents = class {
         return ys[end] + (x - xs[end]) * (ys[end] - ys[other]) / (xs[end] - xs[other]);
     }
 
+    static get algoType() {
+        return 'CustomIndependents';
+    }
+
+    static get params() {
+        return [{
+            key: 'ymin',
+            label: 'Y min',
+            unit: 'Units',
+            value: 0
+        }, {
+            key: 'ymax',
+            label: 'Y max',
+            unit: 'Units',
+            value: 0
+        }, {
+            key: 'curveWidth',
+            label: 'Curve Width',
+            unit: 'Px',
+            value: 5
+        }];
+    }
+
+    // the X values (a string, e.g. "[1, 2, 5]") are set apart from the
+    // parameter table (setXVals)
     constructor() {
+        super();
         this._xvals = [];
-        this._ymin = 0;
-        this._ymax = 0;
-        this._curveWidth = 5;
-        this._wasRun = false;
+    }
+
+    // the X range and Y range from the calibration
+    setAxesDefaults(axes) {
+        if (axes instanceof wpd.XYAxes) {
+            let bounds = axes.getBounds();
+            this._xvals = "[" + bounds.x1 + ", " + bounds.x2 + "]";
+            this._ymin = bounds.y3;
+            this._ymax = bounds.y4;
+            this._curveWidth = 5;
+        }
+    }
+
+    savedForm() {
+        return Object.assign({
+            algoType: wpd.CustomIndependents.algoType,
+            xvals: this._xvals
+        }, this.getParams());
     }
 
     deserialize(obj) {
+        super.deserialize(obj);
         this._xvals = obj.xvals;
-        this._ymin = obj.ymin;
-        this._ymax = obj.ymax;
-        this._curveWidth = obj.curveWidth;
-        this._wasRun = true;
-    }
-
-    setParams(params) {
-        this._ymin = parseFloat(params.ymin);
-        this._ymax = parseFloat(params.ymax);
-        this._curveWidth = parseFloat(params.curveWidth);
-    }
-
-    getParams() {
-        return {
-            ymin: this._ymin,
-            ymax: this._ymax,
-            curveWidth: this._curveWidth
-        };
-    }
-
-    getParamList(axes) {
-        if (!this._wasRun) {
-            if (axes != null && axes instanceof wpd.XYAxes) {
-                let bounds = axes.getBounds();
-                this._xvals = "[" + bounds.x1 + ", " + bounds.x2 + "]";
-                this._ymin = bounds.y3;
-                this._ymax = bounds.y4;
-                this._curveWidth = 5;
-            }
-        }
-        return {
-            ymin: ["Y min", "Units", this._ymin],
-            ymax: ["Y max", "Units", this._ymax],
-            curveWidth: ["Curve Width", "Px", this._curveWidth]
-        };
-    }
-
-    serialize() {
-        return this._wasRun ? {
-            algoType: "CustomIndependents",
-            xvals: this._xvals,
-            ymin: this._ymin,
-            ymax: this._ymax,
-            curveWidth: this._curveWidth
-        } : null;
     }
 
     getXVals() {
@@ -160,8 +156,9 @@ wpd.CustomIndependents = class {
         let delX = (scaled_xmax - scaled_xmin) / distX;
         let delY = (scaled_ymax - scaled_ymin) / distY;
 
-        let imageWidth = autoDetector.imageWidth;
-        let imageHeight = autoDetector.imageHeight;
+        const sampler = new wpd.XColumnSampler(autoDetector, axes, {
+            logScaled: true
+        });
         let xpoints = [];
         let ypoints = [];
 
@@ -169,17 +166,12 @@ wpd.CustomIndependents = class {
         for (let xi = scaled_xmin - overflowPixels * delX; xi <= scaled_xmax + overflowPixels * delX; xi += delX) {
             let mean_yi = 0;
             let y_count = 0;
-            let yi = delY > 0 ? scaled_ymin : scaled_ymax;
-            while ((delY > 0 && yi <= scaled_ymax) || (delY < 0 && yi <= scaled_ymin)) {
-                let px = axes.dataToPixel(isLogX ? (logXFactor * Math.pow(10, xi)) : xi, isLogY ? (logYFactor * Math.pow(10, yi)) : yi);
-                if (px.x >= 0 && px.y >= 0 && px.x < imageWidth && px.y < imageHeight) {
-                    if (autoDetector.binaryData.has(parseInt(px.y, 10) * imageWidth +
-                            parseInt(px.x, 10))) {
-                        mean_yi += yi;
-                        y_count++;
-                    }
-                }
-                yi += Math.abs(delY);
+            // upward from the lower of Y min and Y max
+            const ylo = delY > 0 ? scaled_ymin : scaled_ymax,
+                yhi = delY > 0 ? scaled_ymax : scaled_ymin;
+            for (const yi of sampler.column(xi, ylo, Math.abs(delY), yhi)) {
+                mean_yi += yi;
+                y_count++;
             }
 
             if (y_count > 0) {
@@ -204,9 +196,9 @@ wpd.CustomIndependents = class {
                 let meanX = 0;
                 let meanY = 0;
                 let neighborCount = 0;
-                let currPx = axes.dataToPixel(isLogX ? logXFactor * Math.pow(10, xpoints[ptIdx]) : xpoints[ptIdx], isLogY ? logYFactor * Math.pow(10, ypoints[ptIdx]) : ypoints[ptIdx]);
+                let currPx = sampler.toPixel(xpoints[ptIdx], ypoints[ptIdx]);
                 for (let nIdx = 0; nIdx < xpoints.length; nIdx++) {
-                    let nPx = axes.dataToPixel(isLogX ? logXFactor * Math.pow(10, xpoints[nIdx]) : xpoints[nIdx], isLogY ? logYFactor * Math.pow(10, ypoints[nIdx]) : ypoints[nIdx]);
+                    let nPx = sampler.toPixel(xpoints[nIdx], ypoints[nIdx]);
                     if (Math.abs(currPx.x - nPx.x) < this._curveWidth && Math.abs(currPx.y - nPx.y) < this._curveWidth) {
                         meanX += xpoints[nIdx];
                         meanY += ypoints[nIdx];

@@ -143,6 +143,7 @@ Services
 - `radarFinder.js` - `wpd.radarFinder` (radar charts): `spokes` (thin lines out from the center: the share of radii where the pixel on the ray is darker than both pixels beside it, per 0.25°; the most evenly spaced spokes all present, the first one's angle near the clicked end), `vertices` (where a series' mask crosses each spoke out to 1.03 of the radius: the outermost piece close to the color, its middle or a fill's outer end, then an outline's corner as the meeting point of its two edges fitted across their strokes). DOM-free
 - `projectExtras.js` - `wpd.projectExtras`: the parts of a project saved beside its data in `wpd.json`'s `misc` (image edits, annotations, canvases): each registers `{name, label, order, save, load}` in its own controller; `saveInto(misc)` and `loadFrom(misc)` (in order; a part that fails doesn't stop the others and is named to the user). A new kind of saved state registers here instead of editing `saveResume.js`. DOM-free
 - `reversibleAction.js` - `wpd.ReversibleAction`, base class of undoable actions (in core so controllers can extend it whatever their file order)
+- `extractionAlgo.js` - `wpd.ExtractionAlgo`, base class of the extraction algorithms (all in `curve_detection/` and the template matcher): declared params (`static get params()`: key, label, unit (or a function of the axes), value, `parse`, `load`; kept in `this['_' + key]`) give `getParamList(axes)` (the table `wpd.algoManager.renderParameters` shows; `setAxesDefaults(axes)` until run), `setParams`, `getParams`; `serialize()` (null until run) saves `algoType` then the params (`savedForm()` for more), `deserialize`. `wpd.XColumnSampler`: the mask sampled along X columns in axes units (log-scaled), for the X-step algorithms. DOM-free
 - `imageTransform.js` - Moves calibration points, data points, measurements and masks through an image edit and recalibrates axes
 
 **`javascript/core/axes/`** - Axis type definitions
@@ -411,7 +412,7 @@ WebPlotDigitizer/
 4. Make the axes' algorithms apply to it (`applies(axes)` in their `wpd.extractionAlgorithms.register` calls)
 
 ### Adding a New Auto-Detection Algorithm
-1. Create algorithm class in `javascript/core/curve_detection/`
+1. Create algorithm class in `javascript/core/curve_detection/`, extending `wpd.ExtractionAlgo` (params and saved form)
 2. Register it with `wpd.extractionAlgorithms.register({...})` at the end of its file (menu key, saved `algoType`, label, order, axes, quality check)
 3. Add UI config in popups if needed
 4. Add tests in `tests/`

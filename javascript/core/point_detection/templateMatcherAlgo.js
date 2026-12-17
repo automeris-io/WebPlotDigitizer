@@ -19,10 +19,22 @@
 
 var wpd = wpd || {};
 
-wpd.TemplateMatcherAlgo = class {
+wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
+    static get algoType() {
+        return 'TemplateMatcherAlgo';
+    }
+
+    static get params() {
+        return [{
+            key: 'matchThreshold',
+            label: 'Match Threshold',
+            unit: 'Units',
+            value: 0.5
+        }];
+    }
+
     constructor() {
-        this._wasRun = false;
-        this._matchThreshold = 0.5;
+        super();
         this._lastTemplate = null;
         this._oncompleteCallback = null;
         this._worker = null;
@@ -30,16 +42,6 @@ wpd.TemplateMatcherAlgo = class {
             x: 0,
             y: 0
         };
-    }
-
-    getParamList(axes) {
-        return {
-            matchThreshold: ["Match Threshold", "Units", this._matchThreshold]
-        }
-    }
-
-    setParams(params) {
-        this._matchThreshold = parseFloat(params.matchThreshold);
     }
 
     // A template drawn from a marker shape instead of taken from the image:
@@ -141,12 +143,10 @@ wpd.TemplateMatcherAlgo = class {
         };
     }
 
-    serialize() {
-        return this._wasRun ? {
-            algoType: "TemplateMatcherAlgo",
-            matchThreshold: this._matchThreshold,
+    savedForm() {
+        return Object.assign(super.savedForm(), {
             lastTemplate: this._lastTemplate
-        } : null;
+        });
     }
 
     setOnCompleteCallback(fn) {
@@ -154,8 +154,7 @@ wpd.TemplateMatcherAlgo = class {
     }
 
     deserialize(obj) {
-        this._wasRun = true;
-        this._matchThreshold = obj.matchThreshold;
+        super.deserialize(obj);
         this._lastTemplate = obj.lastTemplate;
     }
 

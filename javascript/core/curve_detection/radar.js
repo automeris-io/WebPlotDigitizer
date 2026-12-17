@@ -24,30 +24,14 @@ var wpd = wpd || {};
 // order. A spoke where the picked color is not found (e.g. its line under
 // another series' translucent fill) is looked at again with a looser color
 // distance. Spokes still not found are left out (lastResult.missing).
-wpd.RadarAlgo = class {
+wpd.RadarAlgo = class extends wpd.ExtractionAlgo {
+    static get algoType() {
+        return 'RadarAlgo';
+    }
+
     constructor() {
-        this._wasRun = false;
+        super();
         this.lastResult = null;
-    }
-
-    getParamList() {
-        return {};
-    }
-
-    setParams() {}
-
-    getParams() {
-        return {};
-    }
-
-    serialize() {
-        return this._wasRun ? {
-            algoType: 'RadarAlgo'
-        } : null;
-    }
-
-    deserialize() {
-        this._wasRun = true;
     }
 
     run(autoDetector, dataSeries, axes, imageData) {

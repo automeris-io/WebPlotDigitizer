@@ -19,87 +19,60 @@
 
 var wpd = wpd || {};
 
-wpd.AveragingWindowWithStepSizeAlgo = class {
-
-    constructor() {
-        this._xmin = 0;
-        this._xmax = 0;
-        this._delx = 0.1;
-        this._lineWidth = 30;
-        this._ymin = 0;
-        this._ymax = 0;
-        this._wasRun = false;
+wpd.AveragingWindowWithStepSizeAlgo = class extends wpd.ExtractionAlgo {
+    static get algoType() {
+        return 'AveragingWindowWithStepSizeAlgo';
     }
 
-    getParamList(axes) {
-        if (!this._wasRun) {
-            if (axes != null && axes instanceof wpd.XYAxes) {
-                let bounds = axes.getBounds();
-                this._xmin = bounds.x1;
-                this._xmax = bounds.x2;
-                this._ymin = bounds.y3;
-                this._ymax = bounds.y4;
-            }
+    static get params() {
+        return [{
+            key: 'xmin',
+            label: 'X_min',
+            unit: 'Units',
+            value: 0
+        }, {
+            key: 'delx',
+            label: 'ΔX Step',
+            unit: 'Units',
+            value: 0.1
+        }, {
+            key: 'xmax',
+            label: 'X_max',
+            unit: 'Units',
+            value: 0
+        }, {
+            key: 'ymin',
+            label: 'Y_min',
+            unit: 'Units',
+            value: 0
+        }, {
+            key: 'ymax',
+            label: 'Y_max',
+            unit: 'Units',
+            value: 0
+        }, {
+            key: 'lineWidth',
+            label: 'Line width',
+            unit: 'Px',
+            value: 30
+        }];
+    }
+
+    // X and Y ranges from the calibration
+    setAxesDefaults(axes) {
+        if (axes instanceof wpd.XYAxes) {
+            let bounds = axes.getBounds();
+            this._xmin = bounds.x1;
+            this._xmax = bounds.x2;
+            this._ymin = bounds.y3;
+            this._ymax = bounds.y4;
         }
-
-        return {
-            xmin: ["X_min", "Units", this._xmin],
-            delx: ["ΔX Step", "Units", this._delx],
-            xmax: ["X_max", "Units", this._xmax],
-            ymin: ["Y_min", "Units", this._ymin],
-            ymax: ["Y_max", "Units", this._ymax],
-            lineWidth: ["Line width", "Px", this._lineWidth]
-        };
-    }
-
-    setParams(params) {
-        this._xmin = parseFloat(params.xmin);
-        this._delx = parseFloat(params.delx);
-        this._xmax = parseFloat(params.xmax);
-        this._ymin = parseFloat(params.ymin);
-        this._ymax = parseFloat(params.ymax);
-        this._lineWidth = parseFloat(params.lineWidth);
-    }
-
-    getParams() {
-        return {
-            xmin: this._xmin,
-            delx: this._delx,
-            xmax: this._xmax,
-            ymin: this._ymin,
-            ymax: this._ymax,
-            lineWidth: this._lineWidth
-        };
-    }
-
-    serialize() {
-        return this._wasRun ? {
-                algoType: "AveragingWindowWithStepSizeAlgo",
-                xmin: this._xmin,
-                delx: this._delx,
-                xmax: this._xmax,
-                ymin: this._ymin,
-                ymax: this._ymax,
-                lineWidth: this._lineWidth
-            } :
-            null;
-    }
-
-    deserialize(obj) {
-        this._xmin = obj.xmin;
-        this._delx = obj.delx;
-        this._xmax = obj.xmax;
-        this._ymin = obj.ymin;
-        this._ymax = obj.ymax;
-        this._lineWidth = obj.lineWidth;
-        this._wasRun = true;
     }
 
     run(autoDetector, dataSeries, axes, imageData) {
         this._wasRun = true;
         var pointsPicked = 0,
-            dw = autoDetector.imageWidth,
-            dh = autoDetector.imageHeight,
+            sampler = new wpd.XColumnSampler(autoDetector, axes),
             blobx = [],
             bloby = [],
             xi, xmin_pix, xmax_pix, ymin_pix, ymax_pix, dpix,
@@ -140,12 +113,9 @@ wpd.AveragingWindowWithStepSizeAlgo = class {
             for (ii = 0; ii <= dpix; ii++) {
                 yi = -ii * step_pix * r_unit_per_pix + this._ymax;
                 pdata = axes.dataToPixel(xi, yi);
-                let xi_pix = pdata.x;
-                let yi_pix = pdata.y;
 
-                if (xi_pix >= 0 && xi_pix < dw && yi_pix >= 0 && yi_pix < dh) {
-                    if (autoDetector.binaryData.has(parseInt(yi_pix, 10) * dw +
-                            parseInt(xi_pix, 10))) {
+                if (sampler.contains(pdata)) {
+                    if (sampler.isInk(pdata)) {
                         if (blobActive === false) {
                             blobEntry = ii;
                             blobExit = blobEntry;

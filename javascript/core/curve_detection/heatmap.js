@@ -26,26 +26,31 @@ var wpd = wpd || {};
 // their values, linear or log. Cell: 'auto' (the grid from the colors), or
 // px per cell for images without one (spectrograms, maps). The region: the
 // mask, else where the image has the bar's colors.
-wpd.HeatmapAlgo = class {
-    constructor() {
-        this._cell = 'auto';
-        this._bar = null;
-        this._geometry = null;
-        this._wasRun = false;
+wpd.HeatmapAlgo = class extends wpd.ExtractionAlgo {
+    static get algoType() {
+        return 'HeatmapAlgo';
     }
 
-    getParamList() {
-        return {
-            cell: ['Cell', 'Px', this._cell]
-        };
+    static get params() {
+        return [{
+            key: 'cell',
+            label: 'Cell',
+            unit: 'Px',
+            value: 'auto',
+            // px > 0, else 'auto'; left as it is when not given
+            parse: (v, current) => v != null ? wpd.ExtractionAlgo.parse.positiveOrAuto(v) : current
+        }];
+    }
+
+    constructor() {
+        super();
+        this._bar = null;
+        this._geometry = null;
     }
 
     // cell, and colorBar ({p1, p2, v1, v2, log}; points as {x, y} or [x, y])
     setParams(params) {
-        if (params.cell != null) {
-            const v = parseFloat(params.cell);
-            this._cell = v > 0 ? v : 'auto';
-        }
+        super.setParams(params);
         if (params.colorBar != null) {
             const pt = (p) => Array.isArray(p) ? {
                 x: p[0],
@@ -56,12 +61,6 @@ wpd.HeatmapAlgo = class {
                 p2: pt(params.colorBar.p2)
             }));
         }
-    }
-
-    getParams() {
-        return {
-            cell: this._cell
-        };
     }
 
     // {p1: {x, y}, p2: {x, y}, v1, v2, log} or null
@@ -105,12 +104,15 @@ wpd.HeatmapAlgo = class {
         return this._geometry;
     }
 
-    serialize() {
-        return this._wasRun || this._bar != null ? {
-            algoType: 'HeatmapAlgo',
-            cell: this._cell,
+    savedForm() {
+        return Object.assign(super.savedForm(), {
             colorBar: this._bar
-        } : null;
+        });
+    }
+
+    // saved once the color bar is set, run or not
+    serialize() {
+        return this._wasRun || this._bar != null ? this.savedForm() : null;
     }
 
     deserialize(obj) {

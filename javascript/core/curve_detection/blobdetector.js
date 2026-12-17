@@ -19,52 +19,25 @@
 
 var wpd = wpd || {};
 
-wpd.BlobDetectorAlgo = class {
-
-    constructor() {
-        this._minDia = 0;
-        this._maxDia = 5000;
-        this._wasRun = false;
+wpd.BlobDetectorAlgo = class extends wpd.ExtractionAlgo {
+    static get algoType() {
+        return 'BlobDetectorAlgo';
     }
 
-    getParamList(axes) {
-        if (axes != null && axes instanceof wpd.MapAxes) {
-            return {
-                minDia: ['Min Diameter', 'Units', this._minDia],
-                maxDia: ['Max Diameter', 'Units', this._maxDia]
-            };
-        }
-        return {
-            minDia: ['Min Diameter', 'Px', this._minDia],
-            maxDia: ['Max Diameter', 'Px', this._maxDia]
-        };
-    }
-
-    serialize() {
-        return this._wasRun ? {
-                algoType: "BlobDetectorAlgo",
-                minDia: this._minDia,
-                maxDia: this._maxDia
-            } :
-            null;
-    }
-
-    deserialize(obj) {
-        this._minDia = obj.minDia;
-        this._maxDia = obj.maxDia;
-        this._wasRun = true;
-    }
-
-    setParams(params) {
-        this._minDia = parseFloat(params.minDia);
-        this._maxDia = parseFloat(params.maxDia);
-    }
-
-    getParams() {
-        return {
-            minDia: this._minDia,
-            maxDia: this._maxDia
-        };
+    static get params() {
+        // diameters in the map's units on map axes
+        const unit = (axes) => axes != null && axes instanceof wpd.MapAxes ? 'Units' : 'Px';
+        return [{
+            key: 'minDia',
+            label: 'Min Diameter',
+            unit: unit,
+            value: 0
+        }, {
+            key: 'maxDia',
+            label: 'Max Diameter',
+            unit: unit,
+            value: 5000
+        }];
     }
 
     run(autoDetector, dataSeries, axes, imageData) {

@@ -19,46 +19,23 @@
 
 var wpd = wpd || {};
 
-wpd.AveragingWindowAlgo = class {
-
-    constructor() {
-        this._xStep = 10;
-        this._yStep = 10;
-        this._wasRun = false;
+wpd.AveragingWindowAlgo = class extends wpd.ExtractionAlgo {
+    static get algoType() {
+        return 'AveragingWindowAlgo';
     }
 
-    getParamList(axes) {
-        return {
-            xStep: ['ΔX', 'Px', this._xStep],
-            yStep: ['ΔY', 'Px', this._yStep]
-        };
-    }
-
-    setParams(params) {
-        this._xStep = parseFloat(params.xStep);
-        this._yStep = parseFloat(params.yStep);
-    }
-
-    getParams() {
-        return {
-            xStep: this._xStep,
-            yStep: this._yStep
-        };
-    }
-
-    serialize() {
-        return this._wasRun ? {
-                algoType: "AveragingWindowAlgo",
-                xStep: this._xStep,
-                yStep: this._yStep
-            } :
-            null;
-    }
-
-    deserialize(obj) {
-        this._xStep = obj.xStep;
-        this._yStep = obj.yStep;
-        this._wasRun = true;
+    static get params() {
+        return [{
+            key: 'xStep',
+            label: 'ΔX',
+            unit: 'Px',
+            value: 10
+        }, {
+            key: 'yStep',
+            label: 'ΔY',
+            unit: 'Px',
+            value: 10
+        }];
     }
 
     run(autoDetector, dataSeries, axes, imageData) {

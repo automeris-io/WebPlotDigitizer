@@ -22,45 +22,32 @@ var wpd = wpd || {};
 // Bar extraction: one point per bar at its end (wpd.barFinder does the
 // work). Params: delVal, how far (px) a column's ends may be from the bar's
 // to belong to it, and minWidth, the narrowest bar (px).
-wpd.BarExtractionAlgo = class {
-
-    constructor() {
-        this._delVal = 1.5;
-        this._minWidth = 2;
-        this._wasRun = false;
+wpd.BarExtractionAlgo = class extends wpd.ExtractionAlgo {
+    static get algoType() {
+        return 'BarExtractionAlgo';
     }
 
-    getParamList(axes) {
-        return {
-            delVal: ['ΔVal', 'Px', this._delVal],
-            minWidth: ['Min Width', 'Px', this._minWidth]
-        };
+    static get params() {
+        return [{
+            key: 'delVal',
+            label: 'ΔVal',
+            unit: 'Px',
+            value: 1.5,
+            parse: wpd.ExtractionAlgo.parse.finite
+        }, {
+            key: 'minWidth',
+            label: 'Min Width',
+            unit: 'Px',
+            value: 2,
+            parse: wpd.ExtractionAlgo.parse.finite
+        }];
     }
 
-    setParams(params) {
-        if (params.delVal != null && isFinite(parseFloat(params.delVal))) {
-            this._delVal = parseFloat(params.delVal);
-        }
-        if (params.minWidth != null && isFinite(parseFloat(params.minWidth))) {
-            this._minWidth = parseFloat(params.minWidth);
-        }
-    }
-
-    getParams() {
-        return {
-            delVal: this._delVal,
-            minWidth: this._minWidth
-        };
-    }
-
-    serialize() {
-        return this._wasRun ? {
-                algoType: "BarExtractionAlgo",
-                version: 2,
-                delVal: this._delVal,
-                minWidth: this._minWidth
-            } :
-            null;
+    savedForm() {
+        return Object.assign({
+            algoType: wpd.BarExtractionAlgo.algoType,
+            version: 2
+        }, this.getParams());
     }
 
     deserialize(obj) {
