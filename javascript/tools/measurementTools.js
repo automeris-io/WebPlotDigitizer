@@ -327,9 +327,9 @@ wpd.AdjustMeasurementTool = class extends wpd.Tool {
     onMouseMove(ev, pos, imagePos) {
         if (this._drag) {
             this._drag.ms.setPointAt(this._drag.connectionIndex, this._drag.pointIndex, imagePos.x, imagePos.y);
-            wpd.graphicsWidget.resetData();
-            wpd.graphicsWidget.forceHandlerRepaint();
-            wpd.graphicsWidget.updateZoomToImagePosn(imagePos.x, imagePos.y);
+            // once per frame
+            wpd.graphicsWidget.requestHandlerRepaint(true,
+                () => wpd.graphicsWidget.updateZoomToImagePosn(imagePos.x, imagePos.y));
         }
     }
 

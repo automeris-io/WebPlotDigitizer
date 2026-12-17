@@ -488,6 +488,27 @@ wpd.Dataset = class {
         return this._tuples.findIndex(tuple => tuple.includes(pixelIndex));
     }
 
+    // every point's place in the point groups at once: pixel index ->
+    // {tuple, group} (as getTupleIndex and getPointGroupIndexInTuple give
+    // them, without a search per point)
+    getTuplePlaces() {
+        const places = new Map();
+        this._tuples.forEach((tuple, t) => {
+            if (tuple == null) {
+                return;
+            }
+            tuple.forEach((pixelIndex, g) => {
+                if (pixelIndex != null && !places.has(pixelIndex)) {
+                    places.set(pixelIndex, {
+                        tuple: t,
+                        group: tuple.indexOf(pixelIndex)
+                    });
+                }
+            });
+        });
+        return places;
+    }
+
     getTuple(tupleIndex) {
         return this._tuples[tupleIndex];
     }
@@ -542,15 +563,13 @@ wpd.Dataset = class {
         if (Object.keys(this._metadata).length > 0) {
             data.metadata = this.getMetadata();
         }
+        const places = this.hasPointGroups() ? this.getTuplePlaces() : null;
         data.data = this._dataPoints.map((p, i) => {
             const point = Object.assign({}, p);
-            if (this.hasPointGroups()) {
-                const tupleIdx = this.getTupleIndex(i);
-                const groupIdx = this.getPointGroupIndexInTuple(tupleIdx, i);
-                if (tupleIdx > -1 && groupIdx > -1) {
-                    point.tuple = tupleIdx;
-                    point.group = groupIdx;
-                }
+            const place = places && places.get(i);
+            if (place) {
+                point.tuple = place.tuple;
+                point.group = place.group;
             }
             return point;
         });

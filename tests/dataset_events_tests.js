@@ -141,3 +141,25 @@ QUnit.test("the app sends them as events with the dataset's axes", function(asse
         }]
     ]);
 });
+
+QUnit.test("getTuplePlaces gives each point's tuple and group", (assert) => {
+    const ds = new wpd.Dataset();
+    for (let i = 0; i < 7; i++) {
+        ds.addPixel(i, i);
+    }
+    ds.setPointGroups(["a", "b", "c"]);
+    ds.addTuple(0);
+    ds.addToTupleAt(0, 1, 1);
+    ds.addTuple(2);
+    ds.addToTupleAt(1, 2, 3);
+    ds.addTuple(4);
+    const places = ds.getTuplePlaces();
+    for (let i = 0; i < 7; i++) {
+        const t = ds.getTupleIndex(i);
+        const expected = t > -1 ? {
+            tuple: t,
+            group: ds.getPointGroupIndexInTuple(t, i)
+        } : undefined;
+        assert.deepEqual(places.get(i), expected, "point " + i);
+    }
+});

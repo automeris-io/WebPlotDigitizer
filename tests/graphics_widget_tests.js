@@ -520,3 +520,55 @@ QUnit.test("A real zoom mid-gesture cancels the pending wheel-zoom preview", (as
     clock.tick(500);
     assert.equal(wpd.graphicsWidget.getZoomRatio(), 1, "no stale commit from the interrupted gesture");
 });
+
+QUnit.test("Repainting keeps the layers' pixels when their size stays", (assert) => {
+    wpd.graphicsWidget.loadImage(image);
+    const $data = document.getElementById("dataCanvas");
+    const ctx = $data.getContext("2d");
+    ctx.fillStyle = "red";
+    ctx.fillRect(0, 0, 10, 10);
+    const w = $data.width,
+        h = $data.height;
+    let assigned = 0;
+    const desc = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, "width");
+    Object.defineProperty($data, "width", {
+        configurable: true,
+        get() {
+            return desc.get.call(this);
+        },
+        set(v) {
+            assigned++;
+            desc.set.call(this, v);
+        }
+    });
+    wpd.graphicsWidget.resetData();
+    delete $data.width;
+    assert.equal(assigned, 0, "not allocated again");
+    assert.equal($data.width, w);
+    assert.equal($data.height, h);
+    assert.equal(ctx.getImageData(2, 2, 1, 1).data[3], 0, "cleared");
+});
+
+QUnit.test("requestHandlerRepaint repaints once per frame", (assert) => {
+    const clock = sinon.useFakeTimers({
+        toFake: ["requestAnimationFrame", "cancelAnimationFrame"]
+    });
+    wpd.graphicsWidget.loadImage(image);
+    let forced = 0;
+    wpd.graphicsWidget.setRepainter({
+        painterName: "count",
+        onForcedRedraw: () => forced++
+    });
+    const after = sinon.spy();
+    for (let k = 0; k < 5; k++) {
+        wpd.graphicsWidget.requestHandlerRepaint(false, after);
+    }
+    assert.equal(forced, 0, "not right away");
+    clock.tick(20);
+    assert.equal(forced, 1, "once for five requests");
+    assert.true(after.calledOnce, "then the callback");
+    wpd.graphicsWidget.requestHandlerRepaint();
+    clock.tick(20);
+    assert.equal(forced, 2, "the next frame again");
+    wpd.graphicsWidget.removeRepainter();
+});
