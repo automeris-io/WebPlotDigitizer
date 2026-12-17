@@ -283,5 +283,6 @@ wpd.projectExtras.register({
     save: () => ({
         canvases: wpd.canvasDocs.serialize()
     }),
-    load: (misc) => wpd.canvasDocs.load(misc.canvases)
+    load: (misc) => wpd.canvasDocs.load(misc.canvases),
+    clear: () => wpd.canvasDocs.clear()
 });

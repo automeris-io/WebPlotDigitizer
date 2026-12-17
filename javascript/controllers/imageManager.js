@@ -165,9 +165,8 @@ wpd.imageManager = (function() {
     function initializeFileManager(files) {
         const fileManager = wpd.appData.getFileManager();
         fileManager.reset();
-        wpd.imageEdits.clear();
-        wpd.annotations.clear();
-        wpd.canvasDocs.clear();
+        // image edits, annotations, canvases
+        wpd.projectExtras.clearAll();
         fileManager.set(files);
     }
 

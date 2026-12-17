@@ -1090,7 +1090,8 @@ wpd.projectExtras.register({
         annotations: wpd.annotations.serialize(),
         annotationAssets: wpd.annotations.serializeAssets()
     }),
-    load: (misc) => wpd.annotations.load(misc.annotations, misc.annotationAssets)
+    load: (misc) => wpd.annotations.load(misc.annotations, misc.annotationAssets),
+    clear: () => wpd.annotations.clear()
 });
 
 // leaving the annotations item: their tools and selection go away

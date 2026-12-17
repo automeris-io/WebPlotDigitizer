@@ -26,9 +26,31 @@ wpd.appData = (function() {
     let _pageManager = null;
     let _fileManager = null;
 
+    // What controllers keep about the project's objects (the axes chosen
+    // for measurement units, undo histories, a calibration under way...)
+    // is dropped when the project is replaced: they register with
+    // onProjectChange(fn), run when the project is reset (new image) or
+    // another one is loaded.
+    const projectHooks = [];
+
+    function onProjectChange(fn) {
+        projectHooks.push(fn);
+    }
+
+    function projectChanged() {
+        for (const fn of projectHooks) {
+            try {
+                fn();
+            } catch (e) {
+                console.error(e);
+            }
+        }
+    }
+
     function reset() {
         _plotData = null;
         _undoManager = null;
+        projectChanged();
     }
 
     function getPlotData() {
@@ -221,6 +243,8 @@ wpd.appData = (function() {
     }
 
     return {
+        onProjectChange: onProjectChange,
+        projectChanged: projectChanged,
         isAligned: isAligned,
         isMultipage: isMultipage,
         getPlotData: getPlotData,

@@ -286,7 +286,17 @@ wpd.algoManager = (function() {
         keepManualPoints: keepManualPoints,
         restoreManualPoints: restoreManualPoints,
         // the axes and dataset the menu was built for
+        reset: () => {
+            axes = null;
+            dataset = null;
+        },
         getAxes: () => axes,
         getDataset: () => dataset
     };
 })();
+
+wpd.appData.onProjectChange(() => {
+    wpd.algoManager.reset();
+    wpd.extractionAdvice.hideQualityNote();
+    wpd.extractionAdvice.hideSuggestion();
+});

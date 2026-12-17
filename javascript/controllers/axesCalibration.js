@@ -512,7 +512,16 @@ wpd.alignAxes = (function() {
         returnPath = path;
     }
 
+    // a calibration under way belongs to the project it was started in
+    function reset() {
+        calibration = null;
+        calibrator = null;
+        panelRun = null;
+        returnPath = null;
+    }
+
     return {
+        reset: reset,
         start: initiatePlotAlignment,
         returnAfter: returnAfter,
         startPanels: startPanels,
@@ -539,3 +548,5 @@ wpd.alignAxes = (function() {
         addAxes: addAxes
     };
 })();
+
+wpd.appData.onProjectChange(() => wpd.alignAxes.reset());

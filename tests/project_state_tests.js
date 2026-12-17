@@ -120,3 +120,57 @@ QUnit.test("removing takes objects off the project, the image and the page", fun
     assert.strictEqual(this.plotData.getAxesForDataset(d2), null, "datasets keep no axes");
     assert.deepEqual(this.events, ["wpd.dataset.delete", "wpd.dataset.delete", "wpd.axes.delete"]);
 });
+
+// U11: what controllers keep about the project's objects goes with it
+QUnit.module("Project change", {
+    afterEach: () => sinon.restore()
+});
+
+QUnit.test("a new or loaded project drops the units' axes chosen before", (assert) => {
+    const old = new wpd.MapAxes();
+    sinon.stub(wpd.appData, "getPlotData").returns({
+        getAxesColl: () => [old],
+        setAxesForMeasurement: () => {}
+    });
+    sinon.stub(wpd.measurementModes.distance, "getData").returns(null);
+    sinon.stub(wpd.measurementModes.area, "getData").returns(null);
+    sinon.stub(wpd.measurementModes, "defaultAxes").returns(null);
+    sinon.stub(wpd.tree, "refreshPreservingSelection");
+    wpd.measurement.setScaleAxes(0);
+    assert.strictEqual(wpd.measurement.getScaleAxes(), old, "chosen");
+    const calls = [];
+    wpd.appData.onProjectChange(() => calls.push(true));
+    wpd.appData.projectChanged();
+    assert.equal(calls.length, 1, "hooks run");
+    // the default for the new project (here pixels), not the old axes
+    assert.strictEqual(wpd.measurement.getScaleAxes(), null);
+});
+
+QUnit.test("point undo histories and a calibration under way are dropped", (assert) => {
+    const ds = new wpd.Dataset();
+    const $sb = document.createElement('div');
+    $sb.id = 'acquireDataSidebar';
+    $sb.style.display = 'inline-block';
+    document.body.appendChild($sb);
+    const done = assert.async();
+    wpd.pointUndo.track(ds);
+    ds.addPixel(1, 1);
+    setTimeout(() => {
+        assert.ok(wpd.pointUndo.canUndo(), "an edit to undo");
+        wpd.appData.projectChanged();
+        assert.notOk(wpd.pointUndo.canUndo(), "gone with the project");
+        $sb.remove();
+        done();
+    }, 10);
+});
+
+QUnit.test("projectExtras.clearAll clears every part that can", (assert) => {
+    const cleared = [];
+    for (const part of wpd.projectExtras.list()) {
+        if (part.clear) {
+            sinon.stub(part, "clear").callsFake(() => cleared.push(part.name));
+        }
+    }
+    wpd.projectExtras.clearAll();
+    assert.deepEqual(cleared, ['imageEdits', 'annotations', 'canvases']);
+});

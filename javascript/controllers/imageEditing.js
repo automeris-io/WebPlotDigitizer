@@ -285,7 +285,8 @@ wpd.projectExtras.register({
     save: () => ({
         imageEdits: wpd.imageEdits.serialize()
     }),
-    load: (misc) => wpd.imageEdits.load(misc.imageEdits)
+    load: (misc) => wpd.imageEdits.load(misc.imageEdits),
+    clear: () => wpd.imageEdits.clear()
 });
 
 // Add one image op (crop, rotate, flip, perspective, resample) to the

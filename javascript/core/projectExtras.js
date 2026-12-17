@@ -28,7 +28,8 @@ var wpd = wpd || {};
 //       label: () => wpd.gettext(...), // the same, for people
 //       order: 20,                    // load order (lower first)
 //       save: () => ({annotations: ..., annotationAssets: ...}),  // misc keys
-//       load: (misc) => {...}         // may return a Promise
+//       load: (misc) => {...},        // may return a Promise
+//       clear: () => {...}            // new files opened: nothing kept
 //   });
 //
 // save() gives the misc keys it writes (null values are left out); load()
@@ -83,10 +84,20 @@ wpd.projectExtras = (function() {
         return failures;
     }
 
+    // new files are opened (a new project): every part forgets its state
+    function clearAll() {
+        for (const part of parts) {
+            if (part.clear) {
+                part.clear();
+            }
+        }
+    }
+
     return {
         register: register,
         list: list,
         saveInto: saveInto,
-        loadFrom: loadFrom
+        loadFrom: loadFrom,
+        clearAll: clearAll
     };
 })();
