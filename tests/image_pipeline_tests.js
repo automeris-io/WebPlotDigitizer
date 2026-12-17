@@ -313,6 +313,61 @@ QUnit.test("renderOps cache reruns only the ops after a change", (assert) => {
     assert.strictEqual(c, img, "no ops returns the source");
 });
 
+QUnit.test("renderOps cache keeps a bounded number of images", (assert) => {
+    const img = chartImage(60, 40);
+    const cache = {};
+    const ops = [];
+    for (let k = 0; k < 12; k++) {
+        ops.push({
+            type: 'flip',
+            axis: k % 2 ? 'h' : 'v'
+        });
+    }
+    const full = P().renderOps(img, ops, cache);
+    const kept = cache.images.filter((im) => im != null).length;
+    assert.true(kept <= 5, "images kept: " + kept);
+    assert.strictEqual(cache.images[11], full, "the last result is kept");
+    assert.deepEqual(Array.from(full.data), Array.from(P().renderOps(img, ops).data), "same as without a cache");
+    // a preview of one more op, then back: nothing rerun
+    const before = cache.applied;
+    const more = ops.concat([{
+        type: 'flip',
+        axis: 'h'
+    }]);
+    P().renderOps(img, more, cache);
+    assert.equal(cache.applied, before + 1, "the preview runs one op");
+    assert.strictEqual(P().renderOps(img, ops, cache), full, "the recorded image is still cached");
+    assert.equal(cache.applied, before + 1, "nothing rerun");
+    P().renderOps(img, more, cache);
+    assert.equal(cache.applied, before + 2, "previewing again runs the op again (one image kept past the edits)");
+    // undoing ops reruns only from the nearest image kept
+    const undone = P().renderOps(img, ops.slice(0, 6), cache);
+    assert.deepEqual(Array.from(undone.data), Array.from(P().renderOps(img, ops.slice(0, 6)).data), "undo gives the same image");
+});
+
+QUnit.test("render keeps the last grid removal and tone result", (assert) => {
+    const img = chartImage(40, 30);
+    const cache = {};
+    const edits = {
+        ops: [],
+        grid: {
+            pixels: wpd.rle.encode([0, 1, 2]),
+            fill: [255, 255, 255, 255]
+        },
+        adjust: Object.assign(P().defaultAdjust(), {
+            invert: true
+        })
+    };
+    const a = P().render(img, edits, cache);
+    const b = P().render(img, JSON.parse(JSON.stringify(edits)), cache);
+    assert.strictEqual(b.view, a.view, "same settings: the same image");
+    const c = P().render(img, Object.assign({}, edits, {
+        adjust: P().defaultAdjust()
+    }), cache);
+    assert.notStrictEqual(c.view, a.view, "other settings: rendered again");
+    assert.equal(c.view.data[0], 255, "grid pixel painted");
+});
+
 QUnit.test("tone adjustment", (assert) => {
     const img = makeImage(2, 1, (x) => x === 0 ? [50, 100, 150, 255] : [200, 200, 200, 128]);
     assert.strictEqual(P().adjust(img, P().defaultAdjust()), img, "identity returns the input");
