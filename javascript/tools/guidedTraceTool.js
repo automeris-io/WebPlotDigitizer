@@ -160,11 +160,6 @@ wpd.GuidedTraceTool = class {
         wpd.graphicsWidget.resetData();
         wpd.graphicsWidget.forceHandlerRepaint();
         wpd.dataPointCounter.setCount(this._dataset.getCount());
-        wpd.events.dispatch("wpd.dataset.point.add", {
-            axes: this._axes,
-            dataset: this._dataset,
-            index: this._dataset.getCount() - 1
-        });
     }
 
     onRedraw() {

@@ -191,8 +191,6 @@ wpd.pointGroups = (function() {
 
         // handle deleted groups in tuples
         if (deletedGroupIndexes.length > 0) {
-            const axes = wpd.tree.getActiveAxes();
-
             // sort delete group indexes in descending order
             deletedGroupIndexes.sort((a, b) => b - a).forEach(groupIndex => {
                 if (deletePoints) {
@@ -211,15 +209,6 @@ wpd.pointGroups = (function() {
                     wpd.graphicsWidget.resetData();
                     wpd.graphicsWidget.forceHandlerRepaint();
                     wpd.dataPointCounter.setCount(dataset.getCount());
-
-                    // dispatch point delete event
-                    pixelIndexes.forEach(pixelIndex => {
-                        wpd.events.dispatch("wpd.dataset.point.delete", {
-                            axes: axes,
-                            dataset: dataset,
-                            index: pixelIndex
-                        });
-                    });
                 }
 
                 // remove the group from the tuples

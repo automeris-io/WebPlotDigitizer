@@ -19,7 +19,13 @@
 
 var wpd = wpd || {};
 
-// Data from a series
+// Data from a series.
+//
+// Every edit of its points reports itself through wpd.Dataset.onChange
+// (dataset, {kind, index}) when that is set: kind 'add' (index of the new
+// point), 'delete' (index it had), 'move', 'update' (flags, error bars, box,
+// metadata of the point at index) or 'reset' (all points replaced). The app
+// turns these into events (services/events.js); core stays DOM-free.
 wpd.Dataset = class {
     constructor(dim) {
         this._dim = dim;
@@ -38,6 +44,15 @@ wpd.Dataset = class {
         this.name = 'Default Dataset';
         this.variableNames = ['x', 'y'];
         this.colorRGB = new wpd.Color(200, 0, 0);
+    }
+
+    _changed(kind, index) {
+        if (wpd.Dataset.onChange != null) {
+            wpd.Dataset.onChange(this, {
+                kind: kind,
+                index: index
+            });
+        }
     }
 
     hasMetadata() {
@@ -62,6 +77,7 @@ wpd.Dataset = class {
         if (mdata != null) {
             this._pixelMetadataCount++;
         }
+        this._changed('add', dlen);
         return dlen;
     }
 
@@ -80,6 +96,7 @@ wpd.Dataset = class {
             } else {
                 delete this._dataPoints[index].manual;
             }
+            this._changed('update', index);
         }
     }
 
@@ -96,6 +113,7 @@ wpd.Dataset = class {
             } else {
                 delete this._dataPoints[index].interpolated;
             }
+            this._changed('update', index);
         }
     }
 
@@ -120,6 +138,7 @@ wpd.Dataset = class {
                     delete pt.errorBars;
                 }
             }
+            this._changed('update', index);
             return;
         }
         pt.errorBars = pt.errorBars || {};
@@ -133,6 +152,7 @@ wpd.Dataset = class {
             }
             return end;
         });
+        this._changed('update', index);
     }
 
     getErrorBar(index, dir) {
@@ -152,6 +172,7 @@ wpd.Dataset = class {
         }
         if (box == null) {
             delete pt.box;
+            this._changed('update', index);
             return;
         }
         const p = (e) => e == null ? null : {
@@ -164,6 +185,7 @@ wpd.Dataset = class {
             whiskers: (box.whiskers || [null, null]).map(p),
             half: box.half
         };
+        this._changed('update', index);
     }
 
     getBox(index) {
@@ -196,12 +218,14 @@ wpd.Dataset = class {
         this._dataPoints = points.slice();
         this._pixelMetadataCount = points.filter(p => p.metadata != null).length;
         this._selections = [];
+        this._changed('reset');
     }
 
     setPixelAt(index, pxi, pyi) {
         if (index < this._dataPoints.length) {
             this._dataPoints[index].x = pxi;
             this._dataPoints[index].y = pyi;
+            this._changed('move', index);
         }
     }
 
@@ -217,6 +241,7 @@ wpd.Dataset = class {
                 }
             }
             this._dataPoints[index].metadata = mdata;
+            this._changed('update', index);
         }
     }
 
@@ -229,6 +254,7 @@ wpd.Dataset = class {
         if (mdata != null) {
             this._pixelMetadataCount++;
         }
+        this._changed('add', index);
     }
 
     removePixelAtIndex(index) {
@@ -237,6 +263,7 @@ wpd.Dataset = class {
                 this._pixelMetadataCount--;
             }
             this._dataPoints.splice(index, 1);
+            this._changed('delete', index);
         }
     }
 
@@ -276,6 +303,7 @@ wpd.Dataset = class {
         this._metadata = {};
         this._groupNames = [];
         this._tuples = [];
+        this._changed('reset');
     }
 
     getCount() {
