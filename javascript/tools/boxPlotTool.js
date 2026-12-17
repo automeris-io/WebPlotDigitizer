@@ -60,7 +60,8 @@ wpd.BoxPlotTool = class {
     }
 
     _reach(px) {
-        return px / wpd.graphicsWidget.getZoomRatio();
+        // the zoom ratio is in device pixels per image pixel
+        return px * (window.devicePixelRatio || 1) / wpd.graphicsWidget.getZoomRatio();
     }
 
     // the plot area (from the frame), else the whole image

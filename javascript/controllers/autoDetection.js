@@ -904,15 +904,14 @@ wpd.algoManager = (function() {
     }
 
     function getCustomXValues() {
-        wpd.popup.show('custom-indeps-dialog');
-        const $x = document.getElementById('custom-indeps-x-input');
-        // todo populate this with the algo values
         let autoDetector = getAutoDetectionData();
         let algo = autoDetector.algorithm;
-        if (!algo instanceof wpd.CustomIndependents) {
+        if (!(algo instanceof wpd.CustomIndependents)) {
             console.error("incorrect algo type!");
-            return
+            return;
         }
+        wpd.popup.show('custom-indeps-dialog');
+        const $x = document.getElementById('custom-indeps-x-input');
         $x.value = algo.getXVals();
     }
 
@@ -920,9 +919,9 @@ wpd.algoManager = (function() {
         const $x = document.getElementById('custom-indeps-x-input');
         let autoDetector = getAutoDetectionData();
         let algo = autoDetector.algorithm;
-        if (!algo instanceof wpd.CustomIndependents) {
+        if (!(algo instanceof wpd.CustomIndependents)) {
             console.error("incorrect algo type!");
-            return
+            return;
         }
         algo.setXVals($x.value);
         wpd.popup.close('custom-indeps-dialog');

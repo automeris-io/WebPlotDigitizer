@@ -405,6 +405,7 @@ wpd.alignAxes = (function() {
             const plotData = wpd.appData.getPlotData();
             const axes = wpd.tree.getActiveAxes();
             plotData.deleteAxes(axes);
+            wpd.appData.getFileManager().deleteAxesFromCurrentFile([axes]);
             if (wpd.appData.isMultipage()) {
                 wpd.appData.getPageManager().deleteAxesFromCurrentPage([axes]);
             }
