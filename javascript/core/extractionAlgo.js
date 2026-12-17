@@ -1,0 +1,171 @@
+/*
+    WebPlotDigitizer - web based chart data extraction software (and more)
+    Copyright (C) 2026 Ankit Rohatgi
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
+
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>
+*/
+
+var wpd = wpd || {};
+
+// Base class of the extraction algorithms (DOM-free): the parameters they
+// declare and their saved form. A subclass gives
+//
+//   static get algoType()  the name saved as algoType (wpd.AutoDetectionData
+//                          picks the class by it when a project loads)
+//   static get params()    [{key, label, unit, value, parse, load}]:
+//     key    the parameter's name in getParamList/setParams/getParams and in
+//            the saved JSON; the value is kept in this['_' + key]
+//     label  shown in the parameter table
+//     unit   a string, or a function of the axes
+//     value  the starting value
+//     parse  (value, current) → new value, for setParams (values typed in
+//            the table come as strings); default parseFloat
+//     load   (value, current) → new value, for deserialize; default the
+//            saved value as it is
+//
+// and overrides setAxesDefaults(axes) for starting values that depend on the
+// axes (applied by getParamList until the algorithm has run), savedForm() to
+// save more than algoType and the parameters, deserialize(obj) to read it.
+// run(autoDetector, dataSeries, axes, imageData) sets _wasRun; serialize()
+// gives null until then, so a dataset that never ran saves no algorithm.
+wpd.ExtractionAlgo = class {
+    static get algoType() {
+        return null;
+    }
+
+    static get params() {
+        return [];
+    }
+
+    constructor() {
+        this._wasRun = false;
+        for (const p of this.constructor.params) {
+            this['_' + p.key] = p.value;
+        }
+    }
+
+    // starting values from the axes (e.g. X/Y ranges from the calibration)
+    setAxesDefaults(axes) {}
+
+    // {key: [label, unit, value]}, the table wpd.algoManager renders
+    getParamList(axes) {
+        if (!this._wasRun && axes != null) {
+            this.setAxesDefaults(axes);
+        }
+        const list = {};
+        for (const p of this.constructor.params) {
+            list[p.key] = [p.label, typeof p.unit === 'function' ? p.unit(axes) : p.unit, this['_' + p.key]];
+        }
+        return list;
+    }
+
+    setParams(params) {
+        const values = params || {};
+        for (const p of this.constructor.params) {
+            const field = '_' + p.key;
+            this[field] = (p.parse || wpd.ExtractionAlgo.parse.number)(values[p.key], this[field]);
+        }
+    }
+
+    getParams() {
+        const values = {};
+        for (const p of this.constructor.params) {
+            values[p.key] = this['_' + p.key];
+        }
+        return values;
+    }
+
+    // what serialize() saves after a run: algoType, then the parameters in
+    // their declared order
+    savedForm() {
+        return Object.assign({
+            algoType: this.constructor.algoType
+        }, this.getParams());
+    }
+
+    serialize() {
+        return this._wasRun ? this.savedForm() : null;
+    }
+
+    deserialize(obj) {
+        for (const p of this.constructor.params) {
+            const field = '_' + p.key;
+            this[field] = p.load ? p.load(obj[p.key], this[field]) : obj[p.key];
+        }
+        this._wasRun = true;
+    }
+};
+
+// parse functions for params: (value, current) → new value
+wpd.ExtractionAlgo.parse = {
+    // any number, NaN included
+    number: (v) => parseFloat(v),
+    // a finite number, else the current value
+    finite: (v, current) => v != null && isFinite(parseFloat(v)) ? parseFloat(v) : current,
+    // a positive number, else the current value
+    positive: (v, current) => parseFloat(v) > 0 ? parseFloat(v) : current,
+    // a positive number, else 'auto'
+    positiveOrAuto: (v) => parseFloat(v) > 0 ? parseFloat(v) : 'auto'
+};
+
+// The binary mask (autoDetector.binaryData, indices y * W + x) sampled at
+// points given in axes units, for the X-step algorithms that walk the curve
+// over X values rather than image columns. A point is ink when its pixel
+// (the one holding it: x..x+1, y..y+1) is in the mask. With logScaled, x and
+// y given to toPixel/column are log10 of the values on log axes (negative
+// log axes: of minus the value).
+wpd.XColumnSampler = class {
+    constructor(autoDetector, axes, options) {
+        this._mask = autoDetector.binaryData;
+        this._width = autoDetector.imageWidth;
+        this._height = autoDetector.imageHeight;
+        this._axes = axes;
+        const logScaled = options != null && !!options.logScaled;
+        this._isLogX = logScaled && axes.isLogX();
+        this._isLogY = logScaled && axes.isLogY();
+        this._logXFactor = logScaled && axes.isLogXNegative() ? -1.0 : 1.0;
+        this._logYFactor = logScaled && axes.isLogYNegative() ? -1.0 : 1.0;
+    }
+
+    // image pixel {x, y} of a (scaled) data point
+    toPixel(x, y) {
+        return this._axes.dataToPixel(this._isLogX ? this._logXFactor * Math.pow(10, x) : x,
+            this._isLogY ? this._logYFactor * Math.pow(10, y) : y);
+    }
+
+    // p (image px) inside the image
+    contains(p) {
+        return p.x >= 0 && p.y >= 0 && p.x < this._width && p.y < this._height;
+    }
+
+    // the pixel holding p (inside the image) is in the mask
+    isInk(p) {
+        return this._mask.has(parseInt(p.y, 10) * this._width + parseInt(p.x, 10));
+    }
+
+    // the y values (scaled) with ink at x (scaled): y from `from` by `step`
+    // while it has not passed `to` (none for a step of 0 or NaN)
+    column(x, from, step, to) {
+        const hits = [];
+        let y = from;
+        while ((step > 0 && y <= to) || (step < 0 && y >= to)) {
+            const p = this.toPixel(x, y);
+            if (this.contains(p) && this.isInk(p)) {
+                hits.push(y);
+            }
+            y = y + step;
+        }
+        return hits;
+    }
+};

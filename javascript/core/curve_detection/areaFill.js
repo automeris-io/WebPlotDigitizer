@@ -24,41 +24,20 @@ var wpd = wpd || {};
 // outlined or not, alone, overlapping or stacked. A stacked layer (lower
 // edge off the zero line) also gets lower (the value of its lower edge) and
 // height (upper - lower) columns. Outside a mask the plot frame limits it.
-wpd.AreaFillAlgo = class {
-    constructor() {
-        this._xStep = 5;
-        this._wasRun = false;
+wpd.AreaFillAlgo = class extends wpd.ExtractionAlgo {
+    static get algoType() {
+        return 'AreaFillAlgo';
     }
 
-    getParamList() {
-        return {
-            xStep: ['ΔX', 'Px', this._xStep]
-        };
-    }
-
-    setParams(params) {
-        const v = parseFloat(params.xStep);
-        if (v > 0) {
-            this._xStep = v;
-        }
-    }
-
-    getParams() {
-        return {
-            xStep: this._xStep
-        };
-    }
-
-    serialize() {
-        return this._wasRun ? {
-            algoType: 'AreaFillAlgo',
-            xStep: this._xStep
-        } : null;
-    }
-
-    deserialize(obj) {
-        this.setParams(obj);
-        this._wasRun = true;
+    static get params() {
+        return [{
+            key: 'xStep',
+            label: 'ΔX',
+            unit: 'Px',
+            value: 5,
+            parse: wpd.ExtractionAlgo.parse.positive,
+            load: wpd.ExtractionAlgo.parse.positive
+        }];
     }
 
     // where the value 0 lies in a column (y, in pixels), or null

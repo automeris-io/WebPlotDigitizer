@@ -23,39 +23,20 @@ var wpd = wpd || {};
 // (wpd.pieFinder), as a boundary point near the rim, labeled in order from
 // the start (the axes' wedge names, else Wedge0, Wedge1...) with the wedge's
 // color.
-wpd.PieWedgesAlgo = class {
-    constructor() {
-        this._minWedge = 0.4;
-        this._wasRun = false;
+wpd.PieWedgesAlgo = class extends wpd.ExtractionAlgo {
+    static get algoType() {
+        return 'PieWedgesAlgo';
     }
 
-    getParamList() {
-        return {
-            minWedge: ['Min Wedge', '°', this._minWedge]
-        };
-    }
-
-    setParams(params) {
-        const v = parseFloat(params.minWedge);
-        this._minWedge = v > 0 ? v : 0.4;
-    }
-
-    getParams() {
-        return {
-            minWedge: this._minWedge
-        };
-    }
-
-    serialize() {
-        return this._wasRun ? {
-            algoType: 'PieWedgesAlgo',
-            minWedge: this._minWedge
-        } : null;
-    }
-
-    deserialize(obj) {
-        this._minWedge = obj.minWedge == null ? 0.4 : obj.minWedge;
-        this._wasRun = true;
+    static get params() {
+        return [{
+            key: 'minWedge',
+            label: 'Min Wedge',
+            unit: '°',
+            value: 0.4,
+            parse: (v) => parseFloat(v) > 0 ? parseFloat(v) : 0.4,
+            load: (v) => v == null ? 0.4 : v
+        }];
     }
 
     // the pie to read: the detected one when it agrees with the axes' center,

@@ -19,95 +19,71 @@
 
 var wpd = wpd || {};
 
-wpd.XStepWithInterpolationAlgo = class {
-    constructor() {
-        this._xmin = 0;
-        this._xmax = 1;
-        this._delx = 0.1;
-        this._smoothing = 0;
-        this._ymin = 0;
-        this._ymax = 0;
-        this._wasRun = false;
+wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
+    static get algoType() {
+        return 'XStepWithInterpolationAlgo';
     }
 
-    getParamList(axes) {
-        if (!this._wasRun) {
-            if (axes != null && axes instanceof wpd.XYAxes) {
-                let bounds = axes.getBounds();
-                this._xmin = bounds.x1;
-                this._xmax = bounds.x2;
-                if (axes.isLogX() && bounds.x1 !== 0 && bounds.x2 / bounds.x1 > 0) {
-                    // on a log X axis, ΔX is a ratio between successive X values
-                    this._delx = Math.pow(Math.abs(bounds.x2 / bounds.x1), 1.0 / 50.0);
-                } else {
-                    this._delx = (bounds.x2 - bounds.x1) / 50.0;
-                }
-                this._ymin = bounds.y3;
-                this._ymax = bounds.y4;
-                this._smoothing = 0;
+    static get params() {
+        return [{
+            key: 'xmin',
+            label: 'X_min',
+            unit: 'Units',
+            value: 0
+        }, {
+            key: 'delx',
+            label: 'ΔX Step',
+            // on a log X axis, ΔX is a ratio between successive X values
+            unit: (axes) => axes != null && axes instanceof wpd.XYAxes && axes.isLogX() ? 'Ratio (log X)' : 'Units',
+            value: 0.1
+        }, {
+            key: 'xmax',
+            label: 'X_max',
+            unit: 'Units',
+            value: 1
+        }, {
+            key: 'ymin',
+            label: 'Y_min',
+            unit: 'Units',
+            value: 0
+        }, {
+            key: 'ymax',
+            label: 'Y_max',
+            unit: 'Units',
+            value: 0
+        }, {
+            key: 'smoothing',
+            label: 'Smoothing',
+            unit: '% of ΔX',
+            value: 0
+        }];
+    }
+
+    // X and Y ranges from the calibration, 50 steps over X
+    setAxesDefaults(axes) {
+        if (axes instanceof wpd.XYAxes) {
+            let bounds = axes.getBounds();
+            this._xmin = bounds.x1;
+            this._xmax = bounds.x2;
+            if (axes.isLogX() && bounds.x1 !== 0 && bounds.x2 / bounds.x1 > 0) {
+                this._delx = Math.pow(Math.abs(bounds.x2 / bounds.x1), 1.0 / 50.0);
+            } else {
+                this._delx = (bounds.x2 - bounds.x1) / 50.0;
             }
+            this._ymin = bounds.y3;
+            this._ymax = bounds.y4;
+            this._smoothing = 0;
         }
-        const isLogX = axes != null && axes instanceof wpd.XYAxes && axes.isLogX();
-        return {
-            xmin: ["X_min", "Units", this._xmin],
-            delx: ["ΔX Step", isLogX ? "Ratio (log X)" : "Units", this._delx],
-            xmax: ["X_max", "Units", this._xmax],
-            ymin: ["Y_min", "Units", this._ymin],
-            ymax: ["Y_max", "Units", this._ymax],
-            smoothing: ["Smoothing", "% of ΔX", this._smoothing]
-        };
-    }
-
-    setParams(params) {
-        this._xmin = parseFloat(params.xmin);
-        this._delx = parseFloat(params.delx);
-        this._xmax = parseFloat(params.xmax);
-        this._ymin = parseFloat(params.ymin);
-        this._ymax = parseFloat(params.ymax);
-        this._smoothing = parseFloat(params.smoothing);
-    }
-
-    getParams() {
-        return {
-            xmin: this._xmin,
-            delx: this._delx,
-            xmax: this._xmax,
-            ymin: this._ymin,
-            ymax: this._ymax,
-            smoothing: this._smoothing
-        };
-    }
-
-    serialize() {
-        return this._wasRun ? {
-                algoType: "XStepWithInterpolationAlgo",
-                xmin: this._xmin,
-                delx: this._delx,
-                xmax: this._xmax,
-                ymin: this._ymin,
-                ymax: this._ymax,
-                smoothing: this._smoothing
-            } :
-            null;
-    }
-
-    deserialize(obj) {
-        this._xmin = obj.xmin;
-        this._delx = obj.delx;
-        this._xmax = obj.xmax;
-        this._ymin = obj.ymin;
-        this._ymax = obj.ymax;
-        this._smoothing = obj.smoothing;
-        this._wasRun = true;
     }
 
     run(autoDetector, dataSeries, axes, imageData) {
         this._wasRun = true;
         var pointsPicked = 0,
-            dw = autoDetector.imageWidth,
-            dh = autoDetector.imageHeight,
+            sampler = new wpd.XColumnSampler(autoDetector, axes, {
+                logScaled: true
+            }),
             xi,
-            dist_y_px, dist_x_px, ii, yi, jj, mean_yi, y_count, pdata, pdata0, pdata1, xpoints = [],
+            dist_y_px, dist_x_px, ii, jj, mean_yi, y_count, pdata, pdata0, pdata1, xpoints = [],
             ypoints = [],
             xpoints_mean = [],
             ypoints_mean = [],
@@ -165,18 +141,9 @@ wpd.XStepWithInterpolationAlgo = class {
 
             mean_yi = 0;
             y_count = 0;
-            yi = scaled_param_ymin;
-            while ((dely > 0 && yi <= scaled_param_ymax) || (dely < 0 && yi >= scaled_param_ymax)) {
-                pdata = axes.dataToPixel(isLogX ? logXFactor * Math.pow(10, xi) : xi,
-                    isLogY ? logYFactor * Math.pow(10, yi) : yi);
-                if (pdata.x >= 0 && pdata.y >= 0 && pdata.x < dw && pdata.y < dh) {
-                    if (autoDetector.binaryData.has(parseInt(pdata.y, 10) * dw +
-                            parseInt(pdata.x, 10))) {
-                        mean_yi = (mean_yi * y_count + yi) / (parseFloat(y_count + 1));
-                        y_count++;
-                    }
-                }
-                yi = yi + dely;
+            for (const yi of sampler.column(xi, scaled_param_ymin, dely, scaled_param_ymax)) {
+                mean_yi = (mean_yi * y_count + yi) / (parseFloat(y_count + 1));
+                y_count++;
             }
 
             if (y_count > 0) {
@@ -265,8 +232,7 @@ wpd.XStepWithInterpolationAlgo = class {
                 if (!isNaN(xinterp[ii])) {
                     yinterp[ii] = wpd.cspline_interp(cs, xinterp[ii]);
                     if (yinterp[ii] !== null) {
-                        pdata = axes.dataToPixel(isLogX ? logXFactor * Math.pow(10, xinterp[ii]) : xinterp[ii],
-                            isLogY ? logYFactor * Math.pow(10, yinterp[ii]) : yinterp[ii]);
+                        pdata = sampler.toPixel(xinterp[ii], yinterp[ii]);
                         dataSeries.addPixel(pdata.x, pdata.y);
                     }
                 }

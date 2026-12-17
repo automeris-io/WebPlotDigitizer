@@ -458,41 +458,26 @@ wpd.markerFinder = (function() {
 // "Marker Finder" in the algorithm list: markers of the picked color, the
 // template learned from the chart (wpd.markerFinder); Marker Size is "auto"
 // or a width in px
-wpd.MarkerFinderAlgo = class {
+wpd.MarkerFinderAlgo = class extends wpd.ExtractionAlgo {
+    static get algoType() {
+        return 'MarkerFinderAlgo';
+    }
+
+    static get params() {
+        return [{
+            key: 'markerSize',
+            label: 'Marker Size',
+            unit: 'Px',
+            value: 'auto',
+            // px > 0, else (blank, "auto", 0, not a number) 'auto'
+            parse: wpd.ExtractionAlgo.parse.positiveOrAuto,
+            load: (v) => v == null ? 'auto' : v
+        }];
+    }
+
     constructor() {
-        this._size = 'auto';
-        this._wasRun = false;
+        super();
         this._found = null;
-    }
-
-    getParamList() {
-        return {
-            markerSize: ['Marker Size', 'Px', this._size]
-        };
-    }
-
-    setParams(params) {
-        const v = params.markerSize;
-        this._size = v == null || String(v).trim() === '' || String(v).trim().toLowerCase() === 'auto' || !(parseFloat(v) > 0) ?
-            'auto' : parseFloat(v);
-    }
-
-    getParams() {
-        return {
-            markerSize: this._size
-        };
-    }
-
-    serialize() {
-        return this._wasRun ? {
-            algoType: 'MarkerFinderAlgo',
-            markerSize: this._size
-        } : null;
-    }
-
-    deserialize(obj) {
-        this._size = obj.markerSize == null ? 'auto' : obj.markerSize;
-        this._wasRun = true;
     }
 
     // the estimated marker width of the last run (px)
@@ -509,7 +494,7 @@ wpd.MarkerFinderAlgo = class {
             return;
         }
         const res = wpd.markerFinder.find(autoDetector.binaryData, W, H, {
-            size: this._size === 'auto' ? null : this._size
+            size: this._markerSize === 'auto' ? null : this._markerSize
         });
         this._found = res.size;
         for (const m of res.markers) {
