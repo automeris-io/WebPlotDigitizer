@@ -42,6 +42,9 @@ jobs:
       - name: Formatting
         run: npm run format:check
 
+      - name: Translation keys
+        run: npm run lint:i18n
+
       - name: Build
         run: npm run build
 
