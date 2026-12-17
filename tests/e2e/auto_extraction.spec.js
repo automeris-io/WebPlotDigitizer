@@ -30,6 +30,7 @@ const {
     clickImage,
     dragImage,
     datasetValues,
+    closeStartPopup,
     CHART,
 } = require('./helpers');
 
@@ -631,6 +632,85 @@ test('Trace: clicks along a curve, the path follows its ink', async ({
     await page.locator('#manual-select-button').click();
     await expect(page.locator('#trace-controls')).toBeHidden();
     expect((await datasetValues(page)).length).toBe(pts.length);
+});
+
+test('Trace: a click on a curve right beside an axis line traces the curve, not the axis (start.png)', async ({
+    page
+}) => {
+    // the start image: curves that begin on the left axis line and end on
+    // the right one; calibrated so that values are image pixels
+    await openApp(page);
+    await closeStartPopup(page);
+    await calibrateXY(page, {
+        pixels: [
+            [100, 540],
+            [720, 540],
+            [100, 540],
+            [100, 60]
+        ],
+        values: [100, 720, 540, 60]
+    });
+    // green: g above r and b; red: r above g and b
+    const GREEN = 'g',
+        RED = 'r';
+    const score = (d, i, which) => which === 'g' ? d[i + 1] - d[i] - d[i + 2] : d[i] - d[i + 1] - d[i + 2];
+    // the curve's row in a column
+    const curveY = (x, which) => page.evaluate(([x, which, score]) => {
+        const f = new Function('return ' + score)();
+        const im = wpd.graphicsWidget.getImageData();
+        let best = 0,
+            bestS = -1e9;
+        for (let y = 50; y < 540; y++) {
+            const s = f(im.data, 4 * (y * im.width + x), which);
+            if (s > bestS) {
+                bestS = s;
+                best = y;
+            }
+        }
+        return best + 0.5;
+    }, [x, which, score.toString()]);
+    // image pixels of the points (the values depend on the calibration
+    // clicks, which snap)
+    const pixels = () => page.evaluate(() => wpd.tree.getActiveDataset().getAllPixels().map((p) => [p.x, p.y]));
+    // points with no ink of the curve's color within a pixel
+    const offCurve = (pts, which) => page.evaluate(([pts, which, score]) => {
+        const f = new Function('return ' + score)();
+        const im = wpd.graphicsWidget.getImageData();
+        const on = (x, y) => f(im.data, 4 * (y * im.width + x), which) > 20;
+        return pts.filter(([x, y]) => {
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                    if (on(Math.floor(x) + dx, Math.floor(y) + dy)) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        });
+    }, [pts, which, score.toString()]);
+
+    await page.locator('#trace-button').click();
+    await expect(page.locator('#trace-controls')).toBeVisible();
+    // the green curve: clicks 3 px from each axis and one in the middle
+    for (const x of [103, 400, 717]) {
+        await clickImage(page, x + 0.5, await curveY(x, GREEN));
+    }
+    await page.keyboard.press('Enter');
+    const green = await pixels();
+    expect(green.length).toBeGreaterThan(40);
+    const xs = green.map(([x]) => x);
+    expect(Math.min(...xs)).toBeLessThan(108);
+    expect(Math.max(...xs)).toBeGreaterThan(712);
+    expect(await offCurve(green, GREEN), 'points off the green curve').toEqual([]);
+
+    // then the red curve in the same session: its own color, not green's
+    for (const x of [103, 400, 717]) {
+        await clickImage(page, x + 0.5, await curveY(x, RED));
+    }
+    await page.keyboard.press('Enter');
+    const red = (await pixels()).slice(green.length);
+    expect(red.length).toBeGreaterThan(40);
+    expect(await offCurve(red, RED), 'points off the red curve').toEqual([]);
 });
 
 test('Marker Finder: markers on their own line and overlapping pairs, no size given', async ({

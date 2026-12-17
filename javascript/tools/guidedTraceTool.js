@@ -55,8 +55,8 @@ wpd.GuidedTraceTool = class {
         wpd.graphicsWidget.resetHover();
     }
 
-    // the curve's color from the first click: the palette color with the
-    // most pixels around it
+    // the curve's color from the first click: the palette color of the
+    // pixels around it, nearest ones counting most
     _coverageAt(x, y) {
         const imageData = wpd.graphicsWidget.getImageData();
         const palette = wpd.appData.getPlotData().getTopColors() || wpd.colorAnalyzer.getPalette(imageData);
@@ -68,7 +68,8 @@ wpd.GuidedTraceTool = class {
             };
         }
         this._color = pick;
-        return wpd.guidedTrace.coverage(imageData, pick.color, pick.distance);
+        const paper = palette.find((c) => c.kind === 'background');
+        return wpd.guidedTrace.coverage(imageData, pick.color, pick.distance, paper ? [paper.r, paper.g, paper.b] : null);
     }
 
     onMouseClick(ev, pos, imagePos) {
@@ -113,7 +114,12 @@ wpd.GuidedTraceTool = class {
             this._clicks.pop();
             this._segments.pop();
             const last = this._clicks[this._clicks.length - 1];
-            this._wire = last ? wpd.guidedTrace.wireAround(this._cm, last, 200) : null;
+            if (last == null) {
+                this._reset();
+                ev.preventDefault();
+                return;
+            }
+            this._wire = wpd.guidedTrace.wireAround(this._cm, last, 200);
             this._preview = null;
             this.onRedraw();
             ev.preventDefault();
@@ -122,11 +128,14 @@ wpd.GuidedTraceTool = class {
         }
     }
 
+    // a new trace picks its curve's color again from its first click
     _reset() {
         this._clicks = [];
         this._segments = [];
         this._preview = null;
         this._wire = null;
+        this._cm = null;
+        this._color = null;
         this.onRedraw();
     }
 
