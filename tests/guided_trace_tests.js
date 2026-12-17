@@ -171,3 +171,37 @@ QUnit.test("colorAt: a click on or near a curve next to an axis line picks the c
     };
     img.src = '../start.png';
 });
+
+QUnit.test("shortestPath stops at its target with the same path as the full window", function(assert) {
+    // random coverage with a few strokes: the path found by stopping when
+    // the target is reached is the one the full search gives
+    let seed = 7;
+    const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const W = 160,
+        H = 120;
+    const cov = new Float32Array(W * H);
+    for (let i = 0; i < cov.length; i++) {
+        cov[i] = rnd() < 0.7 ? 0 : rnd();
+    }
+    for (let x = 0; x < W; x++) {
+        cov[Math.round(60 + 30 * Math.sin(x / 15)) * W + x] = 1;
+    }
+    const cm = {
+        cov: cov,
+        width: W,
+        height: H
+    };
+    for (let k = 0; k < 40; k++) {
+        const a = [Math.floor(rnd() * W), Math.floor(rnd() * H)],
+            b = [Math.floor(rnd() * W), Math.floor(rnd() * H)];
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const m = Math.max(20, 0.3 * len);
+        const full = new wpd.guidedTrace.Wire(cm, a, {
+            x0: Math.min(a[0], b[0]) - m,
+            y0: Math.min(a[1], b[1]) - m,
+            x1: Math.max(a[0], b[0]) + m,
+            y1: Math.max(a[1], b[1]) + m
+        }).pathTo(b[0], b[1]);
+        assert.deepEqual(wpd.guidedTrace.shortestPath(cm, a, b), full, `${a} → ${b}`);
+    }
+});

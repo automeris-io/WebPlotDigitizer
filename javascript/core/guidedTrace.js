@@ -168,11 +168,13 @@ wpd.guidedTrace = (function() {
         return best || [Math.min(W - 1, Math.max(0, x0)), Math.min(H - 1, Math.max(0, y0))];
     }
 
-    // binary min-heap of (key, value)
+    // binary min-heap of (key, value); pop() gives the value, its key is
+    // then in lastKey
     class Heap {
         constructor() {
             this.k = [];
             this.v = [];
+            this.lastKey = 0;
         }
         push(key, val) {
             const k = this.k,
@@ -220,7 +222,8 @@ wpd.guidedTrace = (function() {
                 k[i] = lastK;
                 v[i] = lastV;
             }
-            return [topKey, top];
+            this.lastKey = topKey;
+            return top;
         }
         get size() {
             return this.k.length;
@@ -232,9 +235,11 @@ wpd.guidedTrace = (function() {
         LEN = [1, 1, 1, 1, Math.SQRT2, Math.SQRT2, Math.SQRT2, Math.SQRT2];
 
     // the cheapest paths from a seed pixel to every pixel of a window
-    // {x0, y0, x1, y1} (inclusive), for the live preview and the segments
+    // {x0, y0, x1, y1} (inclusive), for the live preview and the segments.
+    // With a target [x, y] the search stops once the target's path is final
+    // (Dijkstra: popped), so only pathTo(target) is valid then.
     class Wire {
-        constructor(cm, seed, win) {
+        constructor(cm, seed, win, target) {
             const W = cm.width,
                 H = cm.height;
             this.cm = cm;
@@ -250,13 +255,20 @@ wpd.guidedTrace = (function() {
             const prev = new Int32Array(ww * wh).fill(-1);
             const s = (seed[1] - this.y0) * ww + (seed[0] - this.x0);
             dist[s] = 0;
+            const tx = target ? Math.floor(target[0]) : 0,
+                ty = target ? Math.floor(target[1]) : 0;
+            const t = target && this.contains(tx, ty) ? (ty - this.y0) * ww + (tx - this.x0) : -1;
             const heap = new Heap();
             heap.push(0, s);
             const cov = cm.cov;
             while (heap.size) {
-                const [dk, i] = heap.pop();
+                const i = heap.pop(),
+                    dk = heap.lastKey;
                 if (dk > dist[i]) {
                     continue;
+                }
+                if (i === t) {
+                    break;
                 }
                 const x = i % ww,
                     y = (i - x) / ww;
@@ -322,7 +334,7 @@ wpd.guidedTrace = (function() {
             y0: Math.min(a[1], b[1]) - m,
             x1: Math.max(a[0], b[0]) + m,
             y1: Math.max(a[1], b[1]) + m
-        });
+        }, b);
         return wire.pathTo(b[0], b[1]);
     }
 
