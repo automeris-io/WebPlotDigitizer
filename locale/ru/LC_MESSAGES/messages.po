@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 12:27-0800\n"
+"POT-Creation-Date: 2026-12-16 16:05-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: ru\n"
@@ -105,7 +105,7 @@ msgstr "Новый холст..."
 msgid "Load Project From Disk"
 msgstr "Загрузить проект с диска"
 
-#: templates/_menubar.html:28 templates/_popups.html:240
+#: templates/_menubar.html:28 templates/_popups.html:237
 msgid "Load Project From Server"
 msgstr "Загрузить проект с сервера"
 
@@ -138,7 +138,7 @@ msgstr "Руководство пользователя"
 msgid "Report Issues"
 msgstr "Сообщить о проблеме"
 
-#: templates/_menubar.html:56 templates/_popups.html:705
+#: templates/_menubar.html:56 templates/_popups.html:701
 msgid "Language"
 msgstr "Язык"
 
@@ -150,7 +150,7 @@ msgstr "Ваша учётная запись"
 msgid "Account"
 msgstr "Учётная запись"
 
-#: templates/_menubar.html:78 templates/_popups.html:703
+#: templates/_menubar.html:78 templates/_popups.html:699
 msgid "Preferences"
 msgstr "Настройки"
 
@@ -174,7 +174,7 @@ msgstr "Назад"
 msgid "Next"
 msgstr "Далее"
 
-#: templates/_navbar.html:29 templates/_popups.html:538
+#: templates/_navbar.html:29 templates/_popups.html:534
 msgid "Page Labels"
 msgstr "Метки страниц"
 
@@ -200,15 +200,15 @@ msgstr "Загрузить"
 
 #: templates/_popups.html:43 templates/_popups.html:56
 #: templates/_popups.html:95 templates/_popups.html:106
-#: templates/_popups.html:114 templates/_popups.html:233
-#: templates/_popups.html:246 templates/_popups.html:260
-#: templates/_popups.html:320 templates/_popups.html:333
-#: templates/_popups.html:349 templates/_popups.html:386
-#: templates/_popups.html:397 templates/_popups.html:407
-#: templates/_popups.html:418 templates/_popups.html:471
-#: templates/_popups.html:520 templates/_popups.html:552
-#: templates/_popups.html:602 templates/_popups.html:688
-#: templates/_popups.html:714 templates/_strings.html:251
+#: templates/_popups.html:114 templates/_popups.html:230
+#: templates/_popups.html:243 templates/_popups.html:257
+#: templates/_popups.html:317 templates/_popups.html:330
+#: templates/_popups.html:346 templates/_popups.html:382
+#: templates/_popups.html:393 templates/_popups.html:403
+#: templates/_popups.html:414 templates/_popups.html:467
+#: templates/_popups.html:516 templates/_popups.html:548
+#: templates/_popups.html:598 templates/_popups.html:684
+#: templates/_popups.html:710 templates/_strings.html:251
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -252,7 +252,7 @@ msgstr "Цвет перекрестия"
 msgid "Black"
 msgstr "Чёрный"
 
-#: templates/_popups.html:82 templates/_popups.html:430
+#: templates/_popups.html:82 templates/_popups.html:426
 #: templates/_sidebars.html:691
 msgid "Red"
 msgstr "Красный"
@@ -302,9 +302,9 @@ msgstr "Захват с веб-камеры"
 msgid "Capture"
 msgstr "Снимок"
 
-#: templates/_popups.html:123 templates/_popups.html:319
-#: templates/_popups.html:332 templates/_popups.html:532
-#: templates/_popups.html:699 templates/_strings.html:250
+#: templates/_popups.html:123 templates/_popups.html:316
+#: templates/_popups.html:329 templates/_popups.html:528
+#: templates/_popups.html:695 templates/_strings.html:250
 msgid "OK"
 msgstr "ОК"
 
@@ -312,7 +312,7 @@ msgstr "ОК"
 msgid "Acquired Data"
 msgstr "Полученные данные"
 
-#: templates/_popups.html:146 templates/_popups.html:405
+#: templates/_popups.html:146 templates/_popups.html:401
 #: templates/_strings.html:123 templates/_tree.html:74
 msgid "Dataset"
 msgstr "Набор данных"
@@ -325,131 +325,111 @@ msgstr "Переменные"
 msgid "Copy to Clipboard"
 msgstr "Скопировать в буфер обмена"
 
-#: templates/_popups.html:153 templates/_popups.html:379
+#: templates/_popups.html:153 templates/_popups.html:376
 msgid "CSV"
 msgstr ""
 
-#: templates/_popups.html:154 templates/_popups.html:380
+#: templates/_popups.html:154 templates/_popups.html:377
 msgid "MATLAB (.mat)"
 msgstr ""
 
-#: templates/_popups.html:155 templates/_popups.html:381
+#: templates/_popups.html:155 templates/_popups.html:378
 msgid "Excel (.xlsx)"
 msgstr ""
 
-#: templates/_popups.html:156 templates/_popups.html:382
+#: templates/_popups.html:156 templates/_popups.html:379
 msgid "Python (.py)"
 msgstr ""
 
-#: templates/_popups.html:158 templates/_popups.html:384
+#: templates/_popups.html:158 templates/_popups.html:381
 #, fuzzy
 msgid "Download"
 msgstr "Скачать JSON"
 
-#: templates/_popups.html:159
-msgid "Graph in Plotly*"
-msgstr ""
-
-#: templates/_popups.html:160 templates/_popups.html:219
-#: templates/_popups.html:309 templates/_popups.html:460
+#: templates/_popups.html:159 templates/_popups.html:216
+#: templates/_popups.html:306 templates/_popups.html:456
 msgid "Close"
 msgstr "Закрыть"
 
-#: templates/_popups.html:162
-msgid ""
-"*Plotly is a secure data analysis and graphing site with data sharing and"
-" access controls."
-msgstr ""
-"*Plotly — это защищённый сайт для анализа данных и построения графиков с "
-"возможностью совместного доступа и контроля прав."
-
-#: templates/_popups.html:163
-msgid ""
-"Visit <a href=\"https://chart-studio.plotly.com\" "
-"target=\"plotlyWebsite\">https://chart-studio.plotly.com</a> for details."
-msgstr ""
-"Подробности см. на сайте <a href=\"https://chart-studio.plotly.com\" "
-"target=\"plotlyWebsite\">https://chart-studio.plotly.com</a>."
-
-#: templates/_popups.html:167
+#: templates/_popups.html:164
 msgid "Sort"
 msgstr "Сортировка"
 
-#: templates/_popups.html:168
+#: templates/_popups.html:165
 msgid "Sort by"
 msgstr "Сортировать по"
 
-#: templates/_popups.html:169
+#: templates/_popups.html:166
 msgid "Order"
 msgstr "Порядок"
 
-#: templates/_popups.html:171
+#: templates/_popups.html:168
 msgid "Ascending"
 msgstr "По возрастанию"
 
-#: templates/_popups.html:172
+#: templates/_popups.html:169
 msgid "Descending"
 msgstr "По убыванию"
 
-#: templates/_popups.html:176 templates/_popups.html:200
+#: templates/_popups.html:173 templates/_popups.html:197
 msgid "Format"
 msgstr "Формат"
 
-#: templates/_popups.html:179
+#: templates/_popups.html:176
 msgid "Date Formatting"
 msgstr "Формат даты"
 
-#: templates/_popups.html:183 templates/_popups.html:358
+#: templates/_popups.html:180 templates/_popups.html:355
 msgid "Number Formatting"
 msgstr "Формат чисел"
 
-#: templates/_popups.html:184 templates/_popups.html:359
+#: templates/_popups.html:181 templates/_popups.html:356
 #: templates/_sidebars.html:399
 msgid "Digits"
 msgstr "Цифры"
 
-#: templates/_popups.html:186 templates/_popups.html:361
+#: templates/_popups.html:183 templates/_popups.html:358
 msgid "Ignore"
 msgstr "Игнорировать"
 
-#: templates/_popups.html:187 templates/_popups.html:362
+#: templates/_popups.html:184 templates/_popups.html:359
 msgid "Fixed"
 msgstr "Фиксированный"
 
-#: templates/_popups.html:188 templates/_popups.html:363
+#: templates/_popups.html:185 templates/_popups.html:360
 msgid "Precision"
 msgstr "Точность"
 
-#: templates/_popups.html:189 templates/_popups.html:364
+#: templates/_popups.html:186 templates/_popups.html:361
 msgid "Exponential"
 msgstr "Экспоненциальный"
 
-#: templates/_popups.html:192 templates/_popups.html:367
+#: templates/_popups.html:189 templates/_popups.html:364
 #, fuzzy
 msgid "Decimal Separator"
 msgstr "Разделитель столбцов"
 
-#: templates/_popups.html:194 templates/_popups.html:369
+#: templates/_popups.html:191 templates/_popups.html:366
 msgid "Auto (browser language)"
 msgstr "Автоматически (язык браузера)"
 
-#: templates/_popups.html:195 templates/_popups.html:370
+#: templates/_popups.html:192 templates/_popups.html:367
 msgid "Point (1.5)"
 msgstr "Точка (1.5)"
 
-#: templates/_popups.html:196 templates/_popups.html:371
+#: templates/_popups.html:193 templates/_popups.html:368
 msgid "Comma (1,5)"
 msgstr "Запятая (1,5)"
 
-#: templates/_popups.html:199 templates/_popups.html:374
+#: templates/_popups.html:196 templates/_popups.html:371
 msgid "Column Separator"
 msgstr "Разделитель столбцов"
 
-#: templates/_popups.html:208
+#: templates/_popups.html:205
 msgid "WebPlotDigitizer - Extract Data From Charts"
 msgstr "WebPlotDigitizer — извлечение данных из графиков"
 
-#: templates/_popups.html:217
+#: templates/_popups.html:214
 msgid ""
 "WebPlotDigitizer is distributed under the <a "
 "href=\"https://www.gnu.org/licenses/agpl-3.0.en.html\" "
@@ -459,11 +439,11 @@ msgstr ""
 "href=\"https://www.gnu.org/licenses/agpl-3.0.en.html\" "
 "target=\"_blank\">GNU Affero General Public License версии 3.0</a>."
 
-#: templates/_popups.html:224
+#: templates/_popups.html:221
 msgid "Export JSON or Project File"
 msgstr "Экспорт JSON или файла проекта"
 
-#: templates/_popups.html:225
+#: templates/_popups.html:222
 #, fuzzy
 msgid ""
 "Export a JSON file containing the axes calibrations, digitized data and "
@@ -476,24 +456,24 @@ msgstr ""
 "работу. Также можно скачать объединённый «файл проекта», который включает"
 " этот JSON и изображение в одном TAR-файле."
 
-#: templates/_popups.html:227
+#: templates/_popups.html:224
 msgid "Project name:"
 msgstr "Имя проекта:"
 
-#: templates/_popups.html:230
+#: templates/_popups.html:227
 msgid "Download JSON"
 msgstr "Скачать JSON"
 
-#: templates/_popups.html:231
+#: templates/_popups.html:228
 #, fuzzy
 msgid "Download Project File (.tar.gz)"
 msgstr "Скачать файл проекта (.tar)"
 
-#: templates/_popups.html:232
+#: templates/_popups.html:229
 msgid "Save to Server"
 msgstr "Сохранить на сервере"
 
-#: templates/_popups.html:235
+#: templates/_popups.html:232
 msgid ""
 "'Save to Server' saves the project file in the projects folder of the "
 "server that WebPlotDigitizer runs on."
@@ -501,40 +481,40 @@ msgstr ""
 "«Сохранить на сервере» сохраняет файл проекта в папку проектов сервера, "
 "на котором работает WebPlotDigitizer."
 
-#: templates/_popups.html:241
+#: templates/_popups.html:238
 msgid "Open one of the projects in the projects folder of this server."
 msgstr "Откройте один из проектов из папки проектов этого сервера."
 
-#: templates/_popups.html:242 templates/_popups.html:254
+#: templates/_popups.html:239 templates/_popups.html:251
 msgid "(Note: This will clear any unsaved data in the current plot.)"
 msgstr "(Примечание: это удалит все несохранённые данные в текущем графике.)"
 
-#: templates/_popups.html:244
+#: templates/_popups.html:241
 msgid "There are no projects on this server."
 msgstr "На этом сервере нет проектов."
 
-#: templates/_popups.html:252 templates/_strings.html:53
+#: templates/_popups.html:249 templates/_strings.html:53
 msgid "Import JSON/Project"
 msgstr "Импорт JSON/проекта"
 
-#: templates/_popups.html:253
+#: templates/_popups.html:250
 #, fuzzy
 msgid "Load a previously exported JSON or project file (.tar or .tar.gz)"
 msgstr "Загрузите ранее экспортированный файл JSON или файл проекта (.tar)"
 
-#: templates/_popups.html:256
+#: templates/_popups.html:253
 msgid "JSON/Project File"
 msgstr "Файл JSON/проекта"
 
-#: templates/_popups.html:259
+#: templates/_popups.html:256
 msgid "Import"
 msgstr "Импорт"
 
-#: templates/_popups.html:266
+#: templates/_popups.html:263
 msgid "Keyboard Shortcuts"
 msgstr "Комбинации клавиш"
 
-#: templates/_popups.html:267
+#: templates/_popups.html:264
 msgid ""
 "Click to select a data point. The following keys can then be used to "
 "adjust the position"
@@ -542,116 +522,112 @@ msgstr ""
 "Щёлкните, чтобы выбрать точку данных. Затем для изменения её положения "
 "можно использовать следующие клавиши"
 
-#: templates/_popups.html:271
+#: templates/_popups.html:268
 msgid "Cursor (Arrows)"
 msgstr "Курсор (стрелки)"
 
-#: templates/_popups.html:272
+#: templates/_popups.html:269
 msgid "Move up/down/right/left"
 msgstr "Перемещение вверх/вниз/вправо/влево"
 
-#: templates/_popups.html:275
+#: templates/_popups.html:272
 msgid "Shift + Cursor"
 msgstr "Shift + курсор"
 
-#: templates/_popups.html:276
+#: templates/_popups.html:273
 msgid "Faster rate of movement"
 msgstr "Более быстрое перемещение"
 
-#: templates/_popups.html:280
+#: templates/_popups.html:277
 msgid "Select next point"
 msgstr "Выбрать следующую точку"
 
-#: templates/_popups.html:284
+#: templates/_popups.html:281
 msgid "Select previous point"
 msgstr "Выбрать предыдущую точку"
 
-#: templates/_popups.html:287
+#: templates/_popups.html:284
 msgid "Del/Backspace"
 msgstr "Del/Backspace"
 
-#: templates/_popups.html:288
+#: templates/_popups.html:285
 msgid "Delete point"
 msgstr "Удалить точку"
 
-#: templates/_popups.html:292
+#: templates/_popups.html:289
 msgid "Edit label (Bar Chart)"
 msgstr "Редактировать метку (столбчатая диаграмма)"
 
-#: templates/_popups.html:296
+#: templates/_popups.html:293
 msgid "Swap curves from this point on (where two curves cross)"
 msgstr "Поменять кривые местами с этой точки (где две кривые пересекаются)"
 
-#: templates/_popups.html:301
+#: templates/_popups.html:298
 msgid "Override value (When adjusting "
 msgstr "Переопределить значение (при изменении "
 
-#: templates/_popups.html:303
+#: templates/_popups.html:300
 msgid "non-Bar Chart points"
 msgstr "точек, отличных от столбчатой диаграммы"
 
-#: templates/_popups.html:314
+#: templates/_popups.html:311
 msgid "Edit Label"
 msgstr "Редактировать метку"
 
-#: templates/_popups.html:316 templates/_sidebars.html:356
+#: templates/_popups.html:313 templates/_sidebars.html:356
 #: templates/_strings.html:193
 msgid "Label"
 msgstr "Метка"
 
-#: templates/_popups.html:316
+#: templates/_popups.html:313
 msgid "Data Point"
 msgstr "Точка данных"
 
-#: templates/_popups.html:326
+#: templates/_popups.html:323
 msgid "Override Point Values"
 msgstr "Переопределить значения точки"
 
-#: templates/_popups.html:334 templates/_sidebars.html:231
+#: templates/_popups.html:331 templates/_sidebars.html:231
 msgid "Clear"
 msgstr "Очистить"
 
-#: templates/_popups.html:340
+#: templates/_popups.html:337
 msgid "Edit Existing Calibration?"
 msgstr "Изменить существующую калибровку?"
 
-#: templates/_popups.html:342
+#: templates/_popups.html:339
 msgid "Do you wish to tweak existing axes calibration or select a new axes type?"
 msgstr "Хотите изменить существующую калибровку осей или выбрать новый тип осей?"
 
-#: templates/_popups.html:345
+#: templates/_popups.html:342
 msgid "Edit Calibration"
 msgstr "Изменить калибровку"
 
-#: templates/_popups.html:347
+#: templates/_popups.html:344
 msgid "Change Axes Type"
 msgstr "Изменить тип осей"
 
-#: templates/_popups.html:355
+#: templates/_popups.html:352
 msgid "Export All Datasets"
 msgstr "Экспортировать все наборы данных"
 
-#: templates/_popups.html:356
+#: templates/_popups.html:353
 msgid "Export data from all datasets"
 msgstr "Экспортировать данные из всех наборов данных"
 
-#: templates/_popups.html:375
+#: templates/_popups.html:372
 msgid "Separators apply to CSV files. Settings are shared with View Data."
 msgstr ""
 "Разделители применяются к файлам CSV. Настройки общие с окном "
 "«Просмотреть данные»."
 
-#: templates/_popups.html:385
-msgid "Export to Plotly"
-msgstr ""
-
-#: templates/_popups.html:392 templates/_toolbars.html:31
+#: templates/_popups.html:388 templates/_toolbars.html:31
 #: templates/_tree.html:56
 msgid "Add Dataset"
 msgstr "Добавить набор данных"
 
-#: templates/_popups.html:393 templates/_popups.html:405
-#: templates/_popups.html:416 templates/_popups.html:479
+#: templates/_popups.html:389 templates/_popups.html:401
+#: templates/_popups.html:412 templates/_popups.html:475
 #: templates/_sidebars.html:771 templates/_sidebars.html:835
 #: templates/_sidebars.html:875 templates/_sidebars.html:906
 #: templates/_sidebars.html:933 templates/_sidebars.html:980
@@ -660,210 +636,210 @@ msgstr "Добавить набор данных"
 msgid "Name"
 msgstr "Имя"
 
-#: templates/_popups.html:393
+#: templates/_popups.html:389
 msgid "New Dataset"
 msgstr "Новый набор данных"
 
-#: templates/_popups.html:393
+#: templates/_popups.html:389
 msgid "Add Single Dataset"
 msgstr "Добавить один набор данных"
 
-#: templates/_popups.html:395 templates/_strings.html:192
+#: templates/_popups.html:391 templates/_strings.html:192
 msgid "Count"
 msgstr "Количество"
 
-#: templates/_popups.html:395
+#: templates/_popups.html:391
 msgid "Add Multiple Datasets"
 msgstr "Добавить несколько наборов данных"
 
-#: templates/_popups.html:402 templates/_tree.html:79
+#: templates/_popups.html:398 templates/_tree.html:79
 msgid "Rename Dataset"
 msgstr "Переименовать набор данных"
 
-#: templates/_popups.html:407 templates/_popups.html:418
+#: templates/_popups.html:403 templates/_popups.html:414
 #: templates/_tree.html:46
 msgid "Rename"
 msgstr "Переименовать"
 
-#: templates/_popups.html:413
+#: templates/_popups.html:409
 msgid "Rename Axes"
 msgstr "Переименовать оси"
 
-#: templates/_popups.html:416 templates/_sidebars.html:408
+#: templates/_popups.html:412 templates/_sidebars.html:408
 #: templates/_strings.html:126 templates/_tree.html:34 templates/_tree.html:44
 #: templates/_tree.html:76 templates/_tree.html:91 templates/_tree.html:108
 msgid "Axes"
 msgstr "Оси"
 
-#: templates/_popups.html:427 templates/_sidebars.html:687
+#: templates/_popups.html:423 templates/_sidebars.html:687
 msgid "Channel"
 msgstr "Канал"
 
-#: templates/_popups.html:429 templates/_sidebars.html:379
+#: templates/_popups.html:425 templates/_sidebars.html:379
 #: templates/_sidebars.html:690
 msgid "Gray"
 msgstr "Серый"
 
-#: templates/_popups.html:431 templates/_sidebars.html:692
+#: templates/_popups.html:427 templates/_sidebars.html:692
 msgid "Green"
 msgstr "Зелёный"
 
-#: templates/_popups.html:432 templates/_sidebars.html:693
+#: templates/_popups.html:428 templates/_sidebars.html:693
 msgid "Blue"
 msgstr "Синий"
 
-#: templates/_popups.html:434 templates/_sidebars.html:324
+#: templates/_popups.html:430 templates/_sidebars.html:324
 msgid "Line width"
 msgstr "Толщина линии"
 
-#: templates/_popups.html:438 templates/_strings.html:170
+#: templates/_popups.html:434 templates/_strings.html:170
 msgid "Particles"
 msgstr "Частицы"
 
-#: templates/_popups.html:440
+#: templates/_popups.html:436
 msgid "Dark on light"
 msgstr "Тёмные на светлом"
 
-#: templates/_popups.html:441
+#: templates/_popups.html:437
 msgid "Light on dark"
 msgstr "Светлые на тёмном"
 
-#: templates/_popups.html:443
+#: templates/_popups.html:439
 msgid "Threshold"
 msgstr "Порог"
 
-#: templates/_popups.html:444
+#: templates/_popups.html:440
 msgid "Min. area"
 msgstr "Мин. площадь"
 
-#: templates/_popups.html:445
+#: templates/_popups.html:441
 msgid "Exclude particles on the edges"
 msgstr "Исключить частицы на краях"
 
-#: templates/_popups.html:453
+#: templates/_popups.html:449
 msgid "Copy table to clipboard"
 msgstr "Скопировать таблицу в буфер обмена"
 
-#: templates/_popups.html:454
+#: templates/_popups.html:450
 msgid "Save as CSV"
 msgstr "Сохранить как CSV"
 
-#: templates/_popups.html:455
+#: templates/_popups.html:451
 msgid "Save as Excel (.xlsx)"
 msgstr "Сохранить как Excel (.xlsx)"
 
-#: templates/_popups.html:456
+#: templates/_popups.html:452
 msgid "Save as MATLAB (.mat)"
 msgstr "Сохранить как MATLAB (.mat)"
 
-#: templates/_popups.html:457
+#: templates/_popups.html:453
 msgid "Save as Python (.py)"
 msgstr "Сохранить как Python (.py)"
 
-#: templates/_popups.html:459
+#: templates/_popups.html:455
 msgid "Draw outlines"
 msgstr "Нарисовать контуры"
 
-#: templates/_popups.html:465 templates/_sidebars.html:297
+#: templates/_popups.html:461 templates/_sidebars.html:297
 #: templates/_strings.html:202 templates/_strings.html:230
 #: templates/_strings.html:234
 msgid "Scale bar"
 msgstr "Масштабная линейка"
 
-#: templates/_popups.html:466
+#: templates/_popups.html:462
 msgid "Found a bar (outlined in blue) of length"
 msgstr "Найдена полоса (обведена синим) длиной"
 
-#: templates/_popups.html:466
+#: templates/_popups.html:462
 msgid "What length does it show?"
 msgstr "Какую длину она обозначает?"
 
-#: templates/_popups.html:470 templates/_sidebars.html:470
+#: templates/_popups.html:466 templates/_sidebars.html:470
 msgid "Set Scale"
 msgstr "Задать масштаб"
 
-#: templates/_popups.html:476
+#: templates/_popups.html:472
 msgid "New Canvas"
 msgstr "Новый холст"
 
-#: templates/_popups.html:483 templates/_sidebars.html:328
+#: templates/_popups.html:479 templates/_sidebars.html:328
 msgid "Size"
 msgstr "Размер"
 
-#: templates/_popups.html:485
+#: templates/_popups.html:481
 msgid "A4 portrait"
 msgstr "A4 книжная"
 
-#: templates/_popups.html:486
+#: templates/_popups.html:482
 msgid "A4 landscape"
 msgstr "A4 альбомная"
 
-#: templates/_popups.html:487
+#: templates/_popups.html:483
 msgid "US Letter"
 msgstr "US Letter"
 
-#: templates/_popups.html:488
+#: templates/_popups.html:484
 msgid "Journal figure, 1 column"
 msgstr "Рисунок для журнала, 1 колонка"
 
-#: templates/_popups.html:489
+#: templates/_popups.html:485
 msgid "Journal figure, 2 columns"
 msgstr "Рисунок для журнала, 2 колонки"
 
-#: templates/_popups.html:490
+#: templates/_popups.html:486
 msgid "Poster A0 (841 × 1189 mm)"
 msgstr "Постер A0 (841 × 1189 мм)"
 
-#: templates/_popups.html:491
+#: templates/_popups.html:487
 msgid "Poster 48 × 36 in"
 msgstr "Постер 48 × 36 дюймов"
 
-#: templates/_popups.html:492
+#: templates/_popups.html:488
 msgid "Slide 16:9"
 msgstr "Слайд 16:9"
 
-#: templates/_popups.html:493
+#: templates/_popups.html:489
 msgid "Custom"
 msgstr "Свой размер"
 
-#: templates/_popups.html:512 templates/_sidebars.html:84
+#: templates/_popups.html:508 templates/_sidebars.html:84
 #: templates/_sidebars.html:348 templates/_sidebars.html:596
 msgid "Background"
 msgstr "Фон"
 
-#: templates/_popups.html:514 templates/_sidebars.html:667
+#: templates/_popups.html:510 templates/_sidebars.html:667
 msgid "White"
 msgstr "Белый"
 
-#: templates/_popups.html:515
+#: templates/_popups.html:511
 msgid "Transparent"
 msgstr "Прозрачный"
 
-#: templates/_popups.html:520
+#: templates/_popups.html:516
 msgid "Create"
 msgstr "Создать"
 
-#: templates/_popups.html:526 templates/_tree.html:29
+#: templates/_popups.html:522 templates/_tree.html:29
 msgid "Image Info"
 msgstr "Информация об изображении"
 
-#: templates/_popups.html:529
+#: templates/_popups.html:525
 msgid "Dimensions:"
 msgstr "Размеры:"
 
-#: templates/_popups.html:529
+#: templates/_popups.html:525
 msgid "pixels"
 msgstr "пикселей"
 
-#: templates/_popups.html:530
+#: templates/_popups.html:526
 msgid "Pages:"
 msgstr "Страниц:"
 
-#: templates/_popups.html:530
+#: templates/_popups.html:526
 msgid "pages"
 msgstr "страниц"
 
-#: templates/_popups.html:539
+#: templates/_popups.html:535
 msgid ""
 "Relabel the current page number with an alphanumeric string. Optionally, "
 "relabel all page numbers in the image based on the current page (only "
@@ -873,32 +849,32 @@ msgstr ""
 "желании можно перенумеровать все страницы изображения на основе текущей "
 "страницы (поддерживаются только целые числа)."
 
-#: templates/_popups.html:541
+#: templates/_popups.html:537
 msgid "New page label:"
 msgstr "Новая метка страницы:"
 
-#: templates/_popups.html:545
+#: templates/_popups.html:541
 msgid "Relabel all pages"
 msgstr "Перенумеровать все страницы"
 
-#: templates/_popups.html:549
+#: templates/_popups.html:545
 msgid "Relabel"
 msgstr "Переименовать"
 
-#: templates/_popups.html:550 templates/_sidebars.html:266
+#: templates/_popups.html:546 templates/_sidebars.html:266
 #: templates/_sidebars.html:701
 msgid "Reset"
 msgstr "Сбросить"
 
-#: templates/_popups.html:551
+#: templates/_popups.html:547
 msgid "Reset All"
 msgstr "Сбросить всё"
 
-#: templates/_popups.html:559 templates/_sidebars.html:146
+#: templates/_popups.html:555 templates/_sidebars.html:146
 msgid "Point Groups"
 msgstr "Группы точек"
 
-#: templates/_popups.html:564
+#: templates/_popups.html:560
 msgid ""
 "Point groups are groups of related data points such as standard error or "
 "confidence intervals."
@@ -906,7 +882,7 @@ msgstr ""
 "Группы точек — это группы связанных точек данных, например, стандартная "
 "ошибка или доверительные интервалы."
 
-#: templates/_popups.html:568
+#: templates/_popups.html:564
 msgid ""
 "To define a point group, enter a name in the text input below. Create "
 "additional point groups as necessary."
@@ -914,7 +890,7 @@ msgstr ""
 "Чтобы задать группу точек, введите имя в текстовом поле ниже. При "
 "необходимости создайте дополнительные группы точек."
 
-#: templates/_popups.html:572
+#: templates/_popups.html:568
 msgid ""
 "E.g. Assume we have 3 point groups defined: Median, Standard error +1, "
 "and Standard error -1. Points would be entered in the order shown in the "
@@ -928,65 +904,65 @@ msgstr ""
 "записывается значение медианы, затем стандартная ошибка +1 и, наконец, "
 "стандартная ошибка -1. Процесс повторяется для следующего набора точек."
 
-#: templates/_popups.html:587 templates/_strings.html:258
+#: templates/_popups.html:583 templates/_strings.html:258
 msgid "Group"
 msgstr "Группа"
 
-#: templates/_popups.html:590 templates/_strings.html:260
+#: templates/_popups.html:586 templates/_strings.html:260
 msgid "Primary Group"
 msgstr "Основная группа"
 
-#: templates/_popups.html:598
+#: templates/_popups.html:594
 msgid "Add New Group"
 msgstr "Добавить новую группу"
 
-#: templates/_popups.html:601 templates/_popups.html:714
+#: templates/_popups.html:597 templates/_popups.html:710
 msgid "Save"
 msgstr "Сохранить"
 
-#: templates/_popups.html:607
+#: templates/_popups.html:603
 msgid "Select Axes Type"
 msgstr "Выберите тип осей"
 
-#: templates/_popups.html:611
+#: templates/_popups.html:607
 msgid "2D XY Axes"
 msgstr "Оси 2D XY"
 
-#: templates/_popups.html:612
+#: templates/_popups.html:608
 msgid "Bar Chart"
 msgstr "Столбчатая диаграмма"
 
-#: templates/_popups.html:613
+#: templates/_popups.html:609
 msgid "Polar Diagram"
 msgstr "Полярная диаграмма"
 
-#: templates/_popups.html:614
+#: templates/_popups.html:610
 msgid "Pie / Donut Chart"
 msgstr "Круговая / кольцевая диаграмма"
 
-#: templates/_popups.html:615
+#: templates/_popups.html:611
 msgid "Radar / Spider Chart"
 msgstr "Лепестковая (радарная) диаграмма"
 
-#: templates/_popups.html:616
+#: templates/_popups.html:612
 msgid "Ternary Diagram"
 msgstr "Тройная диаграмма"
 
-#: templates/_popups.html:617
+#: templates/_popups.html:613
 msgid "Map (Scale Bar)"
 msgstr "Карта (масштабная линейка)"
 
-#: templates/_popups.html:618 templates/_strings.html:131
+#: templates/_popups.html:614 templates/_strings.html:131
 #: templates/_strings.html:164 templates/_strings.html:231
 #: templates/_tree.html:27
 msgid "Image"
 msgstr "Изображение"
 
-#: templates/_popups.html:619
+#: templates/_popups.html:615
 msgid "Circular Chart Recorder"
 msgstr "Круговой самописец"
 
-#: templates/_popups.html:627
+#: templates/_popups.html:623
 msgid ""
 "Click four known points on the axes in the <font color=\"red\">order "
 "shown in red</font>. Two on the X axis (X1, X2) and two on the Y axis "
@@ -996,17 +972,17 @@ msgstr ""
 "color=\"red\">порядке, показанном красным</font>. Две на оси X (X1, X2) и"
 " две на оси Y (Y1, Y2)"
 
-#: templates/_popups.html:632
+#: templates/_popups.html:628
 msgid "Click on two known points (P1, P2) on the continuous axes along the bars"
 msgstr ""
 "Щёлкните по двум известным точкам (P1, P2) на непрерывной оси вдоль "
 "столбцов"
 
-#: templates/_popups.html:637
+#: templates/_popups.html:633
 msgid "Click on the center, followed by two known points."
 msgstr "Щёлкните по центру, затем по двум известным точкам."
 
-#: templates/_popups.html:642
+#: templates/_popups.html:638
 msgid ""
 "Click the center of the pie (1), then a point on its rim where the angles"
 " start (2), or let Detect Pie find both."
@@ -1014,7 +990,7 @@ msgstr ""
 "Щёлкните центр диаграммы (1), затем точку на краю, где начинаются углы "
 "(2), или нажмите «Найти диаграмму», чтобы найти обе."
 
-#: templates/_popups.html:647
+#: templates/_popups.html:643
 msgid ""
 "Click the center (1), then the outer end of the first spoke (2). Detect "
 "Spokes counts the spokes."
@@ -1022,25 +998,25 @@ msgstr ""
 "Щёлкните центр (1), затем внешний конец первого луча (2). «Найти лучи» "
 "посчитает лучи."
 
-#: templates/_popups.html:652
+#: templates/_popups.html:648
 msgid "Click on the two ends of the scale bar on the map."
 msgstr "Щёлкните по двум концам масштабной линейки на карте."
 
-#: templates/_popups.html:657
+#: templates/_popups.html:653
 msgid "Click on the three corners in the order shown above."
 msgstr "Щёлкните по трём углам в порядке, показанном выше."
 
-#: templates/_popups.html:664
+#: templates/_popups.html:660
 msgid "Click 'Calibrate' to set up a 1:1 mapping from image pixels to data"
 msgstr ""
 "Нажмите «Калибровать», чтобы задать соответствие 1:1 между пикселями "
 "изображения и данными"
 
-#: templates/_popups.html:669
+#: templates/_popups.html:665
 msgid "Click on five points on the chart axes as shown:"
 msgstr "Щёлкните по пяти точкам на осях диаграммы, как показано:"
 
-#: templates/_popups.html:672
+#: templates/_popups.html:668
 msgid ""
 "First three points at different radial positions but the same known time "
 "(T0)."
@@ -1048,7 +1024,7 @@ msgstr ""
 "Первые три точки в разных радиальных положениях, но в одно и то же "
 "известное время (T0)."
 
-#: templates/_popups.html:673
+#: templates/_popups.html:669
 msgid ""
 "Next two points on any times (T1, T2) but at the same radial position as "
 "R2."
@@ -1056,7 +1032,7 @@ msgstr ""
 "Следующие две точки в любое время (T1, T2), но в том же радиальном "
 "положении, что и R2."
 
-#: templates/_popups.html:685 templates/_sidebars.html:773
+#: templates/_popups.html:681 templates/_sidebars.html:773
 #: templates/_sidebars.html:837 templates/_sidebars.html:877
 #: templates/_sidebars.html:908 templates/_sidebars.html:935
 #: templates/_sidebars.html:982 templates/_sidebars.html:1050
@@ -1064,29 +1040,29 @@ msgstr ""
 msgid "Calibrate"
 msgstr "Калибровать"
 
-#: templates/_popups.html:694
+#: templates/_popups.html:690
 msgid "Custom X Values"
 msgstr "Пользовательские значения X"
 
-#: templates/_popups.html:695
+#: templates/_popups.html:691
 msgid "Specify X values for data extraction, for example"
 msgstr "Укажите значения X для извлечения данных, например"
 
-#: templates/_popups.html:707
+#: templates/_popups.html:703
 msgid "English"
 msgstr "Английский"
 
-#: templates/_popups.html:708
+#: templates/_popups.html:704
 msgid "Simplified Chinese"
 msgstr "Упрощённый китайский"
 
-#: templates/_popups.html:712
+#: templates/_popups.html:708
 msgid "Note: You may need to hard-reload this page after saving changes"
 msgstr ""
 "Примечание: после сохранения изменений может потребоваться полная "
 "перезагрузка этой страницы"
 
-#: templates/_popups.html:712
+#: templates/_popups.html:708
 msgid "see how"
 msgstr "узнать как"
 
@@ -3402,7 +3378,7 @@ msgstr "Поддержать WPD"
 #~ msgstr "Скачать .CSV"
 
 #~ msgid "Export to Plotly"
-#~ msgstr "Экспорт в Plotly"
+#~ msgstr ""
 
 #~ msgid "Plotly*"
 #~ msgstr "График в Plotly*"
@@ -3501,4 +3477,26 @@ msgstr "Поддержать WPD"
 
 #~ msgid "Print or save as PDF"
 #~ msgstr "Печать или сохранение в PDF"
+
+#~ msgid "Graph in Plotly*"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "*Plotly is a secure data analysis "
+#~ "and graphing site with data sharing "
+#~ "and access controls."
+#~ msgstr ""
+#~ "*Plotly — это защищённый сайт для "
+#~ "анализа данных и построения графиков с"
+#~ " возможностью совместного доступа и "
+#~ "контроля прав."
+
+#~ msgid ""
+#~ "Visit <a href=\"https://chart-studio.plotly.com\""
+#~ " target=\"plotlyWebsite\">https://chart-studio.plotly.com</a>"
+#~ " for details."
+#~ msgstr ""
+#~ "Подробности см. на сайте <a href=\"https"
+#~ "://chart-studio.plotly.com\" target=\"plotlyWebsite\">https"
+#~ "://chart-studio.plotly.com</a>."
 

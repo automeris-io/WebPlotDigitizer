@@ -360,44 +360,6 @@ wpd.dataTable = (function() {
         wpd.download.csv(tableText, datasetName + ".csv");
     }
 
-    function exportToPlotly() {
-        if (sortedData == null) {
-            return;
-        }
-        var plotlyData = {
-                "data": []
-            },
-            rowi, coli, fieldName;
-
-        plotlyData.data[0] = {};
-
-        for (rowi = 0; rowi < sortedData.length; rowi++) {
-            for (coli = 0; coli < dataCache.fields.length; coli++) {
-
-                fieldName = dataCache.fields[coli];
-                // Replace first two to keep plotly happy:
-                if (coli === 0) {
-                    fieldName = 'x';
-                } else if (coli === 1) {
-                    fieldName = 'y';
-                }
-
-                if (rowi === 0) {
-                    plotlyData.data[0][fieldName] = [];
-                }
-
-                if (dataCache.fieldDateFormat[coli] != null) {
-                    plotlyData.data[0][fieldName][rowi] = wpd.dateConverter.formatDateNumber(
-                        sortedData[rowi][coli], 'yyyy-mm-dd hh:ii:ss');
-                } else {
-                    plotlyData.data[0][fieldName][rowi] = sortedData[rowi][coli];
-                }
-            }
-        }
-
-        wpd.plotly.send(plotlyData);
-    }
-
     return {
         showTable: showPlotData,
         showAngleData: showAngleData,
@@ -407,7 +369,6 @@ wpd.dataTable = (function() {
         reSort: reSort,
         copyToClipboard: copyToClipboard,
         generateCSV: generateCSV,
-        exportToPlotly: exportToPlotly,
         download: download,
         changeDataset: changeDataset
     };
