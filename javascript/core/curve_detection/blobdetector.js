@@ -168,3 +168,13 @@ wpd.BlobDetectorAlgo = class {
         }
     }
 }
+
+wpd.extractionAlgorithms.register({
+    key: 'blobDetector',
+    type: 'BlobDetectorAlgo',
+    label: 'blob-detector',
+    cls: () => wpd.BlobDetectorAlgo,
+    order: 70,
+    applies: (axes) => !(axes instanceof wpd.BarAxes),
+    check: 'markers'
+});

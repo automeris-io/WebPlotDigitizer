@@ -145,3 +145,13 @@ wpd.AreaFillAlgo = class {
         }
     }
 };
+
+wpd.extractionAlgorithms.register({
+    key: 'areaFill',
+    type: 'AreaFillAlgo',
+    label: 'area-fill',
+    cls: () => wpd.AreaFillAlgo,
+    order: 100,
+    applies: (axes) => axes instanceof wpd.XYAxes,
+    check: null
+});

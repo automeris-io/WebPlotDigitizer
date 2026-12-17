@@ -122,3 +122,14 @@ wpd.PieWedgesAlgo = class {
         });
     }
 };
+
+wpd.extractionAlgorithms.register({
+    key: 'pieWedges',
+    type: 'PieWedgesAlgo',
+    label: 'pie-wedges',
+    cls: () => wpd.PieWedgesAlgo,
+    order: 0,
+    applies: (axes) => axes instanceof wpd.PieAxes,
+    only: true,
+    check: null
+});

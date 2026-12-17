@@ -159,3 +159,23 @@ wpd.BarExtractionAlgo = class {
         wpd.BarExtractionAlgo.writeBars(dataSeries, axes, found.bars, vertical, found.baseline);
     }
 };
+
+wpd.extractionAlgorithms.register({
+    key: 'barExtraction',
+    type: 'BarExtractionAlgo',
+    label: 'bar-extraction',
+    cls: () => wpd.BarExtractionAlgo,
+    order: 20,
+    applies: (axes) => axes instanceof wpd.BarAxes,
+    check: null
+});
+
+wpd.extractionAlgorithms.register({
+    key: 'histogram',
+    type: 'BarExtractionAlgo',
+    label: 'histogram',
+    cls: () => wpd.BarExtractionAlgo,
+    order: 90,
+    applies: (axes) => axes instanceof wpd.XYAxes,
+    check: null
+});

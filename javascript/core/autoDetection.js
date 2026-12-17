@@ -80,33 +80,11 @@ wpd.AutoDetectionData = class {
         this.colorDistance = jsonObj.colorDistance;
 
         if (jsonObj.algorithm != null) {
-            let algoType = jsonObj.algorithm.algoType;
-            if (algoType === "AveragingWindowAlgo") {
-                this.algorithm = new wpd.AveragingWindowAlgo();
-            } else if (algoType === "AveragingWindowWithStepSizeAlgo") {
-                this.algorithm = new wpd.AveragingWindowWithStepSizeAlgo();
-            } else if (algoType === "BarExtractionAlgo") {
-                this.algorithm = new wpd.BarExtractionAlgo();
-            } else if (algoType === "BlobDetectorAlgo") {
-                this.algorithm = new wpd.BlobDetectorAlgo();
-            } else if (algoType === "HeatmapAlgo") {
-                this.algorithm = new wpd.HeatmapAlgo();
-            } else if (algoType === "AreaFillAlgo") {
-                this.algorithm = new wpd.AreaFillAlgo();
-            } else if (algoType === "RadarAlgo") {
-                this.algorithm = new wpd.RadarAlgo();
-            } else if (algoType === "PieWedgesAlgo") {
-                this.algorithm = new wpd.PieWedgesAlgo();
-            } else if (algoType === "MarkerFinderAlgo") {
-                this.algorithm = new wpd.MarkerFinderAlgo();
-            } else if (algoType === "XStepWithInterpolationAlgo") {
-                this.algorithm = new wpd.XStepWithInterpolationAlgo();
-            } else if (algoType === "CustomIndependents") {
-                this.algorithm = new wpd.CustomIndependents();
-            } else if (algoType === "TemplateMatcherAlgo") {
-                this.algorithm = new wpd.TemplateMatcherAlgo();
+            const known = wpd.extractionAlgorithms.byType(jsonObj.algorithm.algoType);
+            this.algorithm = known ? new(known.cls())() : null;
+            if (this.algorithm != null) {
+                this.algorithm.deserialize(jsonObj.algorithm);
             }
-            this.algorithm.deserialize(jsonObj.algorithm);
         }
 
         this.name = jsonObj.name;
