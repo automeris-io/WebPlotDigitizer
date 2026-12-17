@@ -1,14 +1,19 @@
 #!/bin/sh
 
-echo "Fomatting..."
+# Formats the project's own files with js-beautify (CI checks the result:
+# npm run format:check).
+set -e
+
+echo "Formatting..."
 
 echo " - Javascript files"
-find javascript tests -name "*.js" -exec js-beautify -n -r {} \;
+find javascript tests scripts -name "*.js" -exec js-beautify -n -r {} \;
+js-beautify -n -r server.js karma.conf.js playwright.config.js
 
 echo " - HTML templates"
 find templates -name "*.html" -exec js-beautify -n -r {} \;
 
 echo " - CSS styles"
-find . -name "*.css" -exec js-beautify -n -r {} \;
+find styles -name "*.css" -exec js-beautify -n -r {} \;
 
 echo "Done!"

@@ -48,7 +48,7 @@ The build process combines JavaScript files in a specific order and generates HT
 
 1. **Prebuild Phase** (`build.sh`):
    - Concatenates JavaScript files into `combined.js` in the order of `javascript/scripts.json` (see below) and writes `tests/index.html` from it
-   - Updates translation files using `pybabel` (6 languages: en_US, zh_CN, fr_FR, de_DE, ru, ja)
+   - Updates translation files using `pybabel` (6 languages: en_US, zh_CN, fr_FR, de_DE, ru, ja) only when the extracted strings changed, so a build leaves `locale/` alone otherwise
    - Renders HTML templates with Jinja2 to produce localized pages (`renderHTML.py`; Help → About shows the commit built from, from git or else `WPD_COMMIT`/`WPD_COMMIT_DATE` (Docker build args, since `.git` is not copied in), "with local changes" when `javascript/`, `templates/` or `styles/` differ from it)
    - Writes `projects/index.json` (the project list for static web servers) with `node server.js --write-index`
 
@@ -255,7 +255,7 @@ http://localhost:9876/debug    # Interactive debugging (after starting Karma)
 ```
 
 ### Continuous integration
-`.github/workflows/tests.yml` runs on pushes to `master` and on pull requests: `npm ci`, `npm run build` (with Jinja2 and Babel from pip), the Karma unit tests, then the Playwright e2e tests in Playwright's Chromium. On failure it uploads the Playwright report and traces as the `playwright-report` artifact.
+`.github/workflows/tests.yml` runs on pushes to `master` and on pull requests: `npm ci`, `npm run format:check`, `npm run build` (with Jinja2 and Babel from pip), the Karma unit tests, then the Playwright e2e tests in Playwright's Chromium. On failure it uploads the Playwright report and traces as the `playwright-report` artifact.
 
 ### End-to-end UI tests (`tests/e2e/`)
 - **Framework**: Playwright (`playwright.config.js`), run with `npm run test:e2e`
@@ -275,10 +275,11 @@ Unit tests load every app script but `main.js` (`scriptList.testScripts()`), so 
 ## Code Formatting
 
 ```bash
-npm run format
+npm run format        # format the project's files in place
+npm run format:check  # format, then fail if anything changed (CI runs this)
 ```
 
-Formats all JavaScript, HTML, and CSS files using `js-beautify` with `-n` (newline detection) and `-r` (recursive) flags.
+`format.sh` formats the JavaScript (`javascript/`, `tests/`, `scripts/`, the root configs), the templates and `styles/` with `js-beautify` (`-n` newline at the end, `-r` in place). Everything is kept formatted, so `npm run format` only changes what you just edited.
 
 ## Localization
 

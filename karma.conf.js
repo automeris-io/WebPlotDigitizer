@@ -71,8 +71,7 @@ module.exports = function(config) {
 
         // preprocess matching files before serving them to the browser
         // available preprocessors: https://www.npmjs.com/search?q=keywords:karma-preprocessor
-        preprocessors: {
-        },
+        preprocessors: {},
 
 
         // test results reporter to use
@@ -105,8 +104,8 @@ module.exports = function(config) {
             "ChromeHeadless",
             // "Edge",
             // "Firefox",	    
-        ],	
-	
+        ],
+
         // Continuous Integration mode
         // if true, Karma captures browsers, runs the tests and exits
         singleRun: true,

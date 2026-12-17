@@ -757,7 +757,9 @@ QUnit.test("getDocument called with object parameter, not a plain string", async
     assert.timeout(500);
     const done = assert.async();
 
-    const pdf = new File([], "test.pdf", { type: "application/pdf" });
+    const pdf = new File([], "test.pdf", {
+        type: "application/pdf"
+    });
 
     sinon.stub(fileManager, "_initializeInput");
     sinon.stub(fileManager, "_hideFileInfo");
@@ -778,7 +780,9 @@ QUnit.test("getDocument called with object parameter, not a plain string", async
         promise: Promise.resolve()
     });
     const pdfjsLibBackup = window.pdfjsLib;
-    window.pdfjsLib = { getDocument: getDocumentStub };
+    window.pdfjsLib = {
+        getDocument: getDocumentStub
+    };
 
     // Two PDFs: index 0 uses the existing page manager path, index 1 calls getDocument
     fileManager.set([pdf, pdf]);

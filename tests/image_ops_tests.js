@@ -35,7 +35,9 @@ function captureOp(triggerFn) {
 }
 
 function makeImageData(pixels) {
-    return { data: new Uint8ClampedArray(pixels) };
+    return {
+        data: new Uint8ClampedArray(pixels)
+    };
 }
 
 QUnit.test("hflip: 2×1 image swaps left and right pixels", (assert) => {

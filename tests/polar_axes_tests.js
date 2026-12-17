@@ -113,7 +113,7 @@ QUnit.test("Log radial scale - r values are log-transformed", function(assert) {
     // In log-space: dist from origin to p1 = 10px, to p2 = 100px
     // r_log scale: r_log = ((3-1)/90) * (dist - 10) + 1
     let axes = makePolarAxes(100, 100, 110, 100, 10, 0, 200, 100, 1000, 0,
-        true, false, true /* logR */);
+        true, false, true /* logR */ );
 
     // At 10px from origin → r=10
     let d1 = axes.pixelToData(110, 100);

@@ -27,12 +27,23 @@ wpd.AxesCalibrator = class {
 };
 
 wpd.XYAxesCalibrator = class extends wpd.AxesCalibrator {
-    static get typeString() { return "xy"; }
-    static get axesClass() { return wpd.XYAxes; }
-    static get calibrationSpec() {
-        return { dimensions: 2, labels: ['X1', 'X2', 'Y1', 'Y2'], labelPositions: ['N', 'N', 'E', 'E'], maxPointCount: 4 };
+    static get typeString() {
+        return "xy";
     }
-    get calibrateButtonId() { return "xy-axes-calibrate"; }
+    static get axesClass() {
+        return wpd.XYAxes;
+    }
+    static get calibrationSpec() {
+        return {
+            dimensions: 2,
+            labels: ['X1', 'X2', 'Y1', 'Y2'],
+            labelPositions: ['N', 'N', 'E', 'E'],
+            maxPointCount: 4
+        };
+    }
+    get calibrateButtonId() {
+        return "xy-axes-calibrate";
+    }
 
     pickCorners() {
         let tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
@@ -114,12 +125,23 @@ wpd.XYAxesCalibrator = class extends wpd.AxesCalibrator {
 };
 
 wpd.BarAxesCalibrator = class extends wpd.AxesCalibrator {
-    static get typeString() { return "bar"; }
-    static get axesClass() { return wpd.BarAxes; }
-    static get calibrationSpec() {
-        return { dimensions: 2, labels: ['P1', 'P2'], labelPositions: ['S', 'S'], maxPointCount: 2 };
+    static get typeString() {
+        return "bar";
     }
-    get calibrateButtonId() { return "bar-axes-calibrate"; }
+    static get axesClass() {
+        return wpd.BarAxes;
+    }
+    static get calibrationSpec() {
+        return {
+            dimensions: 2,
+            labels: ['P1', 'P2'],
+            labelPositions: ['S', 'S'],
+            maxPointCount: 2
+        };
+    }
+    get calibrateButtonId() {
+        return "bar-axes-calibrate";
+    }
 
     pickCorners() {
         let tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
@@ -180,12 +202,23 @@ wpd.BarAxesCalibrator = class extends wpd.AxesCalibrator {
 };
 
 wpd.PolarAxesCalibrator = class extends wpd.AxesCalibrator {
-    static get typeString() { return "polar"; }
-    static get axesClass() { return wpd.PolarAxes; }
-    static get calibrationSpec() {
-        return { dimensions: 2, labels: ['Origin', 'P1', 'P2'], labelPositions: ['E', 'S', 'S'], maxPointCount: 3 };
+    static get typeString() {
+        return "polar";
     }
-    get calibrateButtonId() { return "polar-axes-calibrate"; }
+    static get axesClass() {
+        return wpd.PolarAxes;
+    }
+    static get calibrationSpec() {
+        return {
+            dimensions: 2,
+            labels: ['Origin', 'P1', 'P2'],
+            labelPositions: ['E', 'S', 'S'],
+            maxPointCount: 3
+        };
+    }
+    get calibrateButtonId() {
+        return "polar-axes-calibrate";
+    }
 
     pickCorners() {
         let tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
@@ -244,12 +277,23 @@ wpd.PolarAxesCalibrator = class extends wpd.AxesCalibrator {
 };
 
 wpd.TernaryAxesCalibrator = class extends wpd.AxesCalibrator {
-    static get typeString() { return "ternary"; }
-    static get axesClass() { return wpd.TernaryAxes; }
-    static get calibrationSpec() {
-        return { dimensions: 2, labels: ['A', 'B', 'C'], labelPositions: ['S', 'S', 'E'], maxPointCount: 3 };
+    static get typeString() {
+        return "ternary";
     }
-    get calibrateButtonId() { return "ternary-axes-calibrate"; }
+    static get axesClass() {
+        return wpd.TernaryAxes;
+    }
+    static get calibrationSpec() {
+        return {
+            dimensions: 2,
+            labels: ['A', 'B', 'C'],
+            labelPositions: ['S', 'S', 'E'],
+            maxPointCount: 3
+        };
+    }
+    get calibrateButtonId() {
+        return "ternary-axes-calibrate";
+    }
 
     pickCorners() {
         let tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
@@ -290,12 +334,23 @@ wpd.TernaryAxesCalibrator = class extends wpd.AxesCalibrator {
 };
 
 wpd.MapAxesCalibrator = class extends wpd.AxesCalibrator {
-    static get typeString() { return "map"; }
-    static get axesClass() { return wpd.MapAxes; }
-    static get calibrationSpec() {
-        return { dimensions: 2, labels: ['P1', 'P2'], labelPositions: ['S', 'S'], maxPointCount: 2 };
+    static get typeString() {
+        return "map";
     }
-    get calibrateButtonId() { return "map-axes-calibrate"; }
+    static get axesClass() {
+        return wpd.MapAxes;
+    }
+    static get calibrationSpec() {
+        return {
+            dimensions: 2,
+            labels: ['P1', 'P2'],
+            labelPositions: ['S', 'S'],
+            maxPointCount: 2
+        };
+    }
+    get calibrateButtonId() {
+        return "map-axes-calibrate";
+    }
 
     pickCorners() {
         var tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
@@ -335,12 +390,23 @@ wpd.MapAxesCalibrator = class extends wpd.AxesCalibrator {
 };
 
 wpd.CircularChartRecorderCalibrator = class extends wpd.AxesCalibrator {
-    static get typeString() { return "circular-chart-recorder"; }
-    static get axesClass() { return wpd.CircularChartRecorderAxes; }
-    static get calibrationSpec() {
-        return { dimensions: 2, labels: ['(T0,R0)', '(T0,R1)', '(T0,R2)', '(T1,R2)', '(T2,R2)'], labelPositions: ['S', 'S', 'S', 'S', 'S'], maxPointCount: 5 };
+    static get typeString() {
+        return "circular-chart-recorder";
     }
-    get calibrateButtonId() { return "ccr-axes-calibrate"; }
+    static get axesClass() {
+        return wpd.CircularChartRecorderAxes;
+    }
+    static get calibrationSpec() {
+        return {
+            dimensions: 2,
+            labels: ['(T0,R0)', '(T0,R1)', '(T0,R2)', '(T1,R2)', '(T2,R2)'],
+            labelPositions: ['S', 'S', 'S', 'S', 'S'],
+            maxPointCount: 5
+        };
+    }
+    get calibrateButtonId() {
+        return "ccr-axes-calibrate";
+    }
 
     pickCorners() {
         let tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
@@ -395,12 +461,23 @@ wpd.CircularChartRecorderCalibrator = class extends wpd.AxesCalibrator {
 };
 
 wpd.PieAxesCalibrator = class extends wpd.AxesCalibrator {
-    static get typeString() { return "pie"; }
-    static get axesClass() { return wpd.PieAxes; }
-    static get calibrationSpec() {
-        return { dimensions: 2, labels: ['Center', 'Start'], labelPositions: ['E', 'N'], maxPointCount: 2 };
+    static get typeString() {
+        return "pie";
     }
-    get calibrateButtonId() { return "pie-axes-calibrate"; }
+    static get axesClass() {
+        return wpd.PieAxes;
+    }
+    static get calibrationSpec() {
+        return {
+            dimensions: 2,
+            labels: ['Center', 'Start'],
+            labelPositions: ['E', 'N'],
+            maxPointCount: 2
+        };
+    }
+    get calibrateButtonId() {
+        return "pie-axes-calibrate";
+    }
 
     pickCorners() {
         let tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
@@ -427,13 +504,22 @@ wpd.PieAxesCalibrator = class extends wpd.AxesCalibrator {
     // on the rim (where a start was clicked, else at 12 o'clock)
     detect() {
         const cal = this._calibration;
-        const hint = cal.getCount() > 0 ? { x: cal.getPoint(0).px, y: cal.getPoint(0).py } : null;
-        const e = wpd.pieFinder.findDisc(wpd.graphicsWidget.getImageData(), { hint: hint });
+        const hint = cal.getCount() > 0 ? {
+            x: cal.getPoint(0).px,
+            y: cal.getPoint(0).py
+        } : null;
+        const e = wpd.pieFinder.findDisc(wpd.graphicsWidget.getImageData(), {
+            hint: hint
+        });
         if (e == null) {
             wpd.messagePopup.show(wpd.gettext('pie-not-found'), wpd.gettext('pie-not-found-text'));
             return false;
         }
-        cal.pieShape = { ratio: e.b / e.a, tilt: e.phi, inner: e.inner };
+        cal.pieShape = {
+            ratio: e.b / e.a,
+            tilt: e.phi,
+            inner: e.inner
+        };
         let t = cal.getCount() >= 2 ? wpd.pieFinder.angleOf(e, cal.getPoint(1).px, cal.getPoint(1).py) : -Math.PI / 2;
         // on the wedge boundary there, if one is within a degree
         const wedges = wpd.pieFinder.wedges(wpd.graphicsWidget.getImageData(), e);
