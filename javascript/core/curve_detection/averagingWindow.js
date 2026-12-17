@@ -69,3 +69,13 @@ wpd.AveragingWindowAlgo = class {
         algoCore.run();
     }
 };
+
+wpd.extractionAlgorithms.register({
+    key: 'averagingWindow',
+    type: 'AveragingWindowAlgo',
+    label: 'averaging-window',
+    cls: () => wpd.AveragingWindowAlgo,
+    order: 10,
+    applies: (axes) => !(axes instanceof wpd.BarAxes),
+    check: 'line'
+});

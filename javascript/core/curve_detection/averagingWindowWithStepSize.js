@@ -189,3 +189,13 @@ wpd.AveragingWindowWithStepSizeAlgo = class {
         }
     }
 }
+
+wpd.extractionAlgorithms.register({
+    key: 'XStep',
+    type: 'AveragingWindowWithStepSizeAlgo',
+    label: 'x-step',
+    cls: () => wpd.AveragingWindowWithStepSizeAlgo,
+    order: 50,
+    applies: (axes) => axes instanceof wpd.XYAxes,
+    check: 'line'
+});

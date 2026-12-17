@@ -189,3 +189,13 @@ wpd.HeatmapAlgo = class {
         };
     }
 };
+
+wpd.extractionAlgorithms.register({
+    key: 'heatmap',
+    type: 'HeatmapAlgo',
+    label: 'heatmap',
+    cls: () => wpd.HeatmapAlgo,
+    order: 110,
+    applies: (axes) => axes instanceof wpd.XYAxes || axes instanceof wpd.ImageAxes || axes instanceof wpd.MapAxes,
+    check: null
+});

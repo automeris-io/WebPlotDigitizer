@@ -227,7 +227,7 @@ wpd.colorPicker = (function() {
             setColorDelegate: function(col) {
                 ad.fgColor = col;
                 // what the color draws, once its distance is set too
-                setTimeout(() => wpd.algoManager.updateSuggestion(), 0);
+                setTimeout(() => wpd.extractionAdvice.updateSuggestion(), 0);
             },
             setDistanceDelegate: setDistance
         };

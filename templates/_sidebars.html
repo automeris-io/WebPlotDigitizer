@@ -101,7 +101,7 @@
     <p id="algo-suggestion" class="algo-suggestion" hidden>
         <i class="bi bi-lightbulb"></i>
         <span id="algo-suggestion-text"></span>
-        <button id="algo-suggestion-apply" class="has-tooltip" data-tooltip="{{ _("Use the suggested algorithm and settings") }}" onclick="wpd.algoManager.applySuggestion();">{{ _("Apply") }}</button>
+        <button id="algo-suggestion-apply" class="has-tooltip" data-tooltip="{{ _("Use the suggested algorithm and settings") }}" onclick="wpd.extractionAdvice.applySuggestion();">{{ _("Apply") }}</button>
     </p>
     <div id="algo-parameter-container" style="margin-left: 10px; margin-top: 5px;"></div>
     <div id="template-matcher-controls" class="algo-controls">
@@ -113,25 +113,25 @@
     </div>
     <div id="bar-extraction-controls" class="algo-controls">
         <p>
-            <button id="bar-all-colors-btn" onclick="wpd.algoManager.runAllColors();" class="has-tooltip" data-tooltip="{{ _("One dataset per bar color, for grouped and stacked bars") }}"><i class="bi bi-bar-chart-steps"></i> {{ _("All Colors") }}</button>
+            <button id="bar-all-colors-btn" onclick="wpd.extractionSeries.runAllColors();" class="has-tooltip" data-tooltip="{{ _("One dataset per bar color, for grouped and stacked bars") }}"><i class="bi bi-bar-chart-steps"></i> {{ _("All Colors") }}</button>
         </p>
     </div>
     <div id="heatmap-controls" class="algo-controls">
         <p class="heatmap-colorbar-row">
-            <button id="heatmap-colorbar-btn" onclick="wpd.algoManager.pickColorBar();" class="has-tooltip" data-tooltip="{{ _("Click two labeled ticks on the color bar") }}"><i class="bi bi-palette"></i> {{ _("Color Bar") }}</button>
+            <button id="heatmap-colorbar-btn" onclick="wpd.heatmapControls.pickColorBar();" class="has-tooltip" data-tooltip="{{ _("Click two labeled ticks on the color bar") }}"><i class="bi bi-palette"></i> {{ _("Color Bar") }}</button>
             <canvas id="heatmap-colorbar-preview" class="heatmap-colorbar-preview" width="90" height="12" hidden></canvas>
         </p>
         <p id="heatmap-colorbar-values" class="heatmap-colorbar-values" hidden>
-            <input type="text" id="heatmap-v1" size="5" placeholder="{{ _("Tick 1") }}" onchange="wpd.algoManager.colorBarValuesChanged();" />
+            <input type="text" id="heatmap-v1" size="5" placeholder="{{ _("Tick 1") }}" onchange="wpd.heatmapControls.colorBarValuesChanged();" />
             <span>–</span>
-            <input type="text" id="heatmap-v2" size="5" placeholder="{{ _("Tick 2") }}" onchange="wpd.algoManager.colorBarValuesChanged();" />
-            <label class="has-tooltip" data-tooltip="{{ _("Log color scale") }}"><input type="checkbox" id="heatmap-log" onchange="wpd.algoManager.colorBarValuesChanged();" /> {{ _("Log") }}</label>
+            <input type="text" id="heatmap-v2" size="5" placeholder="{{ _("Tick 2") }}" onchange="wpd.heatmapControls.colorBarValuesChanged();" />
+            <label class="has-tooltip" data-tooltip="{{ _("Log color scale") }}"><input type="checkbox" id="heatmap-log" onchange="wpd.heatmapControls.colorBarValuesChanged();" /> {{ _("Log") }}</label>
         </p>
         <p id="heatmap-status" class="heatmap-status" hidden></p>
     </div>
     <div id="averaging-window-controls" class="algo-controls">
         <p>
-            <button id="separate-curves-btn" onclick="wpd.algoManager.separateCurves();" class="has-tooltip" data-tooltip="{{ _("One dataset per curve, for curves of this color that cross or touch") }}"><i class="bi bi-bezier2"></i> {{ _("Separate Curves") }}</button>
+            <button id="separate-curves-btn" onclick="wpd.extractionSeries.separateCurves();" class="has-tooltip" data-tooltip="{{ _("One dataset per curve, for curves of this color that cross or touch") }}"><i class="bi bi-bezier2"></i> {{ _("Separate Curves") }}</button>
         </p>
     </div>
     <div id="custom-indeps-controls" class="algo-controls">

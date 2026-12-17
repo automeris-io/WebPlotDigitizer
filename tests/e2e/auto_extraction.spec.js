@@ -354,7 +354,7 @@ test('the quality note flags ink of the color left unexplained', async ({
     const note = page.locator('#algo-quality-note');
     await expect(note).toBeVisible();
     // the note's letters, down at y 400..425, are a place of their own
-    const issues = await page.evaluate(() => wpd.algoManager.getLastCheck().issues);
+    const issues = await page.evaluate(() => wpd.extractionAdvice.getLastCheck().issues);
     const all = [...issues.missed, ...issues.other, ...issues.jumps];
     expect(all.some(({
         rect
@@ -405,7 +405,7 @@ test('the quality note: parts of the curve with no points, points off the curve 
         ds.setManual(3, false);
         ds.setManual(n - 12, false);
     });
-    const recheck = () => page.evaluate(() => wpd.algoManager.recheckQuality());
+    const recheck = () => page.evaluate(() => wpd.extractionAdvice.recheckQuality());
     await recheck();
     const note = page.locator('#algo-quality-note');
     await expect(note.locator('p.quality-issue', {

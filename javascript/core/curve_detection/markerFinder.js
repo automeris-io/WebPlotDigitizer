@@ -517,3 +517,13 @@ wpd.MarkerFinderAlgo = class {
         }
     }
 };
+
+wpd.extractionAlgorithms.register({
+    key: 'markerFinder',
+    type: 'MarkerFinderAlgo',
+    label: 'marker-finder',
+    cls: () => wpd.MarkerFinderAlgo,
+    order: 80,
+    applies: (axes) => !(axes instanceof wpd.BarAxes),
+    check: 'markers'
+});

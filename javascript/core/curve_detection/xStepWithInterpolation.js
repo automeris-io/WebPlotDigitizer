@@ -274,3 +274,13 @@ wpd.XStepWithInterpolationAlgo = class {
         }
     }
 };
+
+wpd.extractionAlgorithms.register({
+    key: 'XStepWithInterpolation',
+    type: 'XStepWithInterpolationAlgo',
+    label: 'x-step-with-interpolation',
+    cls: () => wpd.XStepWithInterpolationAlgo,
+    order: 40,
+    applies: (axes) => axes instanceof wpd.XYAxes,
+    check: 'line'
+});

@@ -121,3 +121,14 @@ wpd.RadarAlgo = class {
         };
     }
 };
+
+wpd.extractionAlgorithms.register({
+    key: 'radar',
+    type: 'RadarAlgo',
+    label: 'radar-vertices',
+    cls: () => wpd.RadarAlgo,
+    order: 0,
+    applies: (axes) => axes instanceof wpd.RadarAxes,
+    only: true,
+    check: null
+});

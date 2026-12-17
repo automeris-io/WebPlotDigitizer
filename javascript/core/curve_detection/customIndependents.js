@@ -253,3 +253,13 @@ wpd.CustomIndependents = class {
         }
     }
 };
+
+wpd.extractionAlgorithms.register({
+    key: 'CustomIndependents',
+    type: 'CustomIndependents',
+    label: 'custom-independents',
+    cls: () => wpd.CustomIndependents,
+    order: 60,
+    applies: (axes) => axes instanceof wpd.XYAxes,
+    check: 'line'
+});

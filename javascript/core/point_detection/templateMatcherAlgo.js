@@ -458,3 +458,13 @@ wpd.TemplateMatcherAlgo = class {
         return this._lastTemplate;
     }
 }
+
+wpd.extractionAlgorithms.register({
+    key: 'templateMatcher',
+    type: 'TemplateMatcherAlgo',
+    label: 'template-matcher',
+    cls: () => wpd.TemplateMatcherAlgo,
+    order: 30,
+    applies: () => true,
+    check: 'markers'
+});
