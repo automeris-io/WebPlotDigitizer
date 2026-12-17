@@ -19,7 +19,96 @@
 
 var wpd = wpd || {};
 
+// Drawing of digitized data over the image. Everything is drawn twice: on
+// the data layer (canvas px of the view: image px through
+// graphicsWidget.imageToCanvasPx, sizes in screen px times the device pixel
+// ratio) and on the original-size data layer the zoom window shows (image
+// px, scale 1). onLayers runs a drawing for both; the shapes below draw on
+// one context at canvas coordinates with sizes in screen px times `s`, so
+// tools draw the same shapes on the hover layer.
 wpd.graphicsHelper = (function() {
+    // draw(ctx, at, s) on the data layer and the original-size data layer:
+    // at(x, y) maps an image point to the layer, s scales screen px
+    function onLayers(draw) {
+        const all = wpd.graphicsWidget.getAllContexts();
+        const dpr = window.devicePixelRatio || 1;
+        const layers = [{
+            ctx: all.dataCtx,
+            at: (x, y) => wpd.graphicsWidget.imageToCanvasPx(x, y),
+            s: dpr
+        }, {
+            ctx: all.oriDataCtx,
+            at: (x, y) => ({
+                x: x,
+                y: y
+            }),
+            s: 1
+        }];
+        for (const layer of layers) {
+            layer.ctx.save();
+            draw(layer.ctx, layer.at, layer.s);
+            layer.ctx.restore();
+        }
+    }
+
+    // shapes on one context, at canvas coordinates; sizes in screen px × s
+    const shapes = {
+        // a line from a to b; halo: a wider white line under it, so it shows
+        // on dark ink too
+        line(ctx, a, b, s, color, width, halo) {
+            ctx.setLineDash([]);
+            if (halo) {
+                ctx.beginPath();
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+                ctx.lineWidth = (width + 2) * s;
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width * s;
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+        },
+
+        // a filled dot of radius r; halo: a white ring 1.5 px wide around it
+        dot(ctx, p, s, color, r, halo) {
+            if (halo) {
+                ctx.beginPath();
+                ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+                ctx.arc(p.x, p.y, (r + 1.5) * s, 0, 2.0 * Math.PI);
+                ctx.fill();
+            }
+            ctx.beginPath();
+            ctx.fillStyle = color;
+            ctx.arc(p.x, p.y, r * s, 0, 2.0 * Math.PI);
+            ctx.fill();
+        },
+
+        // an arc of radius r around c, from angle t1 back to t2 (canvas
+        // angles: y down)
+        arc(ctx, c, s, color, r, t1, t2) {
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = s;
+            ctx.arc(c.x, c.y, r * s, t1, t2, true);
+            ctx.stroke();
+        },
+
+        // text with its baseline starting at p, on a translucent white box
+        tag(ctx, p, s, text, color) {
+            ctx.font = (14 * s) + "px sans-serif";
+            const w = ctx.measureText(text).width;
+            ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+            ctx.fillRect(p.x - 5 * s, p.y - 15 * s, w + 10 * s, 20 * s);
+            ctx.fillStyle = color;
+            ctx.fillText(text, p.x, p.y);
+        }
+    };
+
     // imagePx - relative to original image
     // fillStyle - e.g. "rgb(200,0,0)"
     // label - e.g. "Bar 0"
@@ -109,37 +198,27 @@ wpd.graphicsHelper = (function() {
         c.restore();
     }
 
+    // a circle (x0, y0, radius in image px)
     function drawCircle(circleInfo, strokeStyle) {
-        const dpr = window.devicePixelRatio;
-        let canvasPx = wpd.graphicsWidget.imageToCanvasPx(circleInfo.x0, circleInfo.y0);
-        let canvasRadius = wpd.graphicsWidget.imageToCanvasLength(circleInfo.radius);
-        let ctx = wpd.graphicsWidget.getAllContexts();
-
-        ctx.dataCtx.beginPath();
-        ctx.dataCtx.strokeStyle = strokeStyle;
-        ctx.dataCtx.lineWidth = 2 * dpr;
-        ctx.dataCtx.arc(canvasPx.x, canvasPx.y, canvasRadius, 0, 2.0 * Math.PI, false);
-        ctx.dataCtx.stroke();
-
-        ctx.oriDataCtx.beginPath();
-        ctx.oriDataCtx.strokeStyle = strokeStyle;
-        ctx.oriDataCtx.lineWidth = 2;
-        ctx.oriDataCtx.arc(circleInfo.x0, circleInfo.y0, circleInfo.radius, 0, 2.0 * Math.PI, false);
-        ctx.oriDataCtx.stroke();
+        onLayers((ctx, at, s) => {
+            const c = at(circleInfo.x0, circleInfo.y0);
+            const r = s === 1 ? circleInfo.radius : wpd.graphicsWidget.imageToCanvasLength(circleInfo.radius);
+            ctx.beginPath();
+            ctx.strokeStyle = strokeStyle;
+            ctx.lineWidth = 2 * s;
+            ctx.arc(c.x, c.y, r, 0, 2.0 * Math.PI, false);
+            ctx.stroke();
+        });
     }
 
     function drawBox(bbox, strokeStyle) {
-        const dpr = window.devicePixelRatio;
-        const ctx = wpd.graphicsWidget.getAllContexts();
-        const canvasPx0 = wpd.graphicsWidget.imageToCanvasPx(bbox.xmin, bbox.ymin);
-        const canvasPx1 = wpd.graphicsWidget.imageToCanvasPx(bbox.xmax, bbox.ymax);
-
-        ctx.dataCtx.strokeStyle = strokeStyle;
-        ctx.dataCtx.lineWidth = dpr;
-        ctx.dataCtx.strokeRect(canvasPx0.x, canvasPx0.y, canvasPx1.x - canvasPx0.x, canvasPx1.y - canvasPx0.y);
-
-        ctx.oriDataCtx.strokeStyle = strokeStyle;
-        ctx.oriDataCtx.strokeRect(bbox.xmin, bbox.ymin, bbox.xmax - bbox.xmin, bbox.ymax - bbox.ymin);
+        onLayers((ctx, at, s) => {
+            const p0 = at(bbox.xmin, bbox.ymin);
+            const p1 = at(bbox.xmax, bbox.ymax);
+            ctx.strokeStyle = strokeStyle;
+            ctx.lineWidth = s;
+            ctx.strokeRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
+        });
     }
 
     function drawLine(p1, p2, strokeStyle) {
@@ -171,73 +250,51 @@ wpd.graphicsHelper = (function() {
         if (points.length < 2) {
             return;
         }
-        if (cased) {
-            const all = wpd.graphicsWidget.getAllContexts();
-            const w0 = lineWidth == null ? 1.5 : lineWidth;
-            all.dataCtx.lineCap = all.oriDataCtx.lineCap = 'round';
-            drawPolyline(points, "rgba(0, 0, 0, 0.75)", w0 + 2, closed, dash);
-            drawPolyline(points, strokeStyle, w0, closed, dash);
-            all.dataCtx.lineCap = all.oriDataCtx.lineCap = 'butt';
-            return;
-        }
-        const dpr = window.devicePixelRatio;
-        const ctx = wpd.graphicsWidget.getAllContexts();
         const w = lineWidth == null ? 1.5 : lineWidth;
-        ctx.dataCtx.beginPath();
-        ctx.oriDataCtx.beginPath();
-        points.forEach((p, i) => {
-            const c = wpd.graphicsWidget.imageToCanvasPx(p.x, p.y);
-            if (i === 0) {
-                ctx.dataCtx.moveTo(c.x, c.y);
-                ctx.oriDataCtx.moveTo(p.x, p.y);
-            } else {
-                ctx.dataCtx.lineTo(c.x, c.y);
-                ctx.oriDataCtx.lineTo(p.x, p.y);
+        onLayers((ctx, at, s) => {
+            ctx.beginPath();
+            points.forEach((p, i) => {
+                const c = at(p.x, p.y);
+                if (i === 0) {
+                    ctx.moveTo(c.x, c.y);
+                } else {
+                    ctx.lineTo(c.x, c.y);
+                }
+            });
+            if (closed) {
+                ctx.closePath();
             }
+            ctx.setLineDash(dash ? dash.map(d => d * s) : []);
+            if (cased) {
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = "rgba(0, 0, 0, 0.75)";
+                ctx.lineWidth = (w + 2) * s;
+                ctx.stroke();
+            }
+            ctx.strokeStyle = strokeStyle;
+            ctx.lineWidth = w * s;
+            ctx.stroke();
         });
-        if (closed) {
-            ctx.dataCtx.closePath();
-            ctx.oriDataCtx.closePath();
-        }
-        ctx.dataCtx.strokeStyle = strokeStyle;
-        ctx.dataCtx.lineWidth = w * dpr;
-        if (dash) {
-            ctx.dataCtx.setLineDash(dash.map(d => d * dpr));
-            ctx.oriDataCtx.setLineDash(dash);
-        }
-        ctx.dataCtx.stroke();
-        ctx.oriDataCtx.strokeStyle = strokeStyle;
-        ctx.oriDataCtx.lineWidth = w;
-        ctx.oriDataCtx.stroke();
-        ctx.dataCtx.lineWidth = 1;
-        ctx.oriDataCtx.lineWidth = 1;
-        if (dash) {
-            ctx.dataCtx.setLineDash([]);
-            ctx.oriDataCtx.setLineDash([]);
-        }
     }
 
     // text centered on an image point, on a translucent white box
     function drawLabel(imagePx, text, fillStyle) {
-        const dpr = window.devicePixelRatio;
-        const ctx = wpd.graphicsWidget.getAllContexts();
-        const c = wpd.graphicsWidget.imageToCanvasPx(imagePx.x, imagePx.y);
-        ctx.dataCtx.font = (13 * dpr) + "px sans-serif";
-        const w = ctx.dataCtx.measureText(text).width;
-        ctx.dataCtx.fillStyle = "rgba(255, 255, 255, 0.75)";
-        ctx.dataCtx.fillRect(c.x - w / 2 - 3 * dpr, c.y - 10 * dpr, w + 6 * dpr, 18 * dpr);
-        ctx.dataCtx.fillStyle = fillStyle;
-        ctx.dataCtx.textAlign = "center";
-        ctx.dataCtx.fillText(text, c.x, c.y + 4 * dpr);
-        ctx.dataCtx.textAlign = "start";
-        ctx.oriDataCtx.font = "13px sans-serif";
-        ctx.oriDataCtx.fillStyle = fillStyle;
-        ctx.oriDataCtx.textAlign = "center";
-        ctx.oriDataCtx.fillText(text, imagePx.x, imagePx.y + 4);
-        ctx.oriDataCtx.textAlign = "start";
+        onLayers((ctx, at, s) => {
+            const c = at(imagePx.x, imagePx.y);
+            ctx.font = (13 * s) + "px sans-serif";
+            const w = ctx.measureText(text).width;
+            ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+            ctx.fillRect(c.x - w / 2 - 3 * s, c.y - 10 * s, w + 6 * s, 18 * s);
+            ctx.fillStyle = fillStyle;
+            ctx.textAlign = "center";
+            ctx.fillText(text, c.x, c.y + 4 * s);
+        });
     }
 
     return {
+        onLayers: onLayers,
+        shapes: shapes,
+        drawMarker: drawMarker,
         drawPolyline: drawPolyline,
         drawLabel: drawLabel,
         drawPoint: drawPoint,

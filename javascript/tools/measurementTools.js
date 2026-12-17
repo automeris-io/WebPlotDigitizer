@@ -165,10 +165,7 @@ wpd.AddMeasurementTool = class extends wpd.Tool {
             this._drawDraftAngle(ctx, all);
         }
         for (const p of pts) {
-            ctx.beginPath();
-            ctx.fillStyle = 'rgb(200, 0, 0)';
-            ctx.arc(p.x, p.y, 3 * this._dpr, 0, 2 * Math.PI);
-            ctx.fill();
+            wpd.graphicsHelper.shapes.dot(ctx, p, this._dpr, 'rgb(200, 0, 0)', 3);
         }
         ctx.restore();
     }
@@ -178,11 +175,7 @@ wpd.AddMeasurementTool = class extends wpd.Tool {
         const [a, v, b] = all;
         const t1 = Math.atan2(a.y - v.y, a.x - v.x);
         const t2 = Math.atan2(b.y - v.y, b.x - v.x);
-        ctx.setLineDash([]);
-        ctx.lineWidth = this._dpr;
-        ctx.beginPath();
-        ctx.arc(v.x, v.y, 15 * this._dpr, t1, t2, true);
-        ctx.stroke();
+        wpd.graphicsHelper.shapes.arc(ctx, v, this._dpr, 'rgba(0, 0, 10, 0.9)', 15, t1, t2);
         // as wpd.AngleMeasurement.getAngle (image px)
         const p = this._plist;
         const ang1 = wpd.taninverse(-(this._hover.y - p[3]), this._hover.x - p[2]);
@@ -190,14 +183,10 @@ wpd.AddMeasurementTool = class extends wpd.Tool {
         let ang = 180 * (ang1 - ang2) / Math.PI;
         ang = ang < 0 ? ang + 360 : ang;
         const lab = ang.toFixed(2) + '°';
-        ctx.font = (14 * this._dpr) + 'px sans-serif';
-        const w = ctx.measureText(lab).width;
-        const lx = v.x + 10 * this._dpr,
-            ly = v.y + 15 * this._dpr;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-        ctx.fillRect(lx - 5 * this._dpr, ly - 15 * this._dpr, w + 10 * this._dpr, 20 * this._dpr);
-        ctx.fillStyle = 'rgb(200, 0, 0)';
-        ctx.fillText(lab, lx, ly);
+        wpd.graphicsHelper.shapes.tag(ctx, {
+            x: v.x + 10 * this._dpr,
+            y: v.y + 15 * this._dpr
+        }, this._dpr, lab, 'rgb(200, 0, 0)');
     }
 
     onMouseClick(ev, pos, imagePos) {
@@ -419,81 +408,32 @@ wpd.MeasurementRepainter = class {
         this.onRedraw();
     }
 
-    _drawLine(sx0, sy0, sx1, sy1, ix0, iy0, ix1, iy1) {
-        const c = this._ctx;
-        c.dataCtx.beginPath();
-        c.dataCtx.strokeStyle = "rgba(255, 255, 255, 0.8)";
-        c.dataCtx.lineWidth = 3.5 * this._dpr;
-        c.dataCtx.moveTo(sx0, sy0);
-        c.dataCtx.lineTo(sx1, sy1);
-        c.dataCtx.stroke();
-        c.dataCtx.beginPath();
-        c.dataCtx.strokeStyle = "rgb(0,0,10)";
-        c.dataCtx.lineWidth = 1.5 * this._dpr;
-        c.dataCtx.moveTo(sx0, sy0);
-        c.dataCtx.lineTo(sx1, sy1);
-        c.dataCtx.stroke();
-        c.dataCtx.lineWidth = 1;
-
-        c.oriDataCtx.beginPath();
-        c.oriDataCtx.strokeStyle = "rgb(0,0,10)";
-        c.oriDataCtx.moveTo(ix0, iy0);
-        c.oriDataCtx.lineTo(ix1, iy1);
-        c.oriDataCtx.stroke();
-    }
-
-    _drawPoint(sx, sy, ix, iy, isSelected) {
-        const fill = isSelected ? "rgb(0, 200, 0)" : "rgb(200, 0, 0)";
-        const c = this._ctx;
-        c.dataCtx.beginPath();
-        c.dataCtx.fillStyle = "rgba(255, 255, 255, 0.9)";
-        c.dataCtx.arc(sx, sy, 5 * this._dpr, 0, 2.0 * Math.PI, true);
-        c.dataCtx.fill();
-        c.dataCtx.beginPath();
-        c.dataCtx.fillStyle = fill;
-        c.dataCtx.arc(sx, sy, 3.5 * this._dpr, 0, 2.0 * Math.PI, true);
-        c.dataCtx.fill();
-
-        c.oriDataCtx.beginPath();
-        c.oriDataCtx.fillStyle = fill;
-        c.oriDataCtx.arc(ix, iy, 3, 0, 2.0 * Math.PI, true);
-        c.oriDataCtx.fill();
-    }
-
-    _drawArc(sx, sy, ix, iy, theta1, theta2) {
-        this._ctx.dataCtx.beginPath();
-        this._ctx.dataCtx.strokeStyle = "rgb(0,0,10)";
-        this._ctx.dataCtx.lineWidth = this._dpr;
-        this._ctx.dataCtx.arc(sx, sy, 15 * this._dpr, theta1, theta2, true);
-        this._ctx.dataCtx.stroke();
-        this._ctx.dataCtx.lineWidth = 1;
-
-        this._ctx.oriDataCtx.beginPath();
-        this._ctx.oriDataCtx.strokeStyle = "rgb(0,0,10)";
-        this._ctx.oriDataCtx.arc(ix, iy, 15, theta1, theta2, true);
-        this._ctx.oriDataCtx.stroke();
-    }
-
-    _drawLabel(sx, sy, ix, iy, lab) {
-        sx = parseInt(sx, 10);
-        sy = parseInt(sy, 10);
-        ix = parseInt(ix, 10);
-        iy = parseInt(iy, 10);
-
-        this._ctx.dataCtx.font = (14 * this._dpr) + "px sans-serif";
-        let labelWidth = this._ctx.dataCtx.measureText(lab).width;
-        this._ctx.dataCtx.fillStyle = "rgba(255, 255, 255, 0.8)";
-        this._ctx.dataCtx.fillRect(sx - 5 * this._dpr, sy - 15 * this._dpr,
-            labelWidth + 10 * this._dpr, 20 * this._dpr);
-        this._ctx.dataCtx.fillStyle = "rgb(200, 0, 0)";
-        this._ctx.dataCtx.fillText(lab, sx, sy);
-
-        this._ctx.oriDataCtx.font = "14px sans-serif";
-        labelWidth = this._ctx.oriDataCtx.measureText(lab).width;
-        this._ctx.oriDataCtx.fillStyle = "rgba(255, 255, 255, 0.7)";
-        this._ctx.oriDataCtx.fillRect(ix - 5, iy - 15, labelWidth + 10, 20);
-        this._ctx.oriDataCtx.fillStyle = "rgb(200, 0, 0)";
-        this._ctx.oriDataCtx.fillText(lab, ix, iy);
+    // a measurement's lines, points, angle arcs and label on both data
+    // layers (wpd.graphicsHelper.onLayers); pts: image points
+    _draw(ms, conni, pts, closed, label, labelAt, arcAt) {
+        const shapes = wpd.graphicsHelper.shapes;
+        wpd.graphicsHelper.onLayers((ctx, at, s) => {
+            const q = pts.map(p => at(p.x, p.y));
+            const n = q.length;
+            for (let k = 0; k < n - 1 + (closed && n > 2 ? 1 : 0); k++) {
+                shapes.line(ctx, q[k], q[(k + 1) % n], s, "rgb(0, 0, 10)", 1.5, true);
+            }
+            q.forEach((p, k) => {
+                shapes.dot(ctx, p, s, ms.isPointSelected(conni, k) ? "rgb(0, 200, 0)" : "rgb(200, 0, 0)", 3.5, true);
+            });
+            if (arcAt != null) {
+                const v = q[arcAt];
+                shapes.arc(ctx, v, s, "rgb(0, 0, 10)", 15,
+                    Math.atan2(q[0].y - v.y, q[0].x - v.x), Math.atan2(q[2].y - v.y, q[2].x - v.x));
+            }
+            const l = at(labelAt.x, labelAt.y);
+            // angles: the label beside the vertex
+            const off = arcAt != null ? 1 : 0;
+            shapes.tag(ctx, {
+                x: Math.trunc(l.x + off * 10 * s),
+                y: Math.trunc(l.y + off * 15 * s)
+            }, s, label, "rgb(200, 0, 0)");
+        });
     }
 
     _label(mode, ms, i) {
@@ -502,67 +442,54 @@ wpd.MeasurementRepainter = class {
     }
 
     _drawDistances(mode) {
-        const distData = mode.getData();
-        for (let conni = 0; conni < distData.connectionCount(); conni++) {
-            const [x0, y0, x1, y1] = distData.getConnectionAt(conni);
-            const spx0 = wpd.graphicsWidget.imageToCanvasPx(x0, y0);
-            const spx1 = wpd.graphicsWidget.imageToCanvasPx(x1, y1);
-            this._drawLine(spx0.x, spx0.y, spx1.x, spx1.y, x0, y0, x1, y1);
-            this._drawPoint(spx0.x, spx0.y, x0, y0, distData.isPointSelected(conni, 0));
-            this._drawPoint(spx1.x, spx1.y, x1, y1, distData.isPointSelected(conni, 1));
-            this._drawLabel(0.5 * (spx0.x + spx1.x), 0.5 * (spx0.y + spx1.y),
-                0.5 * (x0 + x1), 0.5 * (y0 + y1), this._label(mode, distData, conni));
+        const ms = mode.getData();
+        for (let i = 0; i < ms.connectionCount(); i++) {
+            const [x0, y0, x1, y1] = ms.getConnectionAt(i);
+            this._draw(ms, i, [{
+                x: x0,
+                y: y0
+            }, {
+                x: x1,
+                y: y1
+            }], false, this._label(mode, ms, i), {
+                x: 0.5 * (x0 + x1),
+                y: 0.5 * (y0 + y1)
+            });
         }
     }
 
     _drawAngles(mode) {
-        const angleData = mode.getData();
-        for (let conni = 0; conni < angleData.connectionCount(); conni++) {
-            const [x0, y0, x1, y1, x2, y2] = angleData.getConnectionAt(conni);
-            const theta1 = Math.atan2((y0 - y1), x0 - x1);
-            const theta2 = Math.atan2((y2 - y1), x2 - x1);
-            const spx0 = wpd.graphicsWidget.imageToCanvasPx(x0, y0);
-            const spx1 = wpd.graphicsWidget.imageToCanvasPx(x1, y1);
-            const spx2 = wpd.graphicsWidget.imageToCanvasPx(x2, y2);
-            this._drawLine(spx0.x, spx0.y, spx1.x, spx1.y, x0, y0, x1, y1);
-            this._drawLine(spx1.x, spx1.y, spx2.x, spx2.y, x1, y1, x2, y2);
-            this._drawPoint(spx0.x, spx0.y, x0, y0, angleData.isPointSelected(conni, 0));
-            this._drawPoint(spx1.x, spx1.y, x1, y1, angleData.isPointSelected(conni, 1));
-            this._drawPoint(spx2.x, spx2.y, x2, y2, angleData.isPointSelected(conni, 2));
-            this._drawArc(spx1.x, spx1.y, x1, y1, theta1, theta2);
-            this._drawLabel(spx1.x + 10 * this._dpr, spx1.y + 15 * this._dpr, x1 + 10, y1 + 15,
-                this._label(mode, angleData, conni));
+        const ms = mode.getData();
+        for (let i = 0; i < ms.connectionCount(); i++) {
+            const c = ms.getConnectionAt(i);
+            const pts = [0, 1, 2].map(k => ({
+                x: c[2 * k],
+                y: c[2 * k + 1]
+            }));
+            this._draw(ms, i, pts, false, this._label(mode, ms, i), pts[1], 1);
         }
     }
 
     _drawPolygons(mode) {
-        const connData = mode.getData();
-        for (let connIdx = 0; connIdx < connData.connectionCount(); connIdx++) {
-            const conn = connData.getConnectionAt(connIdx);
-            const n = conn.length / 2;
-            let labelx = 0.0,
-                labely = 0.0;
-            for (let k = 0; k < n; k++) {
-                const j = (k + 1) % n;
-                if (n < 2 || (n === 2 && j === 0)) {
-                    continue;
-                }
-                const a = wpd.graphicsWidget.imageToCanvasPx(conn[2 * k], conn[2 * k + 1]);
-                const b = wpd.graphicsWidget.imageToCanvasPx(conn[2 * j], conn[2 * j + 1]);
-                this._drawLine(a.x, a.y, b.x, b.y, conn[2 * k], conn[2 * k + 1], conn[2 * j], conn[2 * j + 1]);
+        const ms = mode.getData();
+        for (let i = 0; i < ms.connectionCount(); i++) {
+            const c = ms.getConnectionAt(i);
+            const pts = [];
+            for (let k = 0; k < c.length / 2; k++) {
+                pts.push({
+                    x: c[2 * k],
+                    y: c[2 * k + 1]
+                });
             }
-            for (let k = 0; k < n; k++) {
-                const px = conn[2 * k],
-                    py = conn[2 * k + 1];
-                const spx = wpd.graphicsWidget.imageToCanvasPx(px, py);
-                this._drawPoint(spx.x, spx.y, px, py, connData.isPointSelected(connIdx, k));
-                labelx += px;
-                labely += py;
+            if (pts.length === 0) {
+                continue;
             }
-            labelx /= n;
-            labely /= n;
-            const labelspx = wpd.graphicsWidget.imageToCanvasPx(labelx, labely);
-            this._drawLabel(labelspx.x, labelspx.y, labelx, labely, this._label(mode, connData, connIdx));
+            // the label at the corners' mean
+            const mid = {
+                x: pts.reduce((t, p) => t + p.x, 0) / pts.length,
+                y: pts.reduce((t, p) => t + p.y, 0) / pts.length
+            };
+            this._draw(ms, i, pts, true, this._label(mode, ms, i), mid);
         }
     }
 };
