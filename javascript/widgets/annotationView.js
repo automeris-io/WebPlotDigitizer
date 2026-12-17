@@ -331,7 +331,25 @@ wpd.annotationView = (function() {
         });
     }
 
-    // `selected`: an index, or a list of indices
+    // What an object's drawing depends on: the object and its place (and
+    // for a scale bar the axes, for a picture its data). The same key: the
+    // drawing kept from the last render is reused.
+    function drawingKey(o, i) {
+        let key = i + '|' + JSON.stringify(o);
+        if (o.type === 'scalebar') {
+            const px = wpd.annotationModel.scaleBarPixels(o, _axes);
+            key += '|' + px;
+        } else if (o.type === 'image') {
+            const url = _assetURL(o.ref) || '';
+            key += '|' + url.length + url.slice(-32);
+        }
+        return key;
+    }
+
+    let _drawn = []; // index -> {key, g, box}: the objects' drawings
+
+    // `selected`: an index, or a list of indices. Only objects that changed
+    // are drawn again (e.g. the shape being drawn or dragged), not all.
     function render(objects, axes, selected) {
         _objects = objects || [];
         _axes = axes || [];
@@ -341,12 +359,62 @@ wpd.annotationView = (function() {
         if (!ready()) {
             return;
         }
-        while ($root.firstChild) {
-            $root.removeChild($root.firstChild);
+        // the selection and overlay go: drawn again over the objects
+        for (const c of Array.from($root.childNodes)) {
+            if (!(c.getAttribute && c.hasAttribute('data-index'))) {
+                $root.removeChild(c);
+            }
         }
+        // drawings no longer in the document (e.g. the SVG was rebuilt)
+        _drawn = _drawn.filter(d => d.g.parentNode === $root);
         _boxes = {};
         $svg.style.display = _visible ? '' : 'none';
-        drawAll(_objects, $root, true);
+        const drawn = [];
+        let k = 0; // the old drawings, in order
+        _objects.forEach((o, i) => {
+            if (o.hidden) {
+                return;
+            }
+            const key = drawingKey(o, i);
+            // drawings of objects gone or changed before this one go
+            let reuse = null;
+            for (let j = k; j < _drawn.length; j++) {
+                if (_drawn[j].key === key) {
+                    reuse = j;
+                    break;
+                }
+            }
+            let d;
+            if (reuse != null) {
+                // (the ones skipped are removed below)
+                d = _drawn[reuse];
+                k = reuse + 1;
+            } else {
+                const g = el('g', {
+                    'data-index': i,
+                    'data-type': o.type
+                });
+                $root.insertBefore(g, k < _drawn.length ? _drawn[k].g : null);
+                drawObject(o, g, i, true);
+                d = {
+                    key: key,
+                    g: g,
+                    box: _boxes[i]
+                };
+            }
+            if (d.box != null) {
+                _boxes[i] = d.box;
+            }
+            drawn.push(d);
+        });
+        // what is left of the old drawings
+        const kept = new Set(drawn);
+        for (const d of _drawn) {
+            if (!kept.has(d)) {
+                d.g.remove();
+            }
+        }
+        _drawn = drawn;
         for (const i of _selection) {
             drawSelection(_objects[i], _selection.length === 1);
         }
