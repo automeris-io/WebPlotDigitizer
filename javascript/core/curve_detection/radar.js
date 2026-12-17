@@ -70,7 +70,7 @@ wpd.RadarAlgo = class {
         const distanceAt = imageData != null && fg != null && autoDetector.colorDetectionMode !== 'bg' ? (x, y) => {
             const i = (Math.floor(y) * W + Math.floor(x)) * 4;
             const d = imageData.data;
-            return Math.hypot(d[i] - fg[0], d[i + 1] - fg[1], d[i + 2] - fg[2]);
+            return wpd.colorUtils.rgbDist([d[i], d[i + 1], d[i + 2]], fg);
         } : null;
         const found = wpd.radarFinder.vertices(autoDetector.binaryData, W, H, {
             cx: c.x,

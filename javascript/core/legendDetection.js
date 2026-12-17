@@ -27,7 +27,7 @@ var wpd = wpd || {};
 // that line up (a column or a row) make the legend; a frame drawn around
 // them is part of it. Each entry gives the series color and its label's box.
 wpd.legendDetection = (function() {
-    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const dist = (a, b) => wpd.colorUtils.rgbDist(a, b);
 
     // the swatch kind of component c next to a text line of height th, or
     // null

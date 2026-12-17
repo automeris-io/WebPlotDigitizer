@@ -158,7 +158,7 @@ wpd.barFinder = (function() {
             const t = ((c[0] - bg[0]) * d[0] + (c[1] - bg[1]) * d[1] + (c[2] - bg[2]) * d[2]) / L;
             return Math.max(0, Math.min(1, t));
         };
-        const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+        const dist = (p, q) => wpd.colorUtils.rgbDist(p, q);
         // distance of c from the segment p..q (blends of p and q are near it)
         const offSegment = (c, p, q) => {
             const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
@@ -760,7 +760,6 @@ wpd.barFinder = (function() {
     function findAll(opts) {
         const W = opts.width,
             H = opts.height;
-        const data = opts.imageData.data;
         const total = W * H;
         const userMask = opts.userMask && opts.userMask.size > 0 ? opts.userMask : null;
         const candidates = (opts.palette || []).filter(c => c.kind !== 'background' &&
@@ -769,25 +768,10 @@ wpd.barFinder = (function() {
         for (const c of candidates) {
             const rgb = [c.r, c.g, c.b];
             const dist = c.distance || 60;
-            const m = new wpd.Mask(W, H);
-            const visit = (i) => {
-                const k = i * 4;
-                const dr = data[k] - rgb[0],
-                    dg = data[k + 1] - rgb[1],
-                    db = data[k + 2] - rgb[2];
-                if (dr * dr + dg * dg + db * db <= dist * dist) {
-                    m.add(i);
-                }
-            };
-            if (userMask) {
-                for (const i of userMask) {
-                    visit(i);
-                }
-            } else {
-                for (let i = 0; i < total; i++) {
-                    visit(i);
-                }
-            }
+            const m = wpd.colorUtils.colorMask(opts.imageData, rgb, dist, {
+                pixels: userMask,
+                into: new wpd.Mask(W, H)
+            });
             const res = find(Object.assign({}, opts, {
                 mask: m,
                 // frame sides and grid lines are 1-2 px wide

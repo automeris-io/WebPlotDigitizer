@@ -36,29 +36,10 @@ wpd.inkCheck = (function() {
     // pixels of `color` within `distance`, inside `area` (a Mask or null),
     // not in `exclude`
     function inkMask(imageData, color, distance, area, exclude) {
-        const W = imageData.width,
-            H = imageData.height,
-            d = imageData.data;
-        const m = new wpd.Mask(W, H);
-        const d2 = distance * distance;
-        const visit = (i) => {
-            const dr = d[4 * i] - color[0],
-                dg = d[4 * i + 1] - color[1],
-                db = d[4 * i + 2] - color[2];
-            if (dr * dr + dg * dg + db * db <= d2 && !(exclude && exclude.has(i))) {
-                m.add(i);
-            }
-        };
-        if (area) {
-            for (const i of area) {
-                visit(i);
-            }
-        } else {
-            for (let i = 0; i < W * H; i++) {
-                visit(i);
-            }
-        }
-        return m;
+        return wpd.colorUtils.colorMask(imageData, color, distance, {
+            pixels: area || null,
+            exclude: exclude
+        });
     }
 
     // a thick segment (half-width r) into mask m

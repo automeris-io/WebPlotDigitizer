@@ -48,7 +48,7 @@ wpd.featureSnap = (function() {
             for (let y = 0; y < h; y++) {
                 for (let x = 0; x < w; x++) {
                     const p = px(x + x0, y + y0);
-                    const dd = Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]);
+                    const dd = wpd.colorUtils.rgbDist(p, c);
                     wt[y * w + x] = dd <= dist / 2 ? 1 : dd >= dist ? 0 : (dist - dd) / (dist / 2);
                 }
             }
@@ -65,7 +65,7 @@ wpd.featureSnap = (function() {
         for (let y = 0; y < h; y++) {
             for (let x = 0; x < w; x++) {
                 const p = px(x + x0, y + y0);
-                const v = Math.hypot(p[0] - paper[0], p[1] - paper[1], p[2] - paper[2]);
+                const v = wpd.colorUtils.rgbDist(p, paper);
                 dev[y * w + x] = v;
                 top = Math.max(top, v);
             }
@@ -268,49 +268,36 @@ wpd.featureSnap = (function() {
         }
         const wt = weights(imageData, x0, y0, x1, y1, opts);
         // pieces of ink (weight ≥ 0.3), 8-connected; the nearest one
-        const lab = new Int32Array(w * h);
-        let best = null,
-            bestD = Infinity,
-            n = 0;
-        const pieces = [];
+        const ink = new Uint8Array(w * h);
         for (let i = 0; i < w * h; i++) {
-            if (wt[i] < 0.3 || lab[i]) {
-                continue;
-            }
-            n++;
-            const stack = [i],
-                pix = [];
-            lab[i] = n;
-            let near = Infinity;
-            while (stack.length) {
-                const j = stack.pop();
+            ink[i] = wt[i] >= 0.3 ? 1 : 0;
+        }
+        const cc = wpd.vision.connectedComponents(ink, {
+            width: w,
+            height: h
+        });
+        const pieces = cc.components.map(() => []);
+        const nearest = cc.components.map(() => Infinity);
+        for (let j = 0; j < w * h; j++) {
+            const l = cc.labels[j];
+            if (l) {
                 const jx = j % w,
                     jy = (j - jx) / w;
-                pix.push(j);
-                near = Math.min(near, Math.hypot(jx + x0 + 0.5 - x, jy + y0 + 0.5 - y));
-                for (let dy = -1; dy <= 1; dy++) {
-                    for (let dx = -1; dx <= 1; dx++) {
-                        const kx = jx + dx,
-                            ky = jy + dy;
-                        if (kx >= 0 && ky >= 0 && kx < w && ky < h) {
-                            const k = ky * w + kx;
-                            if (!lab[k] && wt[k] >= 0.3) {
-                                lab[k] = n;
-                                stack.push(k);
-                            }
-                        }
-                    }
-                }
+                pieces[l - 1].push(j);
+                nearest[l - 1] = Math.min(nearest[l - 1], Math.hypot(jx + x0 + 0.5 - x, jy + y0 + 0.5 - y));
             }
-            pieces.push(pix);
-            if (near < bestD) {
-                bestD = near;
+        }
+        let best = null,
+            bestD = Infinity;
+        pieces.forEach((pix, k) => {
+            if (nearest[k] < bestD) {
+                bestD = nearest[k];
                 best = {
-                    label: n,
+                    label: k + 1,
                     pix: pix
                 };
             }
-        }
+        });
         if (best == null || bestD > R) {
             return null;
         }
@@ -496,29 +483,15 @@ wpd.featureSnap = (function() {
                             body[j] = 1;
                         }
                     }
-                    // only the body piece around the core
-                    const keep = new Uint8Array(w * h);
-                    const stack = [core[0]];
-                    keep[core[0]] = 1;
-                    while (stack.length) {
-                        const j = stack.pop();
-                        const jx = j % w,
-                            jy = (j - jx) / w;
-                        for (const [dx, dy] of [
-                                [1, 0],
-                                [-1, 0],
-                                [0, 1],
-                                [0, -1]
-                            ]) {
-                            const kx = jx + dx,
-                                ky = jy + dy;
-                            const k = ky * w + kx;
-                            if (kx >= 0 && ky >= 0 && kx < w && ky < h && body[k] && !keep[k]) {
-                                keep[k] = 1;
-                                stack.push(k);
-                            }
-                        }
-                    }
+                    // only the body piece around the core (4-connected)
+                    body[core[0]] = 1;
+                    const bodyCC = wpd.vision.connectedComponents(body, {
+                        width: w,
+                        height: h,
+                        connectivity: 4
+                    });
+                    const coreLabel = bodyCC.labels[core[0]];
+                    const keep = bodyCC.labels.map(l => l === coreLabel ? 1 : 0);
                     const grow = edgeDepth + 1.5;
                     const kept = [];
                     for (let j = 0; j < w * h; j++) {

@@ -178,3 +178,83 @@ QUnit.test("vision.fitLineTLS: total least squares", function(assert) {
     ], 0, 1);
     assert.ok(Math.abs(V2.dx) < 1e-12 && Math.abs(V2.dy - 1) < 1e-12);
 });
+
+QUnit.test("colorUtils.rgbDist and rgbDist2", function(assert) {
+    const C = wpd.colorUtils;
+    assert.equal(C.rgbDist([0, 0, 0], [3, 4, 12]), 13);
+    assert.equal(C.rgbDist2([0, 0, 0], [3, 4, 12]), 169);
+    assert.equal(C.rgbDist([10, 20, 30], [10, 20, 30]), 0);
+});
+
+QUnit.test("colorUtils.colorMask: tests, metrics, alpha, pixels, exclude", function(assert) {
+    const C = wpd.colorUtils;
+    // a row of grays 0, 10, ..., 90 and one transparent black pixel
+    const img = helperImage(11, 1, (x) => x === 10 ? [0, 0, 0, 0] : [10 * x, 10 * x, 10 * x]);
+    const list = (m) => [...m];
+    // distance from black: 10x·√3 (17.3 per step)
+    assert.deepEqual(list(C.colorMask(img, [0, 0, 0], 35)), [0, 1, 2, 10], "within (≤), alpha ignored");
+    assert.deepEqual(list(C.colorMask(img, [0, 0, 0], 35, {
+        alpha: 'clear-white'
+    })), [0, 1, 2], "transparent pixels white");
+    assert.deepEqual(list(C.colorMask(img, [0, 0, 0], 20 * Math.sqrt(3), {
+        test: '<'
+    })), [0, 1, 10], "strictly within");
+    assert.deepEqual(list(C.colorMask(img, [0, 0, 0], 17.33, {
+        metric: 'sqrt'
+    })), [0, 1, 10], "sqrt metric");
+    assert.deepEqual(list(C.colorMask(img, [0, 0, 0], 120, {
+        test: '>=',
+        alpha: 'clear-white'
+    })), [7, 8, 9, 10], "away from the color");
+    assert.deepEqual(list(C.colorMask(img, [0, 0, 0], 120, {
+        test: '>'
+    })), [7, 8, 9]);
+    assert.deepEqual(list(C.colorMask(img, [0, 0, 0], 35, {
+        pixels: [10, 2, 5, 0],
+        exclude: new Set([0])
+    })), [2, 10], "only the pixels given, without the excluded");
+    const into = new Set();
+    assert.equal(C.colorMask(img, [0, 0, 0], 35, {
+        pixels: [10, 2, 0],
+        into: into
+    }), into, "into a Set");
+    assert.deepEqual([...into], [10, 2, 0], "in the order given");
+    assert.ok(C.colorMask(img, [0, 0, 0], 1) instanceof wpd.Mask);
+});
+
+QUnit.test("imageAnalysis.components: wpd.vision's components with pixel lists", function(assert) {
+    const mask = new Uint8Array([
+        0, 255, 0, 0, 1,
+        1, 1, 0, 0, 1,
+        0, 0, 0, 0, 0,
+        0, 7, 7, 0, 1
+    ]);
+    const cc = wpd.imageAnalysis.components(mask, 5, 4);
+    assert.deepEqual(cc.components.map(c => c.label), [1, 2, 3, 4]);
+    assert.deepEqual(cc.components.map(c => c.pixels), [
+        [1, 5, 6],
+        [4, 9],
+        [16, 17],
+        [19]
+    ], "first pixels in raster order, any nonzero value set");
+    assert.equal(cc.labels[6], 1);
+    assert.equal(cc.labels[19], 4);
+});
+
+QUnit.test("grid detection data: transparent pixels are white inside a grid mask too", function(assert) {
+    // transparent black, opaque black, white
+    const img = helperImage(3, 1, (x) => [
+        [0, 0, 0, 0],
+        [0, 0, 0, 255],
+        [255, 255, 255, 255]
+    ][x]);
+    const gd = new wpd.GridDetectionData();
+    gd.lineColor = [255, 255, 255];
+    gd.colorDistance = 10;
+    gd.gridBackgroundMode = true;
+    gd.generateBinaryData(img);
+    assert.deepEqual([...gd.binaryData], [1], "whole image");
+    gd.gridMask.pixels = new Set([0, 1, 2]);
+    gd.generateBinaryData(img);
+    assert.deepEqual([...gd.binaryData], [1], "inside a grid mask");
+});

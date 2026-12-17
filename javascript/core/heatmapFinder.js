@@ -40,7 +40,7 @@ wpd.heatmapFinder = (function() {
             yi = Math.max(0, Math.min(H - 1, Math.floor(y)));
         const i = (yi * W + xi) * 4;
         const d = imageData.data;
-        return d[i + 3] === 0 ? [255, 255, 255] : [d[i], d[i + 1], d[i + 2]];
+        return wpd.colorUtils.rgbAt(d, i, 'clear-white');
     }
 
     // the median color (OKLab) of a set of pixels

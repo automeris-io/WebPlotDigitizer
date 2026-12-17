@@ -124,52 +124,30 @@ wpd.imageAnalysis = (function() {
 
     // ------------------------------------------------------------ components
 
-    // 8-connected components of a w x h mask: {labels, components: [{label,
-    // area, pixels (indices)}]}.
+    // 8-connected components of a w x h mask (any truthy value is set):
+    // {labels, components: [{label, area, pixels (indices, row by row)}]},
+    // labels in order of the components' first pixels (wpd.vision's).
     function components(mask, w, h) {
-        const labels = new Int32Array(w * h);
-        const out = [];
-        const stack = [];
-        let next = 1;
-        for (let start = 0; start < w * h; start++) {
-            if (!mask[start] || labels[start]) {
-                continue;
+        const bytes = new Uint8Array(w * h);
+        for (let i = 0; i < w * h; i++) {
+            bytes[i] = mask[i] ? 1 : 0;
+        }
+        const cc = wpd.vision.connectedComponents(bytes, {
+            width: w,
+            height: h
+        });
+        const out = cc.components.map(c => ({
+            label: c.label,
+            area: c.area,
+            pixels: []
+        }));
+        for (let i = 0; i < w * h; i++) {
+            if (cc.labels[i]) {
+                out[cc.labels[i] - 1].pixels.push(i);
             }
-            const label = next++;
-            const pixels = [];
-            labels[start] = label;
-            stack.push(start);
-            while (stack.length) {
-                const p = stack.pop();
-                pixels.push(p);
-                const x = p % w,
-                    y = (p - x) / w;
-                for (let dy = -1; dy <= 1; dy++) {
-                    const yy = y + dy;
-                    if (yy < 0 || yy >= h) {
-                        continue;
-                    }
-                    for (let dx = -1; dx <= 1; dx++) {
-                        const xx = x + dx;
-                        if (xx < 0 || xx >= w || (dx === 0 && dy === 0)) {
-                            continue;
-                        }
-                        const q = yy * w + xx;
-                        if (mask[q] && !labels[q]) {
-                            labels[q] = label;
-                            stack.push(q);
-                        }
-                    }
-                }
-            }
-            out.push({
-                label: label,
-                area: pixels.length,
-                pixels: pixels
-            });
         }
         return {
-            labels: labels,
+            labels: cc.labels,
             components: out
         };
     }
