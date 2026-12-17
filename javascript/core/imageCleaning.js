@@ -73,24 +73,43 @@ wpd.imageCleaning = (function() {
         }
         const tmp = new Float32Array(w * h),
             out = new Float32Array(w * h);
-        const pass = (input, output, len, count, stride, step) => {
-            // `count` lines of `len` samples; sample k of line l at l * stride + k * step
-            const norm = 1 / (2 * r + 1);
-            for (let l = 0; l < count; l++) {
-                const base = l * stride;
-                const at = (k) => input[base + Math.min(len - 1, Math.max(0, k)) * step];
-                let sum = 0;
-                for (let k = -r; k <= r; k++) {
-                    sum += at(k);
-                }
-                for (let k = 0; k < len; k++) {
-                    output[base + k * step] = sum * norm;
-                    sum += at(k + r + 1) - at(k - r);
-                }
+        const norm = 1 / (2 * r + 1);
+        // along rows: a running sum over each row, the ends repeated past
+        // the edges
+        for (let y = 0; y < h; y++) {
+            const base = y * w;
+            const at = (k) => src[base + Math.min(w - 1, Math.max(0, k))];
+            let sum = 0;
+            for (let k = -r; k <= r; k++) {
+                sum += at(k);
             }
-        };
-        pass(src, tmp, w, h, w, 1);
-        pass(tmp, out, h, w, 1, w);
+            const first = src[base],
+                last = src[base + w - 1];
+            for (let x = 0; x < w; x++) {
+                tmp[base + x] = sum * norm;
+                const ki = x + r + 1,
+                    ko = x - r;
+                sum += (ki < w ? src[base + ki] : last) - (ko > 0 ? src[base + ko] : first);
+            }
+        }
+        // down columns: the same running sums, one per column, kept for all
+        // columns while going down the rows (memory in order)
+        const sums = new Float64Array(w);
+        for (let k = -r; k <= r; k++) {
+            const row = Math.min(h - 1, Math.max(0, k)) * w;
+            for (let x = 0; x < w; x++) {
+                sums[x] += tmp[row + x];
+            }
+        }
+        for (let y = 0; y < h; y++) {
+            const base = y * w;
+            const rin = Math.min(h - 1, y + r + 1) * w,
+                rout = Math.max(0, y - r) * w;
+            for (let x = 0; x < w; x++) {
+                out[base + x] = sums[x] * norm;
+                sums[x] += tmp[rin + x] - tmp[rout + x];
+            }
+        }
         return out;
     }
 
@@ -338,64 +357,67 @@ wpd.imageCleaning = (function() {
         return out;
     }
 
-    // 3 x 3 median with the 19-comparison median-of-9 network.
+    // 3 x 3 median (edges clamped). Each column of three is sorted once per
+    // row and the median of the nine is the middle of three: the largest of
+    // the column minimums, the middle of the column middles and the smallest
+    // of the column maximums.
     function median3(img) {
         const w = img.width,
             h = img.height,
             s = img.data;
         const out = newImage(w, h),
             o = out.data;
-        const v = new Int32Array(9);
-        const sw = (i, j) => {
-            if (v[i] > v[j]) {
-                const t = v[i];
-                v[i] = v[j];
-                v[j] = t;
-            }
-        };
+        const lo = new Int32Array(w),
+            mid = new Int32Array(w),
+            hi = new Int32Array(w);
         for (let y = 0; y < h; y++) {
-            const r0 = (y > 0 ? y - 1 : 0) * w,
-                r1 = y * w,
-                r2 = (y < h - 1 ? y + 1 : y) * w;
-            for (let x = 0; x < w; x++) {
-                const x0 = x > 0 ? x - 1 : 0,
-                    x2 = x < w - 1 ? x + 1 : x;
-                const k = 4 * (r1 + x);
-                for (let c = 0; c < 3; c++) {
-                    v[0] = s[4 * (r0 + x0) + c];
-                    v[1] = s[4 * (r0 + x) + c];
-                    v[2] = s[4 * (r0 + x2) + c];
-                    v[3] = s[4 * (r1 + x0) + c];
-                    v[4] = s[k + c];
-                    v[5] = s[4 * (r1 + x2) + c];
-                    v[6] = s[4 * (r2 + x0) + c];
-                    v[7] = s[4 * (r2 + x) + c];
-                    v[8] = s[4 * (r2 + x2) + c];
-                    sw(1, 2);
-                    sw(4, 5);
-                    sw(7, 8);
-                    sw(0, 1);
-                    sw(3, 4);
-                    sw(6, 7);
-                    sw(1, 2);
-                    sw(4, 5);
-                    sw(7, 8);
-                    sw(0, 3);
-                    sw(5, 8);
-                    sw(4, 7);
-                    sw(3, 6);
-                    sw(1, 4);
-                    sw(2, 5);
-                    sw(4, 7);
-                    sw(4, 2);
-                    sw(6, 4);
-                    sw(4, 2);
-                    o[k + c] = v[4];
+            const r0 = 4 * (y > 0 ? y - 1 : 0) * w,
+                r1 = 4 * y * w,
+                r2 = 4 * (y < h - 1 ? y + 1 : y) * w;
+            for (let c = 0; c < 3; c++) {
+                // the sorted columns
+                for (let x = 0; x < w; x++) {
+                    let a = s[r0 + 4 * x + c],
+                        b = s[r1 + 4 * x + c],
+                        d = s[r2 + 4 * x + c];
+                    if (a > b) {
+                        const t = a;
+                        a = b;
+                        b = t;
+                    }
+                    if (b > d) {
+                        const t = b;
+                        b = d;
+                        d = t;
+                        if (a > b) {
+                            const t2 = a;
+                            a = b;
+                            b = t2;
+                        }
+                    }
+                    lo[x] = a;
+                    mid[x] = b;
+                    hi[x] = d;
                 }
-                o[k + 3] = s[k + 3];
+                for (let x = 0; x < w; x++) {
+                    const x0 = x > 0 ? x - 1 : 0,
+                        x2 = x < w - 1 ? x + 1 : x;
+                    const A = Math.max(lo[x0], lo[x], lo[x2]),
+                        B = med3(mid[x0], mid[x], mid[x2]),
+                        C = Math.min(hi[x0], hi[x], hi[x2]);
+                    o[r1 + 4 * x + c] = med3(A, B, C);
+                }
+            }
+            for (let x = 0; x < w; x++) {
+                o[r1 + 4 * x + 3] = s[r1 + 4 * x + 3];
             }
         }
         return out;
+    }
+
+    // the middle of three numbers
+    function med3(a, b, c) {
+        return Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
     }
 
     // ------------------------------------------------------------ sharpen

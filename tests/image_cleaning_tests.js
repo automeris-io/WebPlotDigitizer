@@ -271,3 +271,74 @@ QUnit.test("cleaning ops in the pipeline are pixel ops", function(assert) {
         tolerance: 30
     }), 'remove color #ff0000 (tolerance 30)');
 });
+
+QUnit.test("3 x 3 median and box blur are the straightforward ones, bit for bit", function(assert) {
+    let seed = 9;
+    const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    // the 3 x 3 median: the nine values (edges clamped) sorted
+    const median3 = (img) => {
+        const w = img.width,
+            h = img.height,
+            s = img.data;
+        const o = new Uint8ClampedArray(w * h * 4);
+        const cl = (v, n) => Math.min(n - 1, Math.max(0, v));
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                for (let c = 0; c < 3; c++) {
+                    const v = [];
+                    for (let dy = -1; dy <= 1; dy++) {
+                        for (let dx = -1; dx <= 1; dx++) {
+                            v.push(s[4 * (cl(y + dy, h) * w + cl(x + dx, w)) + c]);
+                        }
+                    }
+                    o[4 * (y * w + x) + c] = v.sort((a, b) => a - b)[4];
+                }
+                o[4 * (y * w + x) + 3] = s[4 * (y * w + x) + 3];
+            }
+        }
+        return o;
+    };
+    // the box blur as first written: a running sum along each line, every
+    // sample read through a clamping at()
+    const boxBlur = (src, w, h, r) => {
+        const tmp = new Float32Array(w * h),
+            out = new Float32Array(w * h);
+        const pass = (input, output, len, count, stride, step) => {
+            const norm = 1 / (2 * r + 1);
+            for (let l = 0; l < count; l++) {
+                const base = l * stride;
+                const at = (k) => input[base + Math.min(len - 1, Math.max(0, k)) * step];
+                let sum = 0;
+                for (let k = -r; k <= r; k++) {
+                    sum += at(k);
+                }
+                for (let k = 0; k < len; k++) {
+                    output[base + k * step] = sum * norm;
+                    sum += at(k + r + 1) - at(k - r);
+                }
+            }
+        };
+        pass(src, tmp, w, h, w, 1);
+        pass(tmp, out, h, w, 1, w);
+        return out;
+    };
+    for (const [w, h] of [
+            [1, 1],
+            [1, 7],
+            [9, 1],
+            [2, 3],
+            [37, 23]
+        ]) {
+        // few levels, so values repeat
+        const img = cleanImage(w, h, () => [0, 1, 2].map(() => Math.floor(rnd() * 6) * 50));
+        const got = wpd.imageCleaning.median(img, {}).data;
+        const want = median3(img);
+        assert.ok(got.every((v, i) => v === want[i]), `median ${w}×${h}`);
+        const f = new Float32Array(w * h).map(() => rnd() * 255);
+        for (const r of [1, 2, 5, 40]) {
+            const a = wpd.imageCleaning.boxBlur(f, w, h, r),
+                b = boxBlur(f, w, h, r);
+            assert.ok(a.every((v, i) => Object.is(v, b[i])), `box blur ${w}×${h}, r ${r}`);
+        }
+    }
+});
