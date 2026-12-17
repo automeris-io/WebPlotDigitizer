@@ -174,3 +174,33 @@ QUnit.test("strokeWidth of a Mask (its bytes, over its extent) is that of the sa
     assert.strictEqual(viaMask, wpd.strokeClass.strokeWidth(new Set(m), W, H));
     assert.strictEqual(wpd.strokeClass.strokeWidth(new wpd.Mask(W, H), W, H), 0, "none in an empty mask");
 });
+
+QUnit.test("markers on a line that runs off the image's edges", function(assert) {
+    // the distance transform is taken over the lines' box only: a line to
+    // the image's edges (the box clamped to it) still measures its markers
+    const W = 300,
+        H = 160;
+    const m = new wpd.Mask(W, H);
+    const yOf = (x) => Math.round(80 + 0.45 * (x - 150));
+    for (let x = 0; x < W; x++) {
+        for (let d = -1; d <= 1; d++) {
+            const y = yOf(x) + d;
+            if (y >= 0 && y < H) {
+                m.add(y * W + x);
+            }
+        }
+    }
+    for (const cx of [0, 40, 100, 160, 220, 299]) {
+        const cy = yOf(cx);
+        for (let y = cy - 6; y <= cy + 6; y++) {
+            for (let x = cx - 6; x <= cx + 6; x++) {
+                if (x >= 0 && x < W && y >= 0 && y < H && Math.hypot(x - cx, y - cy) <= 5.5) {
+                    m.add(y * W + x);
+                }
+            }
+        }
+    }
+    const res = wpd.strokeClass.classify(m, W, H);
+    assert.equal(res.kind, 'line+markers');
+    assert.ok(Math.abs(res.markerSize - 11) <= 1, "11 px markers: " + res.markerSize);
+});

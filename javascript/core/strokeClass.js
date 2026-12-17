@@ -305,19 +305,37 @@ wpd.strokeClass = (function() {
                 height: height
             });
             out.strokeWidth = +strokeWidth(lm, width, height).toFixed(1);
-            // thick spots along the skeleton: markers on the line
-            const dt = wpd.vision.distanceTransform(lm, {
-                width: width,
-                height: height
+            // thick spots along the skeleton: markers on the line. The
+            // distance transform is read only on the lines, so it is taken
+            // over their box and a pixel more each way: the nearest pixel off
+            // the lines is always in there (the box's border is off them), so
+            // the distances are the same as over the whole image.
+            const bx0 = Math.max(0, Math.min(...long.map(c => c.bbox.x0)) - 1),
+                by0 = Math.max(0, Math.min(...long.map(c => c.bbox.y0)) - 1),
+                bx1 = Math.min(width - 1, Math.max(...long.map(c => c.bbox.x1)) + 1),
+                by1 = Math.min(height - 1, Math.max(...long.map(c => c.bbox.y1)) + 1);
+            const cw = bx1 - bx0 + 1,
+                ch = by1 - by0 + 1;
+            const crop = new Uint8Array(cw * ch);
+            for (let y = by0; y <= by1; y++) {
+                crop.set(lm.data.subarray(y * width + bx0, y * width + bx1 + 1), (y - by0) * cw);
+            }
+            const cdt = wpd.vision.distanceTransform(crop, {
+                width: cw,
+                height: ch
             });
+            const dtAt = (i) => {
+                const x = i % width;
+                return cdt[((i - x) / width - by0) * cw + x - bx0];
+            };
             const along = [];
             skel.forEach((i) => {
-                along.push(dt[i]);
+                along.push(dtAt(i));
             });
             const typical = median(along);
             const thick = new wpd.Mask(width, height);
             skel.forEach((i) => {
-                if (dt[i] >= Math.max(2.5, 2 * typical)) {
+                if (dtAt(i) >= Math.max(2.5, 2 * typical)) {
                     thick.add(i);
                 }
             });
@@ -330,7 +348,7 @@ wpd.strokeClass = (function() {
                 const radius = new Map();
                 thick.forEach((i) => {
                     const l = spots.labels[i];
-                    radius.set(l, Math.max(radius.get(l) || 0, dt[i]));
+                    radius.set(l, Math.max(radius.get(l) || 0, dtAt(i)));
                 });
                 out.kind = 'line+markers';
                 out.markerSize = Math.round(2 * median(spots.components.map(s => radius.get(s.label))));
