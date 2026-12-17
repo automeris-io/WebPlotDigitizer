@@ -7,6 +7,7 @@ from jinja2 import Environment, FileSystemLoader, Template
 import gettext
 import os
 import codecs
+import subprocess
 from pathlib import Path
 
 
@@ -25,6 +26,36 @@ class WPDTranslation:
         return self.language.ungettext(x)
 
 env = Environment(loader=FileSystemLoader('templates'), extensions=['jinja2.ext.i18n'])
+
+
+def git(*args):
+    try:
+        return subprocess.run(['git'] + list(args), capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ''
+
+
+# The commit the app is built from, shown in the About popup: from git, or
+# from WPD_COMMIT where there is no repository (e.g. Docker builds).
+# "modified" marks builds with uncommitted changes to the app's sources.
+def commitInfo():
+    full = os.environ.get('WPD_COMMIT', '').strip()
+    date = os.environ.get('WPD_COMMIT_DATE', '').strip()
+    modified = False
+    if not full:
+        out = git('log', '-1', '--format=%H %cs').split()
+        if len(out) == 2:
+            full, date = out
+            modified = git('status', '--porcelain', '--', 'javascript', 'templates', 'styles') != ''
+    return {
+        'hash': full[:7],
+        'full': full,
+        'date': date,
+        'modified': modified
+    }
+
+
+env.globals['wpdCommit'] = commitInfo()
 
 languages = ["en_US", "zh_CN", "fr_FR", "de_DE", "ru", "ja"]
 

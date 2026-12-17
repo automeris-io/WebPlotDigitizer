@@ -20,6 +20,12 @@ COPY . .
 
 RUN apk update && apk add python3 py3-jinja2 py3-babel
 
+# The commit shown in the About popup (.git is not copied in):
+#   docker build --build-arg WPD_COMMIT=$(git rev-parse HEAD) .
+ARG WPD_COMMIT=""
+ARG WPD_COMMIT_DATE=""
+ENV WPD_COMMIT=$WPD_COMMIT WPD_COMMIT_DATE=$WPD_COMMIT_DATE
+
 # Run the build script.
 RUN npm run build
 
