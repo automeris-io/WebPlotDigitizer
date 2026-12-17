@@ -120,59 +120,25 @@ wpd.AutoDetectionData = class {
         return w && h && wpd.Mask ? new wpd.Mask(w, h) : new Set();
     }
 
+    // pixels near the foreground color (or away from the background color),
+    // only in `pixels` when given; transparent pixels count as white
+    _colorBinaryData(imageData, pixels) {
+        const fg = this.colorDetectionMode === 'fg';
+        this.binaryData = wpd.colorUtils.colorMask(imageData, fg ? this.fgColor : this.bgColor, this.colorDistance, {
+            alpha: 'clear-white',
+            metric: 'sqrt',
+            test: fg ? '<=' : '>=',
+            pixels: pixels,
+            into: this._newBinaryData(imageData)
+        });
+    }
+
     generateBinaryDataFromMask(imageData) {
-        this.binaryData = this._newBinaryData(imageData);
-        let refColor = this.colorDetectionMode === 'fg' ? this.fgColor : this.bgColor;
-        for (let imageIdx of this.mask) {
-            let ir = imageData.data[imageIdx * 4];
-            let ig = imageData.data[imageIdx * 4 + 1];
-            let ib = imageData.data[imageIdx * 4 + 2];
-            let ia = imageData.data[imageIdx * 4 + 3];
-            if (ia === 0) {
-                // for completely transparent part of the image, assume white
-                ir = 255;
-                ig = 255;
-                ib = 255;
-            }
-            let dist = wpd.dist3d(ir, ig, ib, refColor[0], refColor[1], refColor[2]);
-            if (this.colorDetectionMode === 'fg') {
-                if (dist <= this.colorDistance) {
-                    this.binaryData.add(imageIdx);
-                }
-            } else {
-                if (dist >= this.colorDistance) {
-                    this.binaryData.add(imageIdx);
-                }
-            }
-        }
+        this._colorBinaryData(imageData, this.mask);
     }
 
     generateBinaryDataUsingFullImage(imageData) {
-        this.binaryData = this._newBinaryData(imageData);
-        let refColor = this.colorDetectionMode === 'fg' ? this.fgColor : this.bgColor;
-        const pixelCount = imageData.data.length / 4;
-        for (let imageIdx = 0; imageIdx < pixelCount; imageIdx++) {
-            let ir = imageData.data[imageIdx * 4];
-            let ig = imageData.data[imageIdx * 4 + 1];
-            let ib = imageData.data[imageIdx * 4 + 2];
-            let ia = imageData.data[imageIdx * 4 + 3];
-            if (ia === 0) {
-                // for completely transparent part of the image, assume white
-                ir = 255;
-                ig = 255;
-                ib = 255;
-            }
-            let dist = wpd.dist3d(ir, ig, ib, refColor[0], refColor[1], refColor[2]);
-            if (this.colorDetectionMode === 'fg') {
-                if (dist <= this.colorDistance) {
-                    this.binaryData.add(imageIdx);
-                }
-            } else {
-                if (dist >= this.colorDistance) {
-                    this.binaryData.add(imageIdx);
-                }
-            }
-        }
+        this._colorBinaryData(imageData, null);
     }
 
     generateBinaryData(imageData) {
@@ -218,41 +184,19 @@ wpd.GridDetectionData = class {
         this.imageHeight = imageData.height;
         this.binaryData = wpd.Mask ? new wpd.Mask(this.imageWidth, this.imageHeight) : new Set();
 
+        // pixels away from the grid line color (background mode) or near
+        // it; transparent pixels count as white
+        const opts = {
+            alpha: 'clear-white',
+            metric: 'sqrt',
+            test: this.gridBackgroundMode ? '>' : '<',
+            into: this.binaryData
+        };
+
         // use the full image if no grid mask is present
         if (this.gridMask.pixels == null || this.gridMask.pixels.size === 0) {
-            this.gridMask.pixels = new Set();
-
-            for (let yi = 0; yi < this.imageHeight; yi++) {
-                for (let xi = 0; xi < this.imageWidth; xi++) {
-                    let img_index = yi * this.imageWidth + xi;
-                    let ir = imageData.data[img_index * 4];
-                    let ig = imageData.data[img_index * 4 + 1];
-                    let ib = imageData.data[img_index * 4 + 2];
-                    let ia = imageData.data[img_index * 4 + 3];
-
-                    if (ia === 0) {
-                        // assume white color when image is transparent
-                        ir = 255;
-                        ig = 255;
-                        ib = 255;
-                    }
-
-                    let dist = wpd.dist3d(this.lineColor[0], this.lineColor[1], this.lineColor[2],
-                        ir, ig, ib);
-
-                    if (this.gridBackgroundMode) {
-                        if (dist > this.colorDistance) {
-                            this.binaryData.add(img_index);
-                            this.gridMask.pixels.add(img_index);
-                        }
-                    } else {
-                        if (dist < this.colorDistance) {
-                            this.binaryData.add(img_index);
-                            this.gridMask.pixels.add(img_index);
-                        }
-                    }
-                }
-            }
+            wpd.colorUtils.colorMask(imageData, this.lineColor, this.colorDistance, opts);
+            this.gridMask.pixels = new Set(this.binaryData);
             this.gridMask.xmin = 0;
             this.gridMask.xmax = this.imageWidth;
             this.gridMask.ymin = 0;
@@ -260,24 +204,7 @@ wpd.GridDetectionData = class {
             return;
         }
 
-        for (let img_index of this.gridMask.pixels) {
-            let ir = imageData.data[img_index * 4];
-            let ig = imageData.data[img_index * 4 + 1];
-            let ib = imageData.data[img_index * 4 + 2];
-            let ia = imageData.data[img_index * 4 + 3];
-
-            let dist =
-                wpd.dist3d(this.lineColor[0], this.lineColor[1], this.lineColor[2], ir, ig, ib);
-
-            if (this.gridBackgroundMode) {
-                if (dist > this.colorDistance) {
-                    this.binaryData.add(img_index);
-                }
-            } else {
-                if (dist < this.colorDistance) {
-                    this.binaryData.add(img_index);
-                }
-            }
-        }
+        opts.pixels = this.gridMask.pixels;
+        wpd.colorUtils.colorMask(imageData, this.lineColor, this.colorDistance, opts);
     }
 };

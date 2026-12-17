@@ -19,7 +19,8 @@
 var wpd = wpd || {};
 
 // Pixel color helpers shared by the extraction algorithms (DOM-free):
-// luma, the paper (background) color of an image or a window.
+// luma, RGB distances, masks of the pixels near a color, the paper
+// (background) color of an image or a window.
 // Loaded before the other core files (javascript/scripts.json).
 //
 // Transparent pixels: `alpha` options take one of
@@ -31,6 +32,71 @@ wpd.colorUtils = (function() {
     // Rec. 601 luma (0..255) of an sRGB color
     function luma(r, g, b) {
         return 0.299 * r + 0.587 * g + 0.114 * b;
+    }
+
+    // RGB distance (Euclidean, Math.hypot) between [r, g, b] colors
+    function rgbDist(a, b) {
+        return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    }
+
+    // squared RGB distance
+    function rgbDist2(a, b) {
+        const dr = a[0] - b[0],
+            dg = a[1] - b[1],
+            db = a[2] - b[2];
+        return dr * dr + dg * dg + db * db;
+    }
+
+    // The pixels whose RGB distance to `color` passes a test against
+    // `distance`, as a mask. opts:
+    //   alpha: 'ignore' (default) or 'clear-white' (see above)
+    //   metric: 'squared' (default: dr² + dg² + db² against distance²) or
+    //     'sqrt' (Math.sqrt of that sum against distance, as wpd.dist3d);
+    //     the two can differ by a rounding step at the threshold
+    //   test: '<=' (default: within), '<', '>=' or '>' (away from the color)
+    //   pixels: the pixel indices to test, in order (default: all)
+    //   exclude: pixels left out ({has(i)})
+    //   into: what the pixels are added to ({add(i)}; default a new
+    //     wpd.Mask of the image's size); returned
+    function colorMask(imageData, color, distance, opts) {
+        opts = opts || {};
+        const d = imageData.data;
+        const out = opts.into || new wpd.Mask(imageData.width, imageData.height);
+        const clear = opts.alpha === 'clear-white';
+        const sqrt = opts.metric === 'sqrt';
+        const limit = sqrt ? distance : distance * distance;
+        const test = opts.test || '<=';
+        const exclude = opts.exclude;
+        const c0 = color[0],
+            c1 = color[1],
+            c2 = color[2];
+        const visit = (i) => {
+            let r = d[4 * i],
+                g = d[4 * i + 1],
+                b = d[4 * i + 2];
+            if (clear && d[4 * i + 3] === 0) {
+                r = 255;
+                g = 255;
+                b = 255;
+            }
+            const s = (r - c0) * (r - c0) + (g - c1) * (g - c1) + (b - c2) * (b - c2);
+            const v = sqrt ? Math.sqrt(s) : s;
+            const pass = test === '<=' ? v <= limit : test === '<' ? v < limit : test === '>=' ? v >= limit : v > limit;
+            if (pass && !(exclude && exclude.has(i))) {
+                out.add(i);
+            }
+        };
+        if (opts.pixels) {
+            for (const i of opts.pixels) {
+                visit(i);
+            }
+        } else {
+            const n = d.length / 4;
+            for (let i = 0; i < n; i++) {
+                visit(i);
+            }
+        }
+        return out;
     }
 
     // [r, g, b] of the pixel at byte offset i of `data` (RGBA) under an alpha
@@ -110,6 +176,9 @@ wpd.colorUtils = (function() {
 
     return {
         luma: luma,
+        rgbDist: rgbDist,
+        rgbDist2: rgbDist2,
+        colorMask: colorMask,
         rgbAt: rgbAt,
         paperColor: paperColor
     };

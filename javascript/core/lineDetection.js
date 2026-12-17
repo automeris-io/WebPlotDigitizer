@@ -32,8 +32,10 @@ wpd.lineDetection = (function() {
         return [data[i], data[i + 1], data[i + 2]];
     }
 
+    // (the square root of the sum, not Math.hypot: they can differ in the
+    // last bit, and thresholds compare against it)
     function dist(a, b) {
-        return Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2);
+        return Math.sqrt(wpd.colorUtils.rgbDist2(a, b));
     }
 
     // the most common color (5 bits per channel) in box [x0, y0, x1, y1)

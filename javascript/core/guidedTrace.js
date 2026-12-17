@@ -49,11 +49,8 @@ wpd.guidedTrace = (function() {
         const len2 = dr0 * dr0 + dg0 * dg0 + db0 * db0;
         const fit = (dist) => dist <= half ? 1 : dist >= distance ? 0 : (distance - dist) / half;
         for (let i = 0; i < W * H; i++) {
-            const a = d[4 * i + 3] / 255;
             // transparent pixels are white
-            const r = d[4 * i] * a + 255 * (1 - a),
-                g = d[4 * i + 1] * a + 255 * (1 - a),
-                b = d[4 * i + 2] * a + 255 * (1 - a);
+            const [r, g, b] = wpd.colorUtils.rgbAt(d, 4 * i, 'over-white');
             // as near the color itself
             const full = fit(Math.hypot(r - color[0], g - color[1], b - color[2]));
             let mixed = 0;

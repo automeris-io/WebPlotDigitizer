@@ -501,12 +501,7 @@ wpd.imageCleaning = (function() {
         return out;
     }
 
-    function dist2(a, b) {
-        const dr = a[0] - b[0],
-            dg = a[1] - b[1],
-            db = a[2] - b[2];
-        return dr * dr + dg * dg + db * db;
-    }
+    const dist2 = (a, b) => wpd.colorUtils.rgbDist2(a, b);
 
     // The k main colors (k-means, deterministic start: the most common
     // color, then repeatedly the sampled color farthest from those chosen),
@@ -620,17 +615,12 @@ wpd.imageCleaning = (function() {
 
     // Replace pixels within `tolerance` (RGB distance) of `color` by `fill`.
     function removeColor(img, p) {
-        const n = img.width * img.height,
-            s = img.data;
         const out = copyImage(img);
-        const t2 = p.tolerance * p.tolerance,
-            fill = p.fill || [255, 255, 255];
-        for (let k = 0; k < n; k++) {
-            if (dist2([s[4 * k], s[4 * k + 1], s[4 * k + 2]], p.color) <= t2) {
-                out.data[4 * k] = fill[0];
-                out.data[4 * k + 1] = fill[1];
-                out.data[4 * k + 2] = fill[2];
-            }
+        const fill = p.fill || [255, 255, 255];
+        for (const k of wpd.colorUtils.colorMask(img, p.color, p.tolerance)) {
+            out.data[4 * k] = fill[0];
+            out.data[4 * k + 1] = fill[1];
+            out.data[4 * k + 2] = fill[2];
         }
         return out;
     }

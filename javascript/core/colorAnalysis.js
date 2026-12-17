@@ -115,7 +115,7 @@ wpd.colorAnalyzer = (function() {
     }
 
     function rgbDistance(a, b) {
-        return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+        return wpd.colorUtils.rgbDist(a, b);
     }
 
     // distance from p to the segment a-b and the position t along it (any
@@ -149,12 +149,7 @@ wpd.colorAnalyzer = (function() {
             sb = new Float64Array(32768);
         let total = 0;
         const add = (i) => {
-            let r = data[i],
-                g = data[i + 1],
-                b = data[i + 2];
-            if (data[i + 3] === 0) {
-                r = g = b = 255;
-            }
+            const [r, g, b] = wpd.colorUtils.rgbAt(data, i, 'clear-white');
             const k = (r >> 3) << 10 | (g >> 3) << 5 | (b >> 3);
             n[k]++;
             sr[k] += r;
@@ -286,10 +281,7 @@ wpd.colorAnalyzer = (function() {
         const W = imageData.width,
             H = imageData.height,
             d = imageData.data;
-        const at = (px, py) => {
-            const i = (py * W + px) * 4;
-            return d[i + 3] === 0 ? [255, 255, 255] : [d[i], d[i + 1], d[i + 2]];
-        };
+        const at = (px, py) => wpd.colorUtils.rgbAt(d, (py * W + px) * 4, 'clear-white');
         const c = at(x, y);
         const sum = [0, 0, 0];
         let n = 0;

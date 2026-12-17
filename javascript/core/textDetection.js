@@ -28,7 +28,7 @@ var wpd = wpd || {};
 // strongly colored (a tick label), or when it is a word whose letters touch. Dots, commas and minus signs join
 // the line they sit in.
 wpd.textDetection = (function() {
-    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const dist = (a, b) => wpd.colorUtils.rgbDist(a, b);
 
     // imageData: {data, width, height}; opts: box ([x0, y0, x1, y1)),
     // background ([r, g, b]), frame (wpd.plotFrame.detect result: lone
