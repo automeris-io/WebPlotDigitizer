@@ -19,10 +19,105 @@
 
 var wpd = wpd || {};
 
+// Calibrators: the sidebar of an axes type while its points are placed, and
+// Align (axes from the points and the values typed). The form-based ones
+// declare their fields instead of reading them one by one:
+//   sidebarId, fieldPrefix: the sidebar and the prefix of its field ids
+//   pointFields: per calibration point its [x, y] data values: a field
+//     name, a number, or null (the point is left as it is); editing fills
+//     each field from the first point that uses it, or the point editFrom
+//     names for it ({name: point index})
+//   editValues(axes): the other fields for editing an axes ({name: value})
+//   onShow(axes): more set-up once the sidebar is shown (axes: when editing)
 wpd.AxesCalibrator = class {
     constructor(calibration, isEditing) {
         this._calibration = calibration;
         this._isEditing = isEditing;
+    }
+
+    get pointFields() {
+        return [];
+    }
+
+    get editFrom() {
+        return {};
+    }
+
+    editValues(axes) {
+        return {};
+    }
+
+    onShow(axes) {}
+
+    pickCorners() {
+        wpd.graphicsWidget.setTool(new wpd.AxesCornersTool(this._calibration, this._isEditing));
+        wpd.sidebar.show(this.sidebarId);
+        const axes = this._isEditing ? wpd.tree.getActiveAxes() : null;
+        if (axes != null && axes.calibration.getCount() === this._calibration.maxPointCount) {
+            const values = {};
+            const from = this.editFrom;
+            this.pointFields.forEach((xy, k) => {
+                (xy || []).forEach((f, c) => {
+                    if (typeof f === 'string' && !(f in values) && (from[f] == null || from[f] === k)) {
+                        values[f] = c === 0 ? axes.calibration.getPoint(k).dx : axes.calibration.getPoint(k).dy;
+                    }
+                });
+            });
+            wpd.dom.writeFields(this.fieldPrefix, Object.assign(values, this.editValues(axes)));
+        }
+        this.onShow(axes);
+        if (this._calibration.getCount() < this._calibration.maxPointCount) {
+            wpd.dom.byId(this.calibrateButtonId).disabled = true;
+        }
+    }
+
+    // the fields' values, {name: value}
+    readFields(names) {
+        return wpd.dom.readFields(this.fieldPrefix, names);
+    }
+
+    // the calibration points' data values from the point fields (values:
+    // the fields read, parsed as the axes need them)
+    setPointData(values) {
+        const v = (f) => typeof f === 'string' ? values[f] : f;
+        this.pointFields.forEach((xy, k) => {
+            if (xy != null) {
+                this._calibration.setDataAt(k, v(xy[0]), v(xy[1]));
+            }
+        });
+    }
+
+    // the axes being edited, or new axes of this type
+    axesToCalibrate() {
+        return this._isEditing ? wpd.tree.getActiveAxes() : new this.constructor.axesClass();
+    }
+
+    // after calibrating: the message when it failed, else new axes added
+    finish(axes, ok) {
+        if (!ok) {
+            wpd.messagePopup.show(wpd.gettext('calibration-invalid-inputs'),
+                wpd.gettext('calibration-enter-valid'),
+                wpd.alignAxes.getCornerValues);
+            return false;
+        }
+        if (!this._isEditing) {
+            axes.name = wpd.alignAxes.chooseAxesName(this.constructor.axesClass);
+            wpd.alignAxes.addAxes(axes);
+        }
+        return true;
+    }
+
+    // optional names of the bars, wedges or spokes, in order (axes metadata
+    // categories), from a list typed in a field
+    setCategories(axes, text) {
+        const categories = wpd.dom.listOf(text);
+        const meta = axes.getMetadata();
+        if (categories.length) {
+            meta.categories = categories;
+        } else {
+            delete meta.categories;
+        }
+        axes.setMetadata(meta);
     }
 };
 
@@ -39,81 +134,60 @@ wpd.XYAxesCalibrator = class extends wpd.AxesCalibrator {
     get calibrateButtonId() {
         return "xy-axes-calibrate";
     }
+    get sidebarId() {
+        return "xy-axes-sidebar";
+    }
+    get fieldPrefix() {
+        return "xy-axes-";
+    }
+    // X1, X2 on the X axis; Y1, Y2 on the Y axis
+    get pointFields() {
+        return [
+            ['x1', 'y1'],
+            ['x2', 'y1'],
+            ['x1', 'y1'],
+            ['x2', 'y2']
+        ];
+    }
+    // Y1's value as typed for the Y1 point
+    get editFrom() {
+        return {
+            y1: 2
+        };
+    }
 
-    pickCorners() {
-        let tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
-        wpd.graphicsWidget.setTool(tool);
-        wpd.sidebar.show("xy-axes-sidebar");
-        if (this._isEditing) {
-            let axes = wpd.tree.getActiveAxes();
-            let prevCal = axes.calibration;
-            if (prevCal.getCount() == 4) {
-                document.getElementById('xy-axes-x1').value = prevCal.getPoint(0).dx;
-                document.getElementById('xy-axes-x2').value = prevCal.getPoint(1).dx;
-                document.getElementById('xy-axes-y1').value = prevCal.getPoint(2).dy;
-                document.getElementById('xy-axes-y2').value = prevCal.getPoint(3).dy;
-                const $xscale = document.getElementById('xy-axes-xscale');
-                if (axes.isLogX()) {
-                    $xscale.value = "log";
-                } else if (axes.isDate(0)) {
-                    $xscale.value = "date";
-                } else {
-                    $xscale.value = "linear";
-                }
-                const $yscale = document.getElementById('xy-axes-yscale');
-                if (axes.isLogY()) {
-                    $yscale.value = "log";
-                } else if (axes.isDate(1)) {
-                    $yscale.value = "date";
-                } else {
-                    $yscale.value = "linear";
-                }
-                document.getElementById('xy-axes-skip-rotation').checked = axes.noRotation();
-            }
+    editValues(axes) {
+        const scale = (log, k) => log ? "log" : axes.isDate(k) ? "date" : "linear";
+        return {
+            xscale: scale(axes.isLogX(), 0),
+            yscale: scale(axes.isLogY(), 1),
+            'skip-rotation': axes.noRotation()
+        };
+    }
+
+    onShow(axes) {
+        if (axes != null) {
             this._calibration.breakAxes = axes;
-        }
-        if (this._calibration.getCount() < this._calibration.maxPointCount) {
-            document.getElementById("xy-axes-calibrate").disabled = true;
         }
     }
 
     align() {
-        let xmin = document.getElementById('xy-axes-x1').value;
-        let xmax = document.getElementById('xy-axes-x2').value;
-        let ymin = document.getElementById('xy-axes-y1').value;
-        let ymax = document.getElementById('xy-axes-y2').value;
-        const $xscale = document.getElementById('xy-axes-xscale');
-        const $yscale = document.getElementById('xy-axes-yscale');
-        let xlog = ($xscale.value === "log");
-        let ylog = ($yscale.value === "log");
-        let noRotation = document.getElementById('xy-axes-skip-rotation').checked;
-        let axes = this._isEditing ? wpd.tree.getActiveAxes() : new wpd.XYAxes();
+        const f = this.readFields(['x1', 'x2', 'y1', 'y2', 'xscale', 'yscale', 'skip-rotation']);
+        const xlog = f.xscale === "log",
+            ylog = f.yscale === "log";
+        const axes = this.axesToCalibrate();
 
         // validate log scale values
-        if ((xlog && (parseFloat(xmin) == 0 || parseFloat(xmax) == 0)) ||
-            (ylog && (parseFloat(ymin) == 0 || parseFloat(ymax) == 0))) {
+        if ((xlog && (parseFloat(f.x1) == 0 || parseFloat(f.x2) == 0)) ||
+            (ylog && (parseFloat(f.y1) == 0 || parseFloat(f.y2) == 0))) {
             wpd.messagePopup.show(wpd.gettext('calibration-invalid-log-inputs'),
                 wpd.gettext('calibration-enter-valid-log'),
                 wpd.alignAxes.getCornerValues);
             return false;
         }
 
-        this._calibration.setDataAt(0, xmin, ymin);
-        this._calibration.setDataAt(1, xmax, ymin);
-        this._calibration.setDataAt(2, xmin, ymin);
-        this._calibration.setDataAt(3, xmax, ymax);
-        if (!axes.calibrate(this._calibration, xlog, ylog, noRotation)) {
-            wpd.messagePopup.show(wpd.gettext('calibration-invalid-inputs'),
-                wpd.gettext('calibration-enter-valid'),
-                wpd.alignAxes.getCornerValues);
-            return false;
-        }
-
-        if (!this._isEditing) {
-            axes.name = wpd.alignAxes.chooseAxesName(wpd.XYAxes);
-            wpd.alignAxes.addAxes(axes);
-        }
-        return true;
+        this.setPointData(f);
+        return this.finish(axes, axes.calibrate(this._calibration, xlog, ylog, f['skip-rotation']));
     }
 };
 
@@ -130,60 +204,41 @@ wpd.BarAxesCalibrator = class extends wpd.AxesCalibrator {
     get calibrateButtonId() {
         return "bar-axes-calibrate";
     }
+    get sidebarId() {
+        return "bar-axes-sidebar";
+    }
+    get fieldPrefix() {
+        return "bar-axes-";
+    }
+    get pointFields() {
+        return [
+            [0, 'p1'],
+            [0, 'p2']
+        ];
+    }
 
-    pickCorners() {
-        let tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
-        wpd.graphicsWidget.setTool(tool);
-        wpd.sidebar.show("bar-axes-sidebar");
-        if (this._isEditing) {
-            let axes = wpd.tree.getActiveAxes();
-            let prevCal = axes.calibration;
-            if (prevCal.getCount() == 2) {
-                document.getElementById('bar-axes-p1').value = prevCal.getPoint(0).dy;
-                document.getElementById('bar-axes-p2').value = prevCal.getPoint(1).dy;
-                const $scale = document.getElementById("bar-axes-scale");
-                $scale.value = axes.isLog() ? "log" : "linear";
-                document.getElementById('bar-axes-rotated').checked = axes.isRotated();
-            }
-        }
-        document.getElementById('bar-axes-categories').value = this._isEditing ?
-            wpd.BarExtractionAlgo.categoriesOf(wpd.tree.getActiveAxes()).join(', ') : '';
-        if (this._calibration.getCount() < this._calibration.maxPointCount) {
-            document.getElementById("bar-axes-calibrate").disabled = true;
-        }
+    editValues(axes) {
+        return {
+            scale: axes.isLog() ? "log" : "linear",
+            rotated: axes.isRotated()
+        };
+    }
+
+    onShow(axes) {
+        wpd.dom.writeFields(this.fieldPrefix, {
+            categories: axes != null ? wpd.BarExtractionAlgo.categoriesOf(axes).join(', ') : ''
+        });
     }
 
     align() {
-        let p1 = document.getElementById('bar-axes-p1').value;
-        let p2 = document.getElementById('bar-axes-p2').value;
-        const $scale = document.getElementById("bar-axes-scale");
-        let isLogScale = ($scale.value == "log");
-        let isRotated = document.getElementById('bar-axes-rotated').checked;
-        let axes = this._isEditing ? wpd.tree.getActiveAxes() : new wpd.BarAxes();
-
-        this._calibration.setDataAt(0, 0, p1);
-        this._calibration.setDataAt(1, 0, p2);
-        if (!axes.calibrate(this._calibration, isLogScale, isRotated)) {
-            wpd.messagePopup.show(wpd.gettext('calibration-invalid-inputs'),
-                wpd.gettext('calibration-enter-valid'),
-                wpd.alignAxes.getCornerValues);
-            return false;
+        const f = this.readFields(['p1', 'p2', 'scale', 'rotated', 'categories']);
+        const axes = this.axesToCalibrate();
+        this.setPointData(f);
+        if (!axes.calibrate(this._calibration, f.scale == "log", f.rotated)) {
+            return this.finish(axes, false);
         }
-        // optional category names for the bars, in order (axes metadata)
-        const categories = document.getElementById('bar-axes-categories').value.split(/[,;\n]/)
-            .map(c => c.trim()).filter(c => c !== '');
-        const meta = axes.getMetadata();
-        if (categories.length) {
-            meta.categories = categories;
-        } else {
-            delete meta.categories;
-        }
-        axes.setMetadata(meta);
-        if (!this._isEditing) {
-            axes.name = wpd.alignAxes.chooseAxesName(wpd.BarAxes);
-            wpd.alignAxes.addAxes(axes);
-        }
-        return true;
+        this.setCategories(axes, f.categories);
+        return this.finish(axes, true);
     }
 };
 
@@ -200,58 +255,36 @@ wpd.PolarAxesCalibrator = class extends wpd.AxesCalibrator {
     get calibrateButtonId() {
         return "polar-axes-calibrate";
     }
+    get sidebarId() {
+        return "polar-axes-sidebar";
+    }
+    get fieldPrefix() {
+        return "polar-axes-";
+    }
+    // the origin, then two points with their radius and angle
+    get pointFields() {
+        return [null, ['r1', 'theta1'],
+            ['r2', 'theta2']
+        ];
+    }
 
-    pickCorners() {
-        let tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
-        wpd.graphicsWidget.setTool(tool);
-        wpd.sidebar.show("polar-axes-sidebar");
-        if (this._isEditing) {
-            let axes = wpd.tree.getActiveAxes();
-            let prevCal = axes.calibration;
-            if (prevCal.getCount() == 3) {
-                document.getElementById('polar-axes-r1').value = prevCal.getPoint(1).dx;
-                document.getElementById('polar-axes-theta1').value = prevCal.getPoint(1).dy;
-                document.getElementById('polar-axes-r2').value = prevCal.getPoint(2).dx;
-                document.getElementById('polar-axes-theta2').value = prevCal.getPoint(2).dy;
-                const $orientation = document.getElementById('polar-axes-angular-orientation');
-                const $units = document.getElementById('polar-axes-angular-units');
-                const $scale = document.getElementById('polar-axes-scale');
-                $units.value = axes.isThetaDegrees() ? "degrees" : "radians";
-                $orientation.value = axes.isThetaClockwise() ? "clockwise" : "anticlockwise";
-                $scale.value = axes.isRadialLog() ? "log" : "linear";
-            }
-        }
-        if (this._calibration.getCount() < this._calibration.maxPointCount) {
-            document.getElementById("polar-axes-calibrate").disabled = true;
-        }
+    editValues(axes) {
+        return {
+            'angular-units': axes.isThetaDegrees() ? "degrees" : "radians",
+            'angular-orientation': axes.isThetaClockwise() ? "clockwise" : "anticlockwise",
+            scale: axes.isRadialLog() ? "log" : "linear"
+        };
     }
 
     align() {
-        let r1 = parseFloat(document.getElementById('polar-axes-r1').value);
-        let theta1 = parseFloat(document.getElementById('polar-axes-theta1').value);
-        let r2 = parseFloat(document.getElementById('polar-axes-r2').value);
-        let theta2 = parseFloat(document.getElementById('polar-axes-theta2').value);
-        let angUnits = document.getElementById('polar-axes-angular-units').value;
-        let orientation = document.getElementById('polar-axes-angular-orientation').value;
-        let isClockwise = (orientation === "clockwise");
-        let rscale = document.getElementById('polar-axes-scale').value;
-        let isRLog = (rscale === "log");
-        let axes = this._isEditing ? wpd.tree.getActiveAxes() : new wpd.PolarAxes();
-        let isDegrees = (angUnits === "degrees");
-
-        this._calibration.setDataAt(1, r1, theta1);
-        this._calibration.setDataAt(2, r2, theta2);
-        if (!axes.calibrate(this._calibration, isDegrees, isClockwise, isRLog)) {
-            wpd.messagePopup.show(wpd.gettext('calibration-invalid-inputs'),
-                wpd.gettext('calibration-enter-valid'),
-                wpd.alignAxes.getCornerValues);
-            return false;
+        const f = this.readFields(['r1', 'theta1', 'r2', 'theta2', 'angular-units', 'angular-orientation', 'scale']);
+        for (const k of ['r1', 'theta1', 'r2', 'theta2']) {
+            f[k] = parseFloat(f[k]);
         }
-        if (!this._isEditing) {
-            axes.name = wpd.alignAxes.chooseAxesName(wpd.PolarAxes);
-            wpd.alignAxes.addAxes(axes);
-        }
-        return true;
+        const axes = this.axesToCalibrate();
+        this.setPointData(f);
+        return this.finish(axes, axes.calibrate(this._calibration, f['angular-units'] === "degrees",
+            f['angular-orientation'] === "clockwise", f.scale === "log"));
     }
 };
 
@@ -268,40 +301,25 @@ wpd.TernaryAxesCalibrator = class extends wpd.AxesCalibrator {
     get calibrateButtonId() {
         return "ternary-axes-calibrate";
     }
+    get sidebarId() {
+        return "ternary-axes-sidebar";
+    }
+    get fieldPrefix() {
+        return "ternary-axes-";
+    }
 
-    pickCorners() {
-        let tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
-        wpd.graphicsWidget.setTool(tool);
-        wpd.sidebar.show('ternary-axes-sidebar');
-        if (this._isEditing) {
-            let axes = wpd.tree.getActiveAxes();
-            let prevCal = axes.calibration;
-            if (prevCal.getCount() == 3) {
-                const $range = document.getElementById('ternary-axes-scale');
-                $range.value = axes.isRange100() ? "scale100" : "scale1";
-                const $orient = document.getElementById('ternary-axes-normal');
-                $orient.checked = axes.isNormalOrientation();
-            }
-        }
-        if (this._calibration.getCount() < this._calibration.maxPointCount) {
-            document.getElementById("ternary-axes-calibrate").disabled = true;
-        }
+    editValues(axes) {
+        return {
+            scale: axes.isRange100() ? "scale100" : "scale1",
+            normal: axes.isNormalOrientation()
+        };
     }
 
     align() {
-        const $range = document.getElementById('ternary-axes-scale');
-        const $orient = document.getElementById('ternary-axes-normal');
-        let range100 = ($range.value == "scale100");
-        let ternaryNormal = $orient.checked;
-        let axes = this._isEditing ? wpd.tree.getActiveAxes() : new wpd.TernaryAxes();
-
-        axes.calibrate(this._calibration, range100, ternaryNormal);
-        if (!this._isEditing) {
-            axes.name = wpd.alignAxes.chooseAxesName(wpd.TernaryAxes);
-            wpd.alignAxes.addAxes(axes);
-        }
-
-        return true;
+        const f = this.readFields(['scale', 'normal']);
+        const axes = this.axesToCalibrate();
+        axes.calibrate(this._calibration, f.scale == "scale100", f.normal);
+        return this.finish(axes, true);
     }
 };
 
@@ -318,39 +336,27 @@ wpd.MapAxesCalibrator = class extends wpd.AxesCalibrator {
     get calibrateButtonId() {
         return "map-axes-calibrate";
     }
+    get sidebarId() {
+        return "map-axes-sidebar";
+    }
+    get fieldPrefix() {
+        return "map-axes-";
+    }
 
-    pickCorners() {
-        var tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
-        wpd.graphicsWidget.setTool(tool);
-        wpd.sidebar.show("map-axes-sidebar");
-        if (this._isEditing) {
-            let axes = wpd.tree.getActiveAxes();
-            let prevCal = axes.calibration;
-            if (prevCal.getCount() == 2) {
-                document.getElementById('map-axes-scale').value = axes.getScaleLength();
-                document.getElementById('map-axes-units').value = axes.getUnits();
-                const $origin = document.getElementById('map-axes-origin');
-                $origin.value = axes.getOriginLocation() == "bottom-left" ? "bottom-left" : "top-left";
-            }
-        }
-        if (this._calibration.getCount() < this._calibration.maxPointCount) {
-            document.getElementById("map-axes-calibrate").disabled = true;
-        }
+    editValues(axes) {
+        return {
+            scale: axes.getScaleLength(),
+            units: axes.getUnits(),
+            origin: axes.getOriginLocation() == "bottom-left" ? "bottom-left" : "top-left"
+        };
     }
 
     align() {
-        let scaleLength = parseFloat(document.getElementById('map-axes-scale').value);
-        let scaleUnits = document.getElementById('map-axes-units').value;
-        let originLocation = document.getElementById('map-axes-origin').value;
-        let imageHeight = wpd.graphicsWidget.getImageSize().height;
-        let axes = this._isEditing ? wpd.tree.getActiveAxes() : new wpd.MapAxes();
-
-        axes.calibrate(this._calibration, scaleLength, scaleUnits, originLocation, imageHeight);
-        if (!this._isEditing) {
-            axes.name = wpd.alignAxes.chooseAxesName(wpd.MapAxes);
-            wpd.alignAxes.addAxes(axes);
-        }
-        return true;
+        const f = this.readFields(['scale', 'units', 'origin']);
+        const axes = this.axesToCalibrate();
+        axes.calibrate(this._calibration, parseFloat(f.scale), f.units, f.origin,
+            wpd.graphicsWidget.getImageSize().height);
+        return this.finish(axes, true);
     }
 };
 
@@ -367,54 +373,41 @@ wpd.CircularChartRecorderCalibrator = class extends wpd.AxesCalibrator {
     get calibrateButtonId() {
         return "ccr-axes-calibrate";
     }
+    get sidebarId() {
+        return "ccr-axes-sidebar";
+    }
+    get fieldPrefix() {
+        return "ccr-";
+    }
+    get pointFields() {
+        return [
+            ['t0', 'r0'],
+            ['t0', 0],
+            ['t0', 'r2'],
+            [0, 'r2'],
+            [0, 'r2']
+        ];
+    }
 
-    pickCorners() {
-        let tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
-        wpd.graphicsWidget.setTool(tool);
-        wpd.sidebar.show('ccr-axes-sidebar');
-        if (this._isEditing) {
-            const axes = wpd.tree.getActiveAxes();
-            const prevCal = axes.calibration;
-            if (prevCal.getCount() == 5) {
-                document.getElementById('ccr-t0').value = prevCal.getPoint(0).dx;
-                document.getElementById('ccr-r0').value = prevCal.getPoint(0).dy;
-                const startTime = axes.getStartTime();
-                const rotationTime = axes.getRotationTime();
-                const rotationDirection = axes.getRotationDirection();
-                if (startTime != null) {
-                    document.getElementById('ccr-tstart').value = startTime;
-                    document.getElementById('ccr-rotation-time').value = rotationTime;
-                    document.getElementById('ccr-direction').value = rotationDirection;
-                }
-                document.getElementById('ccr-r2').value = prevCal.getPoint(2).dy;
-            }
+    editValues(axes) {
+        if (axes.getStartTime() == null) {
+            return {};
         }
-        if (this._calibration.getCount() < this._calibration.maxPointCount) {
-            document.getElementById("ccr-axes-calibrate").disabled = true;
-        }
+        return {
+            tstart: axes.getStartTime(),
+            'rotation-time': axes.getRotationTime(),
+            direction: axes.getRotationDirection()
+        };
     }
 
     align() {
-        const t0 = document.getElementById('ccr-t0').value;
-        const r0 = parseFloat(document.getElementById('ccr-r0').value);
-        const r2 = parseFloat(document.getElementById('ccr-r2').value);
-        const tstart = document.getElementById('ccr-tstart').value;
-        const rotationTime = document.getElementById('ccr-rotation-time').value;
-        const rotationDirection = document.getElementById('ccr-direction').value;
-        const axes = this._isEditing ? wpd.tree.getActiveAxes() : new wpd.CircularChartRecorderAxes();
-
-        this._calibration.setDataAt(0, t0, r0);
-        this._calibration.setDataAt(1, t0, 0);
-        this._calibration.setDataAt(2, t0, r2);
-        this._calibration.setDataAt(3, 0, r2);
-        this._calibration.setDataAt(4, 0, r2);
-
-        axes.calibrate(this._calibration, tstart, rotationTime, rotationDirection);
-        if (!this._isEditing) {
-            axes.name = wpd.alignAxes.chooseAxesName(wpd.CircularChartRecorderAxes);
-            wpd.alignAxes.addAxes(axes);
-        }
-        return true;
+        const f = this.readFields(['t0', 'r0', 'r2', 'tstart', 'rotation-time', 'direction']);
+        f.r0 = parseFloat(f.r0);
+        f.r2 = parseFloat(f.r2);
+        const axes = this.axesToCalibrate();
+        this.setPointData(f);
+        axes.calibrate(this._calibration, f.tstart, f['rotation-time'], f.direction);
+        return this.finish(axes, true);
     }
 };
 
@@ -505,26 +498,11 @@ wpd.PieAxesCalibrator = class extends wpd.AxesCalibrator {
         const isClockwise = document.getElementById('pie-axes-direction').value !== "anticlockwise";
         let axes = this._isEditing ? wpd.tree.getActiveAxes() : new wpd.PieAxes();
         if (!axes.calibrate(this._calibration, isClockwise, this._calibration.pieShape)) {
-            wpd.messagePopup.show(wpd.gettext('calibration-invalid-inputs'),
-                wpd.gettext('calibration-enter-valid'),
-                wpd.alignAxes.getCornerValues);
-            return false;
+            return this.finish(axes, false);
         }
         // optional wedge names, in order from the start
-        const categories = document.getElementById('pie-axes-categories').value.split(/[,;\n]/)
-            .map(c => c.trim()).filter(c => c !== '');
-        const meta = axes.getMetadata();
-        if (categories.length) {
-            meta.categories = categories;
-        } else {
-            delete meta.categories;
-        }
-        axes.setMetadata(meta);
-        if (!this._isEditing) {
-            axes.name = wpd.alignAxes.chooseAxesName(wpd.PieAxes);
-            wpd.alignAxes.addAxes(axes);
-        }
-        return true;
+        this.setCategories(axes, wpd.dom.byId('pie-axes-categories').value);
+        return this.finish(axes, true);
     }
 };
 
@@ -712,25 +690,10 @@ wpd.RadarAxesCalibrator = class extends wpd.AxesCalibrator {
         const o = this.readOptions();
         const axes = this._isEditing ? wpd.tree.getActiveAxes() : new wpd.RadarAxes();
         if (!axes.calibrate(this._calibration, o)) {
-            wpd.messagePopup.show(wpd.gettext('calibration-invalid-inputs'),
-                wpd.gettext('calibration-enter-valid'),
-                wpd.alignAxes.getCornerValues);
-            return false;
+            return this.finish(axes, false);
         }
-        const categories = document.getElementById('radar-axes-categories').value.split(/[,;\n]/)
-            .map(c => c.trim()).filter(c => c !== '');
-        const meta = axes.getMetadata();
-        if (categories.length) {
-            meta.categories = categories;
-        } else {
-            delete meta.categories;
-        }
-        axes.setMetadata(meta);
-        if (!this._isEditing) {
-            axes.name = wpd.alignAxes.chooseAxesName(wpd.RadarAxes);
-            wpd.alignAxes.addAxes(axes);
-        }
-        return true;
+        this.setCategories(axes, wpd.dom.byId('radar-axes-categories').value);
+        return this.finish(axes, true);
     }
 };
 
