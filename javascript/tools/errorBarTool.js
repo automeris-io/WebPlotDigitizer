@@ -160,7 +160,7 @@ wpd.ErrorBarTool = class extends wpd.Tool {
         this._dataset.setErrorBar(d.index, d.dir, ends);
         this._dataset.selectPixel(d.index);
         this._dragged = true;
-        wpd.graphicsWidget.forceHandlerRepaint();
+        wpd.graphicsWidget.requestHandlerRepaint();
     }
 
     onMouseUp() {

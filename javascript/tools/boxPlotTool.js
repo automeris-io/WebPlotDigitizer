@@ -254,7 +254,7 @@ wpd.BoxPlotTool = class extends wpd.Tool {
         this._dataset.unselectAll();
         this._dataset.selectPixel(d.index);
         this._dragged = true;
-        wpd.graphicsWidget.forceHandlerRepaint();
+        wpd.graphicsWidget.requestHandlerRepaint();
     }
 
     onMouseUp() {

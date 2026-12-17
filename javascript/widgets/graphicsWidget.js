@@ -214,15 +214,15 @@ wpd.graphicsWidget = (function() {
         $canvasDiv.style.height = cssHeight + 'px';
 
         // note: $mainCanvas's raster is sized independently, see resizeMainCanvas()
-        $dataCanvas.width = cwidth;
-        $drawCanvas.width = cwidth;
-        $hoverCanvas.width = cwidth;
-        $topCanvas.width = cwidth;
-
-        $dataCanvas.height = cheight;
-        $drawCanvas.height = cheight;
-        $hoverCanvas.height = cheight;
-        $topCanvas.height = cheight;
+        // a layer of the same size is cleared, not allocated again
+        for (const $c of [$dataCanvas, $drawCanvas, $hoverCanvas, $topCanvas]) {
+            if ($c.width === cwidth && $c.height === cheight) {
+                clearLayer($c);
+            } else {
+                $c.width = cwidth;
+                $c.height = cheight;
+            }
+        }
 
         $mainCanvas.style.width = cssWidth + 'px';
         $dataCanvas.style.width = cssWidth + 'px';
@@ -268,12 +268,23 @@ wpd.graphicsWidget = (function() {
         resetDrawingLayers();
     }
 
+    // Clear a layer and reset its drawing state (as setting its width does,
+    // without allocating its pixels again).
+    function clearLayer($c) {
+        const ctx = $c.getContext('2d');
+        if (typeof ctx.reset === 'function') {
+            ctx.reset();
+        } else {
+            $c.width = $c.width;
+        }
+    }
+
     function resetDrawingLayers() {
-        $dataCanvas.width = $dataCanvas.width;
-        $drawCanvas.width = $drawCanvas.width;
-        $hoverCanvas.width = $hoverCanvas.width;
-        $topCanvas.width = $topCanvas.width;
-        $oriDataCanvas.width = $oriDataCanvas.width;
+        clearLayer($dataCanvas);
+        clearLayer($drawCanvas);
+        clearLayer($hoverCanvas);
+        clearLayer($topCanvas);
+        clearLayer($oriDataCanvas);
     }
 
     // resizes the main image canvas's raster (backing store) to mwidth x
@@ -319,6 +330,36 @@ wpd.graphicsWidget = (function() {
         if (repaintHandler != null && repaintHandler.onForcedRedraw != undefined) {
             repaintHandler.onForcedRedraw();
         }
+    }
+
+    // forceHandlerRepaint (after resetData when `withReset`) at the next
+    // frame, once however often it is asked for before: drags repaint once
+    // per frame, not per mouse event. `after` runs after it (e.g. reading
+    // the data layer for the zoom window).
+    let repaintFrame = null,
+        repaintWithReset = false,
+        repaintAfter = null;
+
+    function requestHandlerRepaint(withReset, after) {
+        repaintWithReset = repaintWithReset || !!withReset;
+        repaintAfter = after || repaintAfter;
+        if (repaintFrame != null) {
+            return;
+        }
+        repaintFrame = requestAnimationFrame(() => {
+            repaintFrame = null;
+            const reset = repaintWithReset,
+                then = repaintAfter;
+            repaintWithReset = false;
+            repaintAfter = null;
+            if (reset) {
+                resetData();
+            }
+            forceHandlerRepaint();
+            if (then) {
+                then();
+            }
+        });
     }
 
     function setRepainter(fhandle) {
@@ -694,16 +735,16 @@ wpd.graphicsWidget = (function() {
     }
 
     function resetData() {
-        $oriDataCanvas.width = $oriDataCanvas.width;
-        $dataCanvas.width = $dataCanvas.width;
+        clearLayer($oriDataCanvas);
+        clearLayer($dataCanvas);
 
         // re-rotate canvases
         rotateAndResize();
     }
 
     function clearData() {
-        $oriDataCanvas.width = $oriDataCanvas.width;
-        $dataCanvas.width = $dataCanvas.width;
+        clearLayer($oriDataCanvas);
+        clearLayer($dataCanvas);
     }
 
     function resetHover() {
@@ -727,7 +768,15 @@ wpd.graphicsWidget = (function() {
         } else {
             $crosshairBtn.classList.remove('pressed-button');
         }
-        $topCanvas.width = $topCanvas.width;
+        clearTop();
+    }
+
+    // clear the top layer, keeping its rotation
+    function clearTop() {
+        topCtx.save();
+        topCtx.setTransform(1, 0, 0, 1, 0, 0);
+        topCtx.clearRect(0, 0, $topCanvas.width, $topCanvas.height);
+        topCtx.restore();
     }
 
     function hoverOverCanvas(ev) {
@@ -737,14 +786,20 @@ wpd.graphicsWidget = (function() {
         let imagePos = screenToImagePx(pos.x, pos.y);
 
         if (extendedCrosshair) {
-            $topCanvas.width = $topCanvas.width;
+            // in canvas pixels (no rotation); the layer keeps its size and
+            // transform
+            clearTop();
+            topCtx.save();
+            topCtx.setTransform(1, 0, 0, 1, 0, 0);
             topCtx.strokeStyle = "rgba(0,0,0, 0.5)";
+            topCtx.lineWidth = 1;
             topCtx.beginPath();
             topCtx.moveTo(xpos, 0);
             topCtx.lineTo(xpos, height);
             topCtx.moveTo(0, ypos);
             topCtx.lineTo(width, ypos);
             topCtx.stroke();
+            topCtx.restore();
         }
 
         setZoomImage(imagePos.x, imagePos.y);
@@ -804,7 +859,15 @@ wpd.graphicsWidget = (function() {
         };
     }
 
+    let lastZoomPos = null;
+
     function setZoomImage(ix, iy) {
+        lastZoomPos = [ix, iy];
+        // the zoom window hidden: nothing to read back (shown again, it
+        // starts from here: refreshZoom)
+        if (wpd.zoomView.isShown && !wpd.zoomView.isShown()) {
+            return;
+        }
         const zsize = wpd.zoomView.getSize();
         const zratio = wpd.zoomView.getZoomRatio();
         let zxmin = 0;
@@ -872,6 +935,13 @@ wpd.graphicsWidget = (function() {
         wpd.zoomView.setCoords(imagePos.x, imagePos.y);
     }
 
+    // the zoom window just shown: its view of the last place
+    function refreshZoom() {
+        if (lastZoomPos != null && originalImageData != null) {
+            setZoomImage(lastZoomPos[0], lastZoomPos[1]);
+        }
+    }
+
     function updateZoomToImagePosn(x, y) {
         setZoomImage(x, y);
         wpd.zoomView.setCoords(x, y);
@@ -922,7 +992,11 @@ wpd.graphicsWidget = (function() {
         topCtx = $topCanvas.getContext('2d');
         drawCtx = $drawCanvas.getContext('2d');
 
-        oriImageCtx = $oriImageCanvas.getContext('2d');
+        // read back for the zoom window on every mouse move (the data layer
+        // is drawn on far more: it stays on the GPU)
+        oriImageCtx = $oriImageCanvas.getContext('2d', {
+            willReadFrequently: true
+        });
         oriDataCtx = $oriDataCanvas.getContext('2d');
         tempImageCtx = $tempImageCanvas.getContext('2d');
 
@@ -1293,6 +1367,7 @@ wpd.graphicsWidget = (function() {
 
         updateZoomOnEvent: updateZoomOnEvent,
         updateZoomToImagePosn: updateZoomToImagePosn,
+        refreshZoom: refreshZoom,
 
         getDisplaySize: getDisplaySize,
         getImageSize: getImageSize,
@@ -1301,6 +1376,7 @@ wpd.graphicsWidget = (function() {
         setRepainter: setRepainter,
         removeRepainter: removeRepainter,
         forceHandlerRepaint: forceHandlerRepaint,
+        requestHandlerRepaint: requestHandlerRepaint,
         getRepainter: getRepainter,
 
         saveImage: saveImage,

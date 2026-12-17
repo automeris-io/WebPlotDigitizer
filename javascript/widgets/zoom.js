@@ -197,6 +197,10 @@ wpd.zoomView = (function() {
             window.localStorage.setItem(shownKey, shown ? 'shown' : 'hidden');
         } catch (e) {}
         applyShown();
+        // not drawn while hidden
+        if (shown && wpd.graphicsWidget.refreshZoom) {
+            wpd.graphicsWidget.refreshZoom();
+        }
     }
 
     function toggleShown() {

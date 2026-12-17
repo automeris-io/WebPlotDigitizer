@@ -332,18 +332,23 @@ wpd.DataPointsRepainter = class {
         this.drawBoxes();
         this.drawColorBar();
 
+        // looked up once, not per point
+        const selected = new Set(this._dataset.getSelectedPixels());
+        const color = this._dataset.colorRGB.toRGBString();
+        const places = hasLabels && this._dataset.hasPointGroups() ? this._dataset.getTuplePlaces() : null;
         for (let dindex = 0; dindex < this._dataset.getCount(); dindex++) {
             let imagePos = this._dataset.getPixel(dindex);
-            let isSelected = this._dataset.getSelectedPixels().indexOf(dindex) >= 0;
+            let isSelected = selected.has(dindex);
 
-            let fillStyle = isSelected ? "rgb(0,200,0)" : this._dataset.colorRGB.toRGBString();
+            let fillStyle = isSelected ? "rgb(0,200,0)" : color;
 
             if (hasLabels) {
                 let pointLabel = null;
-                if (this._dataset.hasPointGroups()) {
+                if (places != null) {
                     // with point groups, bar labels only apply to points in the primary group (i.e. index 0)
-                    const tupleIndex = this._dataset.getTupleIndex(dindex);
-                    const groupIndex = this._dataset.getPointGroupIndexInTuple(tupleIndex, dindex);
+                    const place = places.get(dindex);
+                    const tupleIndex = place ? place.tuple : -1;
+                    const groupIndex = place ? place.group : -1;
                     if (groupIndex <= 0) {
                         if (imagePos.metadata !== undefined) {
                             pointLabel = imagePos.metadata.label;
