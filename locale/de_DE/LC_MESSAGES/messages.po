@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 16:05-0800\n"
+"POT-Creation-Date: 2026-12-16 16:28-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: de_DE\n"
@@ -2549,17 +2549,16 @@ msgid "Clear data points?"
 msgstr "Datenpunkte löschen?"
 
 #: templates/_strings.html:62
-msgid "Clear all datasets?"
-msgstr "Alle Datensätze leeren?"
+msgid "Delete all datasets?"
+msgstr "Alle Datensätze löschen?"
 
 #: templates/_strings.html:63
 msgid ""
-"This will delete all data points and point group definitions from every "
-"dataset on this image. The datasets themselves are kept."
+"This will delete every dataset on this image, with its data points and "
+"point groups. Datasets on other images are kept."
 msgstr ""
-"Dadurch werden alle Datenpunkte und Punktgruppendefinitionen aus allen "
-"Datensätzen dieses Bildes gelöscht. Die Datensätze selbst bleiben "
-"erhalten."
+"Dadurch werden alle Datensätze dieses Bildes mit ihren Datenpunkten und "
+"Punktgruppen gelöscht. Datensätze anderer Bilder bleiben erhalten."
 
 #: templates/_strings.html:64
 msgid ""
@@ -3376,8 +3375,8 @@ msgid "Export All Data"
 msgstr "Alle Daten exportieren"
 
 #: templates/_tree.html:60
-msgid "Clear All Data"
-msgstr "Alle Daten löschen"
+msgid "Delete All Datasets"
+msgstr "Alle Datensätze löschen"
 
 #: templates/_tree.html:77
 msgid "Display Color"
@@ -3533,4 +3532,18 @@ msgstr "WPD unterstützen"
 #~ "Besuche <a href=\"https://chart-studio.plotly.com\""
 #~ " target=\"plotlyWebsite\">https://chart-studio.plotly.com</a>"
 #~ " für Details."
+
+#~ msgid ""
+#~ "This will delete all data points "
+#~ "and point group definitions from every"
+#~ " dataset on this image. The datasets"
+#~ " themselves are kept."
+#~ msgstr ""
+#~ "Dadurch werden alle Datenpunkte und "
+#~ "Punktgruppendefinitionen aus allen Datensätzen "
+#~ "dieses Bildes gelöscht. Die Datensätze "
+#~ "selbst bleiben erhalten."
+
+#~ msgid "Clear All Data"
+#~ msgstr "Alle Daten löschen"
 

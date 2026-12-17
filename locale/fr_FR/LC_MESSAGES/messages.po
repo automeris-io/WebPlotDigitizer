@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 16:05-0800\n"
+"POT-Creation-Date: 2026-12-16 16:28-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: fr_FR\n"
@@ -2548,17 +2548,17 @@ msgid "Clear data points?"
 msgstr "Effacer les points de données?"
 
 #: templates/_strings.html:62
-msgid "Clear all datasets?"
-msgstr "Vider tous les jeux de données ?"
+msgid "Delete all datasets?"
+msgstr "Supprimer tous les jeux de données ?"
 
 #: templates/_strings.html:63
 msgid ""
-"This will delete all data points and point group definitions from every "
-"dataset on this image. The datasets themselves are kept."
+"This will delete every dataset on this image, with its data points and "
+"point groups. Datasets on other images are kept."
 msgstr ""
-"Cela supprimera tous les points et toutes les définitions de groupes de "
-"points de chaque jeu de données de cette image. Les jeux de données eux-"
-"mêmes sont conservés."
+"Cela supprimera tous les jeux de données de cette image, avec leurs "
+"points et groupes de points. Les jeux de données des autres images sont "
+"conservés."
 
 #: templates/_strings.html:64
 msgid ""
@@ -3369,8 +3369,8 @@ msgid "Export All Data"
 msgstr "Exporter toutes les données"
 
 #: templates/_tree.html:60
-msgid "Clear All Data"
-msgstr "Effacer toutes les données"
+msgid "Delete All Datasets"
+msgstr "Supprimer tous les jeux de données"
 
 #: templates/_tree.html:77
 msgid "Display Color"
@@ -3530,4 +3530,19 @@ msgstr "Soutenir WPD"
 #~ " target=\"plotlyWebsite\"> https://chart-"
 #~ "studio.plotly.com </a> pour plus de "
 #~ "détails."
+
+#~ msgid ""
+#~ "This will delete all data points "
+#~ "and point group definitions from every"
+#~ " dataset on this image. The datasets"
+#~ " themselves are kept."
+#~ msgstr ""
+#~ "Cela supprimera tous les points et "
+#~ "toutes les définitions de groupes de "
+#~ "points de chaque jeu de données de"
+#~ " cette image. Les jeux de données "
+#~ "eux-mêmes sont conservés."
+
+#~ msgid "Clear All Data"
+#~ msgstr "Effacer toutes les données"
 
