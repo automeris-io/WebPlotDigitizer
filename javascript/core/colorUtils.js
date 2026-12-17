@@ -67,6 +67,8 @@ wpd.colorUtils = (function() {
         const limit = sqrt ? distance : distance * distance;
         const test = opts.test || '<=';
         const exclude = opts.exclude;
+        // a Mask's bytes are read directly (no has() call per pixel)
+        const exBytes = exclude instanceof wpd.Mask ? exclude.data : null;
         const c0 = color[0],
             c1 = color[1],
             c2 = color[2];
@@ -82,11 +84,19 @@ wpd.colorUtils = (function() {
             const s = (r - c0) * (r - c0) + (g - c1) * (g - c1) + (b - c2) * (b - c2);
             const v = sqrt ? Math.sqrt(s) : s;
             const pass = test === '<=' ? v <= limit : test === '<' ? v < limit : test === '>=' ? v >= limit : v > limit;
-            if (pass && !(exclude && exclude.has(i))) {
+            if (pass && !(exBytes ? exBytes[i] : exclude && exclude.has(i))) {
                 out.add(i);
             }
         };
-        if (opts.pixels) {
+        if (opts.pixels instanceof wpd.Mask) {
+            // in index order, as its iterator, without the generator
+            const px = opts.pixels.data;
+            for (let i = 0; i < px.length; i++) {
+                if (px[i]) {
+                    visit(i);
+                }
+            }
+        } else if (opts.pixels) {
             for (const i of opts.pixels) {
                 visit(i);
             }

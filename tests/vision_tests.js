@@ -560,3 +560,110 @@ QUnit.test("template matching: touching markers are two matches (best score firs
     assert.equal(missed, 0, "no marker missed");
     assert.equal(extra, 0, "no extra matches");
 });
+
+// Zhang-Suen thinning and staircase pruning as written before the pixel
+// list (WPD 5.5): the reference for the faster skeleton
+function referenceSkeleton(mask, w, h) {
+    const s = new Uint8Array(w * h);
+    for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+            s[y * w + x] = mask.has(y * w + x) ? 1 : 0;
+        }
+    }
+    const off = [-w, -w + 1, 1, w + 1, w, w - 1, -1, -w - 1];
+    let changed = true;
+    while (changed) {
+        changed = false;
+        for (let pass = 0; pass < 2; pass++) {
+            const del = [];
+            for (let i = 0; i < w * h; i++) {
+                if (!s[i]) {
+                    continue;
+                }
+                const p = off.map(o => s[i + o]);
+                let b = 0,
+                    a = 0;
+                for (let k = 0; k < 8; k++) {
+                    b += p[k];
+                    if (!p[k] && p[(k + 1) % 8]) {
+                        a++;
+                    }
+                }
+                if (b < 2 || b > 6 || a !== 1) {
+                    continue;
+                }
+                if (pass === 0 ? (p[0] && p[2] && p[4]) || (p[2] && p[4] && p[6]) :
+                    (p[0] && p[2] && p[6]) || (p[0] && p[4] && p[6])) {
+                    continue;
+                }
+                del.push(i);
+            }
+            del.forEach(i => (s[i] = 0));
+            changed = changed || del.length > 0;
+        }
+    }
+    const pairs = [
+        [0, 2, 1],
+        [2, 4, 3],
+        [4, 6, 5],
+        [6, 0, 7]
+    ];
+    for (let i = 0; i < w * h; i++) {
+        if (!s[i]) {
+            continue;
+        }
+        for (const [a, b, diag] of pairs) {
+            if (!s[i + off[a]] || !s[i + off[b]]) {
+                continue;
+            }
+            let others = 0;
+            for (let k = 0; k < 8; k++) {
+                if (k !== a && k !== b && k !== diag && s[i + off[k]]) {
+                    others++;
+                }
+            }
+            if (others === 0) {
+                s[i] = 0;
+                break;
+            }
+        }
+    }
+    return s;
+}
+
+QUnit.test("skeleton is the reference Zhang-Suen thinning on random masks", function(assert) {
+    let seed = 11;
+    const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    for (let t = 0; t < 12; t++) {
+        const W = 20 + Math.floor(rnd() * 60),
+            H = 20 + Math.floor(rnd() * 50);
+        const m = new wpd.Mask(W, H);
+        // blobs, thick strokes and noise, up to the image's edges
+        for (let k = 0; k < 6; k++) {
+            const cx = rnd() * W,
+                cy = rnd() * H,
+                r = 1 + rnd() * 8;
+            for (let y = 0; y < H; y++) {
+                for (let x = 0; x < W; x++) {
+                    if (Math.hypot(x - cx, y - cy) <= r) {
+                        m.add(y * W + x);
+                    }
+                }
+            }
+        }
+        for (let x = 0; x < W; x++) {
+            const y0 = Math.round(H / 2 + H / 3 * Math.sin(x / 7 + t));
+            for (let d = 0; d < 1 + t % 4; d++) {
+                m.add((Math.min(H - 1, y0 + d)) * W + x);
+            }
+        }
+        for (let i = 0; i < W * H; i++) {
+            if (rnd() < 0.08 * (t % 3)) {
+                m.add(i);
+            }
+        }
+        const got = wpd.vision.skeleton(m).data;
+        const want = referenceSkeleton(m, W, H);
+        assert.ok(got.every((v, i) => v === want[i]), `mask ${t} (${W}×${H}, ${m.size} px)`);
+    }
+});

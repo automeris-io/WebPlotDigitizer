@@ -27,17 +27,6 @@ var wpd = wpd || {};
 // degrees (scans). DOM-free; used by the plot frame detection and the
 // digitize tool's `lines`.
 wpd.lineDetection = (function() {
-    function pixelAt(data, width, x, y) {
-        const i = (y * width + x) * 4;
-        return [data[i], data[i + 1], data[i + 2]];
-    }
-
-    // (the square root of the sum, not Math.hypot: they can differ in the
-    // last bit, and thresholds compare against it)
-    function dist(a, b) {
-        return Math.sqrt(wpd.colorUtils.rgbDist2(a, b));
-    }
-
     // the most common color (5 bits per channel) in box [x0, y0, x1, y1)
     function backgroundColor(imageData, box) {
         const [x0, y0, x1, y1] = box;
@@ -68,10 +57,19 @@ wpd.lineDetection = (function() {
         const ink = new Uint8Array(W * im.height); // 0 none, 1 faint, 2 dark
         for (let y = by0; y < by1; y++) {
             for (let x = bx0; x < bx1; x++) {
-                const c = pixelAt(im.data, W, x, y);
-                const d = dist(c, bg);
+                const k = (y * W + x) * 4;
+                const r = im.data[k],
+                    g = im.data[k + 1],
+                    b = im.data[k + 2];
+                // the distance from the background: the square root of the
+                // sum, not Math.hypot (they can differ in the last bit, and
+                // thresholds compare against it)
+                const dr = r - bg[0],
+                    dg = g - bg[1],
+                    db = b - bg[2];
+                const d = Math.sqrt(dr * dr + dg * dg + db * db);
                 if (d >= inkDistance) {
-                    const lum = wpd.colorUtils.luma(c[0], c[1], c[2]);
+                    const lum = wpd.colorUtils.luma(r, g, b);
                     ink[y * W + x] = lum < 140 && d >= 90 ? 2 : 1;
                 }
             }

@@ -425,50 +425,71 @@ wpd.vision = (function() {
         } = dims(mask, opts.width, opts.height);
         const src = bytesOf(mask, w, h);
         const s = new Uint8Array(w * h);
+        // the pixels still set, in index order (compacted after each pass):
+        // a pass only looks at these, not at the whole image
+        let n = 0;
         for (let y = 1; y < h - 1; y++) {
             for (let x = 1; x < w - 1; x++) {
-                s[y * w + x] = src[y * w + x] ? 1 : 0;
+                if (src[y * w + x]) {
+                    s[y * w + x] = 1;
+                    n++;
+                }
+            }
+        }
+        const list = new Int32Array(n);
+        n = 0;
+        for (let i = 0; i < w * h; i++) {
+            if (s[i]) {
+                list[n++] = i;
             }
         }
         // neighbours p2..p9: N, NE, E, SE, S, SW, W, NW
         const off = [-w, -w + 1, 1, w + 1, w, w - 1, -1, -w - 1];
-        const del = [];
+        const del = new Int32Array(n);
         let changed = true;
         while (changed) {
             changed = false;
             for (let pass = 0; pass < 2; pass++) {
-                del.length = 0;
-                for (let y = 1; y < h - 1; y++) {
-                    for (let x = 1; x < w - 1; x++) {
-                        const i = y * w + x;
-                        if (!s[i]) {
-                            continue;
-                        }
-                        const p = off.map(o => s[i + o]);
-                        let b = 0,
-                            a = 0;
-                        for (let k = 0; k < 8; k++) {
-                            b += p[k];
-                            if (!p[k] && p[(k + 1) % 8]) {
-                                a++;
-                            }
-                        }
-                        if (b < 2 || b > 6 || a !== 1) {
-                            continue;
-                        }
-                        // p2*p4*p6 and p4*p6*p8 (first pass) or p2*p4*p8 and
-                        // p2*p6*p8 (second pass)
-                        if (pass === 0 ? (p[0] && p[2] && p[4]) || (p[2] && p[4] && p[6]) :
-                            (p[0] && p[2] && p[6]) || (p[0] && p[4] && p[6])) {
-                            continue;
-                        }
-                        del.push(i);
+                let nd = 0;
+                for (let q = 0; q < n; q++) {
+                    const i = list[q];
+                    const p0 = s[i - w],
+                        p1 = s[i - w + 1],
+                        p2 = s[i + 1],
+                        p3 = s[i + w + 1],
+                        p4 = s[i + w],
+                        p5 = s[i + w - 1],
+                        p6 = s[i - 1],
+                        p7 = s[i - w - 1];
+                    const b = p0 + p1 + p2 + p3 + p4 + p5 + p6 + p7;
+                    if (b < 2 || b > 6) {
+                        continue;
                     }
+                    // 0 → 1 transitions around the ring
+                    const a = (!p0 & p1) + (!p1 & p2) + (!p2 & p3) + (!p3 & p4) +
+                        (!p4 & p5) + (!p5 & p6) + (!p6 & p7) + (!p7 & p0);
+                    if (a !== 1) {
+                        continue;
+                    }
+                    // p2*p4*p6 and p4*p6*p8 (first pass) or p2*p4*p8 and
+                    // p2*p6*p8 (second pass)
+                    if (pass === 0 ? (p0 && p2 && p4) || (p2 && p4 && p6) :
+                        (p0 && p2 && p6) || (p0 && p4 && p6)) {
+                        continue;
+                    }
+                    del[nd++] = i;
                 }
-                for (const i of del) {
-                    s[i] = 0;
-                }
-                if (del.length) {
+                if (nd > 0) {
+                    for (let k = 0; k < nd; k++) {
+                        s[del[k]] = 0;
+                    }
+                    let m = 0;
+                    for (let q = 0; q < n; q++) {
+                        if (s[list[q]]) {
+                            list[m++] = list[q];
+                        }
+                    }
+                    n = m;
                     changed = true;
                 }
             }
@@ -481,26 +502,24 @@ wpd.vision = (function() {
             [4, 6, 5],
             [6, 0, 7]
         ];
-        for (let y = 1; y < h - 1; y++) {
-            for (let x = 1; x < w - 1; x++) {
-                const i = y * w + x;
-                if (!s[i]) {
+        for (let q = 0; q < n; q++) {
+            const i = list[q];
+            if (!s[i]) {
+                continue;
+            }
+            for (const [a, b, diag] of pairs) {
+                if (!s[i + off[a]] || !s[i + off[b]]) {
                     continue;
                 }
-                for (const [a, b, diag] of pairs) {
-                    if (!s[i + off[a]] || !s[i + off[b]]) {
-                        continue;
+                let others = 0;
+                for (let k = 0; k < 8; k++) {
+                    if (k !== a && k !== b && k !== diag && s[i + off[k]]) {
+                        others++;
                     }
-                    let others = 0;
-                    for (let k = 0; k < 8; k++) {
-                        if (k !== a && k !== b && k !== diag && s[i + off[k]]) {
-                            others++;
-                        }
-                    }
-                    if (others === 0) {
-                        s[i] = 0;
-                        break;
-                    }
+                }
+                if (others === 0) {
+                    s[i] = 0;
+                    break;
                 }
             }
         }

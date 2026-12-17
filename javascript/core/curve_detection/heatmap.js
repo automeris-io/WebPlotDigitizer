@@ -142,14 +142,14 @@ wpd.HeatmapAlgo = class extends wpd.ExtractionAlgo {
                 y0 = Infinity,
                 x1 = -Infinity,
                 y1 = -Infinity;
-            for (const i of mask) {
+            mask.forEach((i) => {
                 const x = i % W,
                     y = (i - x) / W;
                 x0 = Math.min(x0, x);
                 y0 = Math.min(y0, y);
                 x1 = Math.max(x1, x + 1);
                 y1 = Math.max(y1, y + 1);
-            }
+            });
             box = {
                 x0,
                 y0,

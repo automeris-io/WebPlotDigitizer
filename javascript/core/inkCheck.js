@@ -154,13 +154,13 @@ wpd.inkCheck = (function() {
             let covered = 0,
                 explained = 1;
             const left = new wpd.Mask(W, H);
-            for (const i of ink) {
+            ink.forEach((i) => {
                 if (redraw.has(i)) {
                     covered++;
                 } else {
                     left.add(i);
                 }
-            }
+            });
             const comps = left.size && !sparse ? wpd.vision.connectedComponents(left, {
                 width: W,
                 height: H

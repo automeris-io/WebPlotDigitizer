@@ -42,14 +42,49 @@ wpd.strokeClass = (function() {
     // where it is steeper, times the cosine of the local slope; the median.
     function strokeWidth(mask, width, height) {
         const est = [];
-        const scan = (n, m, at) => {
+        // a Mask's bytes are read directly, and only its extent is scanned
+        // (lines outside it have no run)
+        const bytes = mask instanceof wpd.Mask && mask.data.length === width * height ? mask.data : null;
+        const has = bytes ? (i) => bytes[i] === 1 : (i) => mask.has(i);
+        let ex0 = 0,
+            ex1 = width - 1,
+            ey0 = 0,
+            ey1 = height - 1;
+        if (bytes) {
+            ex0 = width;
+            ex1 = -1;
+            ey0 = height;
+            ey1 = -1;
+            for (let y = 0; y < height; y++) {
+                const row = y * width;
+                for (let x = 0; x < width; x++) {
+                    if (bytes[row + x]) {
+                        if (y < ey0) {
+                            ey0 = y;
+                        }
+                        ey1 = y;
+                        if (x < ex0) {
+                            ex0 = x;
+                        }
+                        if (x > ex1) {
+                            ex1 = x;
+                        }
+                    }
+                }
+            }
+        }
+        // lines k0..k1 of n, samples j0..j1 of m along each
+        const scan = (n, m, at, k0, k1, j0, j1) => {
             // runs of line k (a column or row): one run only, else null
             const runOf = (k) => {
+                if (k < k0 || k > k1) {
+                    return null;
+                }
                 let a = -1,
                     b = -1,
                     runs = 0;
-                for (let j = 0; j < m; j++) {
-                    if (mask.has(at(k, j))) {
+                for (let j = j0; j <= j1; j++) {
+                    if (has(at(k, j))) {
                         if (b !== j - 1 || a < 0) {
                             runs++;
                             a = j;
@@ -70,10 +105,10 @@ wpd.strokeClass = (function() {
                     // round marker's is about as long)
                     const mid = (cur[0] + cur[1]) >> 1;
                     let across = 1;
-                    for (let d = 1; d <= 2 * (cur[1] - cur[0] + 1) && k - d >= 0 && mask.has(at(k - d, mid)); d++) {
+                    for (let d = 1; d <= 2 * (cur[1] - cur[0] + 1) && k - d >= 0 && has(at(k - d, mid)); d++) {
                         across++;
                     }
-                    for (let d = 1; d <= 2 * (cur[1] - cur[0] + 1) && k + d < n && mask.has(at(k + d, mid)); d++) {
+                    for (let d = 1; d <= 2 * (cur[1] - cur[0] + 1) && k + d < n && has(at(k + d, mid)); d++) {
                         across++;
                     }
                     const need = Math.min(2, 0.8 / Math.max(Math.abs(slope), 0.01));
@@ -85,8 +120,8 @@ wpd.strokeClass = (function() {
                 cur = next;
             }
         };
-        scan(width, height, (x, y) => y * width + x);
-        scan(height, width, (y, x) => y * width + x);
+        scan(width, height, (x, y) => y * width + x, ex0, ex1, ey0, ey1);
+        scan(height, width, (y, x) => y * width + x, ey0, ey1, ex0, ex1);
         return median(est);
     }
 
@@ -139,9 +174,9 @@ wpd.strokeClass = (function() {
         const bw = Math.max(1, box.x1 - box.x0);
         // coverage along x
         const cols = new Uint8Array(width);
-        for (const i of mask) {
+        mask.forEach((i) => {
             cols[i % width] = 1;
-        }
+        });
         let covered = 0;
         for (let x = Math.max(0, Math.floor(box.x0)); x < Math.min(width, Math.ceil(box.x1)); x++) {
             covered += cols[x];
@@ -270,22 +305,40 @@ wpd.strokeClass = (function() {
                 height: height
             });
             out.strokeWidth = +strokeWidth(lm, width, height).toFixed(1);
-            // thick spots along the skeleton: markers on the line
-            const dt = wpd.vision.distanceTransform(lm, {
-                width: width,
-                height: height
-            });
-            const along = [];
-            for (const i of skel) {
-                along.push(dt[i]);
+            // thick spots along the skeleton: markers on the line. The
+            // distance transform is read only on the lines, so it is taken
+            // over their box and a pixel more each way: the nearest pixel off
+            // the lines is always in there (the box's border is off them), so
+            // the distances are the same as over the whole image.
+            const bx0 = Math.max(0, Math.min(...long.map(c => c.bbox.x0)) - 1),
+                by0 = Math.max(0, Math.min(...long.map(c => c.bbox.y0)) - 1),
+                bx1 = Math.min(width - 1, Math.max(...long.map(c => c.bbox.x1)) + 1),
+                by1 = Math.min(height - 1, Math.max(...long.map(c => c.bbox.y1)) + 1);
+            const cw = bx1 - bx0 + 1,
+                ch = by1 - by0 + 1;
+            const crop = new Uint8Array(cw * ch);
+            for (let y = by0; y <= by1; y++) {
+                crop.set(lm.data.subarray(y * width + bx0, y * width + bx1 + 1), (y - by0) * cw);
             }
+            const cdt = wpd.vision.distanceTransform(crop, {
+                width: cw,
+                height: ch
+            });
+            const dtAt = (i) => {
+                const x = i % width;
+                return cdt[((i - x) / width - by0) * cw + x - bx0];
+            };
+            const along = [];
+            skel.forEach((i) => {
+                along.push(dtAt(i));
+            });
             const typical = median(along);
             const thick = new wpd.Mask(width, height);
-            for (const i of skel) {
-                if (dt[i] >= Math.max(2.5, 2 * typical)) {
+            skel.forEach((i) => {
+                if (dtAt(i) >= Math.max(2.5, 2 * typical)) {
                     thick.add(i);
                 }
-            }
+            });
             const spots = thick.size ? wpd.vision.connectedComponents(thick, {
                 width: width,
                 height: height
@@ -293,10 +346,10 @@ wpd.strokeClass = (function() {
             if (spots && spots.components.length >= 3) {
                 // the marker's radius: the largest distance in each spot
                 const radius = new Map();
-                for (const i of thick) {
+                thick.forEach((i) => {
                     const l = spots.labels[i];
-                    radius.set(l, Math.max(radius.get(l) || 0, dt[i]));
-                }
+                    radius.set(l, Math.max(radius.get(l) || 0, dtAt(i)));
+                });
                 out.kind = 'line+markers';
                 out.markerSize = Math.round(2 * median(spots.components.map(s => radius.get(s.label))));
             } else {
