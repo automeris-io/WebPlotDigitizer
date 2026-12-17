@@ -98,6 +98,19 @@ wpd.imageEdits = (function() {
         return show(false);
     }
 
+    // the top colors of an image (the same image after an undo or a
+    // re-render: not counted again)
+    let _topColors = new WeakMap();
+
+    function topColorsOf(img) {
+        let colors = _topColors.get(img);
+        if (colors == null) {
+            colors = wpd.colorAnalyzer.getTopColors(img);
+            _topColors.set(img, colors);
+        }
+        return colors;
+    }
+
     // Render the current edits and put them on screen.
     function show(keepZoom) {
         if (_source == null) {
@@ -105,7 +118,7 @@ wpd.imageEdits = (function() {
         }
         const out = wpd.imagePipeline.render(_source, getEdits(false), _cache);
         display(out.extract, out.view, keepZoom);
-        wpd.appData.getPlotData().setTopColors(wpd.colorAnalyzer.getTopColors(out.extract));
+        wpd.appData.getPlotData().setTopColors(topColorsOf(out.extract));
         wpd.graphicsWidget.forceHandlerRepaint();
         wpd.imageEditing.updateUI();
         return out.extract;
@@ -148,14 +161,14 @@ wpd.imageEdits = (function() {
             display(recorded.extract, recorded.view, true);
             return;
         }
-        // the preview's cache is separate so the recorded one stays valid
-        _previewCache = _previewCache || {};
+        // the same cache: the recorded edits' image is kept (the last two
+        // results are), so each preview runs only the previewed op, and
+        // applying it finds the result cached
         const previewed = wpd.imagePipeline.render(_source, Object.assign({}, edits, {
             ops: edits.ops.concat([op])
-        }), _previewCache);
+        }), _cache);
         display(recorded.extract, previewed.view, true);
     }
-    let _previewCache = null;
 
     // The geometric result before tone adjustment (for histograms, deskew).
     function getUnadjustedImage() {

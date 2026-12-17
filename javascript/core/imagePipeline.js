@@ -637,36 +637,78 @@ wpd.imagePipeline = (function() {
         };
     }
 
-    // Apply ops in order. `cache` (optional, {src, keys, images}) keeps the
-    // result after each op so that editing the end of the list only reruns
-    // the ops after the first change.
+    // Images a render cache keeps: the last two results (the recorded edits
+    // and a preview of one more op), and checkpoints after the slowest ops
+    // (rotations, filters...) so that undoing or changing an op reruns
+    // only the cheap ones after it. Each kept image is a full copy of the
+    // image, so their number is bounded.
+    const CACHE_LAST = 2;
+    const CACHE_CHECKPOINTS = 3;
+    const CHECKPOINT_MS = 30;
+
+    // Apply ops in order. `cache` (optional, an object the caller keeps)
+    // remembers each op's key and some of the results (see above), so that
+    // editing the end of the list only reruns the ops after the first change
+    // (from the nearest image kept before it). cache.applied counts the ops
+    // run.
     function renderOps(src, ops, cache) {
-        let img = src,
-            start = 0;
-        if (cache != null) {
-            if (cache.src !== src) {
-                cache.src = src;
-                cache.keys = [];
-                cache.images = [];
-            }
-            while (start < ops.length && start < cache.keys.length &&
-                cache.keys[start] === JSON.stringify(ops[start])) {
-                start++;
-            }
-            if (start > 0) {
-                img = cache.images[start - 1];
-            }
-            cache.keys.length = start;
-            cache.images.length = start;
+        if (cache == null) {
+            return ops.reduce((img, op) => applyOp(img, op), src);
         }
-        for (let k = start; k < ops.length; k++) {
-            img = applyOp(img, ops[k]);
-            if (cache != null) {
-                cache.keys.push(JSON.stringify(ops[k]));
-                cache.images.push(img);
-            }
+        if (cache.src !== src) {
+            cache.src = src;
+            cache.keys = [];
+            cache.images = [];
+            cache.costs = [];
         }
+        cache.applied = cache.applied || 0;
+        let same = 0;
+        while (same < ops.length && same < cache.keys.length &&
+            cache.keys[same] === JSON.stringify(ops[same])) {
+            same++;
+        }
+        cache.keys.length = same;
+        cache.images.length = same;
+        cache.costs.length = same;
+        // from the last image kept within the unchanged ops
+        let k = same - 1;
+        while (k >= 0 && cache.images[k] == null) {
+            k--;
+        }
+        let img = k >= 0 ? cache.images[k] : src;
+        for (let j = k + 1; j < ops.length; j++) {
+            const t0 = Date.now();
+            img = applyOp(img, ops[j]);
+            cache.applied++;
+            if (j >= same) {
+                cache.keys.push(JSON.stringify(ops[j]));
+                cache.costs.push(Date.now() - t0);
+            }
+            cache.images[j] = img;
+        }
+        trimCache(cache);
         return img;
+    }
+
+    function trimCache(cache) {
+        const n = cache.images.length;
+        const keep = new Set();
+        for (let j = Math.max(0, n - CACHE_LAST); j < n; j++) {
+            keep.add(j);
+        }
+        // the newest slow ops
+        let checkpoints = 0;
+        for (let j = n - 1 - CACHE_LAST; j >= 0 && checkpoints < CACHE_CHECKPOINTS; j--) {
+            if (cache.costs[j] >= CHECKPOINT_MS) {
+                keep.add(j);
+                checkpoints++;
+            }
+        }
+        for (let j = 0; j < n; j++) {
+            if (!keep.has(j)) {
+                cache.images[j] = null;
+            }
+        }
     }
 
     // ------------------------------------------------------------ tone adjust
@@ -780,16 +822,38 @@ wpd.imagePipeline = (function() {
     function render(src, edits, cache) {
         const ops = (edits && edits.ops) || [];
         let geometric = renderOps(src, ops, cache);
+        // grid removal and tone adjustment: the last two results of each are
+        // kept (the recorded settings and a preview's; the same input and
+        // settings give the same image)
+        const memo = (name, input, key, make) => {
+            if (cache == null) {
+                return make();
+            }
+            const list = cache[name] = cache[name] || [];
+            const hit = list.find((m) => m.input === input && m.key === key);
+            if (hit != null) {
+                return hit.output;
+            }
+            const output = make();
+            list.unshift({
+                input: input,
+                key: key,
+                output: output
+            });
+            list.length = Math.min(list.length, 2);
+            return output;
+        };
         if (edits && edits.grid != null) {
-            geometric = applyOp(geometric, {
+            const base = geometric;
+            geometric = memo('grid', base, JSON.stringify(edits.grid), () => applyOp(base, {
                 type: 'paint',
                 pixels: edits.grid.pixels,
                 fill: edits.grid.fill,
                 reason: 'grid'
-            });
+            }));
         }
         const a = edits && edits.adjust;
-        const view = isIdentityAdjust(a) ? geometric : adjust(geometric, a);
+        const view = isIdentityAdjust(a) ? geometric : memo('adjust', geometric, JSON.stringify(a), () => adjust(geometric, a));
         return {
             extract: (a && a.use === 'extract') ? view : geometric,
             view: view
