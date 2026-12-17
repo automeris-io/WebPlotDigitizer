@@ -38,7 +38,7 @@ wpd.areaFinder = (function() {
     // no colors, without the palette's other colors)
     function composites(imageData, color, opts) {
         opts = opts || {};
-        const paper = opts.paper || wpd.pieFinder.paperColor(imageData);
+        const paper = opts.paper || wpd.colorUtils.paperColor(imageData);
         const palette = (opts.palette || wpd.colorAnalyzer.getPalette(imageData)).map(p => [p.r, p.g, p.b]);
         const paperLab = lab(paper),
             colorLab = lab(color);

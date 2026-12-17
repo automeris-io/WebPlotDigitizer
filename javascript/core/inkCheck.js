@@ -29,14 +29,9 @@ var wpd = wpd || {};
 // between neighbors that leaves the ink, usually a switch at a crossing),
 // and series that sit on the same ink as another.
 wpd.inkCheck = (function() {
-    const median = (v) => {
-        if (!v.length) {
-            return 0;
-        }
-        const s = v.slice().sort((a, b) => a - b);
-        const m = s.length >> 1;
-        return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-    };
+    const median = (v) => wpd.stats.median(v, {
+        empty: 0
+    });
 
     // pixels of `color` within `distance`, inside `area` (a Mask or null),
     // not in `exclude`

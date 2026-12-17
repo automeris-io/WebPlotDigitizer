@@ -733,7 +733,7 @@ wpd.imagePipeline = (function() {
                 g = s[i + 1],
                 b = s[i + 2];
             if (a.polarity) {
-                const shift = 255 - 2 * (0.299 * r + 0.587 * g + 0.114 * b);
+                const shift = 255 - 2 * wpd.colorUtils.luma(r, g, b);
                 r += shift;
                 g += shift;
                 b += shift;
@@ -746,7 +746,7 @@ wpd.imagePipeline = (function() {
                 if (channel === 'r') v = r;
                 else if (channel === 'g') v = g;
                 else if (channel === 'b') v = b;
-                else v = 0.299 * r + 0.587 * g + 0.114 * b;
+                else v = wpd.colorUtils.luma(r, g, b);
                 r = g = b = v;
             }
             o[i] = lut[Math.round(r)];
@@ -816,7 +816,7 @@ wpd.imagePipeline = (function() {
         for (let y = 0; y < h; y += step) {
             for (let x = 0; x < w; x += step) {
                 const i = (y * w + x) * 4;
-                hist[Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2])]++;
+                hist[Math.round(wpd.colorUtils.luma(d[i], d[i + 1], d[i + 2]))]++;
             }
         }
         let total = 0;
@@ -845,7 +845,7 @@ wpd.imagePipeline = (function() {
         for (let y = 0; y < h; y += step) {
             for (let x = 0; x < w; x += step) {
                 const i = (y * w + x) * 4;
-                const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                const lum = wpd.colorUtils.luma(d[i], d[i + 1], d[i + 2]);
                 if (lum < paper - 10) {
                     xs.push(x + 0.5 - w / 2);
                     ys.push(y + 0.5 - h / 2);
@@ -925,8 +925,10 @@ wpd.imagePipeline = (function() {
         while (lo > 0 && fine[lo - 1][1] >= bestScore - tol) lo--;
         while (hi < fine.length - 1 && fine[hi + 1][1] >= bestScore - tol) hi++;
         best = (fine[lo][0] + fine[hi][0]) / 2;
-        scores.sort((a, b) => a - b);
-        const median = scores[scores.length >> 1];
+        const median = wpd.stats.median(scores, {
+            upper: true,
+            empty: undefined
+        });
         return {
             degrees: Math.round(best * 100) / 100 || 0,
             confidence: median > 0 ? bestScore / median : 0

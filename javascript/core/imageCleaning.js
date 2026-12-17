@@ -50,7 +50,7 @@ wpd.imageCleaning = (function() {
             out = new Float32Array(n),
             d = img.data;
         for (let p = 0; p < n; p++) {
-            out[p] = 0.299 * d[4 * p] + 0.587 * d[4 * p + 1] + 0.114 * d[4 * p + 2];
+            out[p] = wpd.colorUtils.luma(d[4 * p], d[4 * p + 1], d[4 * p + 2]);
         }
         return out;
     }
@@ -682,7 +682,9 @@ wpd.imageCleaning = (function() {
         if (vals[0].length === 0) {
             return [255, 255, 255];
         }
-        return vals.map(v => v.sort((a, b) => a - b)[v.length >> 1]);
+        return vals.map(v => wpd.stats.median(v, {
+            upper: true
+        }));
     }
 
     function hex(c) {

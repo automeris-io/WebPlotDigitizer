@@ -41,11 +41,7 @@
 var wpd = wpd || {};
 
 wpd.barFinder = (function() {
-    function median(values) {
-        const v = values.slice().sort((a, b) => a - b);
-        const n = v.length;
-        return n === 0 ? NaN : n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
-    }
+    const median = (values) => wpd.stats.median(values);
 
     // opts: {mask (wpd.Mask, Set or Uint8Array), width, height, vertical,
     // baseline (v of the value 0, or null), baseSide (+1: the bars' base is
@@ -197,7 +193,7 @@ wpd.barFinder = (function() {
             const stroke = color(u, e + best * dir);
             // edges are drawn darker than the fill and what lies beyond (a
             // light gap, e.g. before a legend, is not an edge)
-            const lum = (c) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+            const lum = (c) => wpd.colorUtils.luma(c[0], c[1], c[2]);
             if (bestD < 80 || lum(stroke) > Math.min(lum(fill), lum(bg)) - 30) {
                 return null;
             }

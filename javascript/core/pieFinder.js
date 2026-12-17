@@ -33,35 +33,11 @@ wpd.pieFinder = (function() {
     const lab = (r, g, b) => wpd.colorAnalyzer.rgbToLab(r, g, b);
     const dE = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-    function median(v) {
-        const s = Array.from(v).sort((a, b) => a - b);
-        const n = s.length;
-        return n === 0 ? NaN : (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2);
-    }
+    const median = (v) => wpd.stats.median(v);
 
-    // median color of the image border
+    // median color of the image border (kept here for older callers)
     function paperColor(img) {
-        const W = img.width,
-            H = img.height,
-            d = img.data;
-        const r = [],
-            g = [],
-            b = [];
-        const add = (x, y) => {
-            const i = 4 * (y * W + x);
-            r.push(d[i]);
-            g.push(d[i + 1]);
-            b.push(d[i + 2]);
-        };
-        for (let x = 0; x < W; x++) {
-            add(x, 0);
-            add(x, H - 1);
-        }
-        for (let y = 0; y < H; y++) {
-            add(0, y);
-            add(W - 1, y);
-        }
-        return [median(r), median(g), median(b)];
+        return wpd.colorUtils.paperColor(img);
     }
 
     // unit circle <-> image through the ellipse {cx, cy, a, b, phi}

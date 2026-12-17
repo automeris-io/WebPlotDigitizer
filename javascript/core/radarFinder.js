@@ -24,7 +24,7 @@ var wpd = wpd || {};
 wpd.radarFinder = (function() {
 
     function lum(d, i) {
-        return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        return wpd.colorUtils.luma(d[i], d[i + 1], d[i + 2]);
     }
 
     // The angular profile of thin radial lines: for each direction (step
@@ -127,37 +127,7 @@ wpd.radarFinder = (function() {
     }
 
     // a line fitted to points (total least squares), pointing along (ux, uy)
-    function fitLine(pts, ux, uy) {
-        let mx = 0,
-            my = 0;
-        pts.forEach((p) => {
-            mx += p[0];
-            my += p[1];
-        });
-        mx /= pts.length;
-        my /= pts.length;
-        let sxx = 0,
-            syy = 0,
-            sxy = 0;
-        pts.forEach((p) => {
-            sxx += (p[0] - mx) ** 2;
-            syy += (p[1] - my) ** 2;
-            sxy += (p[0] - mx) * (p[1] - my);
-        });
-        const th = 0.5 * Math.atan2(2 * sxy, sxx - syy);
-        let dx = Math.cos(th),
-            dy = Math.sin(th);
-        if (dx * ux + dy * uy < 0) {
-            dx = -dx;
-            dy = -dy;
-        }
-        return {
-            px: mx,
-            py: my,
-            dx: dx,
-            dy: dy
-        };
-    }
+    const fitLine = (pts, ux, uy) => wpd.vision.fitLineTLS(pts, ux, uy);
 
     // A spoke's line from the center out (angle a): first its inner half
     // (the line's middle across it within 4 px), then all of it within
@@ -340,10 +310,11 @@ wpd.radarFinder = (function() {
                 rings.push(t);
             }
         }
-        rings.sort((p, q) => p - q);
         radius = r0;
         if (rings.length) {
-            radius = rings[Math.floor(rings.length / 2)];
+            radius = wpd.stats.median(rings, {
+                upper: true
+            });
         } else {
             const ux = Math.cos(start),
                 uy = Math.sin(start);
@@ -357,8 +328,10 @@ wpd.radarFinder = (function() {
             for (let t = Math.max(4, r0 - 30); t <= r0 - 10; t += 1) {
                 ref.push(dark(t));
             }
-            ref.sort((p, q) => p - q);
-            const level = ref.length ? ref[Math.floor(ref.length / 2)] : 0;
+            const level = wpd.stats.median(ref, {
+                upper: true,
+                empty: 0
+            });
             if (level > 12) {
                 let prev = null;
                 for (let t = r0 - 8; t <= r0 + 8.001; t += 0.25) {

@@ -30,14 +30,9 @@ var wpd = wpd || {};
 // ends after a gap, and pieces are joined again across gaps (dashed lines)
 // where one's end, extended, meets the other's start.
 wpd.curveTracker = (function() {
-    const median = (v) => {
-        if (!v.length) {
-            return 0;
-        }
-        const s = v.slice().sort((a, b) => a - b);
-        const m = s.length >> 1;
-        return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-    };
+    const median = (v) => wpd.stats.median(v, {
+        empty: 0
+    });
 
     // least-squares line through the last `hist` points: [slope, y at x]
     function fit(pts, hist) {
@@ -48,22 +43,11 @@ wpd.curveTracker = (function() {
                 at: () => P[P.length - 1][1]
             };
         }
-        let sx = 0,
-            sy = 0,
-            sxx = 0,
-            sxy = 0;
-        for (const [px, py] of P) {
-            sx += px;
-            sy += py;
-            sxx += px * px;
-            sxy += px * py;
-        }
-        const n = P.length,
-            den = n * sxx - sx * sx;
-        const m = den ? (n * sxy - sx * sy) / den : 0;
+        const f = wpd.vision.linearFit(P.map(p => p[0]), P.map(p => p[1]), null);
+        const m = f.slope;
         return {
             slope: m,
-            at: (x) => sy / n + m * (x - sx / n)
+            at: (x) => f.meanY + m * (x - f.meanX)
         };
     }
 

@@ -29,10 +29,10 @@ var wpd = wpd || {};
 // color) are explained away one template at a time, where the template
 // covers unexplained ink and little background.
 wpd.markerFinder = (function() {
-    const median = (v) => {
-        const s = v.slice().sort((a, b) => a - b);
-        return s.length ? s[s.length >> 1] : 0;
-    };
+    const median = (v) => wpd.stats.median(v, {
+        upper: true,
+        empty: 0
+    });
 
     // opts: size (marker width in px, else estimated), minLikeness (0.6).
     // Returns {markers: [{x, y, likeness}] (pixel centers, sub-pixel),

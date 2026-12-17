@@ -38,25 +38,13 @@ wpd.lineDetection = (function() {
 
     // the most common color (5 bits per channel) in box [x0, y0, x1, y1)
     function backgroundColor(imageData, box) {
-        const counts = new Map();
         const [x0, y0, x1, y1] = box;
-        const stride = Math.max(1, Math.floor(Math.sqrt((x1 - x0) * (y1 - y0) / 40000)));
-        for (let y = y0; y < y1; y += stride) {
-            for (let x = x0; x < x1; x += stride) {
-                const c = pixelAt(imageData.data, imageData.width, x, y);
-                const key = (c[0] >> 3) << 10 | (c[1] >> 3) << 5 | (c[2] >> 3);
-                counts.set(key, (counts.get(key) || 0) + 1);
-            }
-        }
-        let best = 0,
-            bestKey = 0;
-        for (const [k, n] of counts) {
-            if (n > best) {
-                best = n;
-                bestKey = k;
-            }
-        }
-        return [((bestKey >> 10) & 31) * 8 + 4, ((bestKey >> 5) & 31) * 8 + 4, (bestKey & 31) * 8 + 4];
+        return wpd.colorUtils.paperColor(imageData, {
+            rect: box,
+            area: true,
+            step: Math.max(1, Math.floor(Math.sqrt((x1 - x0) * (y1 - y0) / 40000))),
+            method: 'mode'
+        });
     }
 
     // imageData: {data, width, height}; box: [x0, y0, x1, y1) (default: the
@@ -81,7 +69,7 @@ wpd.lineDetection = (function() {
                 const c = pixelAt(im.data, W, x, y);
                 const d = dist(c, bg);
                 if (d >= inkDistance) {
-                    const lum = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+                    const lum = wpd.colorUtils.luma(c[0], c[1], c[2]);
                     ink[y * W + x] = lum < 140 && d >= 90 ? 2 : 1;
                 }
             }
@@ -210,8 +198,10 @@ wpd.lineDetection = (function() {
                     if (uB - uA >= minRun) {
                         const seg = band.slice(i, last + 1).filter((x) => x != null);
                         // thickness: the most common band width (ticks and crossings are wider)
-                        const widths = seg.map((x) => x.hi - x.lo + 1).sort((a, d) => a - d);
-                        const thickness = widths[Math.floor(widths.length / 2)];
+                        const thickness = wpd.stats.median(seg.map((x) => x.hi - x.lo + 1), {
+                            upper: true,
+                            empty: undefined
+                        });
                         // least-squares fit of the band centres (without ticks
                         // and crossings): mid = b + (u + 0.5 - uc) * slope
                         const core = seg.filter((x) => x.hi - x.lo + 1 <= thickness);
