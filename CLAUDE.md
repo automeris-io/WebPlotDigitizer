@@ -262,7 +262,7 @@ http://localhost:9876/debug    # Interactive debugging (after starting Karma)
 ```
 
 ### Continuous integration
-`.github/workflows/tests.yml` runs on pushes to `master` and on pull requests: `npm ci`, `npm run format:check`, `npm run build` (with Jinja2 and Babel from pip), the Karma unit tests, then the Playwright e2e tests in Playwright's Chromium. On failure it uploads the Playwright report and traces as the `playwright-report` artifact.
+`.github/workflows/tests.yml` runs on pushes to `master` and on pull requests: `npm ci`, `npm run format:check`, `npm run lint:i18n`, `npm run build` (with Jinja2 and Babel from pip), the Karma unit tests, then the Playwright e2e tests in Playwright's Chromium. On failure it uploads the Playwright report and traces as the `playwright-report` artifact.
 
 ### End-to-end UI tests (`tests/e2e/`)
 - **Framework**: Playwright (`playwright.config.js`), run with `npm run test:e2e`
@@ -295,7 +295,7 @@ npm run format:check  # format, then fail if anything changed (CI runs this)
 - **File Structure**: `locale/{language}/LC_MESSAGES/messages.po`
 - **Rendering**: Python script applies translations during HTML template rendering
 
-To add a new string for translation, wrap it in `{{ _("string") }}` in templates or use `wpd.gettext("string")` in JavaScript.
+To add a new string for translation, wrap it in `{{ _("string") }}` in templates. JavaScript strings are `<div class="i18n-string" id="i18n-string-KEY">` in `templates/_strings.html`, read with `wpd.gettext("KEY")`; `npm run lint:i18n` (`scripts/i18nLint.js`, run in CI) checks that every key used is defined and every key defined is used (literal keys, prefixes as in `wpd.gettext('stroke-' + kind)`, keys in tables of string literals).
 
 ## Server and Projects Folder
 
