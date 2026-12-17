@@ -428,3 +428,59 @@ test.describe('on a 2x display', () => {
         expect(ring.halo[3]).toBeGreaterThan(150);
     });
 });
+
+test('at high zoom the overlay layers cover the view, not the whole image; points still draw and click right', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await makeChart(page));
+    await calibrateXY(page);
+    await addPoints(page, [CHART.toPixel(5, 50)]);
+    const at = CHART.toPixel(5, 50);
+    // the marker's pixel on the data layer, in the layer's own pixels
+    const markerOnLayer = () => page.evaluate(() => {
+        const gw = wpd.graphicsWidget;
+        const o = gw.getOverlayRect();
+        const p = wpd.tree.getActiveDataset().getPixel(0);
+        const c = gw.imageToCanvasPx(p.x, p.y);
+        const ctx = document.getElementById('dataCanvas').getContext('2d');
+        const px = ctx.getImageData(Math.round(c.x - o.x), Math.round(c.y - o.y), 1, 1).data;
+        return {
+            o: o,
+            alpha: px[3],
+            layer: [ctx.canvas.width, ctx.canvas.height],
+            full: gw.getDisplaySize()
+        };
+    });
+
+    await page.evaluate(([x, y]) => {
+        const gw = wpd.graphicsWidget;
+        gw.zoomToImageRect(x - 2, y - 2, x + 2, y + 2, 0);
+    }, at);
+    let r = await markerOnLayer();
+    const full = r.full.width * r.full.height;
+    expect(r.layer[0] * r.layer[1]).toBeLessThan(full / 20);
+    expect(r.alpha).toBeGreaterThan(200);
+
+    // scrolled far away and back: placed again, still drawn
+    await page.evaluate(() => {
+        const c = document.getElementById('graphicsContainer');
+        c.scrollLeft = 0;
+        c.scrollTop = 0;
+    });
+    await page.waitForTimeout(100);
+    const moved = await page.evaluate(() => wpd.graphicsWidget.getOverlayRect());
+    expect(moved.x).toBe(0);
+    expect(moved.y).toBe(0);
+    await page.evaluate(([x, y]) => wpd.graphicsWidget.zoomToImageRect(x - 2, y - 2, x + 2, y + 2, 0), at);
+    await page.waitForTimeout(100);
+    r = await markerOnLayer();
+    expect(r.alpha).toBeGreaterThan(200);
+
+    // a click lands where it is meant to
+    await page.locator('#manual-select-button').click();
+    await clickImage(page, at[0] + 1.5, at[1] + 1);
+    const pts = await page.evaluate(() => wpd.tree.getActiveDataset().getAllPixels().map((p) => [p.x, p.y]));
+    expect(pts.length).toBe(2);
+    expectClose(pts[1], [at[0] + 1.5, at[1] + 1], [0.3, 0.3]);
+});
