@@ -32,8 +32,9 @@ wpd.GridColorFilterRepainter = class {
 };
 
 // TODO: Think of reusing mask.js code here
-wpd.GridBoxTool = class {
+wpd.GridBoxTool = class extends wpd.Tool {
     constructor() {
+        super();
         this._ctx = wpd.graphicsWidget.getAllContexts();
         this._isDrawing = false;
         this._topImageCorner = null;
@@ -126,7 +127,7 @@ wpd.GridBoxTool = class {
     }
 };
 
-wpd.GridViewMaskTool = class {
+wpd.GridViewMaskTool = class extends wpd.Tool {
     onAttach() {
         wpd.graphicsWidget.setRepainter(new wpd.GridMaskPainter());
         document.getElementById('grid-mask-view').classList.add('pressed-button');

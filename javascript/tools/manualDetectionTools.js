@@ -19,8 +19,9 @@
 
 var wpd = wpd || {};
 
-wpd.ManualSelectionTool = class {
+wpd.ManualSelectionTool = class extends wpd.Tool {
     constructor(axes, dataset) {
+        super();
         this._axes = axes;
         this._dataset = dataset;
     }
@@ -143,34 +144,11 @@ wpd.ManualSelectionTool = class {
             return;
         }
         const lastPt = this._dataset.getPixel(lastPtIndex);
-        const stepSize = (ev.shiftKey === true ? 5 : 0.5) / wpd.graphicsWidget.getZoomRatio();
-
-        // rotate to current rotation
-        const currentRotation = wpd.graphicsWidget.getRotation();
-        let {
-            x,
-            y
-        } = wpd.graphicsWidget.getRotatedCoordinates(0, currentRotation, lastPt.x, lastPt.y);
-
-        if (wpd.keyCodes.isUp(ev.keyCode)) {
-            y = y - stepSize;
-        } else if (wpd.keyCodes.isDown(ev.keyCode)) {
-            y = y + stepSize;
-        } else if (wpd.keyCodes.isLeft(ev.keyCode)) {
-            x = x - stepSize;
-        } else if (wpd.keyCodes.isRight(ev.keyCode)) {
-            x = x + stepSize;
-        } else {
+        const moved = wpd.toolUtils.nudge(ev, lastPt.x, lastPt.y);
+        if (moved == null) {
             return;
         }
-
-        // rotate back to original rotation
-        ({
-            x,
-            y
-        } = wpd.graphicsWidget.getRotatedCoordinates(currentRotation, 0, x, y));
-
-        this._dataset.setPixelAt(lastPtIndex, x, y);
+        this._dataset.setPixelAt(lastPtIndex, moved.x, moved.y);
         this._dataset.setManual(lastPtIndex, true);
         wpd.graphicsWidget.resetData();
         wpd.graphicsWidget.forceHandlerRepaint();
@@ -179,8 +157,9 @@ wpd.ManualSelectionTool = class {
     }
 };
 
-wpd.DeleteDataPointTool = class {
+wpd.DeleteDataPointTool = class extends wpd.Tool {
     constructor(axes, dataset) {
+        super();
         this._axes = axes;
         this._dataset = dataset;
     }
@@ -508,7 +487,7 @@ wpd.DataPointsRepainter = class {
         }
         const color = ds.colorRGB.toRGBString();
         // caps 6 screen px to each side
-        const half = 6 * (window.devicePixelRatio || 1) / wpd.graphicsWidget.getZoomRatio();
+        const half = wpd.toolUtils.reach(6);
         for (let i = 0; i < ds.getCount(); i++) {
             const p = ds.getPixel(i);
             for (const dir of ['y', 'x']) {
@@ -581,8 +560,9 @@ wpd.DataPointsRepainter = class {
     }
 };
 
-wpd.AdjustDataPointTool = class {
+wpd.AdjustDataPointTool = class extends wpd.Tool {
     constructor(axes, dataset) {
+        super();
         this._axes = axes;
         this._dataset = dataset;
         this._$button = document.getElementById('manual-adjust-button');
@@ -755,89 +735,51 @@ wpd.AdjustDataPointTool = class {
             y: null
         };
         selIndexes.forEach((selIndex) => {
-            const stepSize = ev.shiftKey === true ? 5 / wpd.graphicsWidget.getZoomRatio() :
-                0.5 / wpd.graphicsWidget.getZoomRatio();
+            const selPoint = this._dataset.getPixel(selIndex);
 
-            let selPoint = this._dataset.getPixel(selIndex),
-                pointPx = selPoint.x,
-                pointPy = selPoint.y;
-
-            // rotate to current rotation
-            const currentRotation = wpd.graphicsWidget.getRotation();
-            let {
-                x,
-                y
-            } = wpd.graphicsWidget.getRotatedCoordinates(0, currentRotation, pointPx, pointPy);
-
-            if (wpd.keyCodes.isUp(ev.keyCode)) {
-                y = y - stepSize;
-            } else if (wpd.keyCodes.isDown(ev.keyCode)) {
-                y = y + stepSize;
-            } else if (wpd.keyCodes.isLeft(ev.keyCode)) {
-                x = x - stepSize;
-            } else if (wpd.keyCodes.isRight(ev.keyCode)) {
-                x = x + stepSize;
-            } else if (selIndexes.length === 1) {
-                // single selected point operations
-                if (wpd.keyCodes.isAlphabet(ev.keyCode, 'q')) {
-                    this._dataset.selectPreviousPixel();
-                    selIndex = this._dataset.getSelectedPixels()[0];
-                    selPoint = this._dataset.getPixel(selIndex);
-                    pointPx = selPoint.x;
-                    pointPy = selPoint.y;
-                    ({
-                        x,
-                        y
-                    } = wpd.graphicsWidget.getRotatedCoordinates(0, currentRotation, pointPx, pointPy));
-                } else if (wpd.keyCodes.isAlphabet(ev.keyCode, 'w')) {
-                    this._dataset.selectNextPixel();
-                    selIndex = this._dataset.getSelectedPixels()[0];
-                    selPoint = this._dataset.getPixel(selIndex);
-                    pointPx = selPoint.x;
-                    pointPy = selPoint.y;
-                    ({
-                        x,
-                        y
-                    } = wpd.graphicsWidget.getRotatedCoordinates(0, currentRotation, pointPx, pointPy));
-                } else if (wpd.keyCodes.isDel(ev.keyCode) || wpd.keyCodes.isBackspace(ev.keyCode)) {
-                    this._dataset.removePixelAtIndex(selIndex);
-                    this._dataset.unselectAll();
-                    if (this._dataset.findNearestPixel(pointPx, pointPy) >= 0) {
-                        this._dataset.selectNearestPixel(pointPx, pointPy);
-                        selIndex = this._dataset.getSelectedPixels()[0];
-                        selPoint = this._dataset.getPixel(selIndex);
-                        pointPx = selPoint.x;
-                        pointPy = selPoint.y;
-                        ({
-                            x,
-                            y
-                        } = wpd.graphicsWidget.getRotatedCoordinates(0, currentRotation, pointPx, pointPy));
-                    }
-                    wpd.graphicsWidget.resetData();
-                    wpd.graphicsWidget.forceHandlerRepaint();
-                    wpd.graphicsWidget.updateZoomToImagePosn(pointPx, pointPy);
-                    wpd.dataPointCounter.setCount(this._dataset.getCount());
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    return;
-                } else {
-                    return;
-                }
-            } else {
+            // the arrows nudge every selected point
+            const moved = wpd.toolUtils.nudge(ev, selPoint.x, selPoint.y);
+            if (moved != null) {
+                this._dataset.setPixelAt(selIndex, moved.x, moved.y);
+                this._dataset.setManual(selIndex, true);
+                lastPtCoord = moved;
+                return;
+            }
+            if (selIndexes.length !== 1) {
                 return;
             }
 
-            // rotate back to original rotation
-            ({
-                x,
-                y
-            } = wpd.graphicsWidget.getRotatedCoordinates(currentRotation, 0, x, y));
-            this._dataset.setPixelAt(selIndex, x, y);
-            this._dataset.setManual(selIndex, true);
-            lastPtCoord = {
-                x: x,
-                y: y
-            };
+            // single selected point: Q/W select the previous/next point,
+            // Delete/Backspace remove it (and select the nearest one)
+            if (wpd.keyCodes.isAlphabet(ev.keyCode, 'q') || wpd.keyCodes.isAlphabet(ev.keyCode, 'w')) {
+                if (wpd.keyCodes.isAlphabet(ev.keyCode, 'q')) {
+                    this._dataset.selectPreviousPixel();
+                } else {
+                    this._dataset.selectNextPixel();
+                }
+                const p = this._dataset.getPixel(this._dataset.getSelectedPixels()[0]);
+                lastPtCoord = {
+                    x: p.x,
+                    y: p.y
+                };
+            } else if (wpd.keyCodes.isDel(ev.keyCode) || wpd.keyCodes.isBackspace(ev.keyCode)) {
+                let pointPx = selPoint.x,
+                    pointPy = selPoint.y;
+                this._dataset.removePixelAtIndex(selIndex);
+                this._dataset.unselectAll();
+                if (this._dataset.findNearestPixel(pointPx, pointPy) >= 0) {
+                    this._dataset.selectNearestPixel(pointPx, pointPy);
+                    const p = this._dataset.getPixel(this._dataset.getSelectedPixels()[0]);
+                    pointPx = p.x;
+                    pointPy = p.y;
+                }
+                wpd.graphicsWidget.resetData();
+                wpd.graphicsWidget.forceHandlerRepaint();
+                wpd.graphicsWidget.updateZoomToImagePosn(pointPx, pointPy);
+                wpd.dataPointCounter.setCount(this._dataset.getCount());
+                ev.preventDefault();
+                ev.stopPropagation();
+            }
         });
 
         wpd.graphicsWidget.forceHandlerRepaint();
@@ -912,8 +854,9 @@ wpd.AdjustDataPointTool = class {
     }
 };
 
-wpd.EditLabelsTool = class {
+wpd.EditLabelsTool = class extends wpd.Tool {
     constructor(axes, dataset) {
+        super();
         this._axes = axes;
         this._dataset = dataset;
     }

@@ -19,8 +19,9 @@
 
 var wpd = wpd || {};
 
-wpd.AxesCornersTool = class {
+wpd.AxesCornersTool = class extends wpd.Tool {
     constructor(calibration, reloadTool) {
+        super();
         this.pointCount = 0,
             this._calibration = calibration,
             this.isCapturingCorners = true;
@@ -38,8 +39,8 @@ wpd.AxesCornersTool = class {
     }
 
     // clicks that add calibration points snap to the feature under them
-    snapsClicks() {
-        return this.isCapturingCorners;
+    get snapsClicks() {
+        return this.isCapturingCorners === true;
     }
 
     onMouseMove(ev, pos, imagePos) {
@@ -106,37 +107,15 @@ wpd.AxesCornersTool = class {
             return;
         }
 
-        let selPoint = this._calibration.getPoint(this._calibration.getSelectedPoints()[0]);
-        let pointPx = selPoint.px;
-        let pointPy = selPoint.py;
-        let stepSize = ev.shiftKey === true ? 5 / wpd.graphicsWidget.getZoomRatio() :
-            0.5 / wpd.graphicsWidget.getZoomRatio();
-
-        // rotate to current rotation
-        const currentRotation = wpd.graphicsWidget.getRotation();
-        let {
-            x,
-            y
-        } = wpd.graphicsWidget.getRotatedCoordinates(0, currentRotation, pointPx, pointPy);
-
-        if (wpd.keyCodes.isUp(ev.keyCode)) {
-            y = y - stepSize;
-        } else if (wpd.keyCodes.isDown(ev.keyCode)) {
-            y = y + stepSize;
-        } else if (wpd.keyCodes.isLeft(ev.keyCode)) {
-            x = x - stepSize;
-        } else if (wpd.keyCodes.isRight(ev.keyCode)) {
-            x = x + stepSize;
-        } else {
+        const selPoint = this._calibration.getPoint(this._calibration.getSelectedPoints()[0]);
+        const moved = wpd.toolUtils.nudge(ev, selPoint.px, selPoint.py);
+        if (moved == null) {
             return;
         }
-
-        // rotate back to original rotation
-        ({
+        const {
             x,
             y
-        } = wpd.graphicsWidget.getRotatedCoordinates(currentRotation, 0, x, y));
-
+        } = moved;
         this._calibration.changePointPx(this._calibration.getSelectedPoints()[0], x, y);
         wpd.graphicsWidget.forceHandlerRepaint();
         wpd.graphicsWidget.updateZoomToImagePosn(x, y);

@@ -67,7 +67,7 @@ The build process combines JavaScript files in a specific order and generates HT
 3. `javascript/core/point_detection/templateMatcherAlgo.js` - Point detection
 4. `javascript/core/axes/*.js` - Axis type definitions (XY, Polar, Ternary, Map, Bar, Image)
 5. `javascript/widgets/*.js` - UI widgets (graphicsWidget, dataTable, tree, popups, etc.)
-6. `javascript/tools/base/*.js` - Base tool classes
+6. `javascript/tools/base/*.js` - Base tool classes (`baseTool.js` first: every tool extends `wpd.Tool`)
 7. `javascript/tools/*.js` - Tool implementations (image editing, detection, calibration, etc.)
 8. `javascript/controllers/*.js` - Page controllers managing workflows
 9. `javascript/services/*.js` - Services (events, file I/O, data export, preferences)
@@ -195,6 +195,7 @@ Services
 - `colorPickerTools.js` - Eyedropper for extraction colors (snaps to the palette and sets the color distance)
 - `gridDetectionTools.js` - Grid removal tools
 - `imageOps.js` - Image pixel manipulation
+- `base/baseTool.js` - `wpd.Tool`, the base class of every tool, with the tool contract (hooks the graphics widget calls: `onAttach`, `onRemove`, mouse, `onKeyDown`, `onRedraw`; properties `snapsClicks`, `handlesModifierKeys`); `wpd.toolUtils.reach(px)` (screen px → image px) and `nudge(ev, x, y)` (arrow keys as seen on screen, Shift ×10)
 - `base/boundingBoxTool.js` - Selection rectangle tool
 
 **`javascript/controllers/`** - High-level workflow controllers

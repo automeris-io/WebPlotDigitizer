@@ -23,8 +23,9 @@ var wpd = wpd || {};
 // (wpd.errorBarFinder: the stem to its cap or end), Find All for every point
 // of the dataset, drag an end to move it, Delete removes the selected
 // point's error bar. Ends are kept on the points (Dataset.setErrorBar).
-wpd.ErrorBarTool = class {
+wpd.ErrorBarTool = class extends wpd.Tool {
     constructor(axes, dataset) {
+        super();
         this._axes = axes;
         this._dataset = dataset;
         this._drag = null;
@@ -72,7 +73,7 @@ wpd.ErrorBarTool = class {
     // image pixels per 8 screen pixels
     _reach(px) {
         // the zoom ratio is in device pixels per image pixel
-        return px * (window.devicePixelRatio || 1) / wpd.graphicsWidget.getZoomRatio();
+        return wpd.toolUtils.reach(px);
     }
 
     // find the error bar at point i; true if found

@@ -68,10 +68,7 @@ wpd.clickSnap = (function() {
 
     // does the active tool want its clicks snapped
     function wants(tool) {
-        if (tool == null || tool.snapsClicks == null) {
-            return false;
-        }
-        return typeof tool.snapsClicks === 'function' ? tool.snapsClicks() : !!tool.snapsClicks;
+        return tool != null && tool.snapsClicks === true;
     }
 
     // the snapped image position for a click (or move) at imagePos, or null

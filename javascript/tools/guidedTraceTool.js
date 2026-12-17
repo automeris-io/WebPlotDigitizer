@@ -26,8 +26,9 @@ var wpd = wpd || {};
 // from the last click to the cursor. Enter (or leaving the tool) adds points
 // every Step px along the path; Backspace takes back the last click, Esc
 // drops the trace.
-wpd.GuidedTraceTool = class {
+wpd.GuidedTraceTool = class extends wpd.Tool {
     constructor(axes, dataset) {
+        super();
         this._axes = axes;
         this._dataset = dataset;
         this._clicks = [];

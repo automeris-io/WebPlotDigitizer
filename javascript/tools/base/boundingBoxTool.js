@@ -19,8 +19,9 @@
 
 var wpd = wpd || {};
 
-wpd.BoundingBoxTool = class {
+wpd.BoundingBoxTool = class extends wpd.Tool {
     constructor() {
+        super();
         this._isDrawing = false;
         this._hasCropBox = false;
         this._isResizing = false;

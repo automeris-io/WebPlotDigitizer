@@ -22,12 +22,17 @@ var wpd = wpd || {};
 // Two clicks on labeled ticks of a heatmap's color bar (on the bar or on the
 // tick marks beside it): sets the Heatmap algorithm's color bar (its values
 // are typed in the sidebar). onClick(n) after each click.
-wpd.ColorBarTool = class {
+wpd.ColorBarTool = class extends wpd.Tool {
     constructor(algo, onClick) {
+        super();
         this._algo = algo;
         this._onClick = onClick;
         this._first = null;
-        this.snapsClicks = true;
+    }
+
+    // the ticks are clicked: snap to them
+    get snapsClicks() {
+        return true;
     }
 
     onAttach() {
