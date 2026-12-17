@@ -114,13 +114,6 @@ wpd.ManualSelectionTool = class {
         if (this._axes.dataPointsHaveLabels && ev.shiftKey) {
             wpd.dataPointLabelEditor.show(this._dataset, this._dataset.getCount() - 1, this);
         }
-
-        // dispatch point add event
-        wpd.events.dispatch("wpd.dataset.point.add", {
-            axes: this._axes,
-            dataset: this._dataset,
-            index: index
-        });
     }
 
     onRemove() {
@@ -220,10 +213,11 @@ wpd.DeleteDataPointTool = class {
                 // update current tuple index pointer
                 wpd.pointGroups.previousGroup();
 
-                finalCallback(indexes);
+                finalCallback();
             } else {
                 // if tuple does not exist, just remove the pixel
-                finalCallback([this._dataset.removeNearestPixel(imagePos.x, imagePos.y)]);
+                this._dataset.removeNearestPixel(imagePos.x, imagePos.y);
+                finalCallback();
             }
         };
 
@@ -248,23 +242,14 @@ wpd.DeleteDataPointTool = class {
                 wpd.pointGroups.previousGroup();
             }
 
-            finalCallback([index]);
+            finalCallback();
         };
 
-        const finalCallback = (indexes) => {
+        const finalCallback = () => {
             wpd.graphicsWidget.resetData();
             wpd.graphicsWidget.forceHandlerRepaint();
             wpd.graphicsWidget.updateZoomOnEvent(ev);
             wpd.dataPointCounter.setCount(this._dataset.getCount());
-
-            // dispatch point delete event
-            indexes.forEach(index => {
-                wpd.events.dispatch("wpd.dataset.point.delete", {
-                    axes: this._axes,
-                    dataset: this._dataset,
-                    index: index
-                });
-            });
         };
 
         // handle point tuple deletion

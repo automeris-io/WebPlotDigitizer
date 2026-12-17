@@ -133,3 +133,29 @@ wpd.events = (function() {
         getRegisteredEvents: getRegisteredEvents
     };
 })();
+
+// Datasets report every edit of their points (wpd.Dataset.onChange); send
+// them as events: "wpd.dataset.change" for any edit ({axes, dataset, kind,
+// index}, kinds as in dataset.js) and, for points added and deleted, the
+// older "wpd.dataset.point.add" / "wpd.dataset.point.delete" ({axes,
+// dataset, index}).
+wpd.Dataset.onChange = function(dataset, change) {
+    const axes = wpd.appData.getPlotData().getAxesForDataset(dataset);
+    wpd.events.dispatch("wpd.dataset.change", {
+        axes: axes,
+        dataset: dataset,
+        kind: change.kind,
+        index: change.index
+    });
+    const pointEvent = {
+        add: "wpd.dataset.point.add",
+        delete: "wpd.dataset.point.delete"
+    } [change.kind];
+    if (pointEvent != null) {
+        wpd.events.dispatch(pointEvent, {
+            axes: axes,
+            dataset: dataset,
+            index: change.index
+        });
+    }
+};

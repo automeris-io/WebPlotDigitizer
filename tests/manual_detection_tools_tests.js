@@ -26,9 +26,17 @@ QUnit.module(
     }
 );
 
+// the dataset sends the point events, with the axes PlotData has for it
+function stubPlotData(dataset, axes) {
+    const plotData = new wpd.PlotData();
+    plotData.setAxesForDataset(dataset, axes);
+    sinon.stub(wpd.appData, "getPlotData").returns(plotData);
+}
+
 QUnit.test("Manual selection tool", (assert) => {
     const axes = new wpd.ImageAxes();
     const dataset = new wpd.Dataset(1);
+    stubPlotData(dataset, axes);
 
     // stub functions
     const drawPointStub = sinon.stub(wpd.graphicsHelper, "drawPoint");
@@ -148,6 +156,7 @@ QUnit.test("Manual selection tool", (assert) => {
     const barAxes = new wpd.BarAxes();
     dataset._dataPoints = [];
     dataset._pixelMetadataKeys = [];
+    wpd.appData.getPlotData().setAxesForDataset(dataset, barAxes);
     tool = new wpd.ManualSelectionTool(barAxes, dataset);
     ev = {
         shiftKey: false
@@ -263,9 +272,10 @@ QUnit.test("Delete data point tool", (assert) => {
 
     // create instance
     const tool = new wpd.DeleteDataPointTool(axes, dataset);
+    stubPlotData(dataset, axes);
+    dataset.addPixel(0, 1);
 
     // stub functions
-    sinon.stub(dataset, "removeNearestPixel").returns(0);
     const resetStub = sinon.stub(wpd.graphicsWidget, "resetData");
     const repaintStub = sinon.stub(wpd.graphicsWidget, "forceHandlerRepaint");
     const updateZoomStub = sinon.stub(wpd.graphicsWidget, "updateZoomOnEvent");
@@ -290,6 +300,7 @@ QUnit.test("Delete data point tool", (assert) => {
     ];
 
     // no point groups case
+    findNearestPixelStub.returns(0);
     tool.onMouseClick(null, null, imagePos);
     hasPointGroupsStub.returns(false);
     assert.true(resetStub.calledOnce, "No point groups: Graphics reset");

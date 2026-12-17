@@ -109,7 +109,7 @@ Services
 
 **`javascript/core/`** - Data structures and algorithms
 - `plotData.js` - Main data container (PlotData class)
-- `dataset.js` - Dataset model with data points and connections; error bars per point (`setErrorBar(i, 'y'|'x', ends)`: two ends in image pixels, saved on the point as `errorBars`, moved by image edits; the table gets `Y Lo`/`Y Hi` (or `X ...`, `Value ...` on bar axes) for the data value that changes along them); box plot boxes per point (`setBox`: edges, whiskers, half width in pixels, the point is the median; `Whisker Lo`/`Q1`/`Q3`/`Whisker Hi` columns); points placed or moved by hand are flagged `manual`, estimated points (curve crossings) `interpolated` and drawn hollow (both saved on the point) and an algorithm run keeps them (`algoManager.run`), dropping automatic points within 3 px
+- `dataset.js` - Dataset model with data points and connections; error bars per point (`setErrorBar(i, 'y'|'x', ends)`: two ends in image pixels, saved on the point as `errorBars`, moved by image edits; the table gets `Y Lo`/`Y Hi` (or `X ...`, `Value ...` on bar axes) for the data value that changes along them); box plot boxes per point (`setBox`: edges, whiskers, half width in pixels, the point is the median; `Whisker Lo`/`Q1`/`Q3`/`Whisker Hi` columns); points placed or moved by hand are flagged `manual`, estimated points (curve crossings) `interpolated` and drawn hollow (both saved on the point) and an algorithm run keeps them (`algoManager.run`), dropping automatic points within 3 px; every point edit reports itself through `wpd.Dataset.onChange(dataset, {kind, index})` (kinds `add`, `delete`, `move`, `update`, `reset`), so callers don't send point events themselves
 - `autoDetection.js` - Auto-detection algorithm management
 - `colorAnalysis.js` - Series color palette (`wpd.colorAnalyzer.getPalette`): modes in CIELAB from a 5-bit histogram, anti-aliased edge blends folded into their color, background/chromatic/neutral kinds, a suggested color distance per color; eyedropper sampling (3×3 similar pixels) and snapping to the palette. The color picker's chips and the digitize tool's `colors` use it
 - `dateConversion.js` - Date/time value parsing
@@ -213,7 +213,7 @@ Services
 - `undoManager.js` - Undo/redo state management
 
 **`javascript/services/`** - Singleton services
-- `events.js` - Custom event system (registers/dispatches events)
+- `events.js` - Custom event system (registers/dispatches events); sends every dataset edit (`wpd.Dataset.onChange`) as `wpd.dataset.change` (`{axes, dataset, kind, index}`) and, for added/deleted points, `wpd.dataset.point.add`/`.delete`
 - `saveResume.js` - Project save/load: gzip-compressed `.tar.gz` project files (older `.tar` files still load; gzip is detected by magic number) and JSON
 - `dataExport.js` - "Export All Datasets" dialog: CSV and MAT/XLSX/Python (via `tableExport.js`)
 - `tableExport.js` - Shared MAT/XLSX/Python export entry point; tables are `{name, headers, rows}`
