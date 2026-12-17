@@ -373,3 +373,58 @@ test('bar charts: E edits the selected label, then W/Q/E and the arrows carry on
     await page.keyboard.press('e');
     await expect(page.locator('#edit-data-labels')).toHaveClass(/pressed-button/);
 });
+
+test.describe('on a 2x display', () => {
+    test.use({
+        deviceScaleFactor: 2
+    });
+
+    test('the layers sit on whole device pixels; points have a halo and a dark ring', async ({
+        page
+    }) => {
+        await openApp(page);
+        // a curve in the dataset's own color
+        await loadImage(page, await makeChart(page, `(ctx) => {
+            ctx.strokeStyle = 'rgb(200,0,0)'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(100, 300); ctx.lineTo(700, 300); ctx.stroke();
+        }`));
+        await calibrateXY(page);
+        await addPoints(page, [
+            [400, 300]
+        ]);
+        await page.evaluate(() => {
+            wpd.tree.getActiveDataset().colorRGB = new wpd.Color(200, 0, 0);
+            wpd.graphicsWidget.zoomFit();
+        });
+        const layout = await page.evaluate(() => {
+            const c = document.getElementById('dataCanvas');
+            const r = c.getBoundingClientRect();
+            return {
+                raster: c.width,
+                css: r.width,
+                left: r.left,
+                top: r.top
+            };
+        });
+        expect(layout.css * 2).toBeCloseTo(layout.raster, 6);
+        expect(layout.left * 2).toBeCloseTo(Math.round(layout.left * 2), 6);
+        expect(layout.top * 2).toBeCloseTo(Math.round(layout.top * 2), 6);
+
+        // across the marker: the fill, then the dark ring, then the white halo
+        const ring = await page.evaluate(() => {
+            const p = wpd.graphicsWidget.imageToCanvasPx(400, 300);
+            const ctx = document.getElementById('dataCanvas').getContext('2d');
+            const at = (dx) => Array.from(ctx.getImageData(Math.round(p.x + dx), Math.round(p.y), 1, 1).data);
+            return {
+                center: at(0),
+                ring: at(-9),
+                halo: at(-11.5)
+            };
+        });
+        expect(ring.center.slice(0, 3)).toEqual([200, 0, 0]);
+        expect(Math.max(...ring.ring.slice(0, 3))).toBeLessThan(90);
+        expect(ring.ring[3]).toBeGreaterThan(150);
+        expect(Math.min(...ring.halo.slice(0, 3))).toBeGreaterThan(200);
+        expect(ring.halo[3]).toBeGreaterThan(150);
+    });
+});

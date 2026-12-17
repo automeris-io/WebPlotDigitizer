@@ -496,7 +496,7 @@ wpd.DataPointsRepainter = class {
             }];
             const [a0, a1] = across(b.edges[0], b.half),
                 [b0, b1] = across(b.edges[1], b.half);
-            wpd.graphicsHelper.drawPolyline([a0, a1, b1, b0], color, 1.5, true);
+            wpd.graphicsHelper.drawPolyline([a0, a1, b1, b0], color, 1.5, true, null, true);
             const med = b.dir === 'x' ? {
                 x: p.x,
                 y: (b.edges[0].y + b.edges[1].y) / 2
@@ -504,11 +504,11 @@ wpd.DataPointsRepainter = class {
                 x: (b.edges[0].x + b.edges[1].x) / 2,
                 y: p.y
             };
-            wpd.graphicsHelper.drawPolyline(across(med, b.half), color, 2.5);
+            wpd.graphicsHelper.drawPolyline(across(med, b.half), color, 2.5, false, null, true);
             b.whiskers.forEach((w, k) => {
                 if (w != null) {
-                    wpd.graphicsHelper.drawPolyline([b.edges[k], w], color, 1.5);
-                    wpd.graphicsHelper.drawPolyline(across(w, b.half / 2), color, 1.5);
+                    wpd.graphicsHelper.drawPolyline([b.edges[k], w], color, 1.5, false, null, true);
+                    wpd.graphicsHelper.drawPolyline(across(w, b.half / 2), color, 1.5, false, null, true);
                 }
             });
         }
@@ -522,7 +522,8 @@ wpd.DataPointsRepainter = class {
             return;
         }
         const color = ds.colorRGB.toRGBString();
-        const half = 5 / wpd.graphicsWidget.getZoomRatio();
+        // caps 6 screen px to each side
+        const half = 6 * (window.devicePixelRatio || 1) / wpd.graphicsWidget.getZoomRatio();
         for (let i = 0; i < ds.getCount(); i++) {
             const p = ds.getPixel(i);
             for (const dir of ['y', 'x']) {
@@ -531,7 +532,7 @@ wpd.DataPointsRepainter = class {
                     continue;
                 }
                 for (const e of ends) {
-                    wpd.graphicsHelper.drawPolyline([p, e], color, 1.5, false, e.mirrored ? [4, 3] : null);
+                    wpd.graphicsHelper.drawPolyline([p, e], color, 1.5, false, e.mirrored ? [4, 3] : null, true);
                     const cap = dir === 'y' ? [{
                         x: e.x - half,
                         y: e.y
@@ -545,7 +546,7 @@ wpd.DataPointsRepainter = class {
                         x: e.x,
                         y: e.y + half
                     }];
-                    wpd.graphicsHelper.drawPolyline(cap, color, 1.5, false, e.mirrored ? [4, 3] : null);
+                    wpd.graphicsHelper.drawPolyline(cap, color, 1.5, false, e.mirrored ? [4, 3] : null, true);
                 }
             }
         }
