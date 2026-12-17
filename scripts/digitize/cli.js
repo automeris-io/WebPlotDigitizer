@@ -210,22 +210,14 @@ async function launchBrowser() {
 
 // WPD's source in build order (build.sh), without the entry point and
 // UI-only services; the same set the unit tests load.
+// WPD's scripts (javascript/scripts.json, without main.js), then the page's own
 function wpdScripts() {
-    const js = (dir) => fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.js')).sort()
-        .map((f) => `${dir}/${f}`);
     return [
         'node_modules/tarballjs/tarball.js',
-        ...js('javascript/core'),
-        ...js('javascript/core/curve_detection'),
-        'javascript/core/point_detection/templateMatcherAlgo.js',
-        'javascript/core/point_detection/templateMatcherWorker.js',
-        ...js('javascript/core/axes'),
-        ...js('javascript/widgets'),
-        ...js('javascript/tools/base'),
-        ...js('javascript/tools'),
-        ...js('javascript/controllers'),
-        ...['events', 'compression', 'zipWriter', 'matWriter', 'xlsxWriter', 'tableExport', 'dataExport']
-        .map((s) => `javascript/services/${s}.js`),
+        ...require('../scriptList.js').appScripts({
+            entry: false,
+            worker: true
+        }),
         'scripts/digitize/page.js',
     ];
 }

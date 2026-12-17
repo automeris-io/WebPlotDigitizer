@@ -169,5 +169,5 @@ QUnit.test("colorAt: a click on or near a curve next to an axis line picks the c
         }
         done();
     };
-    img.src = '/start.png';
+    img.src = '../start.png';
 });

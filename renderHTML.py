@@ -5,6 +5,7 @@ import sys
 
 from jinja2 import Environment, FileSystemLoader, Template
 import gettext
+import json
 import os
 import codecs
 import subprocess
@@ -56,6 +57,25 @@ def commitInfo():
 
 
 env.globals['wpdCommit'] = commitInfo()
+
+
+# The app's scripts in load order (javascript/scripts.json), loaded one by
+# one by dev.html. As scripts/scriptList.js: "dir/*.js" is the folder's files by name.
+def appScripts():
+    with open('javascript/scripts.json') as f:
+        manifest = json.load(f)
+    out = []
+    for pattern in manifest['app']:
+        if pattern.endswith('/*.js'):
+            d = pattern[:-len('/*.js')]
+            files = [d + '/' + n for n in sorted(os.listdir(d)) if n.endswith('.js')]
+        else:
+            files = [pattern]
+        out += [f for f in files if f not in out]
+    return out
+
+
+env.globals['appScripts'] = appScripts()
 
 languages = ["en_US", "zh_CN", "fr_FR", "de_DE", "ru", "ja"]
 
