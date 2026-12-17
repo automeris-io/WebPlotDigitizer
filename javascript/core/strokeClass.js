@@ -28,14 +28,9 @@ var wpd = wpd || {};
 // (area / skeleton length), how alike and how elongated the pieces are, and
 // the thick spots along a line (markers on it).
 wpd.strokeClass = (function() {
-    const median = (v) => {
-        if (v.length === 0) {
-            return 0;
-        }
-        const s = v.slice().sort((a, b) => a - b);
-        const m = s.length >> 1;
-        return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-    };
+    const median = (v) => wpd.stats.median(v, {
+        empty: 0
+    });
     // coefficient of variation
     const spread = (v) => {
         const m = v.reduce((a, b) => a + b, 0) / v.length;

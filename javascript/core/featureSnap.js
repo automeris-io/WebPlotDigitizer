@@ -29,10 +29,10 @@ var wpd = wpd || {};
 // crossing (their intersection), a filled area an edge (the foot on the
 // edge, at half coverage) or a corner (two edges).
 wpd.featureSnap = (function() {
-    const median = (v) => {
-        const s = v.slice().sort((a, b) => a - b);
-        return s.length ? s[s.length >> 1] : 0;
-    };
+    const median = (v) => wpd.stats.median(v, {
+        upper: true,
+        empty: 0
+    });
 
     // ink weights 0..1 in the window [x0, x1) × [y0, y1)
     function weights(imageData, x0, y0, x1, y1, opts) {
@@ -41,11 +41,7 @@ wpd.featureSnap = (function() {
         const w = x1 - x0,
             h = y1 - y0;
         const wt = new Float32Array(w * h);
-        const px = (x, y) => {
-            const i = 4 * (y * W + x);
-            const a = d[i + 3] / 255;
-            return [d[i] * a + 255 * (1 - a), d[i + 1] * a + 255 * (1 - a), d[i + 2] * a + 255 * (1 - a)];
-        };
+        const px = (x, y) => wpd.colorUtils.rgbAt(d, 4 * (y * W + x), 'over-white');
         if (opts.color) {
             const c = opts.color,
                 dist = opts.distance || 60;
@@ -59,14 +55,11 @@ wpd.featureSnap = (function() {
             return wt;
         }
         // contrast to the paper: the median color of the window's border
-        const border = [];
-        for (let x = 0; x < w; x++) {
-            border.push(px(x + x0, y0), px(x + x0, y1 - 1));
-        }
-        for (let y = 0; y < h; y++) {
-            border.push(px(x0, y + y0), px(x1 - 1, y + y0));
-        }
-        const paper = [0, 1, 2].map(k => median(border.map(p => p[k])));
+        const paper = wpd.colorUtils.paperColor(imageData, {
+            rect: [x0, y0, x1, y1],
+            upper: true,
+            alpha: 'over-white'
+        });
         let top = 0;
         const dev = new Float32Array(w * h);
         for (let y = 0; y < h; y++) {
@@ -196,27 +189,15 @@ wpd.featureSnap = (function() {
         if (keep.length < 2) {
             return null;
         }
-        // offset across = a + b * position along
-        let sw = 0,
-            ss = 0,
-            so = 0,
-            sss = 0,
-            sso = 0;
-        for (const [v, vo, vs] of keep) {
-            const s = vs / v,
-                o = vo / v;
-            sw += v;
-            ss += v * s;
-            so += v * o;
-            sss += v * s * s;
-            sso += v * s * o;
-        }
-        const den = sw * sss - ss * ss;
-        const b = Math.abs(den) > 1e-9 ? (sw * sso - ss * so) / den : 0;
-        const a = (so - b * ss) / sw;
+        // offset across = a + b * position along (weighted by the ink)
+        const fit = wpd.vision.linearFit(keep.map(e => e[2] / e[0]), keep.map(e => e[1] / e[0]), keep.map(e => e[0]), {
+            eps: 1e-9
+        });
+        const b = fit.slope,
+            a = fit.intercept;
         // direction corrected by the slope across
         const ang = th + Math.atan(b);
-        const s0 = ss / sw;
+        const s0 = fit.meanX;
         const o0 = a + b * s0;
         return {
             p: [s0 * tx + o0 * nx, s0 * ty + o0 * ny],

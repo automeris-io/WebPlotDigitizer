@@ -21,8 +21,8 @@
 // - wpd.Mask: a binary mask as a Uint8Array, usable where a Set of pixel
 //   indices was (has, add, delete, size, iteration in index order)
 // - wpd.vision: column/row runs, connected components, Euclidean distance
-//   transform, skeleton, robust line fit (Huber) and evenly spaced positions
-//   (RANSAC, for ticks)
+//   transform, skeleton, line fits (weighted least squares, total least
+//   squares, robust Huber) and evenly spaced positions (RANSAC, for ticks)
 // Pixel (x, y) has index y * width + x and its centre at (x + 0.5, y + 0.5),
 // as everywhere in WPD.
 var wpd = wpd || {};
@@ -507,10 +507,72 @@ wpd.vision = (function() {
         return new wpd.Mask(w, h, s);
     }
 
-    function median(values) {
-        const v = values.slice().sort((a, b) => a - b);
-        const n = v.length;
-        return n === 0 ? NaN : n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+    const median = (values) => wpd.stats.median(values);
+
+    // Weighted least-squares line y = slope * x + intercept through xs, ys
+    // (ws: weights, or null for 1 each). opts.eps: the slope is 0 when the
+    // determinant's size is at most eps (0: only when it is exactly 0).
+    // Returns {slope, intercept, meanX, meanY, sw (sum of the weights)}.
+    function linearFit(xs, ys, ws, opts) {
+        const eps = opts && opts.eps != null ? opts.eps : 0;
+        const n = xs.length;
+        let sw = 0,
+            sx = 0,
+            sy = 0,
+            sxx = 0,
+            sxy = 0;
+        for (let i = 0; i < n; i++) {
+            const w = ws ? ws[i] : 1;
+            sw += w;
+            sx += w * xs[i];
+            sy += w * ys[i];
+            sxx += w * xs[i] * xs[i];
+            sxy += w * xs[i] * ys[i];
+        }
+        const det = sw * sxx - sx * sx;
+        const slope = Math.abs(det) > eps ? (sw * sxy - sx * sy) / det : 0;
+        return {
+            slope: slope,
+            intercept: (sy - slope * sx) / sw,
+            meanX: sx / sw,
+            meanY: sy / sw,
+            sw: sw
+        };
+    }
+
+    // Total least-squares line through points [[x, y]] (the principal axis
+    // of their scatter), pointing along (ux, uy) (its sign only).
+    // Returns {px, py (the points' mean), dx, dy (unit direction)}.
+    function fitLineTLS(pts, ux, uy) {
+        let mx = 0,
+            my = 0;
+        pts.forEach((p) => {
+            mx += p[0];
+            my += p[1];
+        });
+        mx /= pts.length;
+        my /= pts.length;
+        let sxx = 0,
+            syy = 0,
+            sxy = 0;
+        pts.forEach((p) => {
+            sxx += (p[0] - mx) ** 2;
+            syy += (p[1] - my) ** 2;
+            sxy += (p[0] - mx) * (p[1] - my);
+        });
+        const th = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+        let dx = Math.cos(th),
+            dy = Math.sin(th);
+        if (dx * ux + dy * uy < 0) {
+            dx = -dx;
+            dy = -dy;
+        }
+        return {
+            px: mx,
+            py: my,
+            dx: dx,
+            dy: dy
+        };
     }
 
     // Robust line y = slope * x + intercept (Huber loss, iteratively
@@ -523,21 +585,11 @@ wpd.vision = (function() {
         let slope = 0,
             intercept = 0;
         for (let it = 0; it < (opts.iterations || 20); it++) {
-            let sw = 0,
-                sx = 0,
-                sy = 0,
-                sxx = 0,
-                sxy = 0;
-            for (let i = 0; i < n; i++) {
-                sw += wts[i];
-                sx += wts[i] * xs[i];
-                sy += wts[i] * ys[i];
-                sxx += wts[i] * xs[i] * xs[i];
-                sxy += wts[i] * xs[i] * ys[i];
-            }
-            const det = sw * sxx - sx * sx;
-            const ns = Math.abs(det) < 1e-12 ? 0 : (sw * sxy - sx * sy) / det;
-            const ni = (sy - ns * sx) / sw;
+            const f = linearFit(xs, ys, wts, {
+                eps: 1e-12
+            });
+            const ns = f.slope;
+            const ni = f.intercept;
             const done = Math.abs(ns - slope) < 1e-10 && Math.abs(ni - intercept) < 1e-10 && it > 0;
             slope = ns;
             intercept = ni;
@@ -679,6 +731,8 @@ wpd.vision = (function() {
         connectedComponents: connectedComponents,
         distanceTransform: distanceTransform,
         skeleton: skeleton,
+        linearFit: linearFit,
+        fitLineTLS: fitLineTLS,
         huberFit: huberFit,
         ransac1D: ransac1D,
         median: median,

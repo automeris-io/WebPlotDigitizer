@@ -28,30 +28,10 @@ var wpd = wpd || {};
 wpd.heatmapFinder = (function() {
 
     // OKLab, scaled by 100 (distances read like ΔE)
-    function oklab(r, g, b) {
-        const lin = (c) => {
-            c /= 255;
-            return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-        };
-        const R = lin(r),
-            G = lin(g),
-            B = lin(b);
-        const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
-        const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
-        const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
-        return [
-            100 * (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s),
-            100 * (1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s),
-            100 * (0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
-        ];
-    }
+    const oklab = (r, g, b) => wpd.colorAnalyzer.rgbToOklab(r, g, b);
 
     const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-    const median = (v) => {
-        const s = v.slice().sort((a, b) => a - b);
-        const m = s.length >> 1;
-        return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-    };
+    const median = (v) => wpd.stats.median(v);
 
     function pixelAt(imageData, x, y) {
         const W = imageData.width,
@@ -68,33 +48,14 @@ wpd.heatmapFinder = (function() {
         return [0, 1, 2].map(k => median(labs.map(l => l[k])));
     }
 
-    // the paper: the commonest light color along the image's border
+    // the paper: the commonest color along the image's border (every other
+    // pixel; transparent pixels white)
     function paperOf(imageData) {
-        const W = imageData.width,
-            H = imageData.height;
-        const counts = new Map();
-        const add = (x, y) => {
-            const c = pixelAt(imageData, x, y).map(v => v >> 3);
-            const key = (c[0] << 10) | (c[1] << 5) | c[2];
-            counts.set(key, (counts.get(key) || 0) + 1);
-        };
-        for (let x = 0; x < W; x += 2) {
-            add(x, 0);
-            add(x, H - 1);
-        }
-        for (let y = 0; y < H; y += 2) {
-            add(0, y);
-            add(W - 1, y);
-        }
-        let best = 0,
-            n = -1;
-        for (const [k, c] of counts) {
-            if (c > n) {
-                n = c;
-                best = k;
-            }
-        }
-        return [(best >> 10) * 8 + 4, ((best >> 5) & 31) * 8 + 4, (best & 31) * 8 + 4];
+        return wpd.colorUtils.paperColor(imageData, {
+            method: 'mode',
+            step: 2,
+            alpha: 'clear-white'
+        });
     }
 
     // The color bar from two labeled ticks: p1, p2 ({x, y}) with values v1,
@@ -450,8 +411,9 @@ wpd.heatmapFinder = (function() {
             score[i] = median(Array.from(row));
         }
         // peaks well above the typical change
-        const sorted = Array.from(score).sort((a, b) => a - b);
-        const base = sorted[Math.floor(0.5 * sorted.length)];
+        const base = wpd.stats.quantile(score, 0.5, {
+            empty: undefined
+        });
         const peaks = [];
         for (let i = 1; i + 2 < n; i++) {
             if (score[i] >= score[i - 1] && score[i] > score[i + 1] && score[i] > base + 1.5) {

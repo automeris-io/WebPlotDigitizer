@@ -55,7 +55,7 @@ wpd.boxFinder = (function() {
 
     function context(imageData, dir, paper) {
         const v = view(imageData, dir);
-        paper = paper || wpd.pieFinder.paperColor(imageData);
+        paper = paper || wpd.colorUtils.paperColor(imageData);
         const paperLab = wpd.colorAnalyzer.rgbToLab(paper[0], paper[1], paper[2]);
         const cache = new Map();
         const lab = (c, r) => {
@@ -80,10 +80,10 @@ wpd.boxFinder = (function() {
         };
     }
 
-    const median = (a) => {
-        const s = a.slice().sort((p, q) => p - q);
-        return s.length ? s[s.length >> 1] : null;
-    };
+    const median = (a) => wpd.stats.median(a, {
+        upper: true,
+        empty: null
+    });
 
     // the box's color at the click: the commonest color along the value
     // axis near it (not a stroke the click may be on)

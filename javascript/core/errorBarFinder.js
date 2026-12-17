@@ -174,8 +174,9 @@ wpd.errorBarFinder = (function() {
                 });
                 if (stem.length >= 3) {
                     center = stem.slice(-3).reduce((a, q) => a + q.center, 0) / 3;
-                    const ws = stem.slice(0, 9).map(q => q.width).sort((a, b) => a - b);
-                    limit = Math.min(stemMax, ws[ws.length >> 1] + 1);
+                    limit = Math.min(stemMax, wpd.stats.median(stem.slice(0, 9).map(q => q.width), {
+                        upper: true
+                    }) + 1);
                 } else {
                     center = run.center;
                 }
@@ -222,8 +223,9 @@ wpd.errorBarFinder = (function() {
         if (stem.length < 2 || blocked) {
             return null;
         }
-        const widths = stem.map(q => q.width).sort((a, b) => a - b);
-        const width = widths[widths.length >> 1];
+        const width = wpd.stats.median(stem.map(q => q.width), {
+            upper: true
+        });
         let end, hasCap = false;
         if (cap != null) {
             // the cap's middle: rows weighted by their ink beside the stem
@@ -276,7 +278,7 @@ wpd.errorBarFinder = (function() {
         opts = opts || {};
         const dir = opts.dir === 'x' ? 'x' : 'y';
         const v = view(imageData, dir);
-        const paper = opts.paper || wpd.pieFinder.paperColor(imageData);
+        const paper = opts.paper || wpd.colorUtils.paperColor(imageData);
         const paperLab = wpd.colorAnalyzer.rgbToLab(paper[0], paper[1], paper[2]);
         const px = cacheFor(v, paperLab);
         const along = dir === 'y' ? y : x,
@@ -314,10 +316,9 @@ wpd.errorBarFinder = (function() {
                 }
             }
             if (labs.length > 0) {
-                const med = (f) => {
-                    const a = labs.map(f).sort((p, q) => p - q);
-                    return a[a.length >> 1];
-                };
+                const med = (f) => wpd.stats.median(labs.map(f), {
+                    upper: true
+                });
                 color = {
                     lab: [med(e => e.lab[0]), med(e => e.lab[1]), med(e => e.lab[2])],
                     rgb: [med(e => e.rgb[0]), med(e => e.rgb[1]), med(e => e.rgb[2])]
@@ -432,7 +433,7 @@ wpd.errorBarFinder = (function() {
         opts = opts || {};
         const dir = opts.dir === 'x' ? 'x' : 'y';
         const v = view(imageData, dir);
-        const paper = opts.paper || wpd.pieFinder.paperColor(imageData);
+        const paper = opts.paper || wpd.colorUtils.paperColor(imageData);
         const paperLab = wpd.colorAnalyzer.rgbToLab(paper[0], paper[1], paper[2]);
         const px = cacheFor(v, paperLab);
         const along = dir === 'y' ? y : x,

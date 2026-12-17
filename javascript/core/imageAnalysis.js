@@ -39,7 +39,7 @@ wpd.imageAnalysis = (function() {
             case 'b':
                 return data[i + 2];
             default:
-                return 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                return wpd.colorUtils.luma(data[i], data[i + 1], data[i + 2]);
         }
     }
 
@@ -243,10 +243,10 @@ wpd.imageAnalysis = (function() {
                 }
             }
         }
-        const median = (arr) => {
-            const s = arr.slice().sort((p, q) => p - q);
-            return s.length ? s[Math.floor(s.length / 2)] : 0;
-        };
+        const median = (arr) => wpd.stats.median(arr, {
+            upper: true,
+            empty: 0
+        });
         const F = median(fgLevel),
             Bk = median(bgLevel.length ? bgLevel : [best.polarity === 'dark' ? 255 : 0]);
         const rows = [];
