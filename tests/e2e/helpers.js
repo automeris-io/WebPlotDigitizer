@@ -142,7 +142,7 @@ async function loadImage(page, buffer, name = 'chart.png') {
 // Screen position of an image pixel, then click it.
 async function imageToScreen(page, x, y) {
     return page.evaluate(([x, y]) => {
-        const rect = document.getElementById('topCanvas').getBoundingClientRect();
+        const rect = document.getElementById('mainCanvas').getBoundingClientRect();
         const s = wpd.graphicsWidget.imageToScreenPx(x, y);
         return {
             x: rect.left + s.x,

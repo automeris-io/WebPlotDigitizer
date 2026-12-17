@@ -64,6 +64,21 @@ wpd.graphicsWidget = (function() {
     const MAX_CANVAS_DIMENSION = 16384;
     const MAX_CANVAS_AREA = 268435456;
 
+    // The overlay layers (data, draw, hover, top) cover the part of the
+    // canvas in view plus this margin (CSS px) on each side, not the whole
+    // zoomed image (at high zoom up to MAX_CANVAS_AREA pixels per layer);
+    // scrolling past the margin places them again. `overlay` is their place
+    // in canvas px, `overlayMatrix` their transform (the rotation, shifted
+    // by their place).
+    const OVERLAY_MARGIN = 256;
+    let overlay = {
+        x: 0,
+        y: 0,
+        w: 0,
+        h: 0
+    };
+    let overlayMatrix = new DOMMatrix();
+
     // never let the shorter image dimension shrink below this many px when
     // zooming out - much smaller and the image is too small to see or use
     const MIN_CANVAS_DIMENSION = 200;
@@ -213,32 +228,105 @@ wpd.graphicsWidget = (function() {
         $canvasDiv.style.width = cssWidth + 'px';
         $canvasDiv.style.height = cssHeight + 'px';
 
-        // note: $mainCanvas's raster is sized independently, see resizeMainCanvas()
-        // a layer of the same size is cleared, not allocated again
-        for (const $c of [$dataCanvas, $drawCanvas, $hoverCanvas, $topCanvas]) {
-            if ($c.width === cwidth && $c.height === cheight) {
-                clearLayer($c);
-            } else {
-                $c.width = cwidth;
-                $c.height = cheight;
-            }
-        }
-
         $mainCanvas.style.width = cssWidth + 'px';
-        $dataCanvas.style.width = cssWidth + 'px';
-        $drawCanvas.style.width = cssWidth + 'px';
-        $hoverCanvas.style.width = cssWidth + 'px';
-        $topCanvas.style.width = cssWidth + 'px';
-
         $mainCanvas.style.height = cssHeight + 'px';
-        $dataCanvas.style.height = cssHeight + 'px';
-        $drawCanvas.style.height = cssHeight + 'px';
-        $hoverCanvas.style.height = cssHeight + 'px';
-        $topCanvas.style.height = cssHeight + 'px';
 
         width = cwidth;
         height = cheight;
         snapToDevicePixels();
+
+        // note: $mainCanvas's raster is sized independently, see resizeMainCanvas()
+        placeOverlays();
+    }
+
+    // the canvas px in view (null: not known, e.g. not laid out, or a
+    // wheel-zoom preview scaling the canvas)
+    function visibleCanvasRect() {
+        if ($graphicsContainer == null || $canvasDiv == null || $canvasDiv.style.transform) {
+            return null;
+        }
+        const c = $graphicsContainer.getBoundingClientRect(),
+            d = $canvasDiv.getBoundingClientRect();
+        const cw = $graphicsContainer.clientWidth,
+            ch = $graphicsContainer.clientHeight;
+        if (!(cw > 0 && ch > 0)) {
+            return null;
+        }
+        // the container's border is outside its client area
+        const left = c.left + $graphicsContainer.clientLeft,
+            top = c.top + $graphicsContainer.clientTop;
+        return {
+            x0: (left - d.left) * dpRatio,
+            y0: (top - d.top) * dpRatio,
+            x1: (left + cw - d.left) * dpRatio,
+            y1: (top + ch - d.top) * dpRatio
+        };
+    }
+
+    // where the overlay layers go for the view: along each side, the whole
+    // canvas when it is not much larger than the view, else the view and
+    // the margin around it
+    function overlayPlace() {
+        const v = visibleCanvasRect();
+        const m = OVERLAY_MARGIN * dpRatio;
+        const along = (size, a0, a1) => {
+            if (v == null || size <= (a1 - a0) + 2 * m) {
+                return [0, size];
+            }
+            const start = Math.max(0, Math.floor(a0 - m)),
+                end = Math.min(size, Math.ceil(a1 + m));
+            return end > start ? [start, end - start] : [0, size];
+        };
+        const [x, w] = along(width, v && v.x0, v && v.x1);
+        const [y, h] = along(height, v && v.y0, v && v.y1);
+        return {
+            x: x,
+            y: y,
+            w: w,
+            h: h
+        };
+    }
+
+    // size and place the overlay layers for the view (cleared; a layer of
+    // the same size is not allocated again)
+    function placeOverlays() {
+        overlay = overlayPlace();
+        for (const $c of [$dataCanvas, $drawCanvas, $hoverCanvas, $topCanvas]) {
+            if ($c.width === overlay.w && $c.height === overlay.h) {
+                clearLayer($c);
+            } else {
+                $c.width = overlay.w;
+                $c.height = overlay.h;
+            }
+            $c.style.width = (overlay.w / dpRatio) + 'px';
+            $c.style.height = (overlay.h / dpRatio) + 'px';
+            $c.style.left = (overlay.x / dpRatio) + 'px';
+            $c.style.top = (overlay.y / dpRatio) + 'px';
+        }
+    }
+
+    // after a scroll or a change of the view's size: the overlay layers are
+    // placed again (and repainted) when the view has left them
+    function followView() {
+        if (originalImageData == null || $dataCanvas == null) {
+            return;
+        }
+        const v = visibleCanvasRect();
+        if (v == null) {
+            return;
+        }
+        const want = overlayPlace();
+        if (want.x === overlay.x && want.y === overlay.y && want.w === overlay.w && want.h === overlay.h) {
+            return;
+        }
+        // still in view: kept (small scrolls repaint nothing), unless the
+        // whole canvas now fits
+        const covers = Math.max(0, v.x0) >= overlay.x && Math.min(width, v.x1) <= overlay.x + overlay.w &&
+            Math.max(0, v.y0) >= overlay.y && Math.min(height, v.y1) <= overlay.y + overlay.h;
+        if (covers && !(want.w === width && want.h === height)) {
+            return;
+        }
+        rotateAndResize();
     }
 
     // Put the layers on whole device pixels: the page above them can leave
@@ -270,12 +358,16 @@ wpd.graphicsWidget = (function() {
 
     // Clear a layer and reset its drawing state (as setting its width does,
     // without allocating its pixels again).
+    // An overlay layer keeps its transform (rotation and place).
     function clearLayer($c) {
         const ctx = $c.getContext('2d');
         if (typeof ctx.reset === 'function') {
             ctx.reset();
         } else {
             $c.width = $c.width;
+        }
+        if ($c === $dataCanvas || $c === $drawCanvas || $c === $hoverCanvas || $c === $topCanvas) {
+            ctx.setTransform(overlayMatrix);
         }
     }
 
@@ -471,10 +563,11 @@ wpd.graphicsWidget = (function() {
 
         // get transformation matrix and set transform on canvas context
         const matrix = getRotationMatrix(rotation, displayWidth, displayHeight);
-        dataCtx.setTransform(matrix);
-        drawCtx.setTransform(matrix);
-        hoverCtx.setTransform(matrix);
-        topCtx.setTransform(matrix);
+        overlayMatrix = new DOMMatrix([1, 0, 0, 1, -overlay.x, -overlay.y]).multiply(matrix);
+        dataCtx.setTransform(overlayMatrix);
+        drawCtx.setTransform(overlayMatrix);
+        hoverCtx.setTransform(overlayMatrix);
+        topCtx.setTransform(overlayMatrix);
 
         // the main image canvas holds a (potentially huge) photographic
         // image, which is by far the most expensive layer to redraw. Once
@@ -707,6 +800,7 @@ wpd.graphicsWidget = (function() {
             const newScreenAnchor = imageToScreenPx(imageAnchor.x, imageAnchor.y);
             $graphicsContainer.scrollLeft = newScreenAnchor.x - anchorOffsetX;
             $graphicsContainer.scrollTop = newScreenAnchor.y - anchorOffsetY;
+            followView();
         }
     }
 
@@ -731,6 +825,7 @@ wpd.graphicsWidget = (function() {
             const c = imageToScreenPx((x0 + x1) / 2, (y0 + y1) / 2);
             $graphicsContainer.scrollLeft = c.x - $graphicsContainer.clientWidth / 2;
             $graphicsContainer.scrollTop = c.y - $graphicsContainer.clientHeight / 2;
+            followView();
         }
     }
 
@@ -786,11 +881,11 @@ wpd.graphicsWidget = (function() {
         let imagePos = screenToImagePx(pos.x, pos.y);
 
         if (extendedCrosshair) {
-            // in canvas pixels (no rotation); the layer keeps its size and
-            // transform
+            // in the layer's pixels (no rotation); the layer keeps its size
+            // and transform
             clearTop();
             topCtx.save();
-            topCtx.setTransform(1, 0, 0, 1, 0, 0);
+            topCtx.setTransform(1, 0, 0, 1, -overlay.x, -overlay.y);
             topCtx.strokeStyle = "rgba(0,0,0, 0.5)";
             topCtx.lineWidth = 1;
             topCtx.beginPath();
@@ -1008,11 +1103,21 @@ wpd.graphicsWidget = (function() {
             $graphicsContainer.addEventListener('wheel', onMouseWheel, {
                 passive: false
             });
-            $graphicsContainer.addEventListener('scroll', snapToDevicePixels, {
+            $graphicsContainer.addEventListener('scroll', () => {
+                snapToDevicePixels();
+                followView();
+            }, {
                 passive: true
             });
+            // the view grows or shrinks (window, sidebars)
+            if (typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(() => followView()).observe($graphicsContainer);
+            }
         }
-        window.addEventListener('resize', snapToDevicePixels);
+        window.addEventListener('resize', () => {
+            snapToDevicePixels();
+            followView();
+        });
 
         // Extended crosshair
         document.addEventListener('keydown', function(ev) {
@@ -1368,6 +1473,7 @@ wpd.graphicsWidget = (function() {
         updateZoomOnEvent: updateZoomOnEvent,
         updateZoomToImagePosn: updateZoomToImagePosn,
         refreshZoom: refreshZoom,
+        getOverlayRect: () => Object.assign({}, overlay),
 
         getDisplaySize: getDisplaySize,
         getImageSize: getImageSize,
