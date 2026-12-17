@@ -26,6 +26,15 @@
 //            outliers (share of points more than 3 px off)
 //   markers: F1 (match within half a marker diameter), mean position error
 //   bars:    found / missed / extra bars, worst relative value error
+//   heatmap: cells found / missed / extra, worst value error / value range
+//   pie:     wedges found / missed / extra, worst percent error (points)
+//   radar:   vertices found / missed / extra, worst value error / range
+//   tracker: per truth curve the track assigned to it, scored as a curve
+//            against that curve only; tracks found / missed / extra
+//   boxes:   boxes found / missed / extra, worst quartile/median/whisker
+//            error (px)
+//   errorbars: found / missed, worst end error (px)
+// (x-step and area-fill cases are curves)
 // tests/regression_tests.js checks the metrics against
 // tests/files/regression_baseline.json; scripts/regression.js prints them.
 var wpdRegression = (function() {
@@ -47,6 +56,20 @@ var wpdRegression = (function() {
             pts.push([px(x), py(f(x))]);
         }
         return pts;
+    }
+
+    // a seeded random generator (mulberry32, as wpd.vision.random; here so
+    // the cases can be built without WPD loaded, as scripts/regression.js
+    // does to compare)
+    function random(seed) {
+        let a = seed >>> 0;
+        return function() {
+            a = (a + 0x6d2b79f5) >>> 0;
+            let t = a;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
     }
 
     // ------------------------------------------------------------ drawing
@@ -720,6 +743,472 @@ var wpdRegression = (function() {
         })
     );
 
+    // the X Step algorithm (AveragingWindowWithStepSizeAlgo); the log-X case
+    // reads the same drawing with x 1..1000 on a log scale
+    const xstep = {
+        algorithm: 'x-step',
+        params: {
+            xmin: 0.2,
+            xmax: 9.8,
+            delx: 0.05
+        }
+    };
+    CASES.push(
+        curveCase('x-step: sine', Object.assign({
+            draw: lines([
+                [sinePts, '#1f77b4', 2]
+            ]),
+            truth: [sinePts]
+        }, xstep)),
+        curveCase('x-step: steep sigmoid', Object.assign({
+            draw: lines([
+                [sigPts, '#d62728', 2]
+            ]),
+            truth: [sigPts],
+            color: '#d62728'
+        }, xstep)),
+        curveCase('x-step: sine, log x', {
+            draw: lines([
+                [sinePts, '#1f77b4', 2]
+            ]),
+            truth: [sinePts],
+            algorithm: 'x-step',
+            logX: true,
+            params: {
+                xmin: 1.6,
+                xmax: 900,
+                delx: 1
+            }
+        })
+    );
+
+    // area charts (Area Fill): the upper edge of a layer, scored as a curve.
+    // layers [top(x) data, bottom(x) data, color, alpha] filled over x
+    // 0.2..9.8
+    function areaCase(name, layers, scored, opts) {
+        const top = sample(layers[scored][0], 0.2, 9.8);
+        return curveCase(name, Object.assign({
+            algorithm: 'area-fill',
+            params: {
+                xStep: 3
+            },
+            truth: [top],
+            draw: (ctx) => {
+                frame(ctx);
+                for (const [t, b, color, alpha] of layers) {
+                    const up = sample(t, 0.2, 9.8),
+                        down = sample(b, 0.2, 9.8).reverse();
+                    ctx.beginPath();
+                    up.concat(down).forEach((p, k) => (k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+                    ctx.closePath();
+                    ctx.globalAlpha = alpha || 1;
+                    ctx.fillStyle = color;
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                }
+            }
+        }, opts));
+    }
+    const zero = () => 0;
+    const lowLayer = (x) => 25 + 10 * Math.sin(x * 0.7);
+    const highLayer = (x) => lowLayer(x) + 30 + 15 * Math.cos(x * 0.5);
+    const bump = (c, w, h) => (x) => 3 + h * Math.exp(-(((x - c) / w) ** 2));
+    // a color seen through opacity a over white
+    const over = (c, a) => '#' + hex(c).map(v => Math.round(a * v + (1 - a) * 255).toString(16).padStart(2, '0')).join('');
+    CASES.push(
+        areaCase('area: single fill', [
+            [sine, zero, '#4c72b0']
+        ], 0, {
+            color: '#4c72b0'
+        }),
+        areaCase('area: stacked, top layer', [
+            [lowLayer, zero, '#4c72b0'],
+            [highLayer, lowLayer, '#dd8452']
+        ], 1, {
+            color: '#dd8452'
+        }),
+        areaCase('area: stacked, bottom layer', [
+            [lowLayer, zero, '#4c72b0'],
+            [highLayer, lowLayer, '#dd8452']
+        ], 0, {
+            color: '#4c72b0'
+        }),
+        areaCase('area: translucent overlap', [
+            [bump(3.5, 2, 70), zero, '#4c72b0', 0.5],
+            [bump(6.5, 2, 55), zero, '#dd8452', 0.5]
+        ], 0, {
+            color: over('#4c72b0', 0.5),
+            distance: 30
+        })
+    );
+
+    // heatmaps: rows × cols cells over x 50..410, y 30..310 with a vertical
+    // color bar at x 440..460 from 0 (y 310) to 10 (y 30), ticks at
+    // integers beside it (x 461..465)
+    const cl = (v) => Math.max(0, Math.min(255, Math.round(v * 255)));
+    const VIRIDIS = [
+        [0.2777, 0.0054, 0.3341],
+        [0.1051, 1.4046, 1.3846],
+        [-0.3309, 0.2148, 0.0951],
+        [-4.6342, -5.7991, -19.3324],
+        [6.2283, 14.1799, 56.6906],
+        [4.7764, -13.7451, -65.3530],
+        [-5.4355, 4.6459, 26.3124]
+    ];
+    const MAPS = {
+        viridis: (t) => [0, 1, 2].map(k => cl(VIRIDIS.reduceRight((acc, c) => acc * t + c[k], 0))),
+        rdbu: (t) => {
+            const a = [33, 102, 172],
+                m = [247, 247, 247],
+                b = [178, 24, 43];
+            return t < 0.5 ? a.map((v, k) => Math.round(v + (m[k] - v) * t * 2)) :
+                m.map((v, k) => Math.round(v + (b[k] - v) * (t - 0.5) * 2));
+        }
+    };
+
+    function heatmapCase(name, map, rows, cols, opts) {
+        const o = Object.assign({
+            kind: 'heatmap',
+            name: name,
+            gap: 0,
+            seed: 11,
+            vmin: 0,
+            vmax: 10
+        }, opts || {});
+        const cw = 360 / cols,
+            ch = 280 / rows;
+        const rnd = random(o.seed);
+        o.truth = [];
+        for (let r = 0; r < rows; r++) {
+            for (let q = 0; q < cols; q++) {
+                o.truth.push({
+                    x: 50 + (q + 0.5) * cw,
+                    y: 30 + (r + 0.5) * ch,
+                    t: rnd()
+                });
+            }
+        }
+        o.cell = Math.min(cw, ch);
+        const yOf = (v) => 310 - (v - o.vmin) / (o.vmax - o.vmin) * 280;
+        o.bar = {
+            p1: {
+                x: 463,
+                y: yOf(2)
+            },
+            p2: {
+                x: 463,
+                y: yOf(8)
+            },
+            v1: 2,
+            v2: 8
+        };
+        o.draw = (ctx) => {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+            for (const c of o.truth) {
+                ctx.fillStyle = `rgb(${map(c.t).join(',')})`;
+                ctx.fillRect(c.x - cw / 2 + o.gap / 2, c.y - ch / 2 + o.gap / 2, cw - o.gap, ch - o.gap);
+            }
+            for (let y = 30; y < 310; y++) {
+                ctx.fillStyle = `rgb(${map((310 - y - 0.5) / 280).join(',')})`;
+                ctx.fillRect(440, y, 20, 1);
+            }
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(439.5, 29.5, 21, 281);
+            ctx.fillStyle = '#000000';
+            for (let v = o.vmin; v <= o.vmax; v++) {
+                ctx.fillRect(461, Math.round(yOf(v)) - 0.5, 4, 1);
+            }
+        };
+        return o;
+    }
+    CASES.push(
+        heatmapCase('heatmap: viridis 6 × 8', MAPS.viridis, 6, 8),
+        heatmapCase('heatmap: viridis 6 × 8, gaps', MAPS.viridis, 6, 8, {
+            gap: 4,
+            seed: 12
+        }),
+        heatmapCase('heatmap: diverging 10 × 12', MAPS.rdbu, 10, 12, {
+            seed: 13
+        })
+    );
+
+    // pie and donut charts: fractions clockwise from the top, center
+    // (250.3, 175.6), radius 130
+    const PIE = {
+        cx: 250.3,
+        cy: 175.6,
+        R: 130
+    };
+
+    function pieCase(name, fracs, opts) {
+        const o = Object.assign({
+            kind: 'pie',
+            name: name,
+            truth: fracs,
+            hole: 0,
+            separators: false
+        }, opts || {});
+        o.draw = (ctx) => {
+            const colors = ['#4c72b0', '#dd8452', '#55a868', '#c44e52', '#8172b3', '#937860', '#da8bc3'];
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+            let t = -Math.PI / 2;
+            fracs.forEach((f, i) => {
+                const t1 = t + f * 2 * Math.PI;
+                ctx.beginPath();
+                ctx.moveTo(PIE.cx, PIE.cy);
+                ctx.arc(PIE.cx, PIE.cy, PIE.R, t, t1);
+                ctx.closePath();
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.fill();
+                if (o.separators) {
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+                t = t1;
+            });
+            if (o.hole > 0) {
+                ctx.beginPath();
+                ctx.arc(PIE.cx, PIE.cy, PIE.R * o.hole, 0, 2 * Math.PI);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+            }
+        };
+        return o;
+    }
+    const FRACS = [0.32, 0.24, 0.18, 0.12, 0.08, 0.06];
+    CASES.push(
+        pieCase('pie: 6 wedges', FRACS),
+        pieCase('pie: separators', FRACS, {
+            separators: true
+        }),
+        pieCase('pie: donut', FRACS, {
+            hole: 0.55,
+            separators: true
+        })
+    );
+
+    // radar charts: 6 spokes from (250, 180), radius 140, the first up,
+    // clockwise, grid rings; a filled red series and an outlined blue one
+    const RADAR = {
+        cx: 250,
+        cy: 180,
+        R: 140,
+        n: 6
+    };
+    const radarPt = (k, f) => {
+        const a = -Math.PI / 2 + k * 2 * Math.PI / RADAR.n;
+        return [RADAR.cx + f * RADAR.R * Math.cos(a), RADAR.cy + f * RADAR.R * Math.sin(a)];
+    };
+    const RADAR_SERIES = [{
+        values: [0.8, 0.55, 0.9, 0.35, 0.7, 0.6],
+        color: '#d62728',
+        fill: true,
+        width: 2
+    }, {
+        values: [0.4, 0.75, 0.3, 0.65, 0.2, 0.85],
+        color: '#1f77b4',
+        width: 1.5
+    }];
+
+    function radarCase(name, k) {
+        return {
+            kind: 'radar',
+            name: name,
+            color: RADAR_SERIES[k].color,
+            distance: 70,
+            truth: RADAR_SERIES[k].values.map(v => 100 * v),
+            draw: (ctx) => {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, W, H);
+                ctx.strokeStyle = '#cccccc';
+                ctx.lineWidth = 1;
+                for (const f of [0.2, 0.4, 0.6, 0.8, 1]) {
+                    stroke(ctx, Array.from({
+                        length: RADAR.n + 1
+                    }, (_, j) => radarPt(j % RADAR.n, f)), '#cccccc', 1);
+                }
+                for (let j = 0; j < RADAR.n; j++) {
+                    stroke(ctx, [radarPt(j, 0), radarPt(j, 1)], '#999999', 1);
+                }
+                for (const s of RADAR_SERIES) {
+                    const pts = s.values.map((v, j) => radarPt(j, v));
+                    if (s.fill) {
+                        ctx.beginPath();
+                        pts.forEach((p, j) => (j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+                        ctx.closePath();
+                        ctx.globalAlpha = 0.25;
+                        ctx.fillStyle = s.color;
+                        ctx.fill();
+                        ctx.globalAlpha = 1;
+                    }
+                    stroke(ctx, pts.concat([pts[0]]), s.color, s.width);
+                }
+            }
+        };
+    }
+    CASES.push(
+        radarCase('radar: filled series', 0),
+        radarCase('radar: outlined series', 1)
+    );
+
+    // same-color curves that cross or touch, separated by the curve tracker
+    function trackerCase(name, fs) {
+        const truth = fs.map(f => sample(f, 0.2, 9.8));
+        return {
+            kind: 'tracker',
+            name: name,
+            color: '#1f77b4',
+            distance: 60,
+            truth: truth,
+            draw: lines(truth.map(pts => [pts, '#1f77b4', 2]))
+        };
+    }
+    CASES.push(
+        trackerCase('tracker: two sines crossing', [sine, (x) => 100 - sine(x)]),
+        trackerCase('tracker: touching bowl and arch', [(x) => 50 + 1.2 * (x - 5) ** 2, (x) => 50 - 1.2 * (x - 5) ** 2]),
+        trackerCase('tracker: shallow crossing', [(x) => 50 + 2 * (x - 5), (x) => 52 - 2.4 * (x - 5) + 0.3 * (x - 5) ** 2])
+    );
+
+    // box plots (vertical, values in px): 4 boxes {c, half, med, q1, q3, lo,
+    // hi, outl}; styles 'outline' (outlined, colored median, capped
+    // whiskers, hollow outliers), 'filled' (filled, gray outline, no caps),
+    // 'fill' (fill only, white median)
+    function boxCase(name, style, seed) {
+        const rnd = random(seed);
+        const truth = Array.from({
+            length: 4
+        }, (_, i) => {
+            const med = 140 + rnd() * 70;
+            const q1 = med + 8 + rnd() * 25,
+                q3 = med - 8 - rnd() * 25;
+            const lo = q1 + 12 + rnd() * 30,
+                hi = q3 - 12 - rnd() * 30;
+            return {
+                c: F.x0 + (F.x1 - F.x0) * (i + 0.5) / 4 + 0.3,
+                half: 20 + rnd() * 4,
+                med: med,
+                q1: q1,
+                q3: q3,
+                lo: lo,
+                hi: hi,
+                outl: i % 2 ? hi - 15 : lo + 15
+            };
+        });
+        const pal = ['#4c72b0', '#dd8452', '#55a868', '#c44e52'];
+        return {
+            kind: 'boxes',
+            name: name,
+            truth: truth,
+            draw: (ctx) => {
+                frame(ctx);
+                truth.forEach((b, i) => {
+                    // butt caps: the whiskers end exactly at lo and hi
+                    const line = (x0, y0, x1, y1, color) => {
+                        ctx.lineCap = 'butt';
+                        ctx.strokeStyle = color;
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(x0, y0);
+                        ctx.lineTo(x1, y1);
+                        ctx.stroke();
+                    };
+                    const whisker = style === 'outline' ? '#000000' : '#333333';
+                    line(b.c, b.q3, b.c, b.hi, whisker);
+                    line(b.c, b.q1, b.c, b.lo, whisker);
+                    if (style === 'outline') {
+                        line(b.c - b.half / 2, b.hi, b.c + b.half / 2, b.hi, whisker);
+                        line(b.c - b.half / 2, b.lo, b.c + b.half / 2, b.lo, whisker);
+                    }
+                    const rect = [b.c - b.half, b.q3, 2 * b.half, b.q1 - b.q3];
+                    if (style !== 'outline') {
+                        ctx.fillStyle = pal[i];
+                        ctx.fillRect(...rect);
+                    }
+                    if (style !== 'fill') {
+                        ctx.strokeStyle = style === 'outline' ? '#1f77b4' : '#3d3d3d';
+                        ctx.lineWidth = 1.5;
+                        ctx.strokeRect(...rect);
+                    }
+                    line(b.c - b.half, b.med, b.c + b.half, b.med, style === 'outline' ? '#ff7f0e' : style === 'fill' ? '#ffffff' : '#3d3d3d');
+                    ctx.beginPath();
+                    ctx.arc(b.c, b.outl, 3.5, 0, 2 * Math.PI);
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                });
+            }
+        };
+    }
+    CASES.push(
+        boxCase('boxes: outlined, capped whiskers', 'outline', 13),
+        boxCase('boxes: filled, gray outline', 'filled', 14),
+        boxCase('boxes: fill only, white median', 'fill', 15)
+    );
+
+    // error bars at the markers of a scatter: {x, y, lo, hi} in px (lo
+    // below, hi above), caps (width in px, 0: none), marker style
+    function errorBarCase(name, opts) {
+        const o = Object.assign({
+            kind: 'errorbars',
+            name: name,
+            caps: 8,
+            marker: 'filled',
+            line: false,
+            color: '#1f77b4'
+        }, opts || {});
+        const rnd = random(o.seed || 5);
+        o.truth = Array.from({
+            length: 6
+        }, (_, i) => ({
+            x: 85 + i * 65 + rnd() * 10 + 0.3,
+            y: 120 + rnd() * 120 + 0.37,
+            lo: 10 + rnd() * 35,
+            hi: 10 + rnd() * 35
+        }));
+        o.draw = (ctx) => {
+            frame(ctx);
+            if (o.line) {
+                stroke(ctx, o.truth.map(p => [p.x, p.y]), o.color, 2);
+            }
+            ctx.lineCap = 'butt';
+            ctx.strokeStyle = o.color;
+            ctx.lineWidth = 1.5;
+            for (const p of o.truth) {
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y + p.lo);
+                ctx.lineTo(p.x, p.y - p.hi);
+                for (const e of o.caps ? [p.y + p.lo, p.y - p.hi] : []) {
+                    ctx.moveTo(p.x - o.caps / 2, e);
+                    ctx.lineTo(p.x + o.caps / 2, e);
+                }
+                ctx.stroke();
+            }
+            for (const p of o.truth) {
+                marker(ctx, 'circle', p.x, p.y, 9, o.marker === 'white' ? '#ffffff' : o.color);
+                if (o.marker === 'white') {
+                    marker(ctx, 'circle', p.x, p.y, 9, o.color, true);
+                }
+            }
+        };
+        return o;
+    }
+    CASES.push(
+        errorBarCase('error bars: capped'),
+        errorBarCase('error bars: no caps', {
+            caps: 0,
+            seed: 6
+        }),
+        errorBarCase('error bars: white markers on a line', {
+            marker: 'white',
+            line: true,
+            seed: 7
+        })
+    );
+
     // ------------------------------------------------------------ running
 
     function calibration(points) {
@@ -730,14 +1219,15 @@ var wpdRegression = (function() {
         return cal;
     }
 
-    function xyAxes() {
+    // x 0..10 (or 1..1000 on a log scale), y 0..100 over the frame
+    function xyAxes(logX) {
         const axes = new wpd.XYAxes();
         axes.calibrate(calibration([
-            [px(0), py(0), '0', '0'],
-            [px(10), py(0), '10', '0'],
+            [px(0), py(0), logX ? '1' : '0', '0'],
+            [px(10), py(0), logX ? '1000' : '10', '0'],
             [px(0), py(0), '0', '0'],
             [px(0), py(100), '0', '100']
-        ]), false, false, true);
+        ]), !!logX, false, true);
         return axes;
     }
 
@@ -775,6 +1265,20 @@ var wpdRegression = (function() {
         return m;
     }
 
+    // the series color's mask inside the plot area
+    function autoDetection(c, imageData, noMask) {
+        const ad = new wpd.AutoDetectionData();
+        ad.fgColor = hex(c.color);
+        ad.colorDistance = c.distance;
+        ad.imageWidth = W;
+        ad.imageHeight = H;
+        if (!noMask) {
+            ad.setMask(plotMask());
+        }
+        ad.generateBinaryData(imageData);
+        return ad;
+    }
+
     // extracted points (image px) of a case
     function extract(c, imageData) {
         if (c.kind === 'multibars') {
@@ -808,14 +1312,8 @@ var wpdRegression = (function() {
                 };
             });
         }
-        const axes = c.kind === 'bars' ? barAxes(c.base) : xyAxes();
-        const ad = new wpd.AutoDetectionData();
-        ad.fgColor = hex(c.color);
-        ad.colorDistance = c.distance;
-        ad.imageWidth = W;
-        ad.imageHeight = H;
-        ad.setMask(plotMask());
-        ad.generateBinaryData(imageData);
+        const axes = c.kind === 'bars' ? barAxes(c.base) : xyAxes(c.logX);
+        const ad = autoDetection(c, imageData);
         const ds = new wpd.Dataset();
         if (c.algorithm === 'markers') {
             const templ = wpd.TemplateMatcherAlgo.syntheticTemplate(c.params.shape, c.params.size, c.params);
@@ -841,6 +1339,8 @@ var wpdRegression = (function() {
         const algo = {
             'averaging-window': () => new wpd.AveragingWindowAlgo(),
             'x-step-interp': () => new wpd.XStepWithInterpolationAlgo(),
+            'x-step': () => new wpd.AveragingWindowWithStepSizeAlgo(),
+            'area-fill': () => new wpd.AreaFillAlgo(),
             'custom-x': () => new wpd.CustomIndependents(),
             'blobs': () => new wpd.BlobDetectorAlgo(),
             'finder': () => new wpd.MarkerFinderAlgo(),
@@ -1016,13 +1516,300 @@ var wpdRegression = (function() {
         };
     }
 
+    // heatmap cells [{x, y, value}] with the color bar set from two ticks
+    // (no mask: the region is found)
+    function extractHeatmap(c, imageData) {
+        const ad = new wpd.AutoDetectionData();
+        ad.imageWidth = W;
+        ad.imageHeight = H;
+        const ds = new wpd.Dataset();
+        const algo = new wpd.HeatmapAlgo();
+        algo.setColorBar(c.bar);
+        algo.run(ad, ds, xyAxes(), imageData);
+        const out = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            const p = ds.getPixel(i);
+            out.push({
+                x: p.x,
+                y: p.y,
+                value: p.metadata.value
+            });
+        }
+        return out;
+    }
+
+    // cells found/missed/extra (a found cell within half a cell of the
+    // truth's center), worst value error relative to the value range
+    function scoreHeatmap(c, cells) {
+        const used = new Set();
+        let found = 0,
+            worst = 0;
+        for (const t of c.truth) {
+            const k = cells.findIndex((p, j) => !used.has(j) && Math.hypot(p.x - t.x, p.y - t.y) < c.cell / 2);
+            if (k < 0) {
+                continue;
+            }
+            used.add(k);
+            found++;
+            const v = c.vmin + t.t * (c.vmax - c.vmin);
+            worst = Math.max(worst, Math.abs(cells[k].value - v) / (c.vmax - c.vmin));
+        }
+        return {
+            points: cells.length,
+            found: found,
+            missed: c.truth.length - found,
+            extra: cells.length - found,
+            error: r3(worst)
+        };
+    }
+
+    // pie wedges [{start (degrees clockwise from the top), percent}] from
+    // exact Center and Start points
+    function extractPie(c, imageData) {
+        const cal = calibration([
+            [PIE.cx, PIE.cy, 0, 0],
+            [PIE.cx, PIE.cy - PIE.R, 0, 0]
+        ]);
+        cal.labels = ['Center', 'Start'];
+        cal.maxPointCount = 2;
+        const axes = new wpd.PieAxes();
+        axes.calibrate(cal, true, {
+            ratio: 1,
+            tilt: 0,
+            inner: c.hole
+        });
+        const ds = new wpd.Dataset();
+        new wpd.PieWedgesAlgo().run({}, ds, axes, imageData);
+        return axes.wedgesOf(ds);
+    }
+
+    // wedges found/missed/extra (a boundary within 2° of the truth's),
+    // worst percent error of the found wedges (percentage points)
+    function scorePie(c, wedges) {
+        const used = new Set();
+        let found = 0,
+            worst = 0,
+            start = 0;
+        for (const f of c.truth) {
+            const k = wedges.findIndex((w, j) => !used.has(j) &&
+                Math.abs(((w.start - start + 540) % 360) - 180) < 2);
+            if (k >= 0) {
+                used.add(k);
+                found++;
+                worst = Math.max(worst, Math.abs(wedges[k].percent - 100 * f));
+            }
+            start += 360 * f;
+        }
+        return {
+            points: wedges.length,
+            found: found,
+            missed: c.truth.length - found,
+            extra: wedges.length - found,
+            error: r3(worst)
+        };
+    }
+
+    // radar vertices [[spoke (1..n), value]] from exact Center and Tip
+    function extractRadar(c, imageData) {
+        const axes = new wpd.RadarAxes();
+        axes.calibrate(calibration([
+            [RADAR.cx, RADAR.cy, 0, 0],
+            [...radarPt(0, 1), 0, 0]
+        ]), {
+            spokes: RADAR.n,
+            min: 0,
+            max: 100
+        });
+        const ad = autoDetection(c, imageData, true);
+        const ds = new wpd.Dataset();
+        new wpd.RadarAlgo().run(ad, ds, axes, imageData);
+        const out = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            const p = ds.getPixel(i);
+            out.push(axes.pixelToData(p.x, p.y));
+        }
+        return out;
+    }
+
+    // spokes found/missed/extra, worst value error relative to the range
+    function scoreRadar(c, pts) {
+        const used = new Set();
+        let found = 0,
+            worst = 0;
+        c.truth.forEach((v, k) => {
+            const j = pts.findIndex((p, i) => !used.has(i) && p[0] === k + 1);
+            if (j >= 0) {
+                used.add(j);
+                found++;
+                worst = Math.max(worst, Math.abs(pts[j][1] - v) / 100);
+            }
+        });
+        return {
+            points: pts.length,
+            found: found,
+            missed: c.truth.length - found,
+            extra: pts.length - found,
+            error: r3(worst)
+        };
+    }
+
+    // the curve tracker's tracks (points [x, y], image px) over the series
+    // color's mask
+    function extractTracks(c, imageData) {
+        const ad = autoDetection(c, imageData);
+        return wpd.curveTracker.track(ad.binaryData, W, H, {
+            box: {
+                x0: F.x0 + 3,
+                x1: F.x1 - 2
+            }
+        }).map(t => t.points.map(p => [p[0], p[1]]));
+    }
+
+    // each truth curve gets the track with the most points on it (the
+    // best assignment overall); its points are scored against that curve
+    // only (so a swap at a crossing shows): median/p95 distance, coverage,
+    // outliers; found/missed/extra tracks
+    function scoreTracks(c, tracks) {
+        const on = c.truth.map(poly => tracks.map(t => t.filter(p => distTo(p, poly) <= 3).length));
+        let best = null;
+        (function assign(k, taken, total, pick) {
+            if (k === c.truth.length) {
+                if (best == null || total > best.total) {
+                    best = {
+                        total: total,
+                        pick: pick.slice()
+                    };
+                }
+                return;
+            }
+            // or none for this curve
+            assign(k + 1, taken, total, pick.concat([-1]));
+            tracks.forEach((t, j) => {
+                if (!taken.has(j) && on[k][j] > 0) {
+                    taken.add(j);
+                    assign(k + 1, taken, total + on[k][j], pick.concat([j]));
+                    taken.delete(j);
+                }
+            });
+        })(0, new Set(), 0, []);
+        const d = [];
+        let covered = 0,
+            total = 0;
+        c.truth.forEach((poly, k) => {
+            const t = best.pick[k] >= 0 ? tracks[best.pick[k]] : [];
+            t.forEach(p => d.push(distTo(p, poly)));
+            let last = null;
+            for (const q of poly) {
+                if (last && Math.hypot(q[0] - last[0], q[1] - last[1]) < 2) {
+                    continue;
+                }
+                last = q;
+                total++;
+                if (t.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) <= 6)) {
+                    covered++;
+                }
+            }
+        });
+        const found = best.pick.filter(j => j >= 0).length;
+        return {
+            points: tracks.reduce((n, t) => n + t.length, 0),
+            median: r3(quantile(d, 0.5)),
+            p95: r3(quantile(d, 0.95)),
+            coverage: r3(total ? covered / total : 0),
+            outliers: r3(d.length ? d.filter(v => v > 3).length / d.length : 0),
+            found: found,
+            missed: c.truth.length - found,
+            extra: tracks.length - found
+        };
+    }
+
+    function extractBoxes(c, imageData) {
+        return wpd.boxFinder.findAll(imageData, {
+            dir: 'y',
+            area: {
+                x0: F.x0 + 2,
+                y0: F.y0 + 2,
+                x1: F.x1 - 2,
+                y1: F.y1 - 2
+            }
+        });
+    }
+
+    // boxes found/missed/extra (by center), worst error (px) of the
+    // quartiles, median and whisker ends of the found ones
+    function scoreBoxes(c, boxes) {
+        const used = new Set();
+        let found = 0,
+            worst = 0;
+        for (const b of c.truth) {
+            const k = boxes.findIndex((f, j) => !used.has(j) && Math.abs(f.edges[0].x - b.c) < b.half);
+            if (k < 0) {
+                continue;
+            }
+            used.add(k);
+            found++;
+            const f = boxes[k];
+            const got = [f.edges[0], f.edges[1], f.median, f.whiskers[0], f.whiskers[1]];
+            [b.q3, b.q1, b.med, b.hi, b.lo].forEach((v, i) => {
+                // a part not found counts as 99 px off
+                worst = Math.max(worst, got[i] ? Math.abs(got[i].y - v) : 99);
+            });
+        }
+        return {
+            points: boxes.length,
+            found: found,
+            missed: c.truth.length - found,
+            extra: boxes.length - found,
+            error: r3(worst)
+        };
+    }
+
+    // the error bar at each marker, clicked at its center
+    function extractErrorBars(c, imageData) {
+        return c.truth.map(p => wpd.errorBarFinder.find(imageData, p.x, p.y, {
+            dir: 'y'
+        }));
+    }
+
+    // error bars found/missed, worst error (px) of their ends
+    function scoreErrorBars(c, found) {
+        let n = 0,
+            worst = 0;
+        c.truth.forEach((p, k) => {
+            const r = found[k];
+            if (r == null) {
+                return;
+            }
+            n++;
+            worst = Math.max(worst, Math.abs(r.ends[0].y - (p.y - p.hi)), Math.abs(r.ends[1].y - (p.y + p.lo)));
+        });
+        return {
+            points: n,
+            found: n,
+            missed: c.truth.length - n,
+            error: r3(worst)
+        };
+    }
+
+    // per kind: [extract(c, imageData), score(c, extracted)]
+    const KINDS = {
+        curve: [extract, scoreCurve],
+        markers: [extract, scoreMarkers],
+        bars: [extract, scoreBars],
+        multibars: [extract, scoreMultiBars],
+        heatmap: [extractHeatmap, scoreHeatmap],
+        pie: [extractPie, scorePie],
+        radar: [extractRadar, scoreRadar],
+        tracker: [extractTracks, scoreTracks],
+        boxes: [extractBoxes, scoreBoxes],
+        errorbars: [extractErrorBars, scoreErrorBars]
+    };
+
     function runCase(c) {
-        const pts = extract(c, image(c));
-        const m = c.kind === 'curve' ? scoreCurve(c, pts) : c.kind === 'markers' ? scoreMarkers(c, pts) :
-            c.kind === 'multibars' ? scoreMultiBars(c, pts) : scoreBars(c, pts);
+        const [run, score] = KINDS[c.kind];
         return Object.assign({
             name: c.name
-        }, m);
+        }, score(c, run(c, image(c))));
     }
 
     function runAll() {
