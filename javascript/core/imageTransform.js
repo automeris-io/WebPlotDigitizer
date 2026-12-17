@@ -32,38 +32,7 @@ wpd.imageTransform = (function() {
     // Re-run an axes' calibration after its calibration points moved.
     // `imageHeight` is the new image height (map axes measure from a corner).
     function recalibrate(axes, imageHeight) {
-        const cal = axes.calibration;
-        if (cal == null) {
-            return true; // image axes: nothing to do
-        }
-        if (axes instanceof wpd.XYAxes) {
-            return axes.calibrate(cal, axes.isLogX(), axes.isLogY(), axes.noRotation());
-        }
-        if (axes instanceof wpd.BarAxes) {
-            return axes.calibrate(cal, axes.isLog(), axes.isRotated());
-        }
-        if (axes instanceof wpd.PolarAxes) {
-            return axes.calibrate(cal, axes.isThetaDegrees(), axes.isThetaClockwise(),
-                axes.isRadialLog());
-        }
-        if (axes instanceof wpd.TernaryAxes) {
-            return axes.calibrate(cal, axes.isRange100(), axes.isNormalOrientation());
-        }
-        if (axes instanceof wpd.MapAxes) {
-            return axes.calibrate(cal, axes.getScaleLength(), axes.getUnits(),
-                axes.getOriginLocation(), imageHeight);
-        }
-        if (axes instanceof wpd.PieAxes) {
-            return axes.calibrate(cal, axes.isClockwise(), axes.getShape());
-        }
-        if (axes instanceof wpd.RadarAxes) {
-            return axes.calibrate(cal, axes.getOptions());
-        }
-        if (axes instanceof wpd.CircularChartRecorderAxes) {
-            return axes.calibrate(cal, axes.getStartTime(), axes.getRotationTime(),
-                axes.getRotationDirection());
-        }
-        return true;
+        return wpd.axesTypes.recalibrate(axes, imageHeight);
     }
 
     // a pie's tilt, axis ratio and direction through an edit (rotations

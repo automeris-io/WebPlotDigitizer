@@ -26,8 +26,9 @@ var wpd = wpd || {};
 // its own scale has its own [center, tip] values (ranges). A data point
 // belongs to the nearest spoke; its value is how far out along that spoke
 // it is (its projection on the spoke).
-wpd.RadarAxes = class {
+wpd.RadarAxes = class extends wpd.AxesBase {
     constructor() {
+        super();
         this.name = "Radar";
         this.calibration = null;
         this.dataPointsHaveLabels = false;
@@ -204,13 +205,6 @@ wpd.RadarAxes = class {
         return this.spokeName(d[0] - 1) + ': ' + d[1].toPrecision(4);
     }
 
-    getMetadata() {
-        return JSON.parse(JSON.stringify(this._metadata));
-    }
-
-    setMetadata(obj) {
-        this._metadata = JSON.parse(JSON.stringify(obj));
-    }
 
     numCalibrationPointsRequired() {
         return 2;
@@ -223,4 +217,32 @@ wpd.RadarAxes = class {
     getAxesLabels() {
         return ['Spoke', 'Value'];
     }
+
+    getSettings() {
+        const opts = this.getOptions();
+        return {
+            spokes: opts.spokes,
+            isClockwise: opts.clockwise,
+            min: opts.min,
+            max: opts.max,
+            ranges: opts.ranges
+        };
+    }
+
+    calibrateWithSettings(calibration, settings) {
+        return this.calibrate(calibration, {
+            spokes: settings.spokes,
+            clockwise: settings.isClockwise !== false,
+            min: settings.min,
+            max: settings.max,
+            ranges: settings.ranges
+        });
+    }
 };
+
+wpd.axesTypes.register(wpd.RadarAxes, 'RadarAxes', {
+    dimensions: 2,
+    labels: ['Center', 'Tip'],
+    labelPositions: ['E', 'N'],
+    maxPointCount: 2
+});

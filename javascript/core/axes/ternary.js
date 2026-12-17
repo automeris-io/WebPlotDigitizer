@@ -23,7 +23,6 @@ wpd.TernaryAxes = (function() {
     var AxesObj = function() {
         var isCalibrated = false,
 
-            metadata = {},
 
             x0, y0, x1, y1, x2, y2, L, phi0, root3, isRange0to100, isOrientationNormal,
 
@@ -123,15 +122,6 @@ wpd.TernaryAxes = (function() {
                 dataVal[2].toExponential(4);
         };
 
-        this.getMetadata = function() {
-            // deep clone
-            return JSON.parse(JSON.stringify(metadata));
-        };
-
-        this.setMetadata = function(obj) {
-            // deep clone
-            metadata = JSON.parse(JSON.stringify(obj));
-        };
 
         this.name = "Ternary";
     };
@@ -146,6 +136,24 @@ wpd.TernaryAxes = (function() {
 
     AxesObj.prototype.getAxesLabels = function() {
         return ['a', 'b', 'c'];
+    };
+
+    wpd.axesTypes.register(AxesObj, 'TernaryAxes', {
+        dimensions: 2,
+        labels: ['A', 'B', 'C'],
+        labelPositions: ['S', 'S', 'E'],
+        maxPointCount: 3
+    });
+
+    AxesObj.prototype.getSettings = function() {
+        return {
+            isRange100: this.isRange100(),
+            isNormalOrientation: this.isNormalOrientation()
+        };
+    };
+
+    AxesObj.prototype.calibrateWithSettings = function(calibration, settings) {
+        return this.calibrate(calibration, settings.isRange100, settings.isNormalOrientation);
     };
 
     return AxesObj;

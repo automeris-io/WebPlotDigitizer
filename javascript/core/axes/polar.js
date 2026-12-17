@@ -26,7 +26,6 @@ wpd.PolarAxes = (function() {
             isClockwise = false,
             isLog = false,
 
-            metadata = {},
 
             x0, y0, x1, y1, x2, y2, r1, theta1, r2, theta2, dist10, dist20, dist12, phi0, alpha0;
 
@@ -158,15 +157,6 @@ wpd.PolarAxes = (function() {
             return dataVal[0].toExponential(4) + ', ' + dataVal[1].toExponential(4);
         };
 
-        this.getMetadata = function() {
-            // deep clone
-            return JSON.parse(JSON.stringify(metadata));
-        };
-
-        this.setMetadata = function(obj) {
-            // deep clone
-            metadata = JSON.parse(JSON.stringify(obj));
-        };
 
         this.name = "Polar";
     };
@@ -181,6 +171,25 @@ wpd.PolarAxes = (function() {
 
     AxesObj.prototype.getAxesLabels = function() {
         return ['r', 'θ'];
+    };
+
+    wpd.axesTypes.register(AxesObj, 'PolarAxes', {
+        dimensions: 2,
+        labels: ['Origin', 'P1', 'P2'],
+        labelPositions: ['E', 'S', 'S'],
+        maxPointCount: 3
+    });
+
+    AxesObj.prototype.getSettings = function() {
+        return {
+            isDegrees: this.isThetaDegrees(),
+            isClockwise: this.isThetaClockwise(),
+            isLog: this.isRadialLog()
+        };
+    };
+
+    AxesObj.prototype.calibrateWithSettings = function(calibration, settings) {
+        return this.calibrate(calibration, settings.isDegrees, settings.isClockwise, settings.isLog);
     };
 
     return AxesObj;
