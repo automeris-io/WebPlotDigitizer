@@ -26,6 +26,8 @@ var wpd = wpd || {};
 // (a short line, with or without a marker on it) or a marker. The entries
 // that line up (a column or a row) make the legend; a frame drawn around
 // them is part of it. Each entry gives the series color and its label's box.
+// Boxes (swatch, label, box) are inclusive pixel ranges, as the components'
+// and text lines' they come from.
 wpd.legendDetection = (function() {
     const dist = (a, b) => wpd.colorUtils.rgbDist(a, b);
 

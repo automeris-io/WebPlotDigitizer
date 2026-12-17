@@ -107,6 +107,13 @@ Services
 
 ### Core Modules
 
+**Conventions** of the DOM-free core modules (a module that differs says so in its header comment):
+- **Coordinates** are image px: pixels of the image being worked on (after the image edits of `imagePipeline.js`; `wpd.graphicsWidget.getImageData()` gives it, and data points, calibration points and masks are in it), never canvas or screen px (`graphicsWidget.js` converts screen → canvas → image). Positions are continuous: pixel (x, y) covers x..x+1, y..y+1 and its center is (x + 0.5, y + 0.5); results are sub-pixel in that frame (`imagePipeline.js`, `vision.js`, `lineDetection.js`, `barFinder.js`, `pieFinder.js`). A point's pixel is `Math.floor` (or `parseInt`) of its coordinates. y points down, so angles grow clockwise on screen
+- **Images** are ImageData-like `{data, width, height}`, `data` RGBA bytes with pixel (x, y) at byte `4 * (y * width + x)`. Transparent pixels: each function picks a policy of `wpd.colorUtils` (`ignore`, `over-white`, `clear-white`); most read RGB only
+- **Masks** are sets of pixel indices `y * width + x`: a `wpd.Mask` (`AutoDetectionData.binaryData`, the masks the finders return) or a `Set` (the user's mask); readers take either through `has`/iteration (`wpd.vision` also takes a `Uint8Array`)
+- **Boxes**: index ranges are half-open (`[x0, y0, x1, y1)`: `lineDetection`, `textDetection` `box`, `colorUtils` `rect`); component and text line boxes (`vision.connectedComponents` `bbox`, text `lines`, legend `swatch`/`label`) are inclusive; plot areas (`plotFrame` `box`, `strokeClass` `box`) are continuous coordinates
+- **Points** are `[x, y]` arrays or `{x, y}` objects, as each function documents. Colors are `[r, g, b]` 0..255; color distances are RGB Euclidean (`wpd.tuning.colorDistance`) unless a module says ΔE (CIELAB, or OKLab × 100 in `heatmapFinder.js`)
+
 **`javascript/core/`** - Data structures and algorithms
 - `plotData.js` - Main data container (PlotData class); reads any project version through `wpd.projectMigrations` and saves axes, datasets and measurements through their `toJSON` (adding axes names, file, page and values)
 - `tuning.js` - `wpd.tuning`: the tuning constants several algorithms share (`colorDistance` 60, the default RGB color distance; `paperDeltaE` 12; `fullInkDeltaE` 60; `madToSigma`). Only numbers repeated across modules go here

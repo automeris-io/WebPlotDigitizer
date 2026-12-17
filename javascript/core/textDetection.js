@@ -27,6 +27,10 @@ var wpd = wpd || {};
 // row of markers); a lone glyph is text outside the plot area when not
 // strongly colored (a tick label), or when it is a word whose letters touch. Dots, commas and minus signs join
 // the line they sit in.
+// Conventions (CLAUDE.md): line boxes are inclusive pixel ranges, opts.box
+// half-open. The test whether a lone glyph is outside the plot frame adds
+// 0.5 to the component's centroid, which wpd.vision already gives at pixel
+// centers, so it looks half a pixel right of and below the glyph's center.
 wpd.textDetection = (function() {
     const dist = (a, b) => wpd.colorUtils.rgbDist(a, b);
 
