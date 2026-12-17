@@ -170,18 +170,18 @@ Services
 
 **`javascript/widgets/`** - UI widgets and layouts
 - `annotationView.js` - SVG layer (`#annotationLayer`, inside `#canvasDiv`) that draws annotations over the image following zoom/rotation; also builds the standalone SVG export
-- `graphicsWidget.js` - Central canvas system (8 layers: main, data, draw, hover, top + rotated versions); keys go to the active tool wherever the focus is, except in fields, popups, Enter/Space on a focused button, and Ctrl/Cmd shortcuts unless the tool has `handlesModifierKeys` (annotation tools)
+- `graphicsWidget.js` - Central canvas system (8 layers: main, data, draw, hover, top + rotated versions; one raster pixel per device pixel, the layers snapped to whole device pixels so nothing is resampled); keys go to the active tool wherever the focus is, except in fields, popups, Enter/Space on a focused button, and Ctrl/Cmd shortcuts unless the tool has `handlesModifierKeys` (annotation tools)
 - `clickSnap.js` - Snap on click (`wpd.clickSnap`): clicks of tools with `snapsClicks` (calibration, Add Point, Add Measurement) land on the feature under the cursor (`wpd.featureSnap`, within 8 screen px), a ring previews it, Alt clicks exactly; on/off with the magnet button in the top toolbar (kept in localStorage)
 - `dataTable.js` - Spreadsheet-like data view
 - `tree.js` - Hierarchical project tree (axes, datasets, measurements)
 - `pointGroups.js` - Point group management UI
 - `popups.js` - Modal dialog system
 - `layoutManager.js` - Page layout coordination
-- `zoom.js` - Magnified view (zoom window beside the sidebar; hidden or shown with the toolbar button, kept in localStorage)
+- `zoom.js` - Magnified view (whole pixels, no smoothing; zoom window beside the sidebar; hidden or shown with the toolbar button, kept in localStorage)
 
 **`javascript/tools/`** - User interaction tools
-- `manualDetectionTools.js` - Click-based point detection
-- `errorBarTool.js` - Error Bars (B) in Manual Extraction (`wpd.ErrorBarTool`, XY/bar/image/map axes): click a point to find its error bar, Find All for the dataset, drag an end along the stem, Delete removes the selected point's; Vertical/Horizontal; drawn by `DataPointsRepainter` (mirrored halves dashed)
+- `manualDetectionTools.js` - Click-based point detection; points are drawn by `graphicsHelper.drawPoint` as markers with a white halo and a dark ring, visible on a curve of their own color
+- `errorBarTool.js` - Error Bars (B) in Manual Extraction (`wpd.ErrorBarTool`, XY/bar/image/map axes): click a point to find its error bar, Find All for the dataset, drag an end along the stem, Delete removes the selected point's; Vertical/Horizontal; drawn by `DataPointsRepainter` over a dark casing (`graphicsHelper.drawPolyline(..., cased)`, also box plots), mirrored halves dashed
 - `boxPlotTool.js` - Box Plot (O) in Manual Extraction (`wpd.BoxPlotTool`): click inside a box or Find All (plot area from `wpd.plotFrame`); a point per box at its median, outliers in the dataset "<name> Outliers" (labeled on bar axes), drag an edge/whisker end/median along the value axis, Delete removes a box and its outliers; drawn by `DataPointsRepainter`
 - `guidedTraceTool.js` - Trace (T) in Manual Extraction (`wpd.GuidedTraceTool`): clicks along a curve, the path between them follows its ink (preview to the cursor on the hover layer); Enter adds points every Step px (flagged manual), Backspace takes back a click, Esc cancels
 - `axesCalibrationTools.js` - Axis calibration interface

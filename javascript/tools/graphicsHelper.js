@@ -74,30 +74,39 @@ wpd.graphicsHelper = (function() {
             }
         }
 
-        // an interpolated point (estimated, not seen on the ink) is hollow:
-        // a ring in its color over a white fill
+        // the marker: a white halo and a dark ring around the dataset's color,
+        // so it stands out on a curve of the same color and on any paper; an
+        // interpolated point (estimated, not seen on the ink) is hollow
         const hollow = imagePx.interpolated === true;
+        drawMarker(ctx.dataCtx, canvasPx.x, canvasPx.y, fillStyle, hollow, dpr, 4.5);
+        drawMarker(ctx.oriDataCtx, imagePx.x, imagePx.y, fillStyle, hollow, 1, 3);
+    }
 
-        // Display Data Canvas Layer
-        ctx.dataCtx.beginPath();
-        ctx.dataCtx.fillStyle = hollow ? "rgb(255, 255, 255)" : fillStyle;
-        ctx.dataCtx.strokeStyle = hollow ? fillStyle : "rgb(255, 255, 255)";
-        ctx.dataCtx.lineWidth = hollow ? 1.5 * dpr : 1;
-        ctx.dataCtx.arc(canvasPx.x, canvasPx.y, 4 * dpr, 0, 2.0 * Math.PI, true);
-        ctx.dataCtx.fill();
-        ctx.dataCtx.stroke();
-        ctx.dataCtx.lineWidth = 1;
-
-        // Original Image Data Canvas Layer
-        ctx.oriDataCtx.beginPath();
-        ctx.oriDataCtx.fillStyle = hollow ? "rgb(255, 255, 255)" : fillStyle;
-        ctx.oriDataCtx.strokeStyle = hollow ? fillStyle : "rgb(255, 255, 255)";
-        ctx.oriDataCtx.lineWidth = hollow ? 1.5 : 1;
-        ctx.oriDataCtx.arc(imagePx.x, imagePx.y, 3, 0, 2.0 * Math.PI,
-            true);
-        ctx.oriDataCtx.fill();
-        ctx.oriDataCtx.stroke();
-        ctx.oriDataCtx.lineWidth = 1;
+    // a point marker of radius r (in units of `scale`) at (x, y)
+    function drawMarker(c, x, y, fillStyle, hollow, scale, r) {
+        c.save();
+        c.setLineDash([]);
+        c.beginPath();
+        c.arc(x, y, (r + 1.5) * scale, 0, 2.0 * Math.PI);
+        c.fillStyle = "rgba(255, 255, 255, 0.9)";
+        c.fill();
+        c.beginPath();
+        c.arc(x, y, r * scale, 0, 2.0 * Math.PI);
+        c.fillStyle = hollow ? "rgb(255, 255, 255)" : fillStyle;
+        c.fill();
+        if (hollow) {
+            c.beginPath();
+            c.arc(x, y, (r - 1) * scale, 0, 2.0 * Math.PI);
+            c.strokeStyle = fillStyle;
+            c.lineWidth = 2 * scale;
+            c.stroke();
+        }
+        c.beginPath();
+        c.arc(x, y, r * scale, 0, 2.0 * Math.PI);
+        c.strokeStyle = "rgba(0, 0, 0, 0.8)";
+        c.lineWidth = 1.25 * scale;
+        c.stroke();
+        c.restore();
     }
 
     function drawCircle(circleInfo, strokeStyle) {
@@ -156,8 +165,19 @@ wpd.graphicsHelper = (function() {
 
     // a polyline through image points (closed: back to the first)
     // dash: optional dash pattern in screen pixels (e.g. [4, 3])
-    function drawPolyline(points, strokeStyle, lineWidth, closed, dash) {
+    // cased: first a dark line 2 px wider under it, so it stands out from
+    // ink of the same color (digitized error bars and boxes over the chart's)
+    function drawPolyline(points, strokeStyle, lineWidth, closed, dash, cased) {
         if (points.length < 2) {
+            return;
+        }
+        if (cased) {
+            const all = wpd.graphicsWidget.getAllContexts();
+            const w0 = lineWidth == null ? 1.5 : lineWidth;
+            all.dataCtx.lineCap = all.oriDataCtx.lineCap = 'round';
+            drawPolyline(points, "rgba(0, 0, 0, 0.75)", w0 + 2, closed, dash);
+            drawPolyline(points, strokeStyle, w0, closed, dash);
+            all.dataCtx.lineCap = all.oriDataCtx.lineCap = 'butt';
             return;
         }
         const dpr = window.devicePixelRatio;

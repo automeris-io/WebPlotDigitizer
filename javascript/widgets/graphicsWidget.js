@@ -199,11 +199,13 @@ wpd.graphicsWidget = (function() {
     }
 
     function resize(cwidth, cheight) {
-        let cssWidth = parseInt(cwidth / dpRatio, 10);
-        let cssHeight = parseInt(cheight / dpRatio, 10);
-
         cwidth = parseInt(cwidth, 10);
         cheight = parseInt(cheight, 10);
+
+        // exactly one raster pixel per device pixel: a rounded CSS size
+        // would squeeze the layers by a fraction of a pixel and blur them
+        let cssWidth = cwidth / dpRatio;
+        let cssHeight = cheight / dpRatio;
 
         // $canvasDiv.style.width = cwidth + 'px';
         // $canvasDiv.style.height = cheight + 'px';
@@ -236,6 +238,24 @@ wpd.graphicsWidget = (function() {
 
         width = cwidth;
         height = cheight;
+        snapToDevicePixels();
+    }
+
+    // Put the layers on whole device pixels: the page above them can leave
+    // them at a fraction of a pixel (e.g. 49.31 px from the top), and the
+    // browser then resamples every layer, which blurs points and lines.
+    function snapToDevicePixels() {
+        if ($canvasDiv == null || $canvasDiv.style.transform) {
+            return; // a wheel-zoom preview is scaling it
+        }
+        const dpr = window.devicePixelRatio || 1;
+        const r = $canvasDiv.getBoundingClientRect();
+        const x = r.left - (parseFloat($canvasDiv.style.left) || 0),
+            y = r.top - (parseFloat($canvasDiv.style.top) || 0);
+        const dx = Math.round(x * dpr) / dpr - x,
+            dy = Math.round(y * dpr) / dpr - y;
+        $canvasDiv.style.left = Math.abs(dx) < 1e-3 ? '' : dx + 'px';
+        $canvasDiv.style.top = Math.abs(dy) < 1e-3 ? '' : dy + 'px';
     }
 
     function resetAllLayers() {
@@ -914,7 +934,11 @@ wpd.graphicsWidget = (function() {
             $graphicsContainer.addEventListener('wheel', onMouseWheel, {
                 passive: false
             });
+            $graphicsContainer.addEventListener('scroll', snapToDevicePixels, {
+                passive: true
+            });
         }
+        window.addEventListener('resize', snapToDevicePixels);
 
         // Extended crosshair
         document.addEventListener('keydown', function(ev) {

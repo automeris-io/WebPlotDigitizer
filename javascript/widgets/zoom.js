@@ -147,6 +147,8 @@ wpd.zoomView = (function() {
         zCanvas.width = zCanvas.width;
         // rotate zoom canvas after reset (setting width resets)
         zctx.setTransform(matrix);
+        // whole pixels, not smoothed: the exact ink to place points on
+        zctx.imageSmoothingEnabled = false;
         zctx.drawImage(tempCanvas, x0, y0, zwidth, zheight);
     }
 
