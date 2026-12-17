@@ -44,16 +44,22 @@ wpd.tooltip = (function() {
         $tooltip.style.display = 'none';
     }
 
+    // tooltips of an element made after init
+    function attach($e) {
+        $e.addEventListener("mouseenter", showTooltip);
+        $e.addEventListener("mouseleave", hideTooltip);
+    }
+
     function init() {
         $tooltip = document.getElementById('wpd-tooltip');
         const $elems = document.querySelectorAll(".has-tooltip");
         for (let $e of $elems) {
-            $e.addEventListener("mouseenter", showTooltip);
-            $e.addEventListener("mouseleave", hideTooltip);
+            attach($e);
         }
     }
 
     return {
-        init: init
+        init: init,
+        attach: attach
     };
 })();

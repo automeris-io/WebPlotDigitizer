@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 16:28-0800\n"
+"POT-Creation-Date: 2026-12-16 17:02-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: de_DE\n"
@@ -129,7 +129,7 @@ msgid "About WebPlotDigitizer"
 msgstr "Über WebPlotDigitizer"
 
 #: templates/_menubar.html:45 templates/_menubar.html:47
-#: templates/_sidebars.html:276
+#: templates/_sidebars.html:272
 msgid "User Manual"
 msgstr "Benutzerhandbuch"
 
@@ -207,7 +207,7 @@ msgstr "Laden"
 #: templates/_popups.html:414 templates/_popups.html:467
 #: templates/_popups.html:516 templates/_popups.html:548
 #: templates/_popups.html:598 templates/_popups.html:684
-#: templates/_popups.html:710 templates/_strings.html:251
+#: templates/_popups.html:710 templates/_strings.html:269
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -248,12 +248,12 @@ msgstr "Zeiten"
 msgid "Crosshair Color"
 msgstr "Fadenkreuz-Farben"
 
-#: templates/_popups.html:81 templates/_sidebars.html:662
+#: templates/_popups.html:81 templates/_sidebars.html:658
 msgid "Black"
 msgstr "Schwarz"
 
 #: templates/_popups.html:82 templates/_popups.html:426
-#: templates/_sidebars.html:691
+#: templates/_sidebars.html:687
 msgid "Red"
 msgstr "Rot"
 
@@ -266,9 +266,9 @@ msgid "Show pixel tick marks"
 msgstr "Pixel-Teilstriche anzeigen"
 
 #: templates/_popups.html:95 templates/_sidebars.html:98
-#: templates/_sidebars.html:555 templates/_sidebars.html:563
-#: templates/_sidebars.html:574 templates/_sidebars.html:654
-#: templates/_sidebars.html:702
+#: templates/_sidebars.html:551 templates/_sidebars.html:559
+#: templates/_sidebars.html:570 templates/_sidebars.html:650
+#: templates/_sidebars.html:698
 msgid "Apply"
 msgstr "Anwenden"
 
@@ -296,7 +296,7 @@ msgstr "WebPlotDigitizer-Repository"
 msgid "Run"
 msgstr "Starten"
 
-#: templates/_popups.html:111 templates/_strings.html:65
+#: templates/_popups.html:111 templates/_strings.html:83
 msgid "Webcam Capture"
 msgstr "Webcam-Aufnahme"
 
@@ -306,7 +306,7 @@ msgstr "Aufnahme"
 
 #: templates/_popups.html:123 templates/_popups.html:316
 #: templates/_popups.html:329 templates/_popups.html:528
-#: templates/_popups.html:695 templates/_strings.html:250
+#: templates/_popups.html:695 templates/_strings.html:268
 msgid "OK"
 msgstr "OK"
 
@@ -315,7 +315,7 @@ msgid "Acquired Data"
 msgstr "Erlangte Daten"
 
 #: templates/_popups.html:146 templates/_popups.html:401
-#: templates/_strings.html:123 templates/_tree.html:74
+#: templates/_strings.html:141 templates/_tree.html:74
 msgid "Dataset"
 msgstr "Datensatz"
 
@@ -386,7 +386,7 @@ msgid "Number Formatting"
 msgstr "Nummernformatierung"
 
 #: templates/_popups.html:181 templates/_popups.html:356
-#: templates/_sidebars.html:399
+#: templates/_sidebars.html:395
 msgid "Digits"
 msgstr "Stellen"
 
@@ -496,7 +496,7 @@ msgstr "(Notiz: Dies wird ungespeicherte Daten im aktuellen Projekt löschen.)"
 msgid "There are no projects on this server."
 msgstr "Auf diesem Server gibt es keine Projekte."
 
-#: templates/_popups.html:249 templates/_strings.html:53
+#: templates/_popups.html:249 templates/_strings.html:71
 msgid "Import JSON/Project"
 msgstr "JSON/Projekt importieren"
 
@@ -577,8 +577,8 @@ msgstr "Punkten außerhalb von Balkendiagrammen"
 msgid "Edit Label"
 msgstr "Beschriftung bearbeiten"
 
-#: templates/_popups.html:313 templates/_sidebars.html:356
-#: templates/_strings.html:193
+#: templates/_popups.html:313 templates/_sidebars.html:352
+#: templates/_strings.html:211
 msgid "Label"
 msgstr "Beschriftung"
 
@@ -590,7 +590,7 @@ msgstr "Datenpunkt"
 msgid "Override Point Values"
 msgstr "Punktwerte überschreiben"
 
-#: templates/_popups.html:331 templates/_sidebars.html:231
+#: templates/_popups.html:331 templates/_sidebars.html:227
 msgid "Clear"
 msgstr "Löschen"
 
@@ -633,11 +633,11 @@ msgstr "Datensatz hinzufügen"
 
 #: templates/_popups.html:389 templates/_popups.html:401
 #: templates/_popups.html:412 templates/_popups.html:475
-#: templates/_sidebars.html:771 templates/_sidebars.html:835
-#: templates/_sidebars.html:875 templates/_sidebars.html:906
-#: templates/_sidebars.html:933 templates/_sidebars.html:980
-#: templates/_sidebars.html:1048 templates/_sidebars.html:1080
-#: templates/_sidebars.html:1141
+#: templates/_sidebars.html:767 templates/_sidebars.html:831
+#: templates/_sidebars.html:871 templates/_sidebars.html:902
+#: templates/_sidebars.html:929 templates/_sidebars.html:976
+#: templates/_sidebars.html:1044 templates/_sidebars.html:1076
+#: templates/_sidebars.html:1137
 msgid "Name"
 msgstr "Name"
 
@@ -649,7 +649,7 @@ msgstr "Neuer Datensatz"
 msgid "Add Single Dataset"
 msgstr "Einzelnen Datensatz hinzufügen"
 
-#: templates/_popups.html:391 templates/_strings.html:192
+#: templates/_popups.html:391 templates/_strings.html:210
 msgid "Count"
 msgstr "Zähler"
 
@@ -670,34 +670,34 @@ msgstr "Umbenennen"
 msgid "Rename Axes"
 msgstr "Achsen umbenennen"
 
-#: templates/_popups.html:412 templates/_sidebars.html:408
-#: templates/_strings.html:126 templates/_tree.html:34 templates/_tree.html:44
+#: templates/_popups.html:412 templates/_sidebars.html:404
+#: templates/_strings.html:144 templates/_tree.html:34 templates/_tree.html:44
 #: templates/_tree.html:76 templates/_tree.html:91 templates/_tree.html:108
 msgid "Axes"
 msgstr "Achsen"
 
-#: templates/_popups.html:423 templates/_sidebars.html:687
+#: templates/_popups.html:423 templates/_sidebars.html:683
 msgid "Channel"
 msgstr "Kanal"
 
-#: templates/_popups.html:425 templates/_sidebars.html:379
-#: templates/_sidebars.html:690
+#: templates/_popups.html:425 templates/_sidebars.html:375
+#: templates/_sidebars.html:686
 msgid "Gray"
 msgstr "Grau"
 
-#: templates/_popups.html:427 templates/_sidebars.html:692
+#: templates/_popups.html:427 templates/_sidebars.html:688
 msgid "Green"
 msgstr "Grün"
 
-#: templates/_popups.html:428 templates/_sidebars.html:693
+#: templates/_popups.html:428 templates/_sidebars.html:689
 msgid "Blue"
 msgstr "Blau"
 
-#: templates/_popups.html:430 templates/_sidebars.html:324
+#: templates/_popups.html:430 templates/_sidebars.html:320
 msgid "Line width"
 msgstr "Linienbreite"
 
-#: templates/_popups.html:434 templates/_strings.html:170
+#: templates/_popups.html:434 templates/_strings.html:188
 msgid "Particles"
 msgstr "Partikel"
 
@@ -745,9 +745,9 @@ msgstr "Als Python (.py) speichern"
 msgid "Draw outlines"
 msgstr "Umrisse zeichnen"
 
-#: templates/_popups.html:461 templates/_sidebars.html:297
-#: templates/_strings.html:202 templates/_strings.html:230
-#: templates/_strings.html:234
+#: templates/_popups.html:461 templates/_sidebars.html:293
+#: templates/_strings.html:220 templates/_strings.html:248
+#: templates/_strings.html:252
 msgid "Scale bar"
 msgstr "Maßstabsleiste"
 
@@ -759,7 +759,7 @@ msgstr "Balken gefunden (blau umrandet), Länge"
 msgid "What length does it show?"
 msgstr "Welche Länge zeigt er an?"
 
-#: templates/_popups.html:466 templates/_sidebars.html:470
+#: templates/_popups.html:466 templates/_sidebars.html:466
 msgid "Set Scale"
 msgstr "Maßstab festlegen"
 
@@ -767,7 +767,7 @@ msgstr "Maßstab festlegen"
 msgid "New Canvas"
 msgstr "Neue Zeichenfläche"
 
-#: templates/_popups.html:479 templates/_sidebars.html:328
+#: templates/_popups.html:479 templates/_sidebars.html:324
 msgid "Size"
 msgstr "Größe"
 
@@ -808,11 +808,11 @@ msgid "Custom"
 msgstr "Benutzerdefiniert"
 
 #: templates/_popups.html:508 templates/_sidebars.html:84
-#: templates/_sidebars.html:348 templates/_sidebars.html:596
+#: templates/_sidebars.html:344 templates/_sidebars.html:592
 msgid "Background"
 msgstr "Hintergrund"
 
-#: templates/_popups.html:510 templates/_sidebars.html:667
+#: templates/_popups.html:510 templates/_sidebars.html:663
 msgid "White"
 msgstr "Weiß"
 
@@ -866,8 +866,8 @@ msgstr "Alle Seiten neu beschriften"
 msgid "Relabel"
 msgstr "Neu beschriften"
 
-#: templates/_popups.html:546 templates/_sidebars.html:266
-#: templates/_sidebars.html:701
+#: templates/_popups.html:546 templates/_sidebars.html:262
+#: templates/_sidebars.html:697
 msgid "Reset"
 msgstr "Zurücksetzen"
 
@@ -875,7 +875,7 @@ msgstr "Zurücksetzen"
 msgid "Reset All"
 msgstr "Alle zurücksetzen"
 
-#: templates/_popups.html:555 templates/_sidebars.html:146
+#: templates/_popups.html:555 templates/_sidebars.html:142
 msgid "Point Groups"
 msgstr "Punktgruppen"
 
@@ -910,11 +910,11 @@ msgstr ""
 " der Standardfehler -1. Der Vorgang würde sich für die nächste Punktreihe"
 " wiederholen."
 
-#: templates/_popups.html:583 templates/_strings.html:258
+#: templates/_popups.html:583 templates/_strings.html:276
 msgid "Group"
 msgstr "Gruppe"
 
-#: templates/_popups.html:586 templates/_strings.html:260
+#: templates/_popups.html:586 templates/_strings.html:278
 msgid "Primary Group"
 msgstr "Primäre Gruppe"
 
@@ -958,8 +958,8 @@ msgstr "Dreiecksdiagramm"
 msgid "Map (Scale Bar)"
 msgstr "Karte (Maßstabsleiste)"
 
-#: templates/_popups.html:614 templates/_strings.html:131
-#: templates/_strings.html:164 templates/_strings.html:231
+#: templates/_popups.html:614 templates/_strings.html:149
+#: templates/_strings.html:182 templates/_strings.html:249
 #: templates/_tree.html:27
 msgid "Image"
 msgstr "Bild"
@@ -1038,11 +1038,11 @@ msgstr ""
 "Die nächsten zwei Punkte zu beliebigen Zeiten (T1, T2), aber an derselben"
 " radialen Position wie R2."
 
-#: templates/_popups.html:681 templates/_sidebars.html:773
-#: templates/_sidebars.html:837 templates/_sidebars.html:877
-#: templates/_sidebars.html:908 templates/_sidebars.html:935
-#: templates/_sidebars.html:982 templates/_sidebars.html:1050
-#: templates/_sidebars.html:1082 templates/_sidebars.html:1143
+#: templates/_popups.html:681 templates/_sidebars.html:769
+#: templates/_sidebars.html:833 templates/_sidebars.html:873
+#: templates/_sidebars.html:904 templates/_sidebars.html:931
+#: templates/_sidebars.html:978 templates/_sidebars.html:1046
+#: templates/_sidebars.html:1078 templates/_sidebars.html:1139
 msgid "Calibrate"
 msgstr "Kalibrieren"
 
@@ -1152,17 +1152,17 @@ msgstr ""
 "finden"
 
 #: templates/_sidebars.html:48 templates/_sidebars.html:57
-#: templates/_sidebars.html:920 templates/_sidebars.html:955
+#: templates/_sidebars.html:916 templates/_sidebars.html:951
 msgid "Direction"
 msgstr "Richtung"
 
 #: templates/_sidebars.html:49 templates/_sidebars.html:58
-#: templates/_sidebars.html:254
+#: templates/_sidebars.html:250
 msgid "Vertical"
 msgstr "Vertikal"
 
 #: templates/_sidebars.html:50 templates/_sidebars.html:59
-#: templates/_sidebars.html:246
+#: templates/_sidebars.html:242
 msgid "Horizontal"
 msgstr "Horizontal"
 
@@ -1188,12 +1188,12 @@ msgstr ""
 msgid "Automatic Extraction"
 msgstr "Automatische Extraktion"
 
-#: templates/_sidebars.html:67 templates/_sidebars.html:229
+#: templates/_sidebars.html:67 templates/_sidebars.html:225
 msgid "Mask"
 msgstr "Maske"
 
 #: templates/_sidebars.html:67 templates/_sidebars.html:105
-#: templates/_sidebars.html:230
+#: templates/_sidebars.html:226
 msgid "Box"
 msgstr "Box"
 
@@ -1205,7 +1205,7 @@ msgstr "Stift"
 msgid "Erase"
 msgstr "Löschen"
 
-#: templates/_sidebars.html:67 templates/_sidebars.html:232
+#: templates/_sidebars.html:67 templates/_sidebars.html:228
 msgid "View"
 msgstr "Ansicht"
 
@@ -1226,17 +1226,17 @@ msgid "Legend/Text"
 msgstr "Legende/Text"
 
 #: templates/_sidebars.html:70 templates/_sidebars.html:74
-#: templates/_strings.html:198
+#: templates/_strings.html:216
 msgid "Width"
 msgstr "Breite"
 
-#: templates/_sidebars.html:71 templates/_strings.html:248
+#: templates/_sidebars.html:71 templates/_strings.html:266
 msgid "Erase All"
 msgstr "Alle löschen"
 
-#: templates/_sidebars.html:77 templates/_sidebars.html:236
-#: templates/_sidebars.html:320 templates/_sidebars.html:641
-#: templates/_sidebars.html:689 templates/_strings.html:191
+#: templates/_sidebars.html:77 templates/_sidebars.html:232
+#: templates/_sidebars.html:316 templates/_sidebars.html:637
+#: templates/_sidebars.html:685 templates/_strings.html:209
 msgid "Color"
 msgstr "Farbe"
 
@@ -1248,8 +1248,8 @@ msgstr "Eine Farbe aus dem Bild auswählen"
 msgid "Foreground"
 msgstr "Vordergrund"
 
-#: templates/_sidebars.html:88 templates/_strings.html:127
-#: templates/_strings.html:172 templates/_tree.html:67 templates/_tree.html:89
+#: templates/_sidebars.html:88 templates/_strings.html:145
+#: templates/_strings.html:190 templates/_tree.html:67 templates/_tree.html:89
 msgid "Distance"
 msgstr "Entfernung"
 
@@ -1277,7 +1277,7 @@ msgstr "Punkt"
 msgid "One dataset per bar color, for grouped and stacked bars"
 msgstr "Ein Datensatz pro Balkenfarbe, für gruppierte und gestapelte Balken"
 
-#: templates/_sidebars.html:110 templates/_strings.html:51
+#: templates/_sidebars.html:110 templates/_strings.html:69
 msgid "All Colors"
 msgstr "Alle Farben"
 
@@ -1301,7 +1301,7 @@ msgstr "Tick 2"
 msgid "Log color scale"
 msgstr "Logarithmische Farbskala"
 
-#: templates/_sidebars.html:122 templates/_sidebars.html:1002
+#: templates/_sidebars.html:122 templates/_sidebars.html:998
 msgid "Log"
 msgstr "Log"
 
@@ -1311,7 +1311,7 @@ msgstr ""
 "Ein Datensatz pro Kurve, für Kurven dieser Farbe, die sich kreuzen oder "
 "berühren"
 
-#: templates/_sidebars.html:128 templates/_strings.html:49
+#: templates/_sidebars.html:128 templates/_strings.html:67
 msgid "Separate Curves"
 msgstr "Kurven trennen"
 
@@ -1319,504 +1319,492 @@ msgstr "Kurven trennen"
 msgid "Set Custom X Values"
 msgstr "Benutzerdefinierte X-Werte festlegen"
 
-#: templates/_sidebars.html:139
-msgid ""
-"The extracted points drawn back over the pixels of the color: how much of"
-" them they explain"
-msgstr ""
-"Die extrahierten Punkte über die Pixel der Farbe gezeichnet: wie viel "
-"davon sie erklären"
-
-#: templates/_sidebars.html:142
-msgid "Show unexplained ink"
-msgstr "Unerklärte Tinte anzeigen"
-
-#: templates/_sidebars.html:147
+#: templates/_sidebars.html:143
 msgid "Current Tuple:"
 msgstr "Aktuelles Tupel:"
 
-#: templates/_sidebars.html:148
+#: templates/_sidebars.html:144
 msgid "Current Group:"
 msgstr "Aktuelle Gruppe:"
 
-#: templates/_sidebars.html:150
+#: templates/_sidebars.html:146
 msgid "Prev Group"
 msgstr "Vorherige Gruppe"
 
-#: templates/_sidebars.html:151
+#: templates/_sidebars.html:147
 msgid "Next Group"
 msgstr "Nächste Gruppe"
 
-#: templates/_sidebars.html:156
+#: templates/_sidebars.html:152
 msgid "Overrides"
 msgstr "Überschreibungen"
 
-#: templates/_sidebars.html:158
+#: templates/_sidebars.html:154
 msgid "Override Values"
 msgstr "Werte überschreiben"
 
-#: templates/_sidebars.html:166
+#: templates/_sidebars.html:162
 msgid "RGB"
 msgstr "RGB"
 
-#: templates/_sidebars.html:175
+#: templates/_sidebars.html:171
 msgid "Dominant Colors"
 msgstr "Dominante Farben"
 
-#: templates/_sidebars.html:181
+#: templates/_sidebars.html:177
 msgid "Measure Distances"
 msgstr "Distanzen messen"
 
-#: templates/_sidebars.html:183
+#: templates/_sidebars.html:179
 msgid "Add Pair"
 msgstr "Paar hinzufügen"
 
-#: templates/_sidebars.html:184
+#: templates/_sidebars.html:180
 msgid "Delete Pair"
 msgstr "Paar löschen"
 
-#: templates/_sidebars.html:190
+#: templates/_sidebars.html:186
 msgid "Measure Angles"
 msgstr "Winkel messen"
 
-#: templates/_sidebars.html:192
+#: templates/_sidebars.html:188
 msgid "Add Angle"
 msgstr "Winkel hinzufügen"
 
-#: templates/_sidebars.html:193
+#: templates/_sidebars.html:189
 msgid "Delete Angle"
 msgstr "Winkel löschen"
 
-#: templates/_sidebars.html:199
+#: templates/_sidebars.html:195
 msgid "Measure Area/Perimeter"
 msgstr "Fläche/Umfang messen"
 
-#: templates/_sidebars.html:200
+#: templates/_sidebars.html:196
 msgid "Add Polygon"
 msgstr "Polygon hinzufügen"
 
-#: templates/_sidebars.html:201
+#: templates/_sidebars.html:197
 msgid "Delete Polygon"
 msgstr "Polygon löschen"
 
-#: templates/_sidebars.html:203
+#: templates/_sidebars.html:199
 msgid "Press Enter or Esc key to complete the polygon"
 msgstr "Drücken Sie Enter oder Esc, um das Polygon abzuschließen"
 
-#: templates/_sidebars.html:209
+#: templates/_sidebars.html:205
 msgid "Measure Path"
 msgstr "Pfad ausmessen"
 
-#: templates/_sidebars.html:211 templates/_sidebars.html:220
+#: templates/_sidebars.html:207 templates/_sidebars.html:216
 msgid "Add Path"
 msgstr "Pfad hinzufügen"
 
-#: templates/_sidebars.html:212 templates/_sidebars.html:221
+#: templates/_sidebars.html:208 templates/_sidebars.html:217
 msgid "Delete Path"
 msgstr "Pfad löschen"
 
-#: templates/_sidebars.html:218
+#: templates/_sidebars.html:214
 msgid "Measure Closed Path"
 msgstr "Geschlossene Strecke messen"
 
-#: templates/_sidebars.html:227
+#: templates/_sidebars.html:223
 msgid "Detect Grid"
 msgstr "Erkennungsraster"
 
-#: templates/_sidebars.html:237
+#: templates/_sidebars.html:233
 msgid "Pick"
 msgstr "Wählen"
 
-#: templates/_sidebars.html:239
+#: templates/_sidebars.html:235
 msgid "Test"
 msgstr "Test"
 
-#: templates/_sidebars.html:242
+#: templates/_sidebars.html:238
 msgid "Background Mode"
 msgstr "Hintergrund-Modus"
 
-#: templates/_sidebars.html:250
+#: templates/_sidebars.html:246
 msgid "X%"
 msgstr "X%"
 
-#: templates/_sidebars.html:258
+#: templates/_sidebars.html:254
 msgid "Y%"
 msgstr "Y%"
 
-#: templates/_sidebars.html:264
+#: templates/_sidebars.html:260
 msgid "Detect"
 msgstr "Erkennen"
 
-#: templates/_sidebars.html:275
+#: templates/_sidebars.html:271
 msgid "Load Image"
 msgstr "Bild laden"
 
-#: templates/_sidebars.html:282 templates/_strings.html:165
+#: templates/_sidebars.html:278 templates/_strings.html:183
 msgid "Annotations"
 msgstr "Anmerkungen"
 
-#: templates/_sidebars.html:284
+#: templates/_sidebars.html:280
 msgid "Select, move and resize"
 msgstr "Auswählen, verschieben und skalieren"
 
-#: templates/_sidebars.html:285 templates/_strings.html:224
+#: templates/_sidebars.html:281 templates/_strings.html:242
 msgid "Arrow"
 msgstr "Pfeil"
 
-#: templates/_sidebars.html:286 templates/_strings.html:223
+#: templates/_sidebars.html:282 templates/_strings.html:241
 msgid "Line"
 msgstr "Linie"
 
-#: templates/_sidebars.html:287 templates/_strings.html:225
+#: templates/_sidebars.html:283 templates/_strings.html:243
 msgid "Rectangle"
 msgstr "Rechteck"
 
-#: templates/_sidebars.html:288 templates/_strings.html:226
+#: templates/_sidebars.html:284 templates/_strings.html:244
 msgid "Ellipse"
 msgstr "Ellipse"
 
-#: templates/_sidebars.html:289 templates/_strings.html:227
+#: templates/_sidebars.html:285 templates/_strings.html:245
 msgid "Polygon"
 msgstr "Polygon"
 
-#: templates/_sidebars.html:290
+#: templates/_sidebars.html:286
 msgid "Pen (curves)"
 msgstr "Zeichenstift (Kurven)"
 
-#: templates/_sidebars.html:291
+#: templates/_sidebars.html:287
 msgid "Freehand"
 msgstr "Freihand"
 
-#: templates/_sidebars.html:294
+#: templates/_sidebars.html:290
 msgid "Text label"
 msgstr "Textbeschriftung"
 
-#: templates/_sidebars.html:295 templates/_strings.html:229
+#: templates/_sidebars.html:291 templates/_strings.html:247
 msgid "Numbered marker"
 msgstr "Nummerierte Markierung"
 
-#: templates/_sidebars.html:296
+#: templates/_sidebars.html:292
 msgid "Panel label"
 msgstr "Teilbildbeschriftung"
 
-#: templates/_sidebars.html:298
+#: templates/_sidebars.html:294
 msgid "Insert image (or paste one)"
 msgstr "Bild einfügen (oder aus der Zwischenablage einfügen)"
 
-#: templates/_sidebars.html:300
+#: templates/_sidebars.html:296
 msgid "Import SVG as editable shapes"
 msgstr "SVG als bearbeitbare Formen importieren"
 
-#: templates/_sidebars.html:303
+#: templates/_sidebars.html:299
 msgid "Show or hide annotations"
 msgstr "Anmerkungen ein- oder ausblenden"
 
-#: templates/_sidebars.html:306
+#: templates/_sidebars.html:302
 msgid "Data label (value of a digitized point)"
 msgstr "Datenbeschriftung (Wert eines digitalisierten Punkts)"
 
-#: templates/_sidebars.html:307 templates/_strings.html:207
+#: templates/_sidebars.html:303 templates/_strings.html:225
 msgid "Significance bracket"
 msgstr "Signifikanzklammer"
 
-#: templates/_sidebars.html:308
+#: templates/_sidebars.html:304
 msgid "Inset (magnified region)"
 msgstr "Ausschnittvergrößerung"
 
-#: templates/_sidebars.html:309 templates/_strings.html:209
+#: templates/_sidebars.html:305 templates/_strings.html:227
 msgid "Color bar"
 msgstr "Farbskala"
 
-#: templates/_sidebars.html:310
+#: templates/_sidebars.html:306
 msgid "Chart of digitized data"
 msgstr "Diagramm der digitalisierten Daten"
 
-#: templates/_sidebars.html:316 templates/_strings.html:166
-#: templates/_strings.html:228
+#: templates/_sidebars.html:312 templates/_strings.html:184
+#: templates/_strings.html:246
 msgid "Text"
 msgstr "Text"
 
-#: templates/_sidebars.html:332
+#: templates/_sidebars.html:328
 msgid "Dashed"
 msgstr "Gestrichelt"
 
-#: templates/_sidebars.html:336
+#: templates/_sidebars.html:332
 msgid "Arrowheads"
 msgstr "Pfeilspitzen"
 
-#: templates/_sidebars.html:338
+#: templates/_sidebars.html:334
 msgid "None"
 msgstr "Keine"
 
-#: templates/_sidebars.html:339 templates/_sidebars.html:968
+#: templates/_sidebars.html:335 templates/_sidebars.html:964
 msgid "End"
 msgstr "Ende"
 
-#: templates/_sidebars.html:340
+#: templates/_sidebars.html:336
 msgid "Both ends"
 msgstr "Beide Enden"
 
-#: templates/_sidebars.html:344
+#: templates/_sidebars.html:340
 msgid "Fill"
 msgstr "Füllung"
 
-#: templates/_sidebars.html:352 templates/_strings.html:200
+#: templates/_sidebars.html:348 templates/_strings.html:218
 msgid "Length"
 msgstr "Länge"
 
-#: templates/_sidebars.html:358
+#: templates/_sidebars.html:354
 msgid "Above"
 msgstr "Oberhalb"
 
-#: templates/_sidebars.html:359
+#: templates/_sidebars.html:355
 msgid "Below"
 msgstr "Unterhalb"
 
-#: templates/_sidebars.html:363
+#: templates/_sidebars.html:359
 msgid "Mark"
 msgstr "Markierung"
 
-#: templates/_sidebars.html:365
+#: templates/_sidebars.html:361
 msgid "Choose..."
 msgstr "Auswählen..."
 
-#: templates/_sidebars.html:374 templates/_sidebars.html:632
+#: templates/_sidebars.html:370 templates/_sidebars.html:628
 msgid "Colors"
 msgstr "Farben"
 
-#: templates/_sidebars.html:380
+#: templates/_sidebars.html:376
 msgid "Cool to warm"
 msgstr "Kalt bis warm"
 
-#: templates/_sidebars.html:385
+#: templates/_sidebars.html:381
 msgid "Range"
 msgstr "Bereich"
 
-#: templates/_sidebars.html:391 templates/_sidebars.html:440
+#: templates/_sidebars.html:387 templates/_sidebars.html:436
 msgid "Show"
 msgstr "Anzeigen"
 
-#: templates/_sidebars.html:393
+#: templates/_sidebars.html:389
 msgid "All values"
 msgstr "Alle Werte"
 
-#: templates/_sidebars.html:394
+#: templates/_sidebars.html:390
 msgid "First value (X)"
 msgstr "Erster Wert (X)"
 
-#: templates/_sidebars.html:395
+#: templates/_sidebars.html:391
 msgid "Last value (Y)"
 msgstr "Letzter Wert (Y)"
 
-#: templates/_sidebars.html:403
+#: templates/_sidebars.html:399
 msgid "Resolution"
 msgstr "Auflösung"
 
-#: templates/_sidebars.html:412 templates/_strings.html:98
+#: templates/_sidebars.html:408 templates/_strings.html:116
 msgid "Data"
 msgstr "Daten"
 
-#: templates/_sidebars.html:421 templates/_sidebars.html:428
+#: templates/_sidebars.html:417 templates/_sidebars.html:424
 msgid "Log scale"
 msgstr "Logarithmische Skala"
 
-#: templates/_sidebars.html:432
+#: templates/_sidebars.html:428
 msgid "X title"
 msgstr "X-Titel"
 
-#: templates/_sidebars.html:436
+#: templates/_sidebars.html:432
 msgid "Y title"
 msgstr "Y-Titel"
 
-#: templates/_sidebars.html:442
+#: templates/_sidebars.html:438
 msgid "Points"
 msgstr "Punkte"
 
-#: templates/_sidebars.html:443
+#: templates/_sidebars.html:439
 msgid "Lines"
 msgstr "Linien"
 
-#: templates/_sidebars.html:444
+#: templates/_sidebars.html:440
 msgid "Points and lines"
 msgstr "Punkte und Linien"
 
-#: templates/_sidebars.html:448
+#: templates/_sidebars.html:444
 msgid "Legend"
 msgstr "Legende"
 
-#: templates/_sidebars.html:453
+#: templates/_sidebars.html:449
 msgid "Fit the ranges to the data"
 msgstr "Bereiche an die Daten anpassen"
 
-#: templates/_sidebars.html:454
+#: templates/_sidebars.html:450
 msgid "Lay over the original plot (to check the extraction)"
 msgstr "Über das Originaldiagramm legen (zur Kontrolle der Extraktion)"
 
-#: templates/_sidebars.html:460
+#: templates/_sidebars.html:456
 msgid "Labels"
 msgstr "Beschriftungen"
 
-#: templates/_sidebars.html:474
+#: templates/_sidebars.html:470
 msgid "Duplicate (Ctrl+D)"
 msgstr "Duplizieren (Strg+D)"
 
-#: templates/_sidebars.html:475
+#: templates/_sidebars.html:471
 msgid "Bring to front"
 msgstr "In den Vordergrund"
 
-#: templates/_sidebars.html:476
+#: templates/_sidebars.html:472
 msgid "Send to back"
 msgstr "In den Hintergrund"
 
-#: templates/_sidebars.html:477
+#: templates/_sidebars.html:473
 msgid "Delete (Del)"
 msgstr "Löschen (Entf)"
 
-#: templates/_sidebars.html:479 templates/_sidebars.html:709
+#: templates/_sidebars.html:475 templates/_sidebars.html:705
 msgid "Undo"
 msgstr "Rückgängig"
 
-#: templates/_sidebars.html:480 templates/_sidebars.html:710
+#: templates/_sidebars.html:476 templates/_sidebars.html:706
 msgid "Redo"
 msgstr "Wiederholen"
 
-#: templates/_sidebars.html:483
+#: templates/_sidebars.html:479
 msgid "Align left edges (one object: to the page)"
 msgstr "Linke Kanten ausrichten (ein Objekt: an der Seite)"
 
-#: templates/_sidebars.html:484
+#: templates/_sidebars.html:480
 msgid "Center horizontally"
 msgstr "Horizontal zentrieren"
 
-#: templates/_sidebars.html:485
+#: templates/_sidebars.html:481
 msgid "Align right edges"
 msgstr "Rechte Kanten ausrichten"
 
-#: templates/_sidebars.html:486
+#: templates/_sidebars.html:482
 msgid "Align top edges"
 msgstr "Obere Kanten ausrichten"
 
-#: templates/_sidebars.html:487
+#: templates/_sidebars.html:483
 msgid "Center vertically"
 msgstr "Vertikal zentrieren"
 
-#: templates/_sidebars.html:488
+#: templates/_sidebars.html:484
 msgid "Align bottom edges"
 msgstr "Untere Kanten ausrichten"
 
-#: templates/_sidebars.html:490
+#: templates/_sidebars.html:486
 msgid "Equal horizontal gaps"
 msgstr "Gleiche horizontale Abstände"
 
-#: templates/_sidebars.html:491
+#: templates/_sidebars.html:487
 msgid "Equal vertical gaps"
 msgstr "Gleiche vertikale Abstände"
 
-#: templates/_sidebars.html:495
+#: templates/_sidebars.html:491
 msgid "Analyze"
 msgstr "Analysieren"
 
-#: templates/_sidebars.html:497
+#: templates/_sidebars.html:493
 msgid "Intensity profile along the selected line"
 msgstr "Intensitätsprofil entlang der ausgewählten Linie"
 
-#: templates/_sidebars.html:498
+#: templates/_sidebars.html:494
 msgid "Statistics of the selected region"
 msgstr "Statistik des ausgewählten Bereichs"
 
-#: templates/_sidebars.html:499
+#: templates/_sidebars.html:495
 msgid "Analyze particles (in the selected region or the whole image)"
 msgstr "Partikel analysieren (im ausgewählten Bereich oder im ganzen Bild)"
 
-#: templates/_sidebars.html:500
+#: templates/_sidebars.html:496
 msgid "Count numbered markers by color"
 msgstr "Nummerierte Markierungen nach Farbe zählen"
 
-#: templates/_sidebars.html:501
+#: templates/_sidebars.html:497
 msgid "Table of all objects: positions, sizes, lengths, areas"
 msgstr "Tabelle aller Objekte: Positionen, Größen, Längen, Flächen"
 
-#: templates/_sidebars.html:502
+#: templates/_sidebars.html:498
 msgid "Find a scale bar in the image and set the scale"
 msgstr "Maßstabsbalken im Bild finden und den Maßstab festlegen"
 
-#: templates/_sidebars.html:507 templates/_strings.html:194
+#: templates/_sidebars.html:503 templates/_strings.html:212
 msgid "Objects"
 msgstr "Objekte"
 
-#: templates/_sidebars.html:510
+#: templates/_sidebars.html:506
 msgid "Nothing drawn yet."
 msgstr "Noch nichts gezeichnet."
 
-#: templates/_sidebars.html:513
+#: templates/_sidebars.html:509
 msgid "Export"
 msgstr "Exportieren"
 
-#: templates/_sidebars.html:515
+#: templates/_sidebars.html:511
 msgid "PNG resolution"
 msgstr "PNG-Auflösung"
 
-#: templates/_sidebars.html:521
+#: templates/_sidebars.html:517
 msgid "Save as PNG"
 msgstr "Als PNG speichern"
 
-#: templates/_sidebars.html:522
+#: templates/_sidebars.html:518
 msgid "Save as SVG"
 msgstr "Als SVG speichern"
 
-#: templates/_sidebars.html:523
+#: templates/_sidebars.html:519
 msgid "Save as PDF"
 msgstr "Als PDF speichern"
 
-#: templates/_sidebars.html:524
+#: templates/_sidebars.html:520
 msgid "Print"
 msgstr "Drucken"
 
-#: templates/_sidebars.html:525
+#: templates/_sidebars.html:521
 msgid "Copy image to clipboard"
 msgstr "Bild in die Zwischenablage kopieren"
 
-#: templates/_sidebars.html:528
+#: templates/_sidebars.html:524
 msgid "Include digitized points"
 msgstr "Digitalisierte Punkte einbeziehen"
 
-#: templates/_sidebars.html:532
+#: templates/_sidebars.html:528
 msgid "Image Editing"
 msgstr "Bildbearbeitung"
 
-#: templates/_sidebars.html:534
+#: templates/_sidebars.html:530
 msgid "Crop"
 msgstr "Zuschneiden"
 
-#: templates/_sidebars.html:535
+#: templates/_sidebars.html:531
 msgid "Rotate or straighten"
 msgstr "Drehen oder begradigen"
 
-#: templates/_sidebars.html:536
+#: templates/_sidebars.html:532
 msgid "Flip horizontally"
 msgstr "Horizontal spiegeln"
 
-#: templates/_sidebars.html:537
+#: templates/_sidebars.html:533
 msgid "Flip vertically"
 msgstr "Vertikal spiegeln"
 
-#: templates/_sidebars.html:538
+#: templates/_sidebars.html:534
 msgid "Fix perspective"
 msgstr "Perspektive korrigieren"
 
-#: templates/_sidebars.html:539
+#: templates/_sidebars.html:535
 msgid "Resize"
 msgstr "Größe ändern"
 
-#: templates/_sidebars.html:540
+#: templates/_sidebars.html:536
 msgid "Adjust tones"
 msgstr "Tonwerte anpassen"
 
-#: templates/_sidebars.html:541
+#: templates/_sidebars.html:537
 msgid "Clean up"
 msgstr "Bereinigen"
 
-#: templates/_sidebars.html:545
+#: templates/_sidebars.html:541
 msgid ""
 "Click and drag to mark the crop region. Press Enter to complete cropping,"
 " Esc to cancel"
@@ -1824,23 +1812,23 @@ msgstr ""
 "Klicken und ziehen Sie, um den Zuschneidebereich zu markieren. Drücken "
 "Sie Enter, um den Zuschnitt abzuschließen, oder Esc zum Abbrechen"
 
-#: templates/_sidebars.html:550
+#: templates/_sidebars.html:546
 msgid "Rotate image 90° counter-clockwise"
 msgstr "Bild um 90° gegen den Uhrzeigersinn drehen"
 
-#: templates/_sidebars.html:551
+#: templates/_sidebars.html:547
 msgid "Rotate image 90° clockwise"
 msgstr "Bild um 90° im Uhrzeigersinn drehen"
 
-#: templates/_sidebars.html:554
+#: templates/_sidebars.html:550
 msgid "Measure the tilt of the axes and text"
 msgstr "Neigung von Achsen und Text messen"
 
-#: templates/_sidebars.html:558
+#: templates/_sidebars.html:554
 msgid "Positive angles rotate clockwise."
 msgstr "Positive Winkel drehen im Uhrzeigersinn."
 
-#: templates/_sidebars.html:562
+#: templates/_sidebars.html:558
 msgid ""
 "Drag the four red corners onto the corners of the plot area. Press Enter "
 "to straighten it, Esc to cancel."
@@ -1848,93 +1836,93 @@ msgstr ""
 "Ziehen Sie die vier roten Ecken auf die Ecken des Diagrammbereichs. "
 "Drücken Sie die Eingabetaste zum Begradigen, Esc zum Abbrechen."
 
-#: templates/_sidebars.html:567 templates/_sidebars.html:848
-#: templates/_sidebars.html:898 templates/_sidebars.html:998
-#: templates/_sidebars.html:1059
+#: templates/_sidebars.html:563 templates/_sidebars.html:844
+#: templates/_sidebars.html:894 templates/_sidebars.html:994
+#: templates/_sidebars.html:1055
 msgid "Scale"
 msgstr "Skala"
 
-#: templates/_sidebars.html:569
+#: templates/_sidebars.html:565
 msgid "Bicubic"
 msgstr "Bikubisch"
 
-#: templates/_sidebars.html:570
+#: templates/_sidebars.html:566
 msgid "Lanczos"
 msgstr "Lanczos"
 
-#: templates/_sidebars.html:571
+#: templates/_sidebars.html:567
 msgid "Bilinear"
 msgstr "Bilinear"
 
-#: templates/_sidebars.html:572
+#: templates/_sidebars.html:568
 msgid "Nearest"
 msgstr "Nächster Nachbar"
 
-#: templates/_sidebars.html:581
+#: templates/_sidebars.html:577
 msgid "Flatten background"
 msgstr "Hintergrund ausgleichen"
 
-#: templates/_sidebars.html:582
+#: templates/_sidebars.html:578
 msgid "Remove noise"
 msgstr "Rauschen entfernen"
 
-#: templates/_sidebars.html:583
+#: templates/_sidebars.html:579
 msgid "Sharpen"
 msgstr "Schärfen"
 
-#: templates/_sidebars.html:584
+#: templates/_sidebars.html:580
 msgid "Black and white"
 msgstr "Schwarzweiß"
 
-#: templates/_sidebars.html:585
+#: templates/_sidebars.html:581
 msgid "Reduce colors"
 msgstr "Farben reduzieren"
 
-#: templates/_sidebars.html:586
+#: templates/_sidebars.html:582
 msgid "Remove a color"
 msgstr "Eine Farbe entfernen"
 
-#: templates/_sidebars.html:587
+#: templates/_sidebars.html:583
 msgid "Erase a region"
 msgstr "Bereich löschen"
 
-#: templates/_sidebars.html:591 templates/_sidebars.html:615
+#: templates/_sidebars.html:587 templates/_sidebars.html:611
 msgid "Radius"
 msgstr "Radius"
 
-#: templates/_sidebars.html:598
+#: templates/_sidebars.html:594
 msgid "Light"
 msgstr "Hell"
 
-#: templates/_sidebars.html:599
+#: templates/_sidebars.html:595
 msgid "Dark"
 msgstr "Dunkel"
 
-#: templates/_sidebars.html:603 templates/_sidebars.html:627
+#: templates/_sidebars.html:599 templates/_sidebars.html:623
 msgid "Window"
 msgstr "Fenster"
 
-#: templates/_sidebars.html:610
+#: templates/_sidebars.html:606
 msgid "Amount"
 msgstr "Stärke"
 
-#: templates/_sidebars.html:620
+#: templates/_sidebars.html:616
 msgid "Level"
 msgstr "Schwelle"
 
-#: templates/_sidebars.html:622
+#: templates/_sidebars.html:618
 msgid "Automatic"
 msgstr "Automatisch"
 
-#: templates/_sidebars.html:623
+#: templates/_sidebars.html:619
 msgid "Adaptive (uneven lighting)"
 msgstr "Adaptiv (ungleichmäßige Beleuchtung)"
 
-#: templates/_sidebars.html:645
+#: templates/_sidebars.html:641
 msgid "Tolerance"
 msgstr "Toleranz"
 
-#: templates/_sidebars.html:650
+#: templates/_sidebars.html:646
 msgid ""
 "Drag boxes over what to erase. Each box is filled with the color around "
 "it."
@@ -1942,53 +1930,53 @@ msgstr ""
 "Ziehe Rechtecke über das, was gelöscht werden soll. Jedes wird mit der "
 "umgebenden Farbe gefüllt."
 
-#: templates/_sidebars.html:672
+#: templates/_sidebars.html:668
 msgid "Gamma"
 msgstr "Gamma"
 
-#: templates/_sidebars.html:677
+#: templates/_sidebars.html:673
 msgid "Brightness"
 msgstr "Helligkeit"
 
-#: templates/_sidebars.html:682
+#: templates/_sidebars.html:678
 msgid "Contrast"
 msgstr "Kontrast"
 
-#: templates/_sidebars.html:696
+#: templates/_sidebars.html:692
 msgid "Invert"
 msgstr "Invertieren"
 
-#: templates/_sidebars.html:697
+#: templates/_sidebars.html:693
 msgid "Make a dark-background chart light, keeping its colors"
 msgstr ""
 "Ein Diagramm mit dunklem Hintergrund hell machen, die Farben bleiben "
 "erhalten"
 
-#: templates/_sidebars.html:697
+#: templates/_sidebars.html:693
 msgid "Dark background"
 msgstr "Dunkler Hintergrund"
 
-#: templates/_sidebars.html:699
+#: templates/_sidebars.html:695
 msgid "Otherwise the adjustment only changes what you see"
 msgstr "Sonst ändert die Anpassung nur die Anzeige"
 
-#: templates/_sidebars.html:699
+#: templates/_sidebars.html:695
 msgid "Use for automatic extraction"
 msgstr "Für die automatische Extraktion verwenden"
 
-#: templates/_sidebars.html:707
+#: templates/_sidebars.html:703
 msgid "Edits"
 msgstr "Bearbeitungen"
 
-#: templates/_sidebars.html:712
+#: templates/_sidebars.html:708
 msgid "Copy the list of edits"
 msgstr "Liste der Bearbeitungen kopieren"
 
-#: templates/_sidebars.html:713
+#: templates/_sidebars.html:709
 msgid "Remove all edits (back to the original image)"
 msgstr "Alle Bearbeitungen entfernen (zurück zum Originalbild)"
 
-#: templates/_sidebars.html:717
+#: templates/_sidebars.html:713
 msgid ""
 "No edits. The original image is kept, and edits are saved with the "
 "project."
@@ -1996,47 +1984,47 @@ msgstr ""
 "Keine Bearbeitungen. Das Originalbild bleibt erhalten, und Bearbeitungen "
 "werden mit dem Projekt gespeichert."
 
-#: templates/_sidebars.html:721
+#: templates/_sidebars.html:717
 msgid "XY Axes Calibration"
 msgstr "XY-Achsenkalibrierung"
 
-#: templates/_sidebars.html:723
+#: templates/_sidebars.html:719
 msgid "Specify four points: X1, X2 on X-axis and Y1, Y2 on Y-axis"
 msgstr ""
 "Geben Sie vier Punkte an: X1, X2 auf der X-Achse und Y1, Y2 auf der "
 "Y-Achse"
 
-#: templates/_sidebars.html:726 templates/_sidebars.html:789
+#: templates/_sidebars.html:722 templates/_sidebars.html:785
 msgid "X-Axis"
 msgstr "X-Achse"
 
-#: templates/_sidebars.html:729 templates/_sidebars.html:751
-#: templates/_sidebars.html:820 templates/_sidebars.html:851
-#: templates/_sidebars.html:1001
+#: templates/_sidebars.html:725 templates/_sidebars.html:747
+#: templates/_sidebars.html:816 templates/_sidebars.html:847
+#: templates/_sidebars.html:997
 msgid "Linear"
 msgstr "Linear"
 
-#: templates/_sidebars.html:730 templates/_sidebars.html:752
-#: templates/_sidebars.html:821 templates/_sidebars.html:852
+#: templates/_sidebars.html:726 templates/_sidebars.html:748
+#: templates/_sidebars.html:817 templates/_sidebars.html:848
 msgid "Log (any base)"
 msgstr "Logarithmisch (beliebige Basis)"
 
-#: templates/_sidebars.html:731 templates/_sidebars.html:753
-#: templates/_sidebars.html:822 templates/_sidebars.html:853
+#: templates/_sidebars.html:727 templates/_sidebars.html:749
+#: templates/_sidebars.html:818 templates/_sidebars.html:849
 msgid "Date/Time"
 msgstr "Datum/Uhrzeit"
 
-#: templates/_sidebars.html:748 templates/_sidebars.html:788
-#: templates/_sidebars.html:817
+#: templates/_sidebars.html:744 templates/_sidebars.html:784
+#: templates/_sidebars.html:813
 msgid "Y-Axis"
 msgstr "Y-Achse"
 
-#: templates/_sidebars.html:767
+#: templates/_sidebars.html:763
 msgid "Skip rotation correction"
 msgstr "Rotationskorrektur überspringen"
 
-#: templates/_sidebars.html:777 templates/_sidebars.html:881
-#: templates/_sidebars.html:1147
+#: templates/_sidebars.html:773 templates/_sidebars.html:877
+#: templates/_sidebars.html:1143
 msgid ""
 "Refer to the expected <a href=\"/docs/digitize/#input-format-for-"
 "calibration-values\" target=\"_blank\">input format for calibration "
@@ -2046,11 +2034,11 @@ msgstr ""
 "calibration-values\" target=\"_blank\">Eingabeformat für "
 "Kalibrierungswerte</a>, insbesondere bei Daten und Exponentialwerten."
 
-#: templates/_sidebars.html:781
+#: templates/_sidebars.html:777
 msgid "Axis Break"
 msgstr "Achsenbruch"
 
-#: templates/_sidebars.html:782
+#: templates/_sidebars.html:778
 msgid ""
 "Click two labeled ticks on the other part of the broken axis, then type "
 "their values."
@@ -2058,19 +2046,19 @@ msgstr ""
 "Klicken Sie auf zwei beschriftete Ticks des anderen Teils der "
 "unterbrochenen Achse und geben Sie ihre Werte ein."
 
-#: templates/_sidebars.html:785
+#: templates/_sidebars.html:781
 msgid "Axis"
 msgstr "Achse"
 
-#: templates/_sidebars.html:803
+#: templates/_sidebars.html:799
 msgid "Add Break"
 msgstr "Bruch hinzufügen"
 
-#: templates/_sidebars.html:806
+#: templates/_sidebars.html:802
 msgid "Remove Breaks"
 msgstr "Brüche entfernen"
 
-#: templates/_sidebars.html:808
+#: templates/_sidebars.html:804
 msgid ""
 "The parts meet halfway between their nearest ticks (dashed line); each "
 "part reads with its own scale. The axes' log setting applies to all "
@@ -2080,19 +2068,19 @@ msgstr ""
 "(gestrichelte Linie); jeder Teil wird mit seiner eigenen Skala gelesen. "
 "Die logarithmische Einstellung der Achsen gilt für alle Teile."
 
-#: templates/_sidebars.html:812
+#: templates/_sidebars.html:808
 msgid "Secondary Y Axis"
 msgstr "Sekundäre Y-Achse"
 
-#: templates/_sidebars.html:813
+#: templates/_sidebars.html:809
 msgid "Click two points on the second Y axis: Y1 and Y2."
 msgstr "Klicken Sie auf zwei Punkte der zweiten Y-Achse: Y1 und Y2."
 
-#: templates/_sidebars.html:814
+#: templates/_sidebars.html:810
 msgid "X axis shared with"
 msgstr "X-Achse geteilt mit"
 
-#: templates/_sidebars.html:839
+#: templates/_sidebars.html:835
 msgid ""
 "Then choose this axes for the datasets read off the second Y scale "
 "(Dataset → Axes)."
@@ -2100,60 +2088,60 @@ msgstr ""
 "Wählen Sie dann diese Achsen für die Datensätze, die an der zweiten "
 "Y-Skala abgelesen werden (Datensatz → Achsen)."
 
-#: templates/_sidebars.html:843
+#: templates/_sidebars.html:839
 msgid "Bar Chart Calibration"
 msgstr "Balkendiagramm-Kalibration"
 
-#: templates/_sidebars.html:845
+#: templates/_sidebars.html:841
 msgid "Specify two points on the axes along the bars (P1, P2)"
 msgstr "Geben Sie zwei Punkte auf den Achsen entlang der Balken an (P1, P2)"
 
-#: templates/_sidebars.html:867
+#: templates/_sidebars.html:863
 msgid "Rotated axes (not exactly vertical or horizontal)"
 msgstr "Gedrehte Achsen (nicht exakt vertikal oder horizontal)"
 
-#: templates/_sidebars.html:871
+#: templates/_sidebars.html:867
 msgid "Categories"
 msgstr "Kategorien"
 
-#: templates/_sidebars.html:872 templates/_sidebars.html:930
-#: templates/_sidebars.html:973
+#: templates/_sidebars.html:868 templates/_sidebars.html:926
+#: templates/_sidebars.html:969
 msgid "optional: A, B, C"
 msgstr "optional: A, B, C"
 
-#: templates/_sidebars.html:872
+#: templates/_sidebars.html:868
 msgid "Bar labels in order, separated by commas"
 msgstr "Balkenbeschriftungen der Reihe nach, durch Kommas getrennt"
 
-#: templates/_sidebars.html:885
+#: templates/_sidebars.html:881
 msgid "Map Calibration"
 msgstr "Kartenkalibrierung"
 
-#: templates/_sidebars.html:886
+#: templates/_sidebars.html:882
 msgid "Specify two points on the scale bar/reference dimension (P1, P2)"
 msgstr "Geben Sie zwei Punkte auf der Maßstabsleiste/Referenzdimension an (P1, P2)"
 
-#: templates/_sidebars.html:889
+#: templates/_sidebars.html:885
 msgid "Origin"
 msgstr "Ursprung"
 
-#: templates/_sidebars.html:892
+#: templates/_sidebars.html:888
 msgid "Bottom Left"
 msgstr "Unten links"
 
-#: templates/_sidebars.html:893
+#: templates/_sidebars.html:889
 msgid "Top Left"
 msgstr "Oben links"
 
-#: templates/_sidebars.html:902 templates/_sidebars.html:903
+#: templates/_sidebars.html:898 templates/_sidebars.html:899
 msgid "Units"
 msgstr "Einheiten"
 
-#: templates/_sidebars.html:913
+#: templates/_sidebars.html:909
 msgid "Pie / Donut Calibration"
 msgstr "Kalibrierung Kreis- / Ringdiagramm"
 
-#: templates/_sidebars.html:914
+#: templates/_sidebars.html:910
 msgid ""
 "Click the center, then a point on the rim where the angles start (e.g. at"
 " 12 o'clock)."
@@ -2161,35 +2149,35 @@ msgstr ""
 "Klicken Sie auf den Mittelpunkt, dann auf einen Punkt am Rand, an dem die"
 " Winkel beginnen (z. B. auf 12 Uhr)."
 
-#: templates/_sidebars.html:916
+#: templates/_sidebars.html:912
 msgid "Find the pie's center, rim and tilt (and a donut's hole)"
 msgstr ""
 "Mittelpunkt, Rand und Neigung des Diagramms finden (und das Loch eines "
 "Rings)"
 
-#: templates/_sidebars.html:916
+#: templates/_sidebars.html:912
 msgid "Detect Pie"
 msgstr "Kreis erkennen"
 
-#: templates/_sidebars.html:923 templates/_sidebars.html:958
-#: templates/_sidebars.html:1035 templates/_sidebars.html:1117
+#: templates/_sidebars.html:919 templates/_sidebars.html:954
+#: templates/_sidebars.html:1031 templates/_sidebars.html:1113
 msgid "Clockwise"
 msgstr "Im Uhrzeigersinn"
 
-#: templates/_sidebars.html:924 templates/_sidebars.html:959
-#: templates/_sidebars.html:1034 templates/_sidebars.html:1116
+#: templates/_sidebars.html:920 templates/_sidebars.html:955
+#: templates/_sidebars.html:1030 templates/_sidebars.html:1112
 msgid "Anti-Clockwise"
 msgstr "Gegen den Uhrzeigersinn"
 
-#: templates/_sidebars.html:929
+#: templates/_sidebars.html:925
 msgid "Wedges"
 msgstr "Segmente"
 
-#: templates/_sidebars.html:930
+#: templates/_sidebars.html:926
 msgid "Wedge names in order from the start, separated by commas"
 msgstr "Segmentnamen der Reihe nach ab dem Start, durch Kommas getrennt"
 
-#: templates/_sidebars.html:939
+#: templates/_sidebars.html:935
 msgid ""
 "Each data point marks where a wedge starts; the wedge runs to the next "
 "point in the direction, so the wedges add up to 100%. Pie Wedges in "
@@ -2200,59 +2188,59 @@ msgstr ""
 "zusammen 100 %. „Kreissegmente“ in der automatischen Extraktion findet "
 "sie alle."
 
-#: templates/_sidebars.html:943
+#: templates/_sidebars.html:939
 msgid "Radar Chart Calibration"
 msgstr "Kalibrierung des Radardiagramms"
 
-#: templates/_sidebars.html:944
+#: templates/_sidebars.html:940
 msgid "Click the center, then the outer end of the first spoke."
 msgstr ""
 "Klicken Sie auf den Mittelpunkt, dann auf das äußere Ende der ersten "
 "Speiche."
 
-#: templates/_sidebars.html:946
+#: templates/_sidebars.html:942
 msgid "Count the spokes and put the end on the first spoke's line"
 msgstr "Die Speichen zählen und das Ende auf die Linie der ersten Speiche setzen"
 
-#: templates/_sidebars.html:946
+#: templates/_sidebars.html:942
 msgid "Detect Spokes"
 msgstr "Speichen erkennen"
 
-#: templates/_sidebars.html:951
+#: templates/_sidebars.html:947
 msgid "Spokes"
 msgstr "Speichen"
 
-#: templates/_sidebars.html:964
+#: templates/_sidebars.html:960
 msgid "Center"
 msgstr "Mitte"
 
-#: templates/_sidebars.html:965
+#: templates/_sidebars.html:961
 msgid "The value at the center"
 msgstr "Der Wert im Mittelpunkt"
 
-#: templates/_sidebars.html:969
+#: templates/_sidebars.html:965
 msgid "The value at the end of the spokes"
 msgstr "Der Wert am Ende der Speichen"
 
-#: templates/_sidebars.html:972
+#: templates/_sidebars.html:968
 msgid "Names"
 msgstr "Namen"
 
-#: templates/_sidebars.html:973
+#: templates/_sidebars.html:969
 msgid "Spoke names in order from the first spoke, separated by commas"
 msgstr ""
 "Namen der Speichen in der Reihenfolge ab der ersten Speiche, durch Kommas"
 " getrennt"
 
-#: templates/_sidebars.html:976
+#: templates/_sidebars.html:972
 msgid "Ranges"
 msgstr "Bereiche"
 
-#: templates/_sidebars.html:977
+#: templates/_sidebars.html:973
 msgid "optional: 0:100, 0:5"
 msgstr "optional: 0:100, 0:5"
 
-#: templates/_sidebars.html:977
+#: templates/_sidebars.html:973
 msgid ""
 "Spokes with their own scale: center:end values in order from the first "
 "spoke (leave one empty for the common scale)"
@@ -2260,7 +2248,7 @@ msgstr ""
 "Speichen mit eigener Skala: Werte Mitte:Ende in der Reihenfolge ab der "
 "ersten Speiche (leer lassen für die gemeinsame Skala)"
 
-#: templates/_sidebars.html:986
+#: templates/_sidebars.html:982
 msgid ""
 "A data point belongs to the nearest spoke; its value is how far out along"
 " the spoke it is. Radar Vertices in Automatic Extraction finds a series "
@@ -2270,67 +2258,67 @@ msgstr ""
 "entlang der Speiche außen liegt. Radar-Eckpunkte in der automatischen "
 "Extraktion findet eine Datenreihe auf jeder Speiche."
 
-#: templates/_sidebars.html:990
+#: templates/_sidebars.html:986
 msgid "Polar Diagram Calibration"
 msgstr "Kalibrierung des Polardiagramms"
 
-#: templates/_sidebars.html:991
+#: templates/_sidebars.html:987
 msgid "Specify origin and two known points (P1, P2)"
 msgstr "Geben Sie den Ursprung und zwei bekannte Punkte an (P1, P2)"
 
-#: templates/_sidebars.html:994
+#: templates/_sidebars.html:990
 msgid "Radial"
 msgstr "Radial"
 
-#: templates/_sidebars.html:1018
+#: templates/_sidebars.html:1014
 msgid "Angular"
 msgstr "Winkel"
 
-#: templates/_sidebars.html:1022
+#: templates/_sidebars.html:1018
 msgid "Unit"
 msgstr "Einheit"
 
-#: templates/_sidebars.html:1025
+#: templates/_sidebars.html:1021
 msgid "Degrees"
 msgstr "Grad"
 
-#: templates/_sidebars.html:1026
+#: templates/_sidebars.html:1022
 msgid "Radians"
 msgstr "Radianten"
 
-#: templates/_sidebars.html:1031
+#: templates/_sidebars.html:1027
 msgid "Orientation"
 msgstr "Ausrichtung"
 
-#: templates/_sidebars.html:1055
+#: templates/_sidebars.html:1051
 msgid "Ternary Diagram Calibration"
 msgstr "Kalibrierung des Dreiecksdiagramms"
 
-#: templates/_sidebars.html:1056
+#: templates/_sidebars.html:1052
 msgid "Specify three points on corners of the ternary diagram (A, B, C)"
 msgstr "Geben Sie drei Punkte an den Ecken des Dreiecksdiagramms an (A, B, C)"
 
-#: templates/_sidebars.html:1062
+#: templates/_sidebars.html:1058
 msgid "0 to 1"
 msgstr "0 bis 1"
 
-#: templates/_sidebars.html:1063
+#: templates/_sidebars.html:1059
 msgid "0 to 100"
 msgstr "0 bis 100"
 
-#: templates/_sidebars.html:1068
+#: templates/_sidebars.html:1064
 msgid "Normal"
 msgstr "Normal"
 
-#: templates/_sidebars.html:1074
+#: templates/_sidebars.html:1070
 msgid "Reverse"
 msgstr "Umgekehrt"
 
-#: templates/_sidebars.html:1087
+#: templates/_sidebars.html:1083
 msgid "Circular Chart Calibration"
 msgstr "Kalibrierung des kreisförmigen Diagramms"
 
-#: templates/_sidebars.html:1088
+#: templates/_sidebars.html:1084
 msgid ""
 "Specify 5 points: 3 at different values, but same time. 2 at different "
 "times, but same value as R2"
@@ -2338,39 +2326,39 @@ msgstr ""
 "Geben Sie 5 Punkte an: 3 bei unterschiedlichen Werten, aber gleicher "
 "Zeit. 2 bei unterschiedlichen Zeiten, aber gleichem Wert wie R2"
 
-#: templates/_sidebars.html:1091
+#: templates/_sidebars.html:1087
 msgid "Time"
 msgstr "Zeit"
 
-#: templates/_sidebars.html:1095
+#: templates/_sidebars.html:1091
 msgid "Chart Start Time (T_Start)"
 msgstr "Diagramm-Startzeit (T_Start)"
 
-#: templates/_sidebars.html:1099
+#: templates/_sidebars.html:1095
 msgid "Time (T_0)"
 msgstr "Zeit (T_0)"
 
-#: templates/_sidebars.html:1103
+#: templates/_sidebars.html:1099
 msgid "Rotation Time"
 msgstr "Umlaufzeit"
 
-#: templates/_sidebars.html:1106
+#: templates/_sidebars.html:1102
 msgid "1 Week (7 days)"
 msgstr "1 Woche (7 Tage)"
 
-#: templates/_sidebars.html:1107
+#: templates/_sidebars.html:1103
 msgid "1 Day (24 hours)"
 msgstr "1 Tag (24 Stunden)"
 
-#: templates/_sidebars.html:1108
+#: templates/_sidebars.html:1104
 msgid "1 Month"
 msgstr "1 Monat"
 
-#: templates/_sidebars.html:1113
+#: templates/_sidebars.html:1109
 msgid "Rotation Direction"
 msgstr "Drehrichtung"
 
-#: templates/_sidebars.html:1125
+#: templates/_sidebars.html:1121
 msgid "Value Range"
 msgstr "Wertebereich"
 
@@ -2422,7 +2410,7 @@ msgstr "eine gestrichelte Linie"
 msgid "a dotted line"
 msgstr "eine gepunktete Linie"
 
-#: templates/_strings.html:32 templates/_strings.html:190
+#: templates/_strings.html:32 templates/_strings.html:208
 msgid "markers"
 msgstr "Marker"
 
@@ -2439,26 +2427,119 @@ msgid "a filled area"
 msgstr "eine gefüllte Fläche"
 
 #: templates/_strings.html:36
-msgid "Ink explained: {p}"
-msgstr "Erklärte Tinte: {p}"
+msgid "The points cover all of this color's curve"
+msgstr "Die Punkte decken die ganze Kurve dieser Farbe ab"
 
 #: templates/_strings.html:37
-msgid "Unexplained regions: {n}"
-msgstr "Unerklärte Bereiche: {n}"
+msgid "All points are on the curve"
+msgstr "Alle Punkte liegen auf der Kurve"
 
 #: templates/_strings.html:38
-msgid "Points off the ink: {n}"
-msgstr "Punkte neben der Tinte: {n}"
+msgid "Every mark of this color has a point"
+msgstr "Jede Markierung dieser Farbe hat einen Punkt"
 
 #: templates/_strings.html:39
-msgid "Jumps between curves: {n}"
-msgstr "Sprünge zwischen Kurven: {n}"
+msgid "1 part of the curve has no points"
+msgstr "1 Teil der Kurve hat keine Punkte"
 
 #: templates/_strings.html:40
-msgid "All points on the ink"
-msgstr "Alle Punkte auf der Tinte"
+msgid "{n} parts of the curve have no points"
+msgstr "{n} Teile der Kurve haben keine Punkte"
 
 #: templates/_strings.html:41
+msgid ""
+"Fill them by hand with Trace (T) or Add Point (A), or widen the mask or "
+"the color distance and run again."
+msgstr ""
+"Füllen Sie sie von Hand mit Verfolgen (T) oder Punkt hinzufügen (A), oder"
+" erweitern Sie die Maske oder den Farbabstand und führen Sie erneut aus."
+
+#: templates/_strings.html:42
+msgid "1 mark of this color has no point"
+msgstr "1 Markierung dieser Farbe hat keinen Punkt"
+
+#: templates/_strings.html:43
+msgid "{n} marks of this color have no point"
+msgstr "{n} Markierungen dieser Farbe haben keinen Punkt"
+
+#: templates/_strings.html:44
+msgid ""
+"Add them with Add Point (A), or try the Marker Finder for markers that "
+"overlap."
+msgstr ""
+"Fügen Sie sie mit Punkt hinzufügen (A) hinzu, oder versuchen Sie den "
+"Marker Finder für überlappende Marker."
+
+#: templates/_strings.html:45
+msgid "1 point is not on the curve"
+msgstr "1 Punkt liegt nicht auf der Kurve"
+
+#: templates/_strings.html:46
+msgid "{n} points are not on the curve"
+msgstr "{n} Punkte liegen nicht auf der Kurve"
+
+#: templates/_strings.html:47
+msgid "1 point is not on a mark"
+msgstr "1 Punkt liegt nicht auf einer Markierung"
+
+#: templates/_strings.html:48
+msgid "{n} points are not on a mark"
+msgstr "{n} Punkte liegen nicht auf einer Markierung"
+
+#: templates/_strings.html:49
+msgid ""
+"Points where there is no ink of this color. Delete removes them; running "
+"again brings them back."
+msgstr ""
+"Punkte ohne Tinte dieser Farbe. Löschen entfernt sie; ein erneuter Lauf "
+"bringt sie zurück."
+
+#: templates/_strings.html:50
+msgid "The points jump between curves in 1 place"
+msgstr "Die Punkte springen an 1 Stelle zwischen Kurven"
+
+#: templates/_strings.html:51
+msgid "The points jump between curves in {n} places"
+msgstr "Die Punkte springen an {n} Stellen zwischen Kurven"
+
+#: templates/_strings.html:52
+msgid ""
+"Several curves have this color. Separate Curves makes one dataset per "
+"curve."
+msgstr ""
+"Mehrere Kurven haben diese Farbe. Kurven trennen erstellt einen Datensatz"
+" pro Kurve."
+
+#: templates/_strings.html:53
+msgid "Other marks of this color were left out in 1 place"
+msgstr "Andere Markierungen dieser Farbe wurden an 1 Stelle ausgelassen"
+
+#: templates/_strings.html:54
+msgid "Other marks of this color were left out in {n} places"
+msgstr "Andere Markierungen dieser Farbe wurden an {n} Stellen ausgelassen"
+
+#: templates/_strings.html:55
+msgid ""
+"Usually text, a legend or another curve of the same color: nothing to do."
+" If it is part of this series, widen the mask and run again."
+msgstr ""
+"Meist Text, eine Legende oder eine andere Kurve gleicher Farbe: nichts zu"
+" tun. Gehört es zu dieser Reihe, erweitern Sie die Maske und führen Sie "
+"erneut aus."
+
+#: templates/_strings.html:56
+msgid "Show each place"
+msgstr "Jede Stelle zeigen"
+
+#: templates/_strings.html:57
+msgid "Delete these points"
+msgstr "Diese Punkte löschen"
+
+#: templates/_strings.html:58
+msgid "Separate Curves: one dataset per curve"
+msgstr "Kurven trennen: ein Datensatz pro Kurve"
+
+#: templates/_strings.html:59
 msgid ""
 "No plot frame, axes or grid lines were found. Draw the mask with Box or "
 "Pen."
@@ -2466,31 +2547,31 @@ msgstr ""
 "Kein Plotrahmen, keine Achsen und keine Gitterlinien gefunden. Zeichnen "
 "Sie die Maske mit „Box“ oder „Stift“."
 
-#: templates/_strings.html:42
+#: templates/_strings.html:60
 msgid "Swap Curves"
 msgstr "Kurven tauschen"
 
-#: templates/_strings.html:43
+#: templates/_strings.html:61
 msgid "Error bars found at {found} of {total} points"
 msgstr "Fehlerbalken an {found} von {total} Punkten gefunden"
 
-#: templates/_strings.html:44
+#: templates/_strings.html:62
 msgid "Boxes found: {found}"
 msgstr "Gefundene Boxen: {found}"
 
-#: templates/_strings.html:45
+#: templates/_strings.html:63
 msgid "No box found here. Click inside a box."
 msgstr "Hier wurde keine Box gefunden. Klicken Sie in eine Box."
 
-#: templates/_strings.html:46
+#: templates/_strings.html:64
 msgid "Outliers"
 msgstr "Ausreißer"
 
-#: templates/_strings.html:47
+#: templates/_strings.html:65
 msgid "No error bar found at this point"
 msgstr "An diesem Punkt wurde kein Fehlerbalken gefunden"
 
-#: templates/_strings.html:48
+#: templates/_strings.html:66
 msgid ""
 "No point of another dataset is near the selected point. Select a point "
 "where two curves cross."
@@ -2498,13 +2579,13 @@ msgstr ""
 "Kein Punkt eines anderen Datensatzes liegt nahe am ausgewählten Punkt. "
 "Wählen Sie einen Punkt, an dem sich zwei Kurven kreuzen."
 
-#: templates/_strings.html:50
+#: templates/_strings.html:68
 msgid ""
 "No curves of this color were found. Check the color, the distance and the"
 " mask."
 msgstr "Keine Kurven dieser Farbe gefunden. Prüfen Sie Farbe, Abstand und Maske."
 
-#: templates/_strings.html:52
+#: templates/_strings.html:70
 msgid ""
 "No bars of any color stand on the baseline. Check the calibration (P1 and"
 " P2 on the value axis) and the mask."
@@ -2512,23 +2593,23 @@ msgstr ""
 "Keine Balken einer Farbe stehen auf der Grundlinie. Prüfen Sie die "
 "Kalibrierung (P1 und P2 auf der Werteachse) und die Maske."
 
-#: templates/_strings.html:54
+#: templates/_strings.html:72
 msgid "JSON/Project data has been loaded!"
 msgstr "JSON/Projektdatei wurde geladen!"
 
-#: templates/_strings.html:55
+#: templates/_strings.html:73
 msgid "Invalid Inputs"
 msgstr "Ungültige Eingaben"
 
-#: templates/_strings.html:56
+#: templates/_strings.html:74
 msgid "Please enter valid values for calibration."
 msgstr "Bitte geben Sie gültige Werte für die Kalibrierung an."
 
-#: templates/_strings.html:57
+#: templates/_strings.html:75
 msgid "Invalid Log Scale Value"
 msgstr "Ungültiger Log-Skalenwert"
 
-#: templates/_strings.html:58
+#: templates/_strings.html:76
 msgid ""
 "Values on a log scale axis can not be zero as log(0) is undefined. Please"
 " enter a non-zero value."
@@ -2536,23 +2617,23 @@ msgstr ""
 "Werte auf einer Log-Skala-Achse können nicht Null sein, da log(0) nicht "
 "definiert ist. Bitte geben Sie einen Wert ungleich Null ein."
 
-#: templates/_strings.html:59
+#: templates/_strings.html:77
 msgid "Acquire Data"
 msgstr "Erfassung von Daten"
 
-#: templates/_strings.html:60
+#: templates/_strings.html:78
 msgid "Please calibrate the axes before acquiring data."
 msgstr "Bitte kalibrieren Sie die Achsen vor dem Erfassen von Daten."
 
-#: templates/_strings.html:61
+#: templates/_strings.html:79
 msgid "Clear data points?"
 msgstr "Datenpunkte löschen?"
 
-#: templates/_strings.html:62
+#: templates/_strings.html:80
 msgid "Delete all datasets?"
 msgstr "Alle Datensätze löschen?"
 
-#: templates/_strings.html:63
+#: templates/_strings.html:81
 msgid ""
 "This will delete every dataset on this image, with its data points and "
 "point groups. Datasets on other images are kept."
@@ -2560,7 +2641,7 @@ msgstr ""
 "Dadurch werden alle Datensätze dieses Bildes mit ihren Datenpunkten und "
 "Punktgruppen gelöscht. Datensätze anderer Bilder bleiben erhalten."
 
-#: templates/_strings.html:64
+#: templates/_strings.html:82
 msgid ""
 "This will delete all data points and point group definitions from this "
 "dataset"
@@ -2568,7 +2649,7 @@ msgstr ""
 "Dadurch werden alle Datenpunkte und Punktgruppendefinitionen aus diesem "
 "Datensatz gelöscht"
 
-#: templates/_strings.html:66
+#: templates/_strings.html:84
 msgid ""
 "Your browser does not support webcam capture using HTML5 APIs. A recent "
 "version of Google Chrome is recommended."
@@ -2576,11 +2657,11 @@ msgstr ""
 "Ihr Browser unterstützt keine Webcam-Aufnahme mit HTML5-APIs. Eine "
 "aktuelle Version von Google Chrome wird empfohlen."
 
-#: templates/_strings.html:67
+#: templates/_strings.html:85
 msgid "Transformation Equations"
 msgstr "Transformationsgleichungen"
 
-#: templates/_strings.html:68
+#: templates/_strings.html:86
 msgid ""
 "Transformation equations are available only after axes have been "
 "calibrated."
@@ -2588,11 +2669,11 @@ msgstr ""
 "Transformationsgleichungen stehen erst nach Achsenkalibration zur "
 "Verfügung."
 
-#: templates/_strings.html:69
+#: templates/_strings.html:87
 msgid "Unsupported Feature!"
 msgstr "Nicht unterstützte Funktion!"
 
-#: templates/_strings.html:70
+#: templates/_strings.html:88
 msgid ""
 "This feature has not been implemented in the current version. This may be"
 " available in a future release."
@@ -2600,15 +2681,15 @@ msgstr ""
 "Diese Funktion wurde in der aktuellen Version nicht implementiert. Es "
 "kann in einer zukünftigen Version verfügbar sein."
 
-#: templates/_strings.html:71
+#: templates/_strings.html:89
 msgid "Processing"
 msgstr "Verarbeitung"
 
-#: templates/_strings.html:72
+#: templates/_strings.html:90
 msgid "ERROR: Invalid File!"
 msgstr "FEHLER: Ungültige Datei!"
 
-#: templates/_strings.html:73
+#: templates/_strings.html:91
 msgid ""
 "Please load a valid image file. Common image formats such as JPG, PNG, "
 "BMP, GIF etc. should work. Word documents are not accepted."
@@ -2617,7 +2698,7 @@ msgstr ""
 " BMP, GIF usw. sollten funktionieren. Word-Dokumente werden nicht "
 "akzeptiert."
 
-#: templates/_strings.html:74
+#: templates/_strings.html:92
 msgid ""
 "This file could not be opened. Your browser may not support this image "
 "format (for example, TIFF images only open in Safari). Please convert it "
@@ -2628,107 +2709,107 @@ msgstr ""
 "Safari öffnen). Bitte konvertieren Sie die Datei in PNG oder JPG und "
 "versuchen Sie es erneut."
 
-#: templates/_strings.html:75
+#: templates/_strings.html:93
 msgid "Raw"
 msgstr "Roh"
 
-#: templates/_strings.html:76
+#: templates/_strings.html:94
 msgid "Nearest Neighbor"
 msgstr "Nächster Nachbar"
 
-#: templates/_strings.html:77
+#: templates/_strings.html:95
 msgid "Manage Datasets"
 msgstr "Verwalten von Datensätzen"
 
-#: templates/_strings.html:78
+#: templates/_strings.html:96
 msgid "Please calibrate the axes before managing datasets."
 msgstr "Bitte kalibrieren Sie die Achsen, bevor Sie Datensätze verwalten."
 
-#: templates/_strings.html:79 templates/_tree.html:80
+#: templates/_strings.html:97 templates/_tree.html:80
 msgid "Delete Dataset"
 msgstr "Datensatz löschen"
 
-#: templates/_strings.html:80
+#: templates/_strings.html:98
 msgid "Are you sure you want to delete this dataset?"
 msgstr "Sind Sie sicher, dass Sie diesen Datensatz löschen möchten?"
 
-#: templates/_strings.html:81
+#: templates/_strings.html:99
 msgid "Delete Associated Datasets"
 msgstr "Zugehörige Datensätze löschen"
 
-#: templates/_strings.html:82
+#: templates/_strings.html:100
 msgid "Delete all datasets associated with this axes?"
 msgstr "Alle mit diesen Achsen verknüpften Datensätze löschen?"
 
-#: templates/_strings.html:83
+#: templates/_strings.html:101
 msgid "Delete Axes"
 msgstr "Achsen löschen"
 
-#: templates/_strings.html:84
+#: templates/_strings.html:102
 msgid "Are you sure you want to delete this axes?"
 msgstr "Sind Sie sicher, dass Sie diese Achsen löschen möchten?"
 
-#: templates/_strings.html:85
+#: templates/_strings.html:103
 msgid "Averaging Window"
 msgstr "Durchschnitts-Fenster"
 
-#: templates/_strings.html:86
+#: templates/_strings.html:104
 msgid "X Step w/ Interpolation"
 msgstr "X Schritt mit Interpolation"
 
-#: templates/_strings.html:87
+#: templates/_strings.html:105
 msgid "Custom Independents"
 msgstr "Benutzerdefinierte Unabhängige"
 
-#: templates/_strings.html:88
+#: templates/_strings.html:106
 msgid "X Step"
 msgstr "X Schritt"
 
-#: templates/_strings.html:89
+#: templates/_strings.html:107
 msgid "Blob Detector"
 msgstr "Blob-Detektor"
 
-#: templates/_strings.html:90
+#: templates/_strings.html:108
 msgid "Marker Finder"
 msgstr "Markersuche"
 
-#: templates/_strings.html:91
+#: templates/_strings.html:109
 msgid "Bar Extraction"
 msgstr "Balken-Extraktion"
 
-#: templates/_strings.html:92
+#: templates/_strings.html:110
 msgid "Area Fill"
 msgstr "Flächenfüllung"
 
-#: templates/_strings.html:93
+#: templates/_strings.html:111
 msgid "Heatmap"
 msgstr "Heatmap"
 
-#: templates/_strings.html:94
+#: templates/_strings.html:112
 msgid "Pasted image"
 msgstr "Eingefügtes Bild"
 
-#: templates/_strings.html:95
+#: templates/_strings.html:113
 msgid "One axes per panel ({n} panels found)"
 msgstr "Eine Achse pro Teilbild ({n} Teilbilder gefunden)"
 
-#: templates/_strings.html:96
+#: templates/_strings.html:114
 msgid "Panel {k} of {n}: calibrate this panel; the next one follows"
 msgstr "Teilbild {k} von {n}: dieses Teilbild kalibrieren; das nächste folgt"
 
-#: templates/_strings.html:97
+#: templates/_strings.html:115
 msgid "Panel"
 msgstr "Teilbild"
 
-#: templates/_strings.html:99
+#: templates/_strings.html:117
 msgid "Breaks: {x} on X, {y} on Y"
 msgstr "Brüche: {x} auf X, {y} auf Y"
 
-#: templates/_strings.html:100
+#: templates/_strings.html:118
 msgid "Axis Break Not Added"
 msgstr "Achsenbruch nicht hinzugefügt"
 
-#: templates/_strings.html:101
+#: templates/_strings.html:119
 msgid ""
 "Check the values of the two ticks, and that they are on another part of "
 "the axis than its calibration points and other parts."
@@ -2736,160 +2817,160 @@ msgstr ""
 "Prüfen Sie die Werte der beiden Ticks und dass sie auf einem anderen Teil"
 " der Achse liegen als ihre Kalibrierpunkte und andere Teile."
 
-#: templates/_strings.html:102
+#: templates/_strings.html:120
 msgid "{axes} (right Y)"
 msgstr "{axes} (rechte Y)"
 
-#: templates/_strings.html:103
+#: templates/_strings.html:121
 msgid "Click a labeled tick on the color bar"
 msgstr "Klicken Sie auf einen beschrifteten Tick der Farbskala"
 
-#: templates/_strings.html:104
+#: templates/_strings.html:122
 msgid "Click another labeled tick, far from the first"
 msgstr ""
 "Klicken Sie auf einen weiteren beschrifteten Tick, weit vom ersten "
 "entfernt"
 
-#: templates/_strings.html:105
+#: templates/_strings.html:123
 msgid "Type the values at the two ticks"
 msgstr "Geben Sie die Werte an den beiden Ticks ein"
 
-#: templates/_strings.html:106
+#: templates/_strings.html:124
 msgid "No color bar at these ticks"
 msgstr "Keine Farbskala an diesen Ticks"
 
-#: templates/_strings.html:107
+#: templates/_strings.html:125
 msgid "Color bar: {lo} to {hi}"
 msgstr "Farbskala: {lo} bis {hi}"
 
-#: templates/_strings.html:108
+#: templates/_strings.html:126
 msgid "Colors repeat on the bar between {lo} and {hi}: values there may be wrong"
 msgstr ""
 "Farben wiederholen sich auf der Skala zwischen {lo} und {hi}: Werte dort "
 "können falsch sein"
 
-#: templates/_strings.html:109
+#: templates/_strings.html:127
 msgid "Set the color bar first"
 msgstr "Legen Sie zuerst die Farbskala fest"
 
-#: templates/_strings.html:110
+#: templates/_strings.html:128
 msgid "No cells in the color bar's colors"
 msgstr "Keine Zellen in den Farben der Farbskala"
 
-#: templates/_strings.html:111
+#: templates/_strings.html:129
 msgid "Cells: {cells} ({rows} × {cols})"
 msgstr "Zellen: {cells} ({rows} × {cols})"
 
-#: templates/_strings.html:112
+#: templates/_strings.html:130
 msgid "Histogram"
 msgstr "Histogramm"
 
-#: templates/_strings.html:113
+#: templates/_strings.html:131
 msgid "Specify Plot (Foreground) Color"
 msgstr "Aufzeichnungs(Vordergrund)-Farbe angeben"
 
-#: templates/_strings.html:114
+#: templates/_strings.html:132
 msgid "Specify Background Color"
 msgstr "Hintergrundfarbe festlegen"
 
-#: templates/_strings.html:115
+#: templates/_strings.html:133
 msgid "Please add some data before exporting."
 msgstr "Bitte fügen Sie vor dem exportieren Daten hinzu."
 
-#: templates/_strings.html:116
+#: templates/_strings.html:134
 msgid "Error: No datasets to export!"
 msgstr "Fehler: Keine Datensätze zu exportieren!"
 
-#: templates/_strings.html:117
+#: templates/_strings.html:135
 msgid "Add Dataset Error!"
 msgstr "Fehler beim Hinzufügen des Datensatzes!"
 
-#: templates/_strings.html:118
+#: templates/_strings.html:136
 msgid "Rename Dataset Error!"
 msgstr "Fehler beim Umbenennen des Datensatzes!"
 
-#: templates/_strings.html:119
+#: templates/_strings.html:137
 msgid "Dataset with this name already exists. Please pick a different name."
 msgstr ""
 "Ein Datensatz mit diesem Namen existiert bereits. Bitte wählen Sie einen "
 "anderen Namen."
 
-#: templates/_strings.html:120
+#: templates/_strings.html:138
 msgid "Rename Axes Error!"
 msgstr "Fehler beim Umbenennen der Achsen."
 
-#: templates/_strings.html:121
+#: templates/_strings.html:139
 msgid "Axes with this name already exists. Please pick a different name."
 msgstr ""
 "Eine Achse mit diesem Namen existiert bereits. Bitte wählen Sie einen "
 "anderen Namen."
 
-#: templates/_strings.html:122
+#: templates/_strings.html:140
 msgid "Specify a valid number of datasets to add!"
 msgstr "Geben sie eine gültige Nummer hinzuzufügender Datensätze an!"
 
-#: templates/_strings.html:124 templates/_tree.html:54
+#: templates/_strings.html:142 templates/_tree.html:54
 msgid "Datasets"
 msgstr "Datensätze"
 
-#: templates/_strings.html:125 templates/_tree.html:65
+#: templates/_strings.html:143 templates/_tree.html:65
 msgid "Measurements"
 msgstr "Maße"
 
-#: templates/_strings.html:128 templates/_strings.html:201
+#: templates/_strings.html:146 templates/_strings.html:219
 #: templates/_tree.html:68 templates/_tree.html:98
 msgid "Angle"
 msgstr "Winkel"
 
-#: templates/_strings.html:129 templates/_tree.html:69 templates/_tree.html:106
+#: templates/_strings.html:147 templates/_tree.html:69 templates/_tree.html:106
 msgid "Area/Perimeter"
 msgstr "Fläche/Umfang"
 
-#: templates/_strings.html:130
+#: templates/_strings.html:148
 msgid "XY"
 msgstr "XY"
 
-#: templates/_strings.html:132
+#: templates/_strings.html:150
 msgid "Bar"
 msgstr "Balken"
 
-#: templates/_strings.html:133
+#: templates/_strings.html:151
 msgid "Pie"
 msgstr "Kreis"
 
-#: templates/_strings.html:134
+#: templates/_strings.html:152
 msgid "Radar"
 msgstr "Radar"
 
-#: templates/_strings.html:135
+#: templates/_strings.html:153
 msgid "Radar Vertices"
 msgstr "Radar-Eckpunkte"
 
-#: templates/_strings.html:136
+#: templates/_strings.html:154
 msgid "Not found on: {spokes}"
 msgstr "Nicht gefunden auf: {spokes}"
 
-#: templates/_strings.html:137
+#: templates/_strings.html:155
 msgid "Click the center and the end of a spoke first"
 msgstr "Klicken Sie zuerst auf den Mittelpunkt und das Ende einer Speiche"
 
-#: templates/_strings.html:138
+#: templates/_strings.html:156
 msgid "No spokes found at this center"
 msgstr "Keine Speichen an diesem Mittelpunkt gefunden"
 
-#: templates/_strings.html:139
+#: templates/_strings.html:157
 msgid "{n} spokes found"
 msgstr "{n} Speichen gefunden"
 
-#: templates/_strings.html:140
+#: templates/_strings.html:158
 msgid "Pie Wedges"
 msgstr "Kreissegmente"
 
-#: templates/_strings.html:141
+#: templates/_strings.html:159
 msgid "No Pie Found"
 msgstr "Kein Kreisdiagramm gefunden"
 
-#: templates/_strings.html:142
+#: templates/_strings.html:160
 msgid ""
 "No pie or donut was found. Click its center and a point on its rim "
 "instead."
@@ -2897,75 +2978,75 @@ msgstr ""
 "Es wurde kein Kreis- oder Ringdiagramm gefunden. Klicken Sie stattdessen "
 "auf seinen Mittelpunkt und einen Punkt am Rand."
 
-#: templates/_strings.html:143
+#: templates/_strings.html:161
 msgid "Polar"
 msgstr "Polar"
 
-#: templates/_strings.html:144
+#: templates/_strings.html:162
 msgid "Ternary"
 msgstr "Ternär"
 
-#: templates/_strings.html:145
+#: templates/_strings.html:163
 msgid "Map"
 msgstr "Karte"
 
-#: templates/_strings.html:146
+#: templates/_strings.html:164
 msgid "Circular Chart"
 msgstr "Kreisdiagramm"
 
-#: templates/_strings.html:147
+#: templates/_strings.html:165
 msgid "Project"
 msgstr "Projekt"
 
-#: templates/_strings.html:148
+#: templates/_strings.html:166
 msgid "Distance Measurements"
 msgstr "Entfernungsmessungen"
 
-#: templates/_strings.html:149
+#: templates/_strings.html:167
 msgid "Angle Measurements"
 msgstr "Winkelmessungen"
 
-#: templates/_strings.html:150
+#: templates/_strings.html:168
 msgid "Area Measurements"
 msgstr "Flächenmessungen"
 
-#: templates/_strings.html:151
+#: templates/_strings.html:169
 msgid "Uncalibrated Dataset!"
 msgstr "Unkalibrierter Datensatz"
 
-#: templates/_strings.html:152
+#: templates/_strings.html:170
 msgid "Assign an axes calibration to this dataset!"
 msgstr "Weisen Sie diesem Datensatz eine Achsenkalibration zu!"
 
-#: templates/_strings.html:153
+#: templates/_strings.html:171
 msgid "Invalid Project!"
 msgstr "Ungültiges Projekt!"
 
-#: templates/_strings.html:154
+#: templates/_strings.html:172
 msgid "Not a valid project file format!"
 msgstr "Kein gültiges Projektdateiformat!"
 
-#: templates/_strings.html:155
+#: templates/_strings.html:173
 msgid "Could not load this project from the server:"
 msgstr "Dieses Projekt konnte nicht vom Server geladen werden:"
 
-#: templates/_strings.html:156
+#: templates/_strings.html:174
 msgid "not found"
 msgstr "nicht gefunden"
 
-#: templates/_strings.html:157
+#: templates/_strings.html:175
 msgid "Project Saved"
 msgstr "Projekt gespeichert"
 
-#: templates/_strings.html:158
+#: templates/_strings.html:176
 msgid "The project was saved on the server:"
 msgstr "Das Projekt wurde auf dem Server gespeichert:"
 
-#: templates/_strings.html:159
+#: templates/_strings.html:177
 msgid "Project Not Saved"
 msgstr "Projekt nicht gespeichert"
 
-#: templates/_strings.html:160
+#: templates/_strings.html:178
 msgid ""
 "The project could not be saved on the server. You can still download it "
 "with 'Download Project File'."
@@ -2973,129 +3054,129 @@ msgstr ""
 "Das Projekt konnte nicht auf dem Server gespeichert werden. Sie können es"
 " weiterhin mit „Projektdatei herunterladen“ herunterladen."
 
-#: templates/_strings.html:161
+#: templates/_strings.html:179
 msgid "Project Exists"
 msgstr "Projekt existiert bereits"
 
-#: templates/_strings.html:162
+#: templates/_strings.html:180
 msgid "A project with this name is already on the server. Replace it?"
 msgstr "Auf dem Server gibt es bereits ein Projekt mit diesem Namen. Ersetzen?"
 
-#: templates/_strings.html:163
+#: templates/_strings.html:181
 msgid "Replace"
 msgstr "Ersetzen"
 
-#: templates/_strings.html:167
+#: templates/_strings.html:185
 msgid "Canvas"
 msgstr "Zeichenfläche"
 
-#: templates/_strings.html:168
+#: templates/_strings.html:186
 msgid "Intensity profile"
 msgstr "Intensitätsprofil"
 
-#: templates/_strings.html:169
+#: templates/_strings.html:187
 msgid "Region statistics"
 msgstr "Bereichsstatistik"
 
-#: templates/_strings.html:171
+#: templates/_strings.html:189
 msgid "Marker counts"
 msgstr "Markierungen zählen"
 
-#: templates/_strings.html:173
+#: templates/_strings.html:191
 msgid "Intensity"
 msgstr "Intensität"
 
-#: templates/_strings.html:174
+#: templates/_strings.html:192
 msgid "Quantity"
 msgstr "Größe"
 
-#: templates/_strings.html:175
+#: templates/_strings.html:193
 msgid "Value"
 msgstr "Wert"
 
-#: templates/_strings.html:176
+#: templates/_strings.html:194
 msgid "Area"
 msgstr "Fläche"
 
-#: templates/_strings.html:177
+#: templates/_strings.html:195
 msgid "Perimeter"
 msgstr "Umfang"
 
-#: templates/_strings.html:178
+#: templates/_strings.html:196
 msgid "Pixels"
 msgstr "Pixel"
 
-#: templates/_strings.html:179
+#: templates/_strings.html:197
 msgid "Mean"
 msgstr "Mittelwert"
 
-#: templates/_strings.html:180
+#: templates/_strings.html:198
 msgid "Standard deviation"
 msgstr "Standardabweichung"
 
-#: templates/_strings.html:181
+#: templates/_strings.html:199
 msgid "Minimum"
 msgstr "Minimum"
 
-#: templates/_strings.html:182
+#: templates/_strings.html:200
 msgid "Maximum"
 msgstr "Maximum"
 
-#: templates/_strings.html:183
+#: templates/_strings.html:201
 msgid "Integrated intensity"
 msgstr "Integrierte Intensität"
 
-#: templates/_strings.html:184
+#: templates/_strings.html:202
 msgid "Circularity"
 msgstr "Zirkularität"
 
-#: templates/_strings.html:185
+#: templates/_strings.html:203
 msgid "Equivalent diameter"
 msgstr "Äquivalentdurchmesser"
 
-#: templates/_strings.html:186
+#: templates/_strings.html:204
 msgid "Feret max"
 msgstr "Feret max."
 
-#: templates/_strings.html:187
+#: templates/_strings.html:205
 msgid "Feret min"
 msgstr "Feret min."
 
-#: templates/_strings.html:188
+#: templates/_strings.html:206
 msgid "particles"
 msgstr "Partikel"
 
-#: templates/_strings.html:189
+#: templates/_strings.html:207
 msgid "mean area"
 msgstr "mittlere Fläche"
 
-#: templates/_strings.html:195
+#: templates/_strings.html:213
 msgid "objects"
 msgstr "Objekte"
 
-#: templates/_strings.html:196
+#: templates/_strings.html:214
 msgid "in pixels (no scale set)"
 msgstr "in Pixeln (kein Maßstab gesetzt)"
 
-#: templates/_strings.html:197
+#: templates/_strings.html:215
 msgid "Type"
 msgstr "Typ"
 
-#: templates/_strings.html:199
+#: templates/_strings.html:217
 msgid "Height"
 msgstr "Höhe"
 
-#: templates/_strings.html:203
+#: templates/_strings.html:221
 msgid "No scale bar found. Draw a line along it and use Set Scale instead."
 msgstr ""
 "Kein Maßstabsbalken gefunden. Zeichne eine Linie entlang des Balkens und "
 "verwende stattdessen „Maßstab festlegen“."
 
-#: templates/_strings.html:204
+#: templates/_strings.html:222
 msgid "Chart"
 msgstr "Diagramm"
 
-#: templates/_strings.html:205
+#: templates/_strings.html:223
 msgid ""
 "Drag the plot frame. The chart re-plots the data of XY axes; choose the "
 "axes, datasets, ranges and titles below."
@@ -3103,19 +3184,19 @@ msgstr ""
 "Den Diagrammrahmen aufziehen. Das Diagramm zeigt die Daten von XY-Achsen "
 "erneut; Achsen, Datensätze, Bereiche und Titel unten wählen."
 
-#: templates/_strings.html:206
+#: templates/_strings.html:224
 msgid "There is no digitized data on XY axes to plot yet."
 msgstr "Es gibt noch keine digitalisierten Daten auf XY-Achsen."
 
-#: templates/_strings.html:208
+#: templates/_strings.html:226
 msgid "Inset"
 msgstr "Ausschnitt"
 
-#: templates/_strings.html:210
+#: templates/_strings.html:228
 msgid "Data label"
 msgstr "Datenbeschriftung"
 
-#: templates/_strings.html:211
+#: templates/_strings.html:229
 msgid ""
 "Click a digitized point to label it with its value. The label follows the"
 " point."
@@ -3123,7 +3204,7 @@ msgstr ""
 "Einen digitalisierten Punkt anklicken, um ihn mit seinem Wert zu "
 "beschriften. Die Beschriftung folgt dem Punkt."
 
-#: templates/_strings.html:212
+#: templates/_strings.html:230
 msgid ""
 "Drag from one bar or group to another; the mark goes above (or, dragged "
 "vertically, to the right)."
@@ -3131,7 +3212,7 @@ msgstr ""
 "Von einem Balken oder einer Gruppe zur anderen ziehen; die Markierung "
 "steht darüber (oder, senkrecht gezogen, rechts)."
 
-#: templates/_strings.html:213
+#: templates/_strings.html:231
 msgid ""
 "Drag a box around the region to magnify. Drag the copy to place it, or "
 "the source box to move it."
@@ -3139,7 +3220,7 @@ msgstr ""
 "Ein Rechteck um den zu vergrößernden Bereich ziehen. Die Kopie ziehen, um"
 " sie zu platzieren, oder das Quellrechteck, um es zu verschieben."
 
-#: templates/_strings.html:214
+#: templates/_strings.html:232
 msgid ""
 "Drag the bar: taller than wide for a vertical bar. Set its colors, range "
 "and title below."
@@ -3147,19 +3228,19 @@ msgstr ""
 "Die Skala aufziehen: höher als breit für eine senkrechte Skala. Farben, "
 "Bereich und Titel unten einstellen."
 
-#: templates/_strings.html:215
+#: templates/_strings.html:233
 msgid "Click a digitized data point to label it."
 msgstr "Einen digitalisierten Datenpunkt anklicken, um ihn zu beschriften."
 
-#: templates/_strings.html:216
+#: templates/_strings.html:234
 msgid "Below 300 dpi: may look blurry in print."
 msgstr "Unter 300 dpi: kann im Druck unscharf wirken."
 
-#: templates/_strings.html:217
+#: templates/_strings.html:235
 msgid "Path"
 msgstr "Pfad"
 
-#: templates/_strings.html:218
+#: templates/_strings.html:236
 msgid ""
 "Click for corners, drag for curves. Click the first node to close, "
 "double-click or Enter to finish. Shift: 45° steps, Alt: no snapping."
@@ -3168,7 +3249,7 @@ msgstr ""
 "Schließen, Doppelklick oder Enter zum Beenden. Umschalt: 45°-Schritte, "
 "Alt: kein Einrasten."
 
-#: templates/_strings.html:219
+#: templates/_strings.html:237
 msgid ""
 "Draw freehand; the stroke is smoothed into curves. End at the start to "
 "close it."
@@ -3176,27 +3257,27 @@ msgstr ""
 "Freihand zeichnen; der Strich wird zu Kurven geglättet. Am Anfang enden, "
 "um ihn zu schließen."
 
-#: templates/_strings.html:220
+#: templates/_strings.html:238
 msgid "Import SVG"
 msgstr "SVG importieren"
 
-#: templates/_strings.html:221
+#: templates/_strings.html:239
 msgid "This is not an SVG file."
 msgstr "Dies ist keine SVG-Datei."
 
-#: templates/_strings.html:222
+#: templates/_strings.html:240
 msgid "Nothing in this SVG could be imported."
 msgstr "Aus dieser SVG konnte nichts importiert werden."
 
-#: templates/_strings.html:232
+#: templates/_strings.html:250
 msgid "Show or hide"
 msgstr "Ein- oder ausblenden"
 
-#: templates/_strings.html:233
+#: templates/_strings.html:251
 msgid "Lock or unlock"
 msgstr "Sperren oder entsperren"
 
-#: templates/_strings.html:235
+#: templates/_strings.html:253
 msgid ""
 "Set the image scale first: click Set Scale, then click the two ends of a "
 "known length."
@@ -3204,7 +3285,7 @@ msgstr ""
 "Legen Sie zuerst den Bildmaßstab fest: Klicken Sie auf „Maßstab "
 "festlegen“ und dann auf die beiden Enden einer bekannten Länge."
 
-#: templates/_strings.html:236
+#: templates/_strings.html:254
 msgid ""
 "Click to select; Shift+click or drag a box to select several. Drag to "
 "move (it snaps to the page and other objects; Alt: no snapping), drag the"
@@ -3217,31 +3298,31 @@ msgstr ""
 "Doppelklick auf einen Pfad fügt einen Knoten hinzu. Pfeiltasten "
 "verschieben, Entf löscht."
 
-#: templates/_strings.html:237
+#: templates/_strings.html:255
 msgid "Drag from the tail to the tip. Hold Shift for 45° steps."
 msgstr "Vom Ende zur Spitze ziehen. Umschalt gedrückt halten für 45°-Schritte."
 
-#: templates/_strings.html:238
+#: templates/_strings.html:256
 msgid "Drag from one end to the other. Hold Shift for 45° steps."
 msgstr ""
 "Von einem Ende zum anderen ziehen. Umschalt gedrückt halten für "
 "45°-Schritte."
 
-#: templates/_strings.html:239
+#: templates/_strings.html:257
 msgid "Drag from corner to corner. Hold Shift for a square."
 msgstr "Von Ecke zu Ecke ziehen. Umschalt gedrückt halten für ein Quadrat."
 
-#: templates/_strings.html:240
+#: templates/_strings.html:258
 msgid "Drag from corner to corner. Hold Shift for a circle."
 msgstr "Von Ecke zu Ecke ziehen. Umschalt gedrückt halten für einen Kreis."
 
-#: templates/_strings.html:241
+#: templates/_strings.html:259
 msgid "Click the corners. Double-click or press Enter to finish, Esc to cancel."
 msgstr ""
 "Klicken Sie auf die Ecken. Doppelklick oder Eingabetaste schließt ab, Esc"
 " bricht ab."
 
-#: templates/_strings.html:242
+#: templates/_strings.html:260
 msgid ""
 "Click to place a label, or drag from a feature to the label position to "
 "add a leader arrow."
@@ -3249,15 +3330,15 @@ msgstr ""
 "Klicken, um eine Beschriftung zu platzieren, oder von einem Merkmal zur "
 "Position der Beschriftung ziehen, um einen Hinweispfeil hinzuzufügen."
 
-#: templates/_strings.html:243
+#: templates/_strings.html:261
 msgid "Click to place numbered markers 1, 2, 3..."
 msgstr "Klicken, um nummerierte Markierungen 1, 2, 3... zu platzieren."
 
-#: templates/_strings.html:244
+#: templates/_strings.html:262
 msgid "Click to place the next panel label."
 msgstr "Klicken, um die nächste Teilbildbeschriftung zu platzieren."
 
-#: templates/_strings.html:245
+#: templates/_strings.html:263
 msgid ""
 "Click to place a scale bar. Its length and units come from the image "
 "scale."
@@ -3265,55 +3346,55 @@ msgstr ""
 "Klicken, um eine Maßstabsleiste zu platzieren. Länge und Einheit ergeben "
 "sich aus dem Bildmaßstab."
 
-#: templates/_strings.html:246
+#: templates/_strings.html:264
 msgid "of"
 msgstr "von"
 
-#: templates/_strings.html:247
+#: templates/_strings.html:265
 msgid "Page"
 msgstr "Seite"
 
-#: templates/_strings.html:249
+#: templates/_strings.html:267
 msgid "Erase the whole mask? This can't be undone."
 msgstr "Die gesamte Maske löschen? Dies kann nicht rückgängig gemacht werden."
 
-#: templates/_strings.html:252
+#: templates/_strings.html:270
 msgid "Yes"
 msgstr "Ja"
 
-#: templates/_strings.html:253
+#: templates/_strings.html:271
 msgid "No"
 msgstr "Nein"
 
-#: templates/_strings.html:254
+#: templates/_strings.html:272
 msgid "Delete Point Tuple"
 msgstr "Punkttupel löschen"
 
-#: templates/_strings.html:255
+#: templates/_strings.html:273
 msgid "Delete all points in the tuple?"
 msgstr "Alle Punkte in diesem Tupel löschen?"
 
-#: templates/_strings.html:256 templates/_strings.html:259
+#: templates/_strings.html:274 templates/_strings.html:277
 msgid "Delete Group"
 msgstr "Gruppe löschen"
 
-#: templates/_strings.html:257
+#: templates/_strings.html:275
 msgid "Delete all points in deleted groups?"
 msgstr "Alle Punkte in gelöschten Gruppen löschen?"
 
-#: templates/_strings.html:261
+#: templates/_strings.html:279
 msgid "new tuple"
 msgstr "neues Tupel"
 
-#: templates/_strings.html:262
+#: templates/_strings.html:280
 msgid "Template Matching"
 msgstr "Template-Matching"
 
-#: templates/_strings.html:263
+#: templates/_strings.html:281
 msgid "No clear tilt found."
 msgstr "Keine eindeutige Neigung gefunden."
 
-#: templates/_strings.html:264
+#: templates/_strings.html:282
 #, python-format
 msgid "Tilted by %s°: the angle above straightens it."
 msgstr "Um %s° geneigt: Der Winkel oben begradigt es."
@@ -3546,4 +3627,25 @@ msgstr "WPD unterstützen"
 
 #~ msgid "Clear All Data"
 #~ msgstr "Alle Daten löschen"
+
+#~ msgid ""
+#~ "The extracted points drawn back over "
+#~ "the pixels of the color: how much"
+#~ " of them they explain"
+#~ msgstr ""
+#~ "Die extrahierten Punkte über die Pixel"
+#~ " der Farbe gezeichnet: wie viel davon"
+#~ " sie erklären"
+
+#~ msgid "Show unexplained ink"
+#~ msgstr "Unerklärte Tinte anzeigen"
+
+#~ msgid "Ink explained: {p}"
+#~ msgstr "Erklärte Tinte: {p}"
+
+#~ msgid "Unexplained regions: {n}"
+#~ msgstr "Unerklärte Bereiche: {n}"
+
+#~ msgid "Points off the ink: {n}"
+#~ msgstr "Punkte neben der Tinte: {n}"
 

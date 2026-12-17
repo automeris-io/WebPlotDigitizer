@@ -637,27 +637,30 @@ wpd.algoManager = (function() {
     }
 
     // ---- quality note: the points drawn back over the ink of the color
-    // (wpd.inkCheck), in one line under Run
+    // (wpd.inkCheck), as a line per kind of problem under Run: what it is,
+    // Show (zooms to each place in turn, the ink left out in red) and a fix
+    // where there is one (delete points off the curve, separate curves)
     let lastCheck = null;
+    let showing = null; // {kind, k}: the place shown
 
     function qualityCheck(ds, autoDetector, imageData) {
         const algo = autoDetector.algorithm;
         if (algo instanceof wpd.BarExtractionAlgo || algo instanceof wpd.PieWedgesAlgo || algo instanceof wpd.RadarAlgo || algo instanceof wpd.AreaFillAlgo || algo instanceof wpd.HeatmapAlgo || ds.getCount() === 0 || autoDetector.colorDetectionMode !== 'fg') {
             return null;
         }
-        const W = imageData.width,
-            H = imageData.height;
         const {
             area,
             exclude
         } = checkArea(imageData, autoDetector);
         // the algorithm's points (points placed by hand may sit where the
         // curve is hidden)
-        const pts = [];
+        const pts = [],
+            index = [];
         for (let i = 0; i < ds.getCount(); i++) {
             if (!ds.isManual(i)) {
                 const p = ds.getPixel(i);
                 pts.push([p.x, p.y]);
+                index.push(i);
             }
         }
         if (pts.length === 0) {
@@ -665,9 +668,9 @@ wpd.algoManager = (function() {
         }
         const markers = algo instanceof wpd.BlobDetectorAlgo || algo instanceof wpd.TemplateMatcherAlgo ||
             algo instanceof wpd.MarkerFinderAlgo;
-        const res = wpd.inkCheck.check(imageData, [{
+        const checkOf = (points) => wpd.inkCheck.check(imageData, [{
             name: ds.name,
-            points: pts,
+            points: points,
             color: autoDetector.fgColor,
             distance: autoDetector.colorDistance,
             area: area,
@@ -675,16 +678,96 @@ wpd.algoManager = (function() {
         }], {
             exclude: exclude
         })[0];
+        let res = checkOf(pts);
+        const first = wpd.inkCheck.issues(res, pts);
+        // dataset indices of the points off the ink
+        const offInk = first.offInk.map((o) => ({
+            index: index[o.index],
+            rect: o.rect
+        }));
+        let issues = first;
+        if (offInk.length && offInk.length < pts.length) {
+            // the rest judged without the stray points (as after Delete):
+            // points on a label between curve points make the curve look
+            // missed there
+            const stray = new Set(first.offInk.map((o) => o.index));
+            const rest = pts.filter((p, i) => !stray.has(i));
+            res = checkOf(rest);
+            issues = wpd.inkCheck.issues(res, rest);
+            // a point taken for a stray one but on the curve through the
+            // others (among points that alternate between the curve and a
+            // label) is a good one
+            const W = imageData.width;
+            const onCurve = (i) => res.redraw.has(Math.floor(pts[i][1]) * W + Math.floor(pts[i][0])) &&
+                res.ink.has(Math.floor(pts[i][1]) * W + Math.floor(pts[i][0]));
+            const keep = first.offInk.filter((o) => !onCurve(o.index));
+            if (keep.length !== first.offInk.length) {
+                const strays = new Set(keep.map((o) => o.index));
+                const rest2 = pts.filter((p, i) => !strays.has(i));
+                res = checkOf(rest2);
+                issues = wpd.inkCheck.issues(res, rest2);
+            }
+            offInk.length = 0;
+            keep.forEach((o) => offInk.push({
+                index: index[o.index],
+                rect: o.rect
+            }));
+        }
+        res.issues = {
+            missed: issues.missed,
+            other: issues.other,
+            jumps: issues.jumps,
+            offInk: offInk
+        };
         res.dataset = ds;
+        res.recheck = () => qualityCheck(ds, autoDetector, imageData);
+        res.canSeparate = algo instanceof wpd.AveragingWindowAlgo;
         return res;
     }
 
     function hideQualityNote() {
         lastCheck = null;
+        showing = null;
         const $note = document.getElementById('algo-quality-note');
         if ($note) {
             $note.hidden = true;
         }
+    }
+
+    // one line of the note: icon, text (tooltip: what to do), buttons
+    function noteRow(level, text, hint, buttons) {
+        const $row = document.createElement('p');
+        $row.className = 'quality-row quality-' + level;
+        const $icon = document.createElement('i');
+        $icon.className = level === 'ok' ? 'bi bi-check-circle' : level === 'info' ? 'bi bi-info-circle' :
+            'bi bi-exclamation-triangle';
+        const $text = document.createElement('span');
+        $text.className = 'quality-text';
+        $text.textContent = text;
+        if (hint) {
+            $text.classList.add('has-tooltip');
+            $text.dataset.tooltip = hint;
+            wpd.tooltip.attach($text);
+        }
+        $row.append($icon, $text);
+        for (const b of buttons || []) {
+            // icon buttons, named by their tooltip; Show adds its count
+            const $b = document.createElement('button');
+            $b.type = 'button';
+            $b.className = 'quality-' + b.id + ' has-tooltip';
+            $b.dataset.tooltip = b.label;
+            $b.setAttribute('aria-label', b.label);
+            $b.innerHTML = '<i class="bi ' + b.icon + '"></i>';
+            $b.append(document.createTextNode(''));
+            $b.onclick = b.onclick;
+            wpd.tooltip.attach($b);
+            $row.append($b);
+        }
+        return $row;
+    }
+
+    function plural(key, n) {
+        return wpd.gettext(key + (n === 1 ? '-1' : '-n')).replace('{n}', n);
     }
 
     // Radar Vertices: the spokes where the series was not found
@@ -694,11 +777,8 @@ wpd.algoManager = (function() {
         if ($note == null || res == null || res.missing.length === 0) {
             return;
         }
-        document.getElementById('algo-quality-icon').className = 'bi bi-exclamation-triangle';
-        $note.classList.add('quality-issue');
-        document.getElementById('algo-quality-text').textContent = wpd.gettext('radar-missing')
-            .replace('{spokes}', res.missing.map((k) => axes.spokeName(k)).join(', '));
-        document.getElementById('unexplained-ink-btn').hidden = true;
+        $note.replaceChildren(noteRow('issue', wpd.gettext('radar-missing')
+            .replace('{spokes}', res.missing.map((k) => axes.spokeName(k)).join(', ')), null, []));
         $note.hidden = false;
     }
 
@@ -708,51 +788,115 @@ wpd.algoManager = (function() {
             return;
         }
         lastCheck = res;
+        showing = null;
         if (res == null) {
             $note.hidden = true;
             return;
         }
-        const sum = wpd.inkCheck.summary(res);
-        const parts = [];
-        if (!res.sparse) {
-            parts.push(wpd.gettext('quality-explained').replace('{p}', Math.round(100 * res.explained) + '%'));
+        const is = res.issues;
+        const markers = res.kind === 'markers';
+        const show = (kind) => ({
+            id: 'show',
+            icon: 'bi-search',
+            label: wpd.gettext('quality-show'),
+            onclick: (ev) => showNextPlace(kind, ev.currentTarget)
+        });
+        const rows = [];
+        if (is.missed.length) {
+            rows.push(markers ?
+                noteRow('issue', plural('quality-missed-marks', is.missed.length), wpd.gettext('quality-missed-marks-hint'), [show('missed')]) :
+                noteRow('issue', plural('quality-missed-curve', is.missed.length), wpd.gettext('quality-missed-curve-hint'), [show('missed')]));
         }
-        if (res.unexplained.length) {
-            parts.push(wpd.gettext('quality-unexplained').replace('{n}', res.unexplained.length));
+        if (is.offInk.length) {
+            rows.push(noteRow('issue', plural(markers ? 'quality-off-marks' : 'quality-off-curve', is.offInk.length),
+                wpd.gettext('quality-off-hint'), [show('offInk'), {
+                    id: 'delete',
+                    icon: 'bi-trash',
+                    label: wpd.gettext('quality-delete'),
+                    onclick: deleteOffInk
+                }]));
         }
-        if (res.offInk.length) {
-            parts.push(wpd.gettext('quality-off-ink').replace('{n}', res.offInk.length));
+        if (is.jumps.length) {
+            const buttons = [show('jumps')];
+            if (res.canSeparate && canSeparateCurves()) {
+                buttons.push({
+                    id: 'separate',
+                    icon: 'bi-bezier2',
+                    label: wpd.gettext('quality-separate'),
+                    onclick: () => separateCurves()
+                });
+            }
+            rows.push(noteRow('issue', plural('quality-jumps', is.jumps.length), wpd.gettext('quality-jumps-hint'), buttons));
         }
-        if (res.jumps.length) {
-            parts.push(wpd.gettext('quality-jumps').replace('{n}', res.jumps.length));
+        if (is.other.length) {
+            rows.push(noteRow('info', plural('quality-other', is.other.length), wpd.gettext('quality-other-hint'), [show('other')]));
         }
-        if (res.sparse && parts.length === 0) {
-            parts.push(wpd.gettext('quality-points-on-ink'));
+        if (is.missed.length + is.offInk.length + is.jumps.length === 0) {
+            rows.unshift(noteRow('ok', wpd.gettext(markers ? 'quality-ok-marks' : res.sparse ? 'quality-ok-sparse' : 'quality-ok-curve'), null, []));
         }
-        const $icon = document.getElementById('algo-quality-icon');
-        $icon.className = sum.ok ? 'bi bi-check-circle' : 'bi bi-exclamation-triangle';
-        $note.classList.toggle('quality-issue', !sum.ok);
-        document.getElementById('algo-quality-text').textContent = parts.join(' · ');
-        const $btn = document.getElementById('unexplained-ink-btn');
-        $btn.hidden = sum.ok || (res.unexplained.length === 0 && (res.explained >= 0.995 || res.sparse));
-        $btn.classList.remove('pressed-button');
+        $note.replaceChildren(...rows);
         $note.hidden = false;
     }
 
-    // paints the ink the points leave unexplained in red over the image (with
-    // the points), or back to the points only
-    function toggleUnexplainedInk() {
-        const $btn = document.getElementById('unexplained-ink-btn');
+    // Show: the next place of a kind, zoomed to, outlined, with the ink left
+    // out in red; after the last one, back to the whole image
+    function showNextPlace(kind, $btn) {
         if (lastCheck == null || lastCheck.dataset !== wpd.tree.getActiveDataset()) {
             return;
         }
-        const on = !$btn.classList.contains('pressed-button');
-        $btn.classList.toggle('pressed-button', on);
+        const places = lastCheck.issues[kind];
+        const k = showing && showing.kind === kind ? showing.k + 1 : 0;
+        for (const $b of document.querySelectorAll('#algo-quality-note button.quality-show')) {
+            $b.lastChild.textContent = '';
+            $b.classList.remove('pressed-button');
+        }
         const ds = lastCheck.dataset;
         const dsAxes = wpd.appData.getPlotData().getAxesForDataset(ds);
-        wpd.graphicsWidget.setRepainter(on ? new wpd.UnexplainedInkRepainter(dsAxes, ds, lastCheck) :
-            new wpd.DataPointsRepainter(dsAxes, ds));
+        if (k >= places.length) {
+            showing = null;
+            wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(dsAxes, ds));
+            wpd.graphicsWidget.zoomFit();
+            wpd.graphicsWidget.forceHandlerRepaint();
+            return;
+        }
+        showing = {
+            kind: kind,
+            k: k
+        };
+        $btn.lastChild.textContent = ' ' + (k + 1) + '/' + places.length;
+        $btn.classList.add('pressed-button');
+        const r = places[k].rect;
+        // at least 160 px of image around it
+        const cx = (r[0] + r[2]) / 2,
+            cy = (r[1] + r[3]) / 2;
+        const hw = Math.max(80, (r[2] - r[0]) / 2 + 20),
+            hh = Math.max(80, (r[3] - r[1]) / 2 + 20);
+        wpd.graphicsWidget.setRepainter(new wpd.UnexplainedInkRepainter(dsAxes, ds, lastCheck, r));
+        wpd.graphicsWidget.zoomToImageRect(cx - hw, cy - hh, cx + hw, cy + hh, 0.05);
         wpd.graphicsWidget.forceHandlerRepaint();
+    }
+
+    // Delete: the algorithm's points that are off the ink
+    function deleteOffInk() {
+        if (lastCheck == null || lastCheck.dataset !== wpd.tree.getActiveDataset()) {
+            return;
+        }
+        const ds = lastCheck.dataset;
+        lastCheck.issues.offInk.map((o) => o.index).sort((a, b) => b - a)
+            .forEach((i) => ds.removePixelAtIndex(i));
+        const dsAxes = wpd.appData.getPlotData().getAxesForDataset(ds);
+        wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(dsAxes, ds));
+        wpd.graphicsWidget.resetData();
+        wpd.graphicsWidget.forceHandlerRepaint();
+        wpd.dataPointCounter.setCount(ds.getCount());
+        showQualityNote(lastCheck.recheck());
+    }
+
+    // the last check again (after the points changed)
+    function recheckQuality() {
+        if (lastCheck != null && lastCheck.recheck) {
+            showQualityNote(lastCheck.recheck());
+        }
     }
 
     function getLastCheck() {
@@ -984,10 +1128,12 @@ wpd.algoManager = (function() {
         run: run,
         runAllColors: runAllColors,
         separateCurves: separateCurves,
-        toggleUnexplainedInk: toggleUnexplainedInk,
+        showNextPlace: showNextPlace,
+        deleteOffInk: deleteOffInk,
         updateSuggestion: updateSuggestion,
         applySuggestion: applySuggestion,
         getLastCheck: getLastCheck,
+        recheckQuality: recheckQuality,
         selectTemplate: selectTemplate,
         pickColorBar: pickColorBar,
         colorBarValuesChanged: colorBarValuesChanged,
@@ -1189,9 +1335,11 @@ wpd.dataMask = (function() {
 // the points of a dataset, and the ink of its color that they leave
 // unexplained in red (from wpd.inkCheck)
 wpd.UnexplainedInkRepainter = class extends wpd.DataPointsRepainter {
-    constructor(axes, dataset, check) {
+    // rect: a place to outline [x0, y0, x1, y1] (image pixels), or null
+    constructor(axes, dataset, check, rect) {
         super(axes, dataset);
         this._check = check;
+        this._rect = rect || null;
         this.painterName = 'unexplainedInkRepainter';
     }
 
@@ -1208,6 +1356,17 @@ wpd.UnexplainedInkRepainter = class extends wpd.DataPointsRepainter {
             }
         }
         ctx.oriDataCtx.putImageData(img, 0, 0);
+        if (this._rect) {
+            const r = this._rect,
+                pad = 4;
+            const c = ctx.oriDataCtx;
+            c.save();
+            c.strokeStyle = 'rgb(255,140,0)';
+            c.lineWidth = Math.max(2, size.width / 600);
+            c.setLineDash([6, 4]);
+            c.strokeRect(r[0] - pad, r[1] - pad, r[2] - r[0] + 2 * pad, r[3] - r[1] + 2 * pad);
+            c.restore();
+        }
         wpd.graphicsWidget.copyImageDataLayerToScreen();
         super.drawPoints();
     }

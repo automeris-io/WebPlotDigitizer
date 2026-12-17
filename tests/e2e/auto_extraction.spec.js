@@ -319,19 +319,18 @@ test('Legend/Text leaves the legend and text out of the mask', async ({
     }
 });
 
-test('a quality note after a run, and the unexplained ink shown in red', async ({
+test('a quality note after a run', async ({
     page
 }) => {
     await setupCurve(page);
     await expect(page.locator('#algo-quality-note')).toBeHidden();
     await page.locator('#algo-run-btn').click();
-    // one clean line: all of its ink explained
+    // one clean line: a single OK row
     const note = page.locator('#algo-quality-note');
     await expect(note).toBeVisible();
-    await expect(page.locator('#algo-quality-text')).toHaveText(/^Ink explained: (9\d|100)%$/);
-    await expect(page.locator('#algo-quality-icon')).toHaveClass(/bi-check-circle/);
-    await expect(page.locator('#unexplained-ink-btn')).toBeHidden();
-    await expect(note).not.toHaveClass(/quality-issue/);
+    await expect(note.locator('p.quality-row')).toHaveCount(1);
+    await expect(note.locator('p.quality-ok')).toHaveText("The points cover all of this color's curve");
+    await expect(note.locator('button')).toHaveCount(0);
 });
 
 test('the quality note flags ink of the color left unexplained', async ({
@@ -354,30 +353,76 @@ test('the quality note flags ink of the color left unexplained', async ({
     await page.locator('#algo-run-btn').click();
     const note = page.locator('#algo-quality-note');
     await expect(note).toBeVisible();
-    await expect(note).toHaveClass(/quality-issue/);
-    await expect(page.locator('#algo-quality-icon')).toHaveClass(/bi-exclamation-triangle/);
-    await expect(page.locator('#algo-quality-text')).toContainText('Unexplained regions:');
-    const check = await page.evaluate(() => {
-        const c = wpd.algoManager.getLastCheck();
-        return {
-            unexplained: c.unexplained.map((u) => u.slice(0, 4))
-        };
-    });
-    // the note's letters, down at y 400..425
-    // (points on the note too make the series jump between it and the line
-    // over those columns, so pieces of the line there are unexplained too)
-    expect(check.unexplained.filter(([x0, y0]) => x0 > 400 && y0 > 395).length).toBeGreaterThan(2);
+    // the note's letters, down at y 400..425, are a place of their own
+    const issues = await page.evaluate(() => wpd.algoManager.getLastCheck().issues);
+    const all = [...issues.missed, ...issues.other, ...issues.jumps];
+    expect(all.some(({
+        rect
+    }) => rect[0] < 480 && rect[2] > 440 && rect[1] < 425 && rect[3] > 400)).toBe(true);
+    const row = note.locator('p.quality-row').first();
+    await expect(row).toHaveClass(/quality-issue|quality-info/);
 
-    // shown in red over the image, and back
-    const btn = page.locator('#unexplained-ink-btn');
-    await expect(btn).toBeVisible();
-    await btn.click();
-    await expect(btn).toHaveClass(/pressed-button/);
+    // Show: zooms to each place in turn, outlined over the ink left out in
+    // red; after the last one, back to the whole image
+    const places = issues[['missed', 'offInk', 'jumps', 'other'].find((k) => issues[k].length)].length;
+    const btn = row.locator('button.quality-show');
     const red = () => page.evaluate(() => wpd.graphicsWidget.getRepainter().painterName);
-    expect(await red()).toBe('unexplainedInkRepainter');
+    const zoom = () => page.evaluate(() => wpd.graphicsWidget.getZoomRatio());
+    const fit = await zoom();
     await btn.click();
-    await expect(btn).not.toHaveClass(/pressed-button/);
+    await expect(btn).toHaveText(`1/${places}`);
+    await expect(btn).toHaveAttribute('aria-label', 'Show each place');
+    expect(await red()).toBe('unexplainedInkRepainter');
+    expect(await zoom()).toBeGreaterThan(fit);
+    for (let k = 1; k < places; k++) {
+        await btn.click();
+    }
+    await expect(btn).toHaveText(`${places}/${places}`);
+    await btn.click();
+    await expect(btn).toHaveText('');
     expect(await red()).toBe('dataPointsRepainter');
+});
+
+test('the quality note: parts of the curve with no points, points off the curve and Delete', async ({
+    page
+}) => {
+    await setupCurve(page);
+    await page.locator('#algo-run-btn').click();
+    await expect(page.locator('#algo-quality-note p.quality-ok')).toBeVisible();
+    // a stretch of the curve's points removed, and two points moved off it
+    await page.evaluate(() => {
+        const ds = wpd.tree.getActiveDataset();
+        const n = ds.getCount();
+        const mid = Math.floor(n / 2);
+        for (let i = mid + 6; i >= mid; i--) {
+            ds.removePixelAtIndex(i);
+        }
+        const p = ds.getPixel(3),
+            q = ds.getPixel(n - 12);
+        ds.setPixelAt(3, p.x, p.y - 60);
+        ds.setPixelAt(n - 12, q.x, q.y + 60);
+        // as if the algorithm had put them there
+        ds.setManual(3, false);
+        ds.setManual(n - 12, false);
+    });
+    const recheck = () => page.evaluate(() => wpd.algoManager.recheckQuality());
+    await recheck();
+    const note = page.locator('#algo-quality-note');
+    await expect(note.locator('p.quality-issue', {
+        hasText: /parts? of the curve ha(s|ve) no points/
+    })).toBeVisible();
+    // a stray point is not a jump between curves
+    await expect(note).not.toContainText('jump');
+    const off = note.locator('p.quality-issue', {
+        hasText: '2 points are not on the curve'
+    });
+    await expect(off).toBeVisible();
+    const count = await page.evaluate(() => wpd.tree.getActiveDataset().getCount());
+    await off.locator('button.quality-delete').click();
+    await expect.poll(() => page.evaluate(() => wpd.tree.getActiveDataset().getCount())).toBe(count - 2);
+    await expect(note).not.toContainText('not on the curve');
+    // the gap stays to be filled
+    await expect(note).toContainText('of the curve has no points');
 });
 
 test('running again keeps the points placed by hand', async ({
@@ -767,8 +812,7 @@ test('Marker Finder: markers on their own line and overlapping pairs, no size gi
     // saved with the project
     expect(await page.evaluate(() => JSON.stringify(wpd.appData.getPlotData().serialize()).includes('"algoType":"MarkerFinderAlgo"'))).toBe(true);
     // the quality check treats the points as markers: all explained
-    await expect(page.locator('#algo-quality-note')).toBeVisible();
-    await expect(page.locator('#algo-quality-text')).toHaveText(/^Ink explained: (9[5-9]|100)%/);
+    await expect(page.locator('#algo-quality-note p.quality-ok')).toHaveText('Every mark of this color has a point');
 });
 
 test('template matching finds both markers of touching pairs', async ({

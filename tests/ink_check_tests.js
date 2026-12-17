@@ -159,3 +159,49 @@ QUnit.test("ordered: a traced loop is linked in its own order", function(assert)
     assert.equal(inOrder.jumps.length, 0, "in order: no jumps");
     assert.ok(inOrder.explained > 0.97, `in order: ${(100 * inOrder.explained).toFixed(0)}% explained`);
 });
+
+QUnit.test("issues: gaps in the curve, other marks, stray points (not jumps)", function(assert) {
+    const W = 400,
+        H = 240;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#c00';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(20, 160);
+    ctx.lineTo(380, 100);
+    ctx.stroke();
+    // a word of the same color far from the curve
+    ctx.fillStyle = '#c00';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('Label', 40, 40);
+    const im = ctx.getImageData(0, 0, W, H);
+    const y = (x) => 160 - 60 * (x - 20) / 360;
+    // points every 4 px, none from x 180 to 240, one stray point at x 100
+    const pts = [];
+    for (let x = 22; x < 378; x += 4) {
+        if (x < 180 || x > 240) {
+            pts.push([x, x === 102 ? y(x) - 50 : y(x)]);
+        }
+    }
+    const res = wpd.inkCheck.check(im, [{
+        name: 's',
+        points: pts,
+        color: [204, 0, 0],
+        distance: 90,
+        kind: 'line'
+    }])[0];
+    const is = wpd.inkCheck.issues(res, pts);
+    assert.ok(is.missed.some(({
+        rect
+    }) => rect[0] < 200 && rect[2] > 220), "the gap is a missed part: " + JSON.stringify(is.missed));
+    assert.equal(is.other.length, 1, "the word is one other place: " + JSON.stringify(is.other));
+    assert.ok(is.other[0].rect[1] < 45 && is.other[0].rect[0] < 60, "up where the word is");
+    assert.equal(is.offInk.length, 1, "the stray point");
+    assert.equal(pts[is.offInk[0].index][0], 102, "at x 102");
+    assert.equal(is.jumps.length, 0, "a stray point is no jump: " + JSON.stringify(res.jumpSegments));
+});
