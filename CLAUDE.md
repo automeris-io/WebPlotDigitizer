@@ -184,6 +184,7 @@ Services
 - `zoom.js` - Magnified view (whole pixels, no smoothing; zoom window beside the sidebar; hidden or shown with the toolbar button, kept in localStorage)
 
 **`javascript/tools/`** - User interaction tools
+- `graphicsHelper.js` - Drawing of digitized data over the image: `onLayers(draw)` runs a drawing on the data layer (canvas px, sizes × device pixel ratio) and the original-size layer the zoom window shows (image px); `shapes` (`line`, `dot`, `arc`, `tag`) draw on one context, also the hover layer (measurement drafts); `drawPoint`, `drawPolyline` (dashed, cased), `drawLabel`, `drawCircle`, `drawBox`
 - `manualDetectionTools.js` - Click-based point detection; points are drawn by `graphicsHelper.drawPoint` as markers with a white halo and a dark ring, visible on a curve of their own color
 - `errorBarTool.js` - Error Bars (B) in Manual Extraction (`wpd.ErrorBarTool`, XY/bar/image/map axes): click a point to find its error bar, Find All for the dataset, drag an end along the stem, Delete removes the selected point's; Vertical/Horizontal; drawn by `DataPointsRepainter` over a dark casing (`graphicsHelper.drawPolyline(..., cased)`, also box plots), mirrored halves dashed
 - `boxPlotTool.js` - Box Plot (O) in Manual Extraction (`wpd.BoxPlotTool`): click inside a box or Find All (plot area from `wpd.plotFrame`); a point per box at its median, outliers in the dataset "<name> Outliers" (labeled on bar axes), drag an edge/whisker end/median along the value axis, Delete removes a box and its outliers; drawn by `DataPointsRepainter`
