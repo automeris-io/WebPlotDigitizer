@@ -215,3 +215,54 @@ test('units from Map axes: in the sidebar and the tree; Set Scale comes back', a
     await expect(page.locator('#measure-sidebar')).toBeVisible();
     await expectRow(rows(page).nth(0), [10], 'cm');
 });
+
+// ink on the hover layer (the item being drawn) in a box around image px (x, y)
+async function hoverInk(page, x, y, r = 3) {
+    return page.evaluate(([x, y, r]) => {
+        const ctx = wpd.graphicsWidget.getAllContexts().hoverCtx;
+        const p = wpd.graphicsWidget.imageToCanvasPx(x, y);
+        const d = ctx.getImageData(Math.round(p.x - r), Math.round(p.y - r), 2 * r + 1, 2 * r + 1).data;
+        let n = 0;
+        for (let i = 3; i < d.length; i += 4) {
+            n += d[i] > 0 ? 1 : 0;
+        }
+        return n;
+    }, [x, y, r]);
+}
+
+test('the item being drawn: no line from the previous one; an angle shows its arc', async ({
+    page
+}) => {
+    await open(page);
+    // a distance, then the first point of the next one
+    await clickImage(page, 150, 150);
+    await clickImage(page, 350, 150);
+    await clickImage(page, 150, 300);
+    // nothing between the new point and the previous end
+    expect(await hoverInk(page, 250, 225)).toBe(0);
+    expect(await hoverInk(page, 150, 300)).toBeGreaterThan(0);
+    await page.keyboard.press('Escape');
+
+    // an angle: side point, vertex, then the cursor: the arc at 15 px from
+    // the vertex and the value beside it
+    await page.locator('#measure-tool-angle').click();
+    await clickImage(page, 600, 300);
+    await clickImage(page, 500, 300);
+    const p = await page.evaluate(() => {
+        const rect = document.getElementById('topCanvas').getBoundingClientRect();
+        const s = wpd.graphicsWidget.imageToScreenPx(500, 200);
+        return {
+            x: rect.left + s.x,
+            y: rect.top + s.y
+        };
+    });
+    await page.mouse.move(p.x, p.y);
+    // the arc runs through 45 degrees above the vertex (radius 15 screen px)
+    const r = await page.evaluate(() => 15 / wpd.graphicsWidget.getZoomRatio());
+    await expect.poll(() => hoverInk(page, 500 + r * Math.SQRT1_2, 300 - r * Math.SQRT1_2, 2)).toBeGreaterThan(0);
+    // not below the vertex (the other way round)
+    expect(await hoverInk(page, 500, 300 + r, 2)).toBe(0);
+    await clickImage(page, 500, 200);
+    await expect(page.locator('#measure-list .measure-row[data-kind="angle"]')).toHaveCount(1);
+    expect(await hoverInk(page, 500 + r * Math.SQRT1_2, 300 - r * Math.SQRT1_2, 2)).toBe(0);
+});
