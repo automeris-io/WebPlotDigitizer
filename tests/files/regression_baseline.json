@@ -363,5 +363,179 @@
   "extra": 0,
   "error": 0,
   "slots": 1
+ },
+ "x-step: sine": {
+  "points": 192,
+  "median": 0.183,
+  "p95": 0.452,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "x-step: steep sigmoid": {
+  "points": 119,
+  "median": 0.037,
+  "p95": 0.397,
+  "coverage": 0.701,
+  "outliers": 0
+ },
+ "x-step: sine, log x": {
+  "points": 876,
+  "median": 0.179,
+  "p95": 0.47,
+  "coverage": 0.85,
+  "outliers": 0
+ },
+ "area: single fill": {
+  "points": 134,
+  "median": 0.046,
+  "p95": 0.194,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "area: stacked, top layer": {
+  "points": 134,
+  "median": 0.041,
+  "p95": 0.104,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "area: stacked, bottom layer": {
+  "points": 134,
+  "median": 0.122,
+  "p95": 0.222,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "area: translucent overlap": {
+  "points": 134,
+  "median": 0.056,
+  "p95": 0.171,
+  "coverage": 1,
+  "outliers": 0
+ },
+ "heatmap: viridis 6 × 8": {
+  "points": 48,
+  "found": 48,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.003
+ },
+ "heatmap: viridis 6 × 8, gaps": {
+  "points": 48,
+  "found": 48,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.004
+ },
+ "heatmap: diverging 10 × 12": {
+  "points": 120,
+  "found": 120,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.005
+ },
+ "pie: 6 wedges": {
+  "points": 6,
+  "found": 6,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.037
+ },
+ "pie: separators": {
+  "points": 6,
+  "found": 6,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.049
+ },
+ "pie: donut": {
+  "points": 6,
+  "found": 6,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.043
+ },
+ "radar: filled series": {
+  "points": 6,
+  "found": 6,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.003
+ },
+ "radar: outlined series": {
+  "points": 6,
+  "found": 6,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.002
+ },
+ "tracker: two sines crossing": {
+  "points": 808,
+  "median": 0.104,
+  "p95": 0.27,
+  "coverage": 1,
+  "outliers": 0,
+  "found": 2,
+  "missed": 0,
+  "extra": 0
+ },
+ "tracker: touching bowl and arch": {
+  "points": 808,
+  "median": 0.13,
+  "p95": 0.282,
+  "coverage": 1,
+  "outliers": 0,
+  "found": 2,
+  "missed": 0,
+  "extra": 0
+ },
+ "tracker: shallow crossing": {
+  "points": 808,
+  "median": 0.132,
+  "p95": 0.297,
+  "coverage": 1,
+  "outliers": 0,
+  "found": 2,
+  "missed": 0,
+  "extra": 0
+ },
+ "boxes: outlined, capped whiskers": {
+  "points": 4,
+  "found": 4,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.5
+ },
+ "boxes: filled, gray outline": {
+  "points": 4,
+  "found": 4,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.608
+ },
+ "boxes: fill only, white median": {
+  "points": 4,
+  "found": 4,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.351
+ },
+ "error bars: capped": {
+  "points": 6,
+  "found": 6,
+  "missed": 0,
+  "error": 0.229
+ },
+ "error bars: no caps": {
+  "points": 6,
+  "found": 6,
+  "missed": 0,
+  "error": 0.672
+ },
+ "error bars: white markers on a line": {
+  "points": 6,
+  "found": 6,
+  "missed": 0,
+  "error": 0.227
  }
 }
