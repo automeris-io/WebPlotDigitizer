@@ -169,7 +169,8 @@ wpd.imageTransform = (function() {
     // (forward) / `inverse` into an image of dstW x dstH: a destination pixel
     // is in the mask when its center maps back into a masked source pixel.
     function transformMask(mask, srcW, srcH, inverse, forward, dstW, dstH) {
-        const out = new Set();
+        // a wpd.Mask stays one (of the new size); a Set gives a Set
+        const out = (mask != null && mask.data instanceof Uint8Array && wpd.Mask) ? new wpd.Mask(dstW, dstH) : new Set();
         if (mask == null || mask.size === 0) {
             return out;
         }

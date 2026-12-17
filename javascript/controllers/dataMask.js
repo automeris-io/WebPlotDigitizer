@@ -32,17 +32,17 @@ wpd.dataMask = (function() {
         let ctx = wpd.graphicsWidget.getAllContexts();
         let imageSize = wpd.graphicsWidget.getImageSize();
         let maskDataPx = ctx.oriDataCtx.getImageData(0, 0, imageSize.width, imageSize.height);
-        let maskData = new Set();
+        const px = maskDataPx.data;
+        const marked = new Uint8Array(imageSize.width * imageSize.height);
         let autoDetector = getAutoDetectionData();
 
-        for (let i = 0; i < maskDataPx.data.length; i += 4) {
-            if (maskDataPx.data[i] === 255 && maskDataPx.data[i + 1] === 255 &&
-                maskDataPx.data[i + 2] === 0) {
-                maskData.add(i / 4);
+        for (let i = 0, j = 0; i < px.length; i += 4, j++) {
+            if (px[i] === 255 && px[i + 1] === 255 && px[i + 2] === 0) {
+                marked[j] = 1;
             }
         }
 
-        autoDetector.setMask(maskData);
+        autoDetector.setMask(new wpd.Mask(imageSize.width, imageSize.height, marked));
     }
 
     function markBox() {
@@ -121,18 +121,16 @@ wpd.dataMask = (function() {
         // the tool in use keeps the mask drawn so far
         wpd.graphicsWidget.removeTool();
         const autoDetector = getAutoDetectionData();
-        let mask;
-        if (autoDetector.mask != null && autoDetector.mask.size > 0) {
-            mask = new Set();
-            for (const i of autoDetector.mask) {
-                if (area.has(i)) {
-                    mask.add(i);
-                }
+        const W = imageData.width,
+            H = imageData.height;
+        const mask = new Uint8Array(W * H);
+        const has = autoDetector.mask != null && autoDetector.mask.size > 0;
+        for (let i = 0; i < mask.length; i++) {
+            if (area.data[i] && (!has || autoDetector.mask.has(i))) {
+                mask[i] = 1;
             }
-        } else {
-            mask = new Set(area);
         }
-        autoDetector.setMask(mask);
+        autoDetector.setMask(new wpd.Mask(W, H, mask));
         viewMask();
     }
 
@@ -158,27 +156,19 @@ wpd.dataMask = (function() {
         }
         wpd.graphicsWidget.removeTool();
         const autoDetector = getAutoDetectionData();
-        let base;
+        let base = null; // null: the whole image
         if (autoDetector.mask != null && autoDetector.mask.size > 0) {
             base = autoDetector.mask;
         } else if (frame != null) {
             base = wpd.plotFrame.areaMask(frame, W, H);
-        } else {
-            base = {
-                [Symbol.iterator]: function*() {
-                    for (let i = 0; i < W * H; i++) {
-                        yield i;
-                    }
-                }
-            };
         }
-        const mask = new Set();
-        for (const i of base) {
-            if (!excluded.has(i)) {
-                mask.add(i);
+        const mask = new Uint8Array(W * H);
+        for (let i = 0; i < mask.length; i++) {
+            if ((base == null || base.has(i)) && !excluded.has(i)) {
+                mask[i] = 1;
             }
         }
-        autoDetector.setMask(mask);
+        autoDetector.setMask(new wpd.Mask(W, H, mask));
         viewMask();
     }
 

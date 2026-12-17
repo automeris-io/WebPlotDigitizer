@@ -91,7 +91,7 @@ wpd.extractionSeries = (function() {
             ad.colorDistance = s.distance;
             ad.colorDetectionMode = 'fg';
             if (autoDetector.mask != null && ad !== autoDetector) {
-                ad.setMask(new Set(autoDetector.mask));
+                ad.setMask(wpd.AutoDetectionData.copyMask(autoDetector.mask));
             }
             const own = new wpd.BarExtractionAlgo();
             own.setParams(algo.getParams());
@@ -163,7 +163,7 @@ wpd.extractionSeries = (function() {
                 ad.colorDistance = autoDetector.colorDistance;
                 ad.colorDetectionMode = 'fg';
                 if (autoDetector.mask != null) {
-                    ad.setMask(new Set(autoDetector.mask));
+                    ad.setMask(wpd.AutoDetectionData.copyMask(autoDetector.mask));
                 }
             } else {
                 ds.clearAll();

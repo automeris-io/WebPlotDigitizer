@@ -293,3 +293,15 @@ QUnit.test("ternary orientation is saved in projects", (assert) => {
     const json = JSON.parse(JSON.stringify(plotData.serialize()));
     assert.strictEqual(json.axesColl[0].isNormalOrientation, true);
 });
+
+QUnit.test("transformMask keeps a wpd.Mask a wpd.Mask (same pixels as a Set)", (assert) => {
+    const set = new Set([0, 1, 6, 12, 18, 24]);
+    const g = geometry({
+        type: 'flip',
+        axis: 'h'
+    }, 5, 5);
+    const fromSet = wpd.imageTransform.transformMask(set, 5, 5, g.inverse, g.forward, 5, 5);
+    const fromMask = wpd.imageTransform.transformMask(wpd.Mask.fromSet(set, 5, 5), 5, 5, g.inverse, g.forward, 5, 5);
+    assert.true(fromMask instanceof wpd.Mask);
+    assert.deepEqual(Array.from(fromMask), Array.from(fromSet).sort((a, b) => a - b));
+});

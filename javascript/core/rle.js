@@ -59,3 +59,43 @@ wpd.rle.decode = function(rleArray) {
     }
     return ret;
 };
+
+// wpd.rle.encodeMask - the runs of a wpd.Mask (or any pixel set: sorted
+// first), as encode gives them for its sorted pixel indices
+wpd.rle.encodeMask = function(mask) {
+    if (mask == null) {
+        return [];
+    }
+    if (mask.data == null || !(mask.data instanceof Uint8Array)) {
+        return wpd.rle.encode(Array.from(mask).sort((a, b) => a - b));
+    }
+    const d = mask.data;
+    const ret = [];
+    let i = 0;
+    while (i < d.length) {
+        if (d[i]) {
+            const start = i;
+            while (i < d.length && d[i]) {
+                i++;
+            }
+            ret.push([start, i - start]);
+        } else {
+            i++;
+        }
+    }
+    return ret;
+};
+
+// wpd.rle.decodeMask - runs → a wpd.Mask of width × height (runs outside
+// it left out)
+wpd.rle.decodeMask = function(rleArray, width, height) {
+    const data = new Uint8Array(width * height);
+    for (const item of rleArray) {
+        const a = Math.max(0, item[0]),
+            b = Math.min(data.length, item[0] + item[1]);
+        if (b > a) {
+            data.fill(1, a, b);
+        }
+    }
+    return new wpd.Mask(width, height, data);
+};
