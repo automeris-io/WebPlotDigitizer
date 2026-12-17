@@ -572,3 +572,37 @@ QUnit.test("requestHandlerRepaint repaints once per frame", (assert) => {
     assert.equal(forced, 2, "the next frame again");
     wpd.graphicsWidget.removeRepainter();
 });
+
+QUnit.test("Saving keeps PNG/JPEG/GIF/WebP bytes and converts other images to PNG", async (assert) => {
+    wpd.graphicsWidget.loadImage(image);
+    const jpeg = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6, 7, 8])], "photo.jpg", {
+        type: "image/png" // as a project's images are typed when loaded
+    });
+    const gif = new File([new TextEncoder().encode("GIF89a......")], "a.gif", {
+        type: "image/gif"
+    });
+    // a 1x1 24-bit BMP (red)
+    const bmpBytes = new Uint8Array([
+        0x42, 0x4d, 58, 0, 0, 0, 0, 0, 0, 0, 54, 0, 0, 0,
+        40, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24, 0, 0, 0, 0, 0, 4, 0, 0, 0,
+        0x13, 0x0b, 0, 0, 0x13, 0x0b, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 255, 0
+    ]);
+    const bmp = new File([bmpBytes], "red.bmp", {
+        type: "image/bmp"
+    });
+    const pdf = new File(["%PDF"], "doc.pdf", {
+        type: "application/pdf"
+    });
+    sinon.stub(wpd.appData, "getFileManager").returns({
+        getFiles: () => [jpeg, gif, bmp, pdf]
+    });
+    const out = await wpd.graphicsWidget.getImageFiles();
+    assert.strictEqual(out[0], jpeg, "JPEG bytes kept");
+    assert.strictEqual(out[1], gif, "GIF kept");
+    assert.strictEqual(out[3], pdf, "PDF kept");
+    assert.equal(out[2].type, "image/png", "BMP converted");
+    assert.equal(out[2].name, "red.bmp", "under its name");
+    const head = new Uint8Array(await out[2].slice(0, 4).arrayBuffer());
+    assert.deepEqual(Array.from(head), [0x89, 0x50, 0x4e, 0x47], "PNG bytes");
+});

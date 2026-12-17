@@ -71,7 +71,14 @@ wpd.compression = (function() {
         return out;
     }
 
+    // The output is collected by the browser (a Response), not as a list of
+    // chunks copied once more into one array: one copy of the result at
+    // the end, not two.
     async function runStream(streamCtor, format, bytes) {
+        if (typeof Response !== 'undefined' && typeof Blob !== 'undefined' && Blob.prototype.stream) {
+            const out = new Response(new Blob([bytes]).stream().pipeThrough(new streamCtor(format)));
+            return new Uint8Array(await out.arrayBuffer());
+        }
         var stream = new streamCtor(format);
         var writer = stream.writable.getWriter();
         writer.write(bytes);
