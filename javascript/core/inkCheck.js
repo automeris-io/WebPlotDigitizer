@@ -294,9 +294,138 @@ wpd.inkCheck = (function() {
         };
     }
 
+    // What a check result means for the user, as places to look at:
+    // {missed: stretches of a line with no points, or marks with no point
+    // (ink left out next to the points); other: ink of the color away from the
+    // points (text, a legend, another curve); offInk: [{index, rect}] points
+    // with no ink; jumps: steps between curves}. Each place is {rect: [x0,
+    // y0, x1, y1]} (image pixels); left-out pieces close together (the letters
+    // of a word) are one place; a point stepped out to and back from is a
+    // stray point (offInk), and a step that keeps the slope beside it follows
+    // a bend (no jump). points: the [x, y] given to check().
+    function issues(res, points) {
+        const pts = points || [];
+        const xs = pts.map((p) => p[0]).sort((a, b) => a - b);
+        const steps = [];
+        for (let k = 1; k < xs.length; k++) {
+            if (xs[k] - xs[k - 1] > 0.25) {
+                steps.push(xs[k] - xs[k - 1]);
+            }
+        }
+        const stroke = res.strokeWidth || 2;
+        const near = Math.max(20, 4 * median(steps), 3 * stroke);
+        const distTo = (r, from) => {
+            let best = Infinity;
+            for (const p of from) {
+                const dx = Math.max(r[0] - p[0], 0, p[0] - r[2]),
+                    dy = Math.max(r[1] - p[1], 0, p[1] - r[3]);
+                best = Math.min(best, Math.hypot(dx, dy));
+            }
+            return best;
+        };
+        // pieces whose boxes come within `gap` px of each other: one place
+        const group = (rects, gap) => {
+            const out = rects.map((r) => r.slice(0, 4));
+            let merged = true;
+            while (merged) {
+                merged = false;
+                for (let i = 0; i < out.length && !merged; i++) {
+                    for (let j = i + 1; j < out.length && !merged; j++) {
+                        const a = out[i],
+                            b = out[j];
+                        if (a[0] - gap <= b[2] && b[0] - gap <= a[2] && a[1] - gap <= b[3] && b[1] - gap <= a[3]) {
+                            out[i] = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
+                            out.splice(j, 1);
+                            merged = true;
+                        }
+                    }
+                }
+            }
+            return out.map((r) => ({
+                rect: r
+            }));
+        };
+        const r = res.kind === 'markers' ? (res.markerSize || 8) : 6;
+        // the jumps, as steps between neighbors in x order
+        const order = pts.map((p, i) => i).sort((a, b) => pts[a][0] - pts[b][0] || pts[a][1] - pts[b][1]);
+        const at = (x, y) => order.findIndex((i) => Math.abs(pts[i][0] - x) < 0.06 && Math.abs(pts[i][1] - y) < 0.06);
+        const tall = Math.max(6, 3 * stroke);
+        const offInk = new Set(res.offInk);
+        let steps2 = (res.jumpSegments || []).map((s) => ({
+            seg: s,
+            a: at(s[0], s[1]),
+            b: at(s[2], s[3])
+        })).filter((j) => j.a >= 0 && j.b === j.a + 1);
+        // a step that keeps the slope on either side of it follows the curve
+        // (a chord across a bend), not a switch
+        const slope = (k) => {
+            const p = pts[order[k]],
+                q = pts[order[k + 1]];
+            return q[0] - p[0] > 0.25 ? (q[1] - p[1]) / (q[0] - p[0]) : null;
+        };
+        steps2 = steps2.filter((j) => {
+            const p = pts[order[j.a]],
+                q = pts[order[j.b]];
+            const fits = (k) => {
+                const m = k >= 0 && k + 1 < order.length ? slope(k) : null;
+                // within a share of the step itself: a bend, not a switch
+                return m != null && Math.abs(q[1] - p[1] - m * (q[0] - p[0])) < Math.max(tall, 0.5 * Math.abs(q[1] - p[1]));
+            };
+            return !fits(j.a - 1) && !fits(j.b);
+        });
+        // a step to or from a point off the ink is that point's
+        steps2 = steps2.filter((j) => !offInk.has(order[j.a]) && !offInk.has(order[j.b]));
+        // out to a point and back (a spike): that point is a stray one, not a
+        // switch between curves
+        const strays = new Set();
+        for (let k = 0; k + 1 < steps2.length; k++) {
+            const j = steps2[k],
+                n = steps2[k + 1];
+            if (j.b === n.a && Math.abs(pts[order[n.b]][1] - pts[order[j.a]][1]) < 2 * tall) {
+                strays.add(order[j.b]);
+            }
+        }
+        for (const i of strays) {
+            offInk.add(i);
+        }
+        steps2 = steps2.filter((j) => !strays.has(order[j.a]) && !strays.has(order[j.b]));
+        // ink left out next to the points on the curve is a part of it they
+        // missed; elsewhere it is something else of the color
+        const good = pts.filter((p, i) => !offInk.has(i));
+        let missed = [],
+            other = [];
+        if (res.kind === 'markers') {
+            missed = res.unexplained.map((u) => ({
+                rect: u.slice(0, 4)
+            }));
+        } else {
+            const m = [],
+                o = [];
+            for (const u of res.unexplained) {
+                (distTo(u, good) <= near ? m : o).push(u);
+            }
+            missed = group(m, 2 * stroke + 2);
+            other = group(o, Math.max(12, 4 * stroke));
+        }
+        return {
+            missed: missed,
+            other: other,
+            offInk: [...offInk].sort((a, b) => pts[a][0] - pts[b][0]).map((i) => ({
+                index: i,
+                rect: [pts[i][0] - r, pts[i][1] - r, pts[i][0] + r, pts[i][1] + r]
+            })),
+            jumps: steps2.map(({
+                seg: s
+            }) => ({
+                rect: [Math.min(s[0], s[2]), Math.min(s[1], s[3]), Math.max(s[0], s[2]), Math.max(s[1], s[3])]
+            }))
+        };
+    }
+
     return {
         check: check,
         summary: summary,
+        issues: issues,
         inkMask: inkMask
     };
 })();

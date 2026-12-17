@@ -648,30 +648,43 @@ td.new-canvas-info {
 }
 
 /* quality note under the Run button of automatic extraction */
-.sidebar p.algo-quality-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 4px;
+.sidebar .algo-quality-note {
     margin-top: 4px;
     font-size: 12px;
-    color: #2e6b2e;
 }
 
-.sidebar p.algo-quality-note[hidden] {
+.sidebar .algo-quality-note[hidden] {
     display: none;
 }
 
-.sidebar p.algo-quality-note #algo-quality-text {
-    flex: 1;
+.sidebar .algo-quality-note p.quality-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin: 3px 0;
 }
 
-.sidebar p.algo-quality-note.quality-issue {
+.sidebar .algo-quality-note .quality-text {
+    flex: 1 1 120px;
+}
+
+.sidebar .algo-quality-note p.quality-ok {
+    color: #2e6b2e;
+}
+
+.sidebar .algo-quality-note p.quality-issue {
     color: #8a5a00;
 }
 
-.sidebar p.algo-quality-note button {
+.sidebar .algo-quality-note p.quality-info {
+    color: #555;
+}
+
+.sidebar .algo-quality-note button {
     padding: 0 4px;
     flex: none;
+    font-size: 12px;
 }
 
 /* algorithm suggestion under the Algorithm menu */
