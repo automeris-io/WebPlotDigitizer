@@ -155,6 +155,14 @@ wpd.PageManager = class {
         return this.handle;
     }
 
+    // Free the document (a new project replaces it).
+    destroy() {
+        if (this.handle && typeof this.handle.destroy === 'function') {
+            this.handle.destroy();
+        }
+        this.handle = null;
+    }
+
     getPage() {}
 
     pageCount() {
@@ -328,8 +336,8 @@ wpd.PDFManager = class extends wpd.PageManager {
             })
             .promise.then(
                 function() {
-                    let url = $canvas.toDataURL();
-                    wpd.imageManager.loadFromURL(url, true).then(() => {
+                    // the canvas itself (no PNG encode and decode)
+                    wpd.imageManager.loadFromCanvas($canvas, true).then(() => {
                         wpd.graphicsWidget.setRotation(self.getRotation());
                         wpd.graphicsWidget.rotateAndResize();
                         resolve();

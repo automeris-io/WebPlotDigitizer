@@ -752,7 +752,31 @@ QUnit.test("Load metadata from JSON", async (assert) => {
     window.pdfjsLib = pdfjsLibBackup;
 });
 
-QUnit.test("getDocument called with object parameter, not a plain string", async (assert) => {
+QUnit.test("a new project frees the open PDF documents", (assert) => {
+    const fileManager = createInstance();
+    const destroyed = [];
+    const pm = (name) => {
+        const m = new wpd.PDFManager();
+        m.handle = {
+            destroy: () => destroyed.push(name)
+        };
+        return m;
+    };
+    const a = pm('a'),
+        b = pm('b');
+    fileManager.pageManagers = {
+        0: a,
+        1: b
+    };
+    const current = sinon.stub(wpd.appData, "getPageManager").returns(a);
+    fileManager._init();
+    current.restore();
+    assert.deepEqual(destroyed.sort(), ['a', 'b'], "each document freed once");
+    assert.strictEqual(a.handle, null);
+    assert.deepEqual(fileManager.pageManagers, {});
+});
+
+QUnit.test("getDocument called with the file's bytes", async (assert) => {
     const fileManager = createInstance();
     assert.timeout(500);
     const done = assert.async();
@@ -791,7 +815,7 @@ QUnit.test("getDocument called with object parameter, not a plain string", async
         assert.true(getDocumentStub.calledOnce, "getDocument was called for the second PDF");
         const arg = getDocumentStub.getCall(0).args[0];
         assert.equal(typeof arg, "object", "getDocument received an object, not a plain string");
-        assert.true("url" in arg, "getDocument argument has a 'url' property");
+        assert.true(arg.data instanceof ArrayBuffer, "getDocument gets the file's bytes (no data URL)");
         window.pdfjsLib = pdfjsLibBackup;
         done();
     });
