@@ -617,11 +617,11 @@ wpd.imageCleaning = (function() {
     function removeColor(img, p) {
         const out = copyImage(img);
         const fill = p.fill || [255, 255, 255];
-        for (const k of wpd.colorUtils.colorMask(img, p.color, p.tolerance)) {
+        wpd.colorUtils.colorMask(img, p.color, p.tolerance).forEach((k) => {
             out.data[4 * k] = fill[0];
             out.data[4 * k + 1] = fill[1];
             out.data[4 * k + 2] = fill[2];
-        }
+        });
         return out;
     }
 

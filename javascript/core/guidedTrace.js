@@ -48,9 +48,32 @@ wpd.guidedTrace = (function() {
             db0 = color[2] - P[2];
         const len2 = dr0 * dr0 + dg0 * dg0 + db0 * db0;
         const fit = (dist) => dist <= half ? 1 : dist >= distance ? 0 : (distance - dist) / half;
+        // a pixel the same as the one before it has the same coverage (most
+        // of an image is runs of paper)
+        let pr = -1,
+            pg = -1,
+            pb = -1,
+            pa = -1,
+            last = 0;
         for (let i = 0; i < W * H; i++) {
-            // transparent pixels are white
-            const [r, g, b] = wpd.colorUtils.rgbAt(d, 4 * i, 'over-white');
+            const k = 4 * i;
+            const r0 = d[k],
+                g0 = d[k + 1],
+                b0 = d[k + 2],
+                a0 = d[k + 3];
+            if (r0 === pr && g0 === pg && b0 === pb && a0 === pa) {
+                cov[i] = last;
+                continue;
+            }
+            pr = r0;
+            pg = g0;
+            pb = b0;
+            pa = a0;
+            // transparent pixels are white (as colorUtils.rgbAt 'over-white')
+            const a = a0 / 255;
+            const r = r0 * a + 255 * (1 - a),
+                g = g0 * a + 255 * (1 - a),
+                b = b0 * a + 255 * (1 - a);
             // as near the color itself
             const full = fit(Math.hypot(r - color[0], g - color[1], b - color[2]));
             let mixed = 0;
@@ -60,7 +83,8 @@ wpd.guidedTrace = (function() {
                 const off = Math.hypot(r - P[0] - t * dr0, g - P[1] - t * dg0, b - P[2] - t * db0);
                 mixed = t * fit(off);
             }
-            cov[i] = Math.max(full, mixed);
+            last = Math.max(full, mixed);
+            cov[i] = last;
         }
         return {
             cov: cov,

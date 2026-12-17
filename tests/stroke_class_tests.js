@@ -154,3 +154,23 @@ QUnit.test("a dotted line, and no ink", function(assert) {
     assert.equal(classifyColor(im, [214, 39, 40]).kind, 'dotted');
     assert.equal(classifyColor(im, [44, 160, 44]).kind, 'none', "a color not drawn");
 });
+
+QUnit.test("strokeWidth of a Mask (its bytes, over its extent) is that of the same Set", function(assert) {
+    const W = 120,
+        H = 80;
+    const m = new wpd.Mask(W, H);
+    for (let x = 10; x < 110; x++) {
+        const y = Math.round(40 + 25 * Math.sin(x / 12));
+        for (let d = -2; d <= 2; d++) {
+            m.add((y + d) * W + x);
+        }
+    }
+    for (let y = 5; y < 75; y++) {
+        m.add(y * W + 60);
+        m.add(y * W + 61);
+    }
+    const viaMask = wpd.strokeClass.strokeWidth(m, W, H);
+    assert.ok(viaMask > 0, "a width: " + viaMask);
+    assert.strictEqual(viaMask, wpd.strokeClass.strokeWidth(new Set(m), W, H));
+    assert.strictEqual(wpd.strokeClass.strokeWidth(new wpd.Mask(W, H), W, H), 0, "none in an empty mask");
+});

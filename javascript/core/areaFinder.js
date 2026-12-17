@@ -188,11 +188,11 @@ wpd.areaFinder = (function() {
             return x >= box.x0 && x <= box.x1 && y >= box.y0 && y <= box.y1;
         };
         if (opts.mask != null && opts.mask.size > 0) {
-            for (const i of opts.mask) {
+            opts.mask.forEach((i) => {
                 if (inBox(i) && test(i)) {
                     out[i] = 1;
                 }
-            }
+            });
         } else if (box != null) {
             for (let y = Math.max(0, box.y0); y <= Math.min(H - 1, box.y1); y++) {
                 for (let x = Math.max(0, box.x0); x <= Math.min(W - 1, box.x1); x++) {

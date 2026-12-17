@@ -205,3 +205,62 @@ QUnit.test("shortestPath stops at its target with the same path as the full wind
         assert.deepEqual(wpd.guidedTrace.shortestPath(cm, a, b), full, `${a} → ${b}`);
     }
 });
+
+QUnit.test("coverage is the per-pixel formula (runs of one color reuse it)", function(assert) {
+    // the coverage as first written: each pixel by itself
+    const reference = (imageData, color, distance, paper) => {
+        const d = imageData.data;
+        const cov = new Float32Array(imageData.width * imageData.height);
+        const half = Math.max(1, distance / 2);
+        const P = paper || [255, 255, 255];
+        const dr0 = color[0] - P[0],
+            dg0 = color[1] - P[1],
+            db0 = color[2] - P[2];
+        const len2 = dr0 * dr0 + dg0 * dg0 + db0 * db0;
+        const fit = (dist) => dist <= half ? 1 : dist >= distance ? 0 : (distance - dist) / half;
+        for (let i = 0; i < cov.length; i++) {
+            const [r, g, b] = wpd.colorUtils.rgbAt(d, 4 * i, 'over-white');
+            const full = fit(Math.hypot(r - color[0], g - color[1], b - color[2]));
+            let mixed = 0;
+            if (len2 > 400) {
+                const t = Math.max(0, Math.min(1, ((r - P[0]) * dr0 + (g - P[1]) * dg0 + (b - P[2]) * db0) / len2));
+                mixed = t * fit(Math.hypot(r - P[0] - t * dr0, g - P[1] - t * dg0, b - P[2] - t * db0));
+            }
+            cov[i] = Math.max(full, mixed);
+        }
+        return cov;
+    };
+    let seed = 5;
+    const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const W = 80,
+        H = 60;
+    const data = new Uint8ClampedArray(W * H * 4);
+    let c = [255, 255, 255, 255];
+    for (let i = 0; i < W * H; i++) {
+        // runs of a color, some only differing in alpha
+        if (rnd() < 0.3) {
+            c = rnd() < 0.5 ? [c[0], c[1], c[2], Math.floor(rnd() * 256)] : [0, 1, 2, 3].map(() => Math.floor(rnd() * 256));
+        }
+        data.set(c, 4 * i);
+    }
+    const im = {
+        width: W,
+        height: H,
+        data: data
+    };
+    for (const [color, distance, paper] of [
+            [
+                [30, 100, 200], 60, null
+            ],
+            [
+                [0, 0, 0], 120, [250, 245, 240]
+            ],
+            [
+                [250, 250, 250], 40, null
+            ]
+        ]) {
+        const got = wpd.guidedTrace.coverage(im, color, distance, paper).cov;
+        const want = reference(im, color, distance, paper);
+        assert.ok(got.every((v, i) => Object.is(v, want[i])), `${color} ${distance}`);
+    }
+});

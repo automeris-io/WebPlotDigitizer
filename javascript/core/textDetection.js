@@ -49,10 +49,29 @@ wpd.textDetection = (function() {
         const inkDistance = opts.inkDistance || 60;
         const ink = new wpd.Mask(W, H);
         const d = new Float32Array(W * H);
+        const bg0 = bg[0],
+            bg1 = bg[1],
+            bg2 = bg[2];
         for (let y = box[1]; y < box[3]; y++) {
+            // a pixel the same as the one before it is as far from the
+            // background (no distance computed again)
+            let pr = -1,
+                pg = -1,
+                pb = -1,
+                last = 0;
             for (let x = box[0]; x < box[2]; x++) {
                 const i = y * W + x;
-                d[i] = dist([px[4 * i], px[4 * i + 1], px[4 * i + 2]], bg);
+                const r = px[4 * i],
+                    g = px[4 * i + 1],
+                    b = px[4 * i + 2];
+                if (r !== pr || g !== pg || b !== pb) {
+                    pr = r;
+                    pg = g;
+                    pb = b;
+                    // as colorUtils.rgbDist
+                    last = Math.hypot(r - bg0, g - bg1, b - bg2);
+                }
+                d[i] = last;
                 if (d[i] >= inkDistance) {
                     ink.add(i);
                 }

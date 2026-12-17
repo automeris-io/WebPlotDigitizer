@@ -41,9 +41,9 @@ wpd.markerFinder = (function() {
         opts = opts || {};
         const minLikeness = opts.minLikeness != null ? opts.minLikeness : 0.6;
         const ink = new Uint8Array(W * H);
-        for (const i of mask) {
+        mask.forEach((i) => {
             ink[i] = 1;
-        }
+        });
         const cc = wpd.vision.connectedComponents(mask, {
             width: W,
             height: H

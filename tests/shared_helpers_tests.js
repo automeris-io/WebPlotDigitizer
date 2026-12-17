@@ -220,6 +220,55 @@ QUnit.test("colorUtils.colorMask: tests, metrics, alpha, pixels, exclude", funct
     }), into, "into a Set");
     assert.deepEqual([...into], [10, 2, 0], "in the order given");
     assert.ok(C.colorMask(img, [0, 0, 0], 1) instanceof wpd.Mask);
+    // a Mask of pixels and of excluded ones (read as bytes): as the Sets
+    const pix = wpd.Mask.fromSet([0, 2, 5, 10], 11, 1),
+        ex = wpd.Mask.fromSet([0, 9], 11, 1);
+    assert.deepEqual(list(C.colorMask(img, [0, 0, 0], 35, {
+        pixels: pix,
+        exclude: ex
+    })), [2, 10], "Mask pixels and exclude");
+    assert.deepEqual(list(C.colorMask(img, [0, 0, 0], 120, {
+        test: '>',
+        pixels: wpd.Mask.fromSet([1, 8, 9], 11, 1),
+        exclude: ex
+    })), [8]);
+});
+
+QUnit.test("colorUtils.colorMask: Masks give the same pixels as Sets on a random image", function(assert) {
+    const C = wpd.colorUtils;
+    let seed = 3;
+    const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const W = 50,
+        H = 40;
+    const img = helperImage(W, H, () => [Math.floor(rnd() * 256), Math.floor(rnd() * 256), Math.floor(rnd() * 256), rnd() < 0.1 ? 0 : 255]);
+    const pixSet = new Set(),
+        exSet = new Set();
+    for (let i = 0; i < W * H; i++) {
+        if (rnd() < 0.6) {
+            pixSet.add(i);
+        }
+        if (rnd() < 0.2) {
+            exSet.add(i);
+        }
+    }
+    for (const opts of [{}, {
+            alpha: 'clear-white',
+            metric: 'sqrt',
+            test: '>='
+        }, {
+            test: '<'
+        }]) {
+        const viaSets = C.colorMask(img, [120, 60, 200], 150, Object.assign({
+            pixels: pixSet,
+            exclude: exSet
+        }, opts));
+        const viaMasks = C.colorMask(img, [120, 60, 200], 150, Object.assign({
+            pixels: wpd.Mask.fromSet(pixSet, W, H),
+            exclude: wpd.Mask.fromSet(exSet, W, H)
+        }, opts));
+        assert.ok(viaSets.size > 0 && viaSets.data.every((v, i) => v === viaMasks.data[i]), JSON.stringify(opts));
+        assert.equal(viaSets.size, viaMasks.size);
+    }
 });
 
 QUnit.test("imageAnalysis.components: wpd.vision's components with pixel lists", function(assert) {
