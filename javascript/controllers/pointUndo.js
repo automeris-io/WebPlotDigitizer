@@ -61,6 +61,18 @@ wpd.pointUndo = (function() {
     let restoring = false;
     let last = null; // the last action: {action, moves (index set), time}
 
+    // the project's histories go with it
+    function reset() {
+        histories = new WeakMap();
+        dataset = null;
+        before = null;
+        kinds = new Set();
+        indexes = new Set();
+        grouping = false;
+        last = null;
+        updateUI();
+    }
+
     function isRecording() {
         const $sb = document.getElementById('acquireDataSidebar');
         return $sb != null && $sb.style.display === 'inline-block';
@@ -270,6 +282,7 @@ wpd.pointUndo = (function() {
     document.addEventListener('keydown', handleKey, true);
 
     return {
+        reset: reset,
         track: track,
         onChange: onChange,
         begin: begin,
@@ -283,3 +296,5 @@ wpd.pointUndo = (function() {
         canRedo: canRedo
     };
 })();
+
+wpd.appData.onProjectChange(() => wpd.pointUndo.reset());

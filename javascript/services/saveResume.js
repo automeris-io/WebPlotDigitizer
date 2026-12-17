@@ -42,6 +42,8 @@ wpd.saveResume = (function() {
         if (metadata === false) {
             throw new Error('the project data could not be read');
         }
+        // what controllers kept about the objects before
+        wpd.appData.projectChanged();
         const failures = await _loadMetadata(metadata);
         wpd.tree.refresh();
         if (failures.length > 0) {

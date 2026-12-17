@@ -196,8 +196,12 @@ wpd.acquireData = (function() {
 
     // X in Adjust Point: the curves crossing at the selected point change
     // places from there on (between this dataset and the nearest other one
-    // on the same axes); X again swaps them back
+    // on the same axes); X again swaps them back (lastSwap: dropped with
+    // the project)
     let lastSwap = null;
+    wpd.appData.onProjectChange(() => {
+        lastSwap = null;
+    });
 
     function swapCurvesAt(dataset, index) {
         const plotData = wpd.appData.getPlotData();

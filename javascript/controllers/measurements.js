@@ -104,11 +104,19 @@ wpd.measurementModes.defaultAxes = function() {
 // The Measurements sidebar: a tool per kind (each stays on to add many),
 // select/move, delete, the axes for units, and the results.
 wpd.measurement = (function() {
-    let activeMode = null; // the kind of the selected tree item (its Clear All, axes)
     let _tool = 'distance';
     let _lastAdd = 'distance';
-    let _scaleAxes; // chosen in the sidebar before a distance/area exists (null: pixels)
-    let _axesBeforeScale = null; // axes names when Set Scale was clicked
+    // about the project's objects (dropped with the project)
+    const fresh = () => ({
+        activeMode: null, // the kind of the selected tree item (its Clear All, axes)
+        scaleAxes: undefined, // chosen in the sidebar before a distance/area exists (null: pixels)
+        axesBeforeScale: null // axes names when Set Scale was clicked
+    });
+    let state = fresh();
+
+    function resetState() {
+        state = fresh();
+    }
 
     const M = () => wpd.measurementModes;
 
@@ -130,7 +138,7 @@ wpd.measurement = (function() {
     function start(mode) {
         wpd.graphicsWidget.removeTool();
         wpd.graphicsWidget.resetData();
-        activeMode = mode || null;
+        state.activeMode = mode || null;
         assignNewScale();
         wpd.sidebar.show('measure-sidebar');
         let tool = _tool;
@@ -186,8 +194,8 @@ wpd.measurement = (function() {
         if (created) {
             mode.init();
             ms = mode.getData();
-            if (mode.changeAxes && _scaleAxes !== undefined) {
-                wpd.appData.getPlotData().setAxesForMeasurement(ms, _scaleAxes);
+            if (mode.changeAxes && state.scaleAxes !== undefined) {
+                wpd.appData.getPlotData().setAxesForMeasurement(ms, state.scaleAxes);
             } else if (mode.changeAxes) {
                 // the same units as the other kind
                 const other = mode === M().distance ? M().area : M().distance;
@@ -283,7 +291,7 @@ wpd.measurement = (function() {
                 return mode.getAxes() || null;
             }
         }
-        return _scaleAxes !== undefined ? _scaleAxes : M().defaultAxes();
+        return state.scaleAxes !== undefined ? state.scaleAxes : M().defaultAxes();
     }
 
     function renderScale() {
@@ -318,7 +326,7 @@ wpd.measurement = (function() {
         axIdx = parseInt(axIdx, 10);
         const plotData = wpd.appData.getPlotData();
         const axes = axIdx >= 0 ? plotData.getAxesColl()[axIdx] : null;
-        _scaleAxes = axes;
+        state.scaleAxes = axes;
         for (const mode of [M().distance, M().area]) {
             const ms = mode.getData();
             if (ms != null) {
@@ -331,21 +339,21 @@ wpd.measurement = (function() {
 
     // Set Scale: calibrate map axes; back here, the new axes give the units
     function setScale() {
-        _axesBeforeScale = wpd.appData.getPlotData().getAxesColl().map(a => a.name);
+        state.axesBeforeScale = wpd.appData.getPlotData().getAxesColl().map(a => a.name);
         wpd.alignAxes.start('map');
         wpd.alignAxes.returnAfter(wpd.tree.paths.measurements());
     }
 
     function assignNewScale() {
-        if (_axesBeforeScale == null) {
+        if (state.axesBeforeScale == null) {
             return;
         }
-        const before = _axesBeforeScale;
-        _axesBeforeScale = null;
+        const before = state.axesBeforeScale;
+        state.axesBeforeScale = null;
         const added = M().scaleAxesChoices().filter(a => a instanceof wpd.MapAxes && before.indexOf(a.name) < 0);
         if (added.length) {
             const axes = added[added.length - 1];
-            _scaleAxes = axes;
+            state.scaleAxes = axes;
             for (const mode of [M().distance, M().area]) {
                 const ms = mode.getData();
                 if (ms != null) {
@@ -460,7 +468,7 @@ wpd.measurement = (function() {
     // ---------------------------------------------------------------- tree item buttons
 
     function addItem() {
-        setTool(activeMode ? activeMode.name : _lastAdd);
+        setTool(state.activeMode ? state.activeMode.name : _lastAdd);
     }
 
     function deleteItem() {
@@ -470,7 +478,7 @@ wpd.measurement = (function() {
     // Clear All of a kind's tree item: remove its items but keep the
     // measurement (and the axes it uses) so measuring carries on.
     function clearAll() {
-        const mode = activeMode || M()[_lastAdd];
+        const mode = state.activeMode || M()[_lastAdd];
         const ms = mode.getData();
         if (ms != null) {
             ms.clearAll();
@@ -481,14 +489,15 @@ wpd.measurement = (function() {
     }
 
     function changeAxes(axIdx) {
-        if (activeMode && activeMode.changeAxes) {
-            activeMode.changeAxes(parseInt(axIdx, 10));
+        if (state.activeMode && state.activeMode.changeAxes) {
+            state.activeMode.changeAxes(parseInt(axIdx, 10));
             changed(false);
         }
     }
 
     return {
         start: start,
+        resetState: resetState,
         setTool: setTool,
         getTool: getTool,
         onToolKey: onToolKey,
@@ -498,6 +507,8 @@ wpd.measurement = (function() {
         describe: describe,
         refresh: refresh,
         setScaleAxes: setScaleAxes,
+        // the axes of distances and areas (null: pixels)
+        getScaleAxes: scaleAxesNow,
         setScale: setScale,
         selectItem: selectItem,
         unselectAll: unselectAll,
@@ -508,3 +519,5 @@ wpd.measurement = (function() {
         changeAxes: changeAxes
     };
 })();
+
+wpd.appData.onProjectChange(() => wpd.measurement.resetState());
