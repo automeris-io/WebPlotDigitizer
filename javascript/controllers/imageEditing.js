@@ -276,6 +276,18 @@ wpd.imageEdits = (function() {
     };
 })();
 
+// saved in the project's misc.imageEdits; loaded first, as the objects just
+// loaded are placed on the edited images
+wpd.projectExtras.register({
+    name: 'imageEdits',
+    label: () => wpd.gettext('image-edits'),
+    order: 10,
+    save: () => ({
+        imageEdits: wpd.imageEdits.serialize()
+    }),
+    load: (misc) => wpd.imageEdits.load(misc.imageEdits)
+});
+
 // Add one image op (crop, rotate, flip, perspective, resample) to the
 // current image and move everything on the image with it.
 wpd.ImageOpAction = class extends wpd.ReversibleAction {

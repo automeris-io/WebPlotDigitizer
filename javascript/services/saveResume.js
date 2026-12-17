@@ -33,49 +33,55 @@ wpd.saveResume = (function() {
     }
 
     // Resolves once the project's objects are on their files and pages
-    // (the page managers of later PDFs are made asynchronously).
+    // (the page managers of later PDFs are made asynchronously). Throws if
+    // the project's data can't be read; parts saved beside it
+    // (wpd.projectExtras) that fail to load are reported, the rest loads.
     async function resumeFromJSON(json_data) {
         const plotData = wpd.appData.getPlotData();
         const metadata = plotData.deserialize(json_data);
-        await _loadMetadata(metadata);
+        if (metadata === false) {
+            throw new Error('the project data could not be read');
+        }
+        const failures = await _loadMetadata(metadata);
         wpd.tree.refresh();
+        if (failures.length > 0) {
+            failures.forEach(f => console.error('Loading ' + f.part.name + ':', f.error));
+            wpd.messagePopup.show(wpd.gettext('import-json'), wpd.gettext('project-load-partial') + ' ' +
+                failures.map(f => f.part.label ? f.part.label() : f.part.name).join(', '));
+        }
+        return failures;
     }
 
     function generateJSON() {
         const plotData = wpd.appData.getPlotData();
         const metadata = wpd.appData.getFileManager().getMetadata();
-        const imageEdits = wpd.imageEdits.serialize();
-        if (imageEdits != null) {
-            metadata.misc = metadata.misc || {};
-            metadata.misc.imageEdits = imageEdits;
-        }
-        const misc = {
-            annotations: wpd.annotations.serialize(),
-            annotationAssets: wpd.annotations.serializeAssets(),
-            canvases: wpd.canvasDocs.serialize()
-        };
-        for (const key in misc) {
-            if (misc[key] != null) {
-                metadata.misc = metadata.misc || {};
-                metadata.misc[key] = misc[key];
-            }
+        const misc = wpd.projectExtras.saveInto(metadata.misc || null);
+        if (misc != null) {
+            metadata.misc = misc;
         }
         return JSON.stringify(plotData.serialize(metadata));
     }
 
+    // the files' metadata, then every part saved beside the data (in their
+    // order: image edits first, the objects just loaded are placed on the
+    // edited images); resolves to the parts that failed
     async function _loadMetadata(metadata) {
         let data = {};
         if (metadata && Object.keys(metadata).length !== 0) {
             data = metadata;
         }
         await wpd.appData.getFileManager().loadMetadata(data);
-        // the objects just loaded are placed on the edited images
-        wpd.imageEdits.load(data.misc ? data.misc.imageEdits : null);
-        const misc = data.misc || {};
-        wpd.annotations.load(misc.annotations, misc.annotationAssets);
-        wpd.canvasDocs.load(misc.canvases);
+        const failures = await wpd.projectExtras.loadFrom(data.misc || {});
         // undo steps of the work open before refer to objects now gone
         wpd.appData.clearUndoHistory();
+        return failures;
+    }
+
+    // a project that could not be read
+    function showLoadError(err) {
+        console.error(err);
+        wpd.busyNote.close();
+        wpd.messagePopup.show(wpd.gettext('invalid-project'), wpd.gettext('project-load-failed'));
     }
 
     function stripIllegalCharacters(filename) {
@@ -153,17 +159,23 @@ wpd.saveResume = (function() {
     // Load a JSON-only project onto the images already open. Resolves once it
     // is loaded; `quiet` skips the "loaded" message.
     async function readJSONFileOnly(jsonFile, quiet) {
-        const json_data = JSON.parse(await jsonFile.text());
-        await resumeFromJSON(json_data);
+        let failures;
+        try {
+            failures = await resumeFromJSON(JSON.parse(await jsonFile.text()));
+        } catch (err) {
+            showLoadError(err);
+            return false;
+        }
 
         wpd.graphicsWidget.resetData();
         wpd.graphicsWidget.removeTool();
         wpd.graphicsWidget.removeRepainter();
         wpd.tree.refresh();
-        if (!quiet) {
+        if (!quiet && failures.length === 0) {
             wpd.messagePopup.show(wpd.gettext('import-json'), wpd.gettext("json-data-loaded"));
         }
         afterProjectLoaded();
+        return true;
     }
 
     function _readFileAsArrayBuffer(file) {
@@ -226,13 +238,18 @@ wpd.saveResume = (function() {
                 wpdimages.push(wpdimage);
             });
 
-            let wpdjson = JSON.parse(tarReader.getTextFile(projectName + '/wpd.json'));
-
-            wpd.imageManager.initializeFileManager(wpdimages);
-            await wpd.imageManager.loadFromFile(wpdimages[0], true);
-            await resumeFromJSON(wpdjson);
+            let failures;
+            try {
+                const wpdjson = JSON.parse(tarReader.getTextFile(projectName + '/wpd.json'));
+                wpd.imageManager.initializeFileManager(wpdimages);
+                await wpd.imageManager.loadFromFile(wpdimages[0], true);
+                failures = await resumeFromJSON(wpdjson);
+            } catch (err) {
+                showLoadError(err);
+                return false;
+            }
             wpd.tree.refresh();
-            if (!quiet) {
+            if (!quiet && failures.length === 0) {
                 wpd.messagePopup.show(wpd.gettext('import-json'),
                     wpd.gettext('json-data-loaded'));
             }
@@ -293,9 +310,7 @@ wpd.saveResume = (function() {
         ).then(() => cloudProject.getProjectJSON()).then((wpdjson) => resumeFromJSON(wpdjson)).then(() => {
             wpd.tree.refresh();
             afterProjectLoaded();
-        }).catch((err) => {
-            console.log(err)
-        });
+        }).catch(showLoadError);
     }
 
     function updateCloudProject() {
