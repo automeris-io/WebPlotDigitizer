@@ -1379,55 +1379,65 @@ wpd.graphicsWidget = (function() {
 
     // for use when downloading wpd project file
     // converts all images (except pdfs) to png
+    // The project's image files for saving: PDFs and images every browser
+    // decodes (PNG, JPEG, GIF, WebP) as they are, others converted to PNG.
     function getImageFiles() {
-        let imageFiles = [];
-        for (const file of wpd.appData.getFileManager().getFiles()) {
-            let imageFile;
-            if (file.type === 'application/pdf') {
-                imageFile = file;
-            } else {
-                imageFile = _convertToPNG(file);
-            }
-            imageFiles.push(imageFile);
+        return Promise.all(wpd.appData.getFileManager().getFiles().map((file) =>
+            file.type === 'application/pdf' ? file : keepOrConvert(file)));
+    }
+
+    // PNG, JPEG, GIF or WebP, from the first bytes (a project's images are
+    // all typed image/png when loaded, whatever they are)
+    function isPortableImage(b) {
+        const at = (i, s) => s.split('').every((c, k) => b[i + k] === c.charCodeAt(0));
+        return (b[0] === 0x89 && at(1, 'PNG')) ||
+            (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) ||
+            at(0, 'GIF8') ||
+            (at(0, 'RIFF') && at(8, 'WEBP'));
+    }
+
+    async function keepOrConvert(file) {
+        const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+        if (isPortableImage(head)) {
+            // the original bytes: no re-encoding (a JPEG photo is several
+            // times smaller than its PNG)
+            return file;
         }
-        return Promise.all(imageFiles);
+        return _convertToPNG(file);
     }
 
     function _convertToPNG(imageFile) {
         return new Promise((resolve, reject) => {
             // reject any non-image files
-            if (imageFile.type.match("image.*")) {
-                let reader = new FileReader();
-                reader.onload = function() {
-                    let url = reader.result;
-                    new Promise((resolve, reject) => {
-                        let image = new Image();
-                        image.onload = function() {
-                            $tempImageCanvas.width = image.width;
-                            $tempImageCanvas.height = image.height;
-                            tempImageCtx.drawImage(image, 0, 0, image.width, image.height);
-                            resolve();
-                        };
-                        image.src = url;
-                    }).then(() => {
-                        let imageURL = $tempImageCanvas.toDataURL('image/png');
-                        let bstr = atob(imageURL.split(',')[1]);
-                        let n = bstr.length;
-                        let u8arr = new Uint8Array(n);
-                        while (n--) {
-                            u8arr[n] = bstr.charCodeAt(n);
-                        }
-                        resolve(new File([u8arr], imageFile.name, {
-                            type: 'image/png',
-                            encoding: 'utf-8',
-                        }));
-                        tempImageCtx.clearRect(0, 0, $tempImageCanvas.width, $tempImageCanvas.height);
-                    });
-                };
-                reader.readAsDataURL(imageFile);
-            } else {
+            if (!imageFile.type.match("image.*")) {
                 reject();
+                return;
             }
+            const url = URL.createObjectURL(imageFile);
+            const image = new Image();
+            image.onload = function() {
+                URL.revokeObjectURL(url);
+                $tempImageCanvas.width = image.width;
+                $tempImageCanvas.height = image.height;
+                tempImageCtx.drawImage(image, 0, 0, image.width, image.height);
+                $tempImageCanvas.toBlob((blob) => {
+                    // the canvas holds no copy of the image afterwards
+                    $tempImageCanvas.width = 0;
+                    $tempImageCanvas.height = 0;
+                    if (blob == null) {
+                        reject(new Error("could not encode image"));
+                        return;
+                    }
+                    resolve(new File([blob], imageFile.name, {
+                        type: 'image/png'
+                    }));
+                }, 'image/png');
+            };
+            image.onerror = function() {
+                URL.revokeObjectURL(url);
+                reject(new Error("could not decode image"));
+            };
+            image.src = url;
         });
     }
 

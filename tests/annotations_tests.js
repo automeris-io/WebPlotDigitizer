@@ -318,7 +318,7 @@ QUnit.test("copy, cut and paste objects with their pictures", function(assert) {
     assert.deepEqual(A.getSelection(), [2, 3]);
     assert.equal(boxX(A.getObjects()[2]), 5, "offset over the originals (10 screen px)");
     const pasted = A.getObjects()[3];
-    assert.notEqual(pasted.ref, ref, "the picture gets its own asset");
+    assert.equal(pasted.ref, ref, "the same picture shares its data");
     assert.equal(A.assetURL(pasted.ref), 'data:image/png;base64,AAAA');
 
     A.select(0);
@@ -368,4 +368,13 @@ QUnit.test("older projects: data labels load as text, removed kinds are left out
     assert.deepEqual(objects.map(o => o.type + ':' + o.text), ['text:(1, 2)', 'text:kept']);
     assert.notOk('data' in objects[0], "the label no longer follows a point");
     assert.deepEqual(objects[0].target, [5, 5], "its leader stays");
+});
+
+QUnit.test("the same picture placed twice is stored once", function(assert) {
+    const A = wpd.annotations;
+    const a = A.addAsset('data:image/png;base64,AAAA');
+    const b = A.addAsset('data:image/png;base64,AAAA');
+    const c = A.addAsset('data:image/png;base64,BBBB');
+    assert.equal(b, a, "same ref");
+    assert.notEqual(c, a, "another picture: its own ref");
 });

@@ -39,7 +39,9 @@ const {
     download,
     CHART,
     calibrateAxesDialogButton,
+    loadFiles,
 } = require('./helpers');
+const zlib = require('zlib');
 
 async function buildProject(page) {
     await openApp(page);
@@ -231,4 +233,67 @@ test('Export All Data downloads CSV, MAT, XLSX and Python files', async ({
     expect(py.name).toMatch(/\.py$/);
     // datasets become Python variable names
     expect(py.text()).toContain('On_Shifted = [');
+});
+
+test('a JPEG is saved in the project as it is (not re-encoded) and loads back the same', async ({
+    page
+}) => {
+    await openApp(page);
+    const b64 = await page.evaluate(() => {
+        const c = document.createElement('canvas');
+        c.width = 800;
+        c.height = 600;
+        const ctx = c.getContext('2d');
+        // photo-like: a gradient and noise, which PNG stores badly
+        for (let y = 0; y < 600; y += 2) {
+            for (let x = 0; x < 800; x += 2) {
+                ctx.fillStyle = `rgb(${(x / 4 + Math.random() * 40) | 0},${(y / 3) | 0},${(128 + Math.random() * 60) | 0})`;
+                ctx.fillRect(x, y, 2, 2);
+            }
+        }
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(100, 100, 600, 400);
+        return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+    });
+    const jpeg = Buffer.from(b64, 'base64');
+    await loadFiles(page, {
+        name: 'photo.jpg',
+        mimeType: 'image/jpeg',
+        buffer: jpeg
+    });
+    await expectPopupVisible(page, 'calibrate-axes-options');
+    await calibrateXY(page);
+    await addPoints(page, [CHART.toPixel(3, 30)]);
+    const pixels = () => page.evaluate(() => {
+        const d = wpd.graphicsWidget.getImageData().data;
+        let h = 0;
+        for (let i = 0; i < d.length; i++) {
+            h = (h * 31 + d[i]) | 0;
+        }
+        return h;
+    });
+    const before = await pixels();
+
+    const saved = async () => {
+        const file = await saveProject(page, 'Download Project File (.tar.gz)');
+        const tar = zlib.gunzipSync(file.bytes());
+        return {
+            file,
+            tar,
+            hasJpeg: tar.indexOf(jpeg) >= 0
+        };
+    };
+    const first = await saved();
+    expect(first.hasJpeg, 'the original JPEG bytes are in the project').toBe(true);
+    expect(first.tar.length).toBeLessThan(jpeg.length + 64 * 1024);
+
+    await loadProject(page, first.file.path);
+    expect(await pixels(), 'same pixels after loading').toBe(before);
+    expectClose(await datasetValues(page, 'Default Dataset'), [
+        [3, 30]
+    ], [0.05, 0.6]);
+    // and saved again from the loaded project: still the JPEG
+    const second = await saved();
+    expect(second.hasJpeg).toBe(true);
 });

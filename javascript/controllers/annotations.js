@@ -322,6 +322,12 @@ wpd.annotations = (function() {
     }
 
     function addAsset(dataURL) {
+        // the same picture placed again shares its data (saved once)
+        for (const r in _assets) {
+            if (_assets[r].length === dataURL.length && _assets[r] === dataURL) {
+                return r;
+            }
+        }
         let ref;
         do {
             ref = 'img' + Math.random().toString(36).slice(2, 10);
