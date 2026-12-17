@@ -198,9 +198,6 @@ wpd.BoxPlotTool = class {
     _changed() {
         wpd.graphicsWidget.forceHandlerRepaint();
         wpd.dataPointCounter.setCount(this._dataset.getCount());
-        if (wpd.annotations && wpd.annotations.dataChanged) {
-            wpd.annotations.dataChanged();
-        }
     }
 
     // the handle under the cursor: an edge, a whisker end or the median

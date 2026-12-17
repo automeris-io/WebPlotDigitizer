@@ -108,9 +108,6 @@ wpd.ErrorBarTool = class {
 
     _changed() {
         wpd.graphicsWidget.forceHandlerRepaint();
-        if (wpd.annotations && wpd.annotations.dataChanged) {
-            wpd.annotations.dataChanged();
-        }
     }
 
     // the error bar end under the cursor: {index, dir, end}

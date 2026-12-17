@@ -242,7 +242,6 @@ wpd.acquireData = (function() {
         }
         wpd.graphicsWidget.forceHandlerRepaint();
         wpd.dataPointCounter.setCount(dataset.getCount());
-        wpd.annotations.dataChanged();
         return true;
     }
 

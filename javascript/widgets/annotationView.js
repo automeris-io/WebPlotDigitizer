@@ -36,10 +36,6 @@ wpd.annotationView = (function() {
     let _boxes = {}; // index -> measured text box (image px)
     let _scale = 1; // screen px per image px
     let _assetURL = () => null; // image object ref -> data URL
-    let _imageURL = () => null; // the image itself (insets magnify it)
-    let _imageHref = null; // what insets <use>: '#id' of the image element
-    let _gradientId = 0;
-    let _chartSeries = () => []; // chart -> [{name, color, points: [[x, y]]}]
 
     function init() {
         $svg = document.getElementById('annotationLayer');
@@ -209,28 +205,6 @@ wpd.annotationView = (function() {
         }
     }
 
-    function drawCallout(o, g) {
-        const r = o.size / 2;
-        el('circle', {
-            cx: fmt(o.at[0]),
-            cy: fmt(o.at[1]),
-            r: fmt(r),
-            fill: o.fill || '#ffffff',
-            stroke: o.color,
-            'stroke-width': fmt(Math.max(1, o.size / 14))
-        }, g);
-        const t = el('text', {
-            x: fmt(o.at[0]),
-            y: fmt(o.at[1] + o.size * 0.21),
-            fill: o.color,
-            'font-family': FONT,
-            'font-size': fmt(o.size * 0.6),
-            'font-weight': 'bold',
-            'text-anchor': 'middle'
-        }, g);
-        t.textContent = o.text;
-    }
-
     function drawScaleBar(o, g) {
         const px = wpd.annotationModel.scaleBarPixels(o, _axes);
         const thick = Math.max(2, o.size * 0.3);
@@ -289,9 +263,6 @@ wpd.annotationView = (function() {
             case 'text':
                 drawText(o, g, index, measure);
                 break;
-            case 'callout':
-                drawCallout(o, g);
-                break;
             case 'scalebar':
                 drawScaleBar(o, g);
                 break;
@@ -301,323 +272,7 @@ wpd.annotationView = (function() {
             case 'path':
                 drawPath(o, g, fill);
                 break;
-            case 'bracket':
-                drawBracket(o, g);
-                break;
-            case 'inset':
-                drawInset(o, g);
-                break;
-            case 'colorbar':
-                drawColorbar(o, g);
-                break;
-            case 'chart':
-                drawChart(o, g);
-                break;
         }
-    }
-
-    function label(text, at, o, attrs, parent) {
-        const t = el('text', Object.assign({
-            x: fmt(at[0]),
-            y: fmt(at[1] + o.size * 0.35),
-            fill: o.color,
-            'font-family': FONT,
-            'font-size': fmt(o.size),
-            'text-anchor': 'middle'
-        }, attrs || {}), parent);
-        t.textContent = text;
-        return t;
-    }
-
-    // a chart of datasets: frame, ticks, labels, titles, the data (clipped
-    // to the frame) and a legend
-    function drawChart(o, g) {
-        const M = wpd.annotationModel;
-        const L = M.chartLayout(o);
-        const F = L.frame;
-        const axisLine = {
-            fill: 'none',
-            stroke: o.color,
-            'stroke-width': fmt(Math.max(0.5, o.size / 14)),
-            'stroke-linecap': 'square'
-        };
-        el('path', Object.assign({
-            d: pathOf(o.p, true)
-        }, axisLine), g);
-        for (const t of L.xTicks.concat(L.yTicks)) {
-            el('path', Object.assign({
-                d: pathOf([t.a, t.b], false)
-            }, axisLine), g);
-        }
-        for (const t of L.xTicks) {
-            label(t.label, t.center, o, {}, g);
-        }
-        for (const t of L.yTicks) {
-            label(t.label, t.center, o, {}, g);
-        }
-        if (L.xTitle) {
-            label(L.xTitle.text, L.xTitle.center, o, {}, g);
-        }
-        if (L.yTitle) {
-            const c = L.yTitle.center;
-            label(L.yTitle.text, c, o, {
-                transform: `rotate(-90 ${fmt(c[0])} ${fmt(c[1])})`
-            }, g);
-        }
-        const id = 'wpd-chart-clip-' + (++_gradientId);
-        const clip = el('clipPath', {
-            id: id
-        }, el('defs', {}, g));
-        el('path', {
-            d: pathOf(o.p, true)
-        }, clip);
-        const data = el('g', {
-            'clip-path': `url(#${id})`
-        }, g);
-        const series = _chartSeries(o) || [];
-        const r = Math.max(1, o.size * 0.18);
-        const lines = o.show !== 'markers',
-            markers = o.show !== 'lines';
-        for (const sr of series) {
-            const pts = sr.points.slice().sort((a, b) => a[0] - b[0])
-                .map(q => M.chartPoint(o, q[0], q[1])).filter(q => q != null);
-            if (lines && pts.length > 1) {
-                el('path', {
-                    d: pathOf(pts, false),
-                    fill: 'none',
-                    stroke: sr.color,
-                    'stroke-width': fmt(o.width),
-                    'stroke-linejoin': 'round'
-                }, data);
-            }
-            if (markers) {
-                for (const q of pts) {
-                    el('circle', {
-                        cx: fmt(q[0]),
-                        cy: fmt(q[1]),
-                        r: fmt(r),
-                        fill: sr.color,
-                        'class': 'chart-marker'
-                    }, data);
-                }
-            }
-        }
-        if (o.legend && series.length > 0) {
-            // top right, inside the frame
-            const row = o.size * 1.25,
-                pad = o.size * 0.5;
-            const w = Math.max.apply(null, series.map(sr => String(sr.name).length)) * o.size * 0.55 + o.size * 1.6;
-            const corner = F.at(1, 0);
-            const x1 = corner[0] - pad,
-                y0 = corner[1] + pad;
-            el('rect', {
-                x: fmt(x1 - w - pad * 0.6),
-                y: fmt(y0 - pad * 0.4),
-                width: fmt(w + pad * 0.6),
-                height: fmt(series.length * row + pad * 0.4),
-                fill: '#ffffff',
-                'fill-opacity': 0.85,
-                stroke: 'none'
-            }, g);
-            series.forEach((sr, k) => {
-                const cy = y0 + row * (k + 0.5);
-                el('circle', {
-                    cx: fmt(x1 - o.size * 0.4),
-                    cy: fmt(cy),
-                    r: fmt(r * 1.2),
-                    fill: sr.color
-                }, g);
-                label(String(sr.name), [x1 - o.size * 1.1, cy], o, {
-                    'text-anchor': 'end'
-                }, g);
-            });
-        }
-    }
-
-    function setChartResolver(fn) {
-        _chartSeries = fn;
-    }
-
-    function drawBracket(o, g) {
-        const geo = wpd.annotationModel.bracketGeometry(o);
-        el('path', Object.assign({
-            d: pathOf(geo.line, false),
-            fill: 'none'
-        }, strokeAttrs(o), {
-            'stroke-linecap': 'butt',
-            'stroke-linejoin': 'miter'
-        }), g);
-        const t = el('text', {
-            x: fmt(geo.center[0]),
-            y: fmt(geo.center[1] + o.size * 0.35),
-            fill: o.color,
-            'font-family': FONT,
-            'font-size': fmt(o.size),
-            'text-anchor': 'middle'
-        }, g);
-        t.textContent = o.text == null ? '' : String(o.text);
-    }
-
-    // an affine map taking the unit square onto corners p0, p1, (p2), p3
-    function unitMatrix(p) {
-        const [p0, p1, , p3] = p;
-        return `matrix(${fmt(p1[0] - p0[0])} ${fmt(p1[1] - p0[1])} ${fmt(p3[0] - p0[0])} ${fmt(p3[1] - p0[1])} ${fmt(p0[0])} ${fmt(p0[1])})`;
-    }
-
-    // magnified copy of the image in the source box, with its frame, the
-    // source frame and two connector lines
-    function drawInset(o, g) {
-        const M = wpd.annotationModel;
-        const sb = M.bounds({
-            type: 'polygon',
-            p: o.s
-        });
-        const line = Object.assign({
-            fill: 'none'
-        }, strokeAttrs(o));
-        if (_imageHref && sb.width > 0 && sb.height > 0) {
-            const holder = el('g', {
-                transform: unitMatrix(o.p)
-            }, g);
-            const inner = el('svg', {
-                x: 0,
-                y: 0,
-                width: 1,
-                height: 1,
-                viewBox: `${fmt(sb.x)} ${fmt(sb.y)} ${fmt(sb.width)} ${fmt(sb.height)}`,
-                preserveAspectRatio: 'none',
-                overflow: 'hidden'
-            }, holder);
-            el('use', {
-                href: _imageHref
-            }, inner);
-        }
-        for (const l of M.insetLinks(o)) {
-            el('path', Object.assign({
-                d: pathOf(l, false)
-            }, line, {
-                'stroke-dasharray': null
-            }), g);
-        }
-        el('path', Object.assign({
-            d: pathOf(o.s, true)
-        }, line), g);
-        el('path', Object.assign({
-            d: pathOf(o.p, true)
-        }, line, {
-            'stroke-dasharray': null
-        }), g);
-    }
-
-    function drawColorbar(o, g) {
-        const M = wpd.annotationModel;
-        const L = M.colorbarLayout(o);
-        const stops = M.colormapStops(o.cmap);
-        const id = 'wpd-cbar-' + (++_gradientId);
-        const defs = el('defs', {}, g);
-        // the gradient runs from min to max: up a vertical bar, right along
-        // a horizontal one (in the unit square's frame)
-        const reversed = (o.max != null ? o.max : 1) < (o.min != null ? o.min : 0);
-        const grad = el('linearGradient', Object.assign({
-            id: id,
-            gradientUnits: 'objectBoundingBox'
-        }, L.vertical ? {
-            x1: 0,
-            y1: reversed ? 0 : 1,
-            x2: 0,
-            y2: reversed ? 1 : 0
-        } : {
-            x1: reversed ? 1 : 0,
-            y1: 0,
-            x2: reversed ? 0 : 1,
-            y2: 0
-        }), defs);
-        stops.forEach((c, k) => el('stop', {
-            offset: fmt(k / (stops.length - 1)),
-            'stop-color': c
-        }, grad));
-        el('rect', {
-            x: 0,
-            y: 0,
-            width: 1,
-            height: 1,
-            fill: `url(#${id})`,
-            stroke: 'none',
-            transform: unitMatrix(o.p)
-        }, g);
-        const frame = {
-            fill: 'none',
-            stroke: o.color,
-            'stroke-width': fmt(Math.max(0.5, o.size / 16))
-        };
-        el('path', Object.assign({
-            d: pathOf(o.p, true)
-        }, frame), g);
-        for (const t of L.ticks) {
-            el('path', Object.assign({
-                d: pathOf([t.a, t.b], false)
-            }, frame), g);
-            const tx = el('text', {
-                x: fmt(t.center[0]),
-                y: fmt(t.center[1] + o.size * 0.35),
-                fill: o.color,
-                'font-family': FONT,
-                'font-size': fmt(o.size),
-                'text-anchor': 'middle'
-            }, g);
-            tx.textContent = t.label;
-        }
-        if (L.title) {
-            const tt = el('text', {
-                x: fmt(L.title.center[0]),
-                y: fmt(L.title.center[1] + o.size * 0.35),
-                fill: o.color,
-                'font-family': FONT,
-                'font-size': fmt(o.size),
-                'text-anchor': 'middle'
-            }, g);
-            tt.textContent = L.title.text;
-        }
-    }
-
-    function setImageResolver(fn) {
-        _imageURL = fn;
-    }
-
-    // The image insets show: an <image> in the layer's <defs> (or in the
-    // exported SVG), used by reference so its data is there once.
-    function updateInsetSource(objects) {
-        const needed = objects.some(o => o.type === 'inset' && !o.hidden);
-        let $img = $svg.querySelector('#wpd-inset-source');
-        if (!needed) {
-            if ($img) {
-                $img.parentNode.remove();
-            }
-            _imageHref = null;
-            return;
-        }
-        const url = _imageURL();
-        if (!url) {
-            _imageHref = null;
-            return;
-        }
-        const size = wpd.graphicsWidget.getImageSize();
-        if ($img == null) {
-            const defs = el('defs', {}, null);
-            $svg.insertBefore(defs, $svg.firstChild);
-            $img = el('image', {
-                id: 'wpd-inset-source',
-                x: 0,
-                y: 0,
-                preserveAspectRatio: 'none'
-            }, defs);
-        }
-        if ($img.getAttribute('href') !== url) {
-            $img.setAttribute('href', url);
-        }
-        $img.setAttribute('width', size.width);
-        $img.setAttribute('height', size.height);
-        _imageHref = '#wpd-inset-source';
     }
 
     // a Bézier path; open paths can have arrowheads
@@ -691,7 +346,6 @@ wpd.annotationView = (function() {
         }
         _boxes = {};
         $svg.style.display = _visible ? '' : 'none';
-        updateInsetSource(_objects);
         drawAll(_objects, $root, true);
         for (const i of _selection) {
             drawSelection(_objects[i], _selection.length === 1);
@@ -842,46 +496,6 @@ wpd.annotationView = (function() {
         if (o.type === 'scalebar') {
             return [];
         }
-        if (o.type === 'bracket') {
-            const geo = wpd.annotationModel.bracketGeometry(o);
-            return [{
-                x: o.p[0][0],
-                y: o.p[0][1],
-                kind: 'p0'
-            }, {
-                x: o.p[1][0],
-                y: o.p[1][1],
-                kind: 'p1'
-            }, {
-                x: geo.line[0][0],
-                y: geo.line[0][1],
-                kind: 'drop'
-            }];
-        }
-        if (o.type === 'inset') {
-            // the source box's corners, then the copy's
-            const sb = wpd.annotationModel.bounds({
-                type: 'polygon',
-                p: o.s
-            });
-            return [{
-                x: sb.x,
-                y: sb.y,
-                kind: 'snw'
-            }, {
-                x: sb.x + sb.width,
-                y: sb.y,
-                kind: 'sne'
-            }, {
-                x: sb.x + sb.width,
-                y: sb.y + sb.height,
-                kind: 'sse'
-            }, {
-                x: sb.x,
-                y: sb.y + sb.height,
-                kind: 'ssw'
-            }].concat(boxHandles(o));
-        }
         if (o.type === 'path') {
             // nodes and control points first (they win over the corners)
             const out = [];
@@ -909,8 +523,7 @@ wpd.annotationView = (function() {
             return out.concat(boxHandles(o));
         }
         if (o.type === 'text') {
-            // a data label's leader follows its point
-            return o.target && !o.data ? [{
+            return o.target ? [{
                 x: o.target[0],
                 y: o.target[1],
                 kind: 'target'
@@ -987,21 +600,6 @@ wpd.annotationView = (function() {
                 stroke: 'none'
             }, svg);
         }
-        const insets = (options.objects || []).some(o => o.type === 'inset' && !o.hidden);
-        const insetURL = insets ? (options.imageURL || _imageURL()) : null;
-        if (insetURL && !options.imageURL) {
-            // a canvas: the page itself is not drawn, but insets need it
-            const defs = el('defs', {}, svg);
-            el('image', {
-                id: 'wpd-inset-source',
-                x: 0,
-                y: 0,
-                width: w,
-                height: h,
-                href: insetURL,
-                preserveAspectRatio: 'none'
-            }, defs);
-        }
         if (options.imageURL) {
             el('image', {
                 id: 'wpd-image',
@@ -1035,15 +633,12 @@ wpd.annotationView = (function() {
             document.body.appendChild(host);
             host.appendChild(ag);
             const saveBoxes = _boxes,
-                saveAxes = _axes,
-                saveHref = _imageHref;
+                saveAxes = _axes;
             _axes = options.axes || _axes;
             _boxes = {};
-            _imageHref = insetURL ? (options.imageURL ? '#wpd-image' : '#wpd-inset-source') : null;
             drawAll(options.objects, ag, true);
             _boxes = saveBoxes;
             _axes = saveAxes;
-            _imageHref = saveHref;
             svg.appendChild(ag);
             host.remove();
         }
@@ -1056,8 +651,6 @@ wpd.annotationView = (function() {
         render: render,
         setOverlay: setOverlay,
         setAssetResolver: setAssetResolver,
-        setImageResolver: setImageResolver,
-        setChartResolver: setChartResolver,
         handles: handles,
         getBounds: getBounds,
         textBoxOf: textBoxOf,

@@ -78,20 +78,6 @@ QUnit.test("panel labels continue the sequence", (assert) => {
     }], 'A'), 'A');
 });
 
-QUnit.test("callout numbers count up", (assert) => {
-    assert.equal(AM().nextCalloutNumber([]), '1');
-    assert.equal(AM().nextCalloutNumber([{
-        type: 'callout',
-        text: '1'
-    }, {
-        type: 'callout',
-        text: '4'
-    }, {
-        type: 'text',
-        text: '9'
-    }]), '5');
-});
-
 QUnit.test("scale bar lengths are 1, 2 or 5 x 10^n", (assert) => {
     // 4 px per unit, 800 px wide: 20% is 40 units -> 50 (within 25%)
     assert.equal(AM().niceLength(4, 800, 0.2), 50);
@@ -253,20 +239,6 @@ QUnit.test("fitTo scales into a new box", (assert) => {
         [150, 140],
         [100, 140]
     ]);
-    const callout = AM().create('callout', {
-        at: [10, 10],
-        text: '1'
-    }, {
-        size: 20
-    });
-    const c = AM().fitTo(callout, AM().bounds(callout), {
-        x: 0,
-        y: 0,
-        width: 40,
-        height: 30
-    });
-    assert.deepEqual(c.at, [20, 15], "a callout stays round, centered in the box");
-    assert.equal(c.size, 30);
 });
 
 QUnit.test("image objects: hit inside, move with their corners", (assert) => {

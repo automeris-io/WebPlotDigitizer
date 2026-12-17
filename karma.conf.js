@@ -50,7 +50,6 @@ module.exports = function(config) {
             "javascript/services/zipWriter.js",
             "javascript/services/matWriter.js",
             "javascript/services/xlsxWriter.js",
-            "javascript/services/pdfWriter.js",
             "javascript/services/tableExport.js",
             "javascript/services/dataExport.js",
             "javascript/widgets/*.js",

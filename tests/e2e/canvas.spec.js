@@ -18,8 +18,9 @@
 */
 
 // Canvases: File > New Canvas, drawing and placing images on it, the
-// objects list, SVG/PNG/print export at the canvas's physical size, and
-// canvases saved in projects next to images.
+// objects list, SVG/PNG export at the canvas's physical size, the
+// resolution check of placed pictures, and canvases saved in projects next
+// to images.
 
 const {
     test,
@@ -27,6 +28,7 @@ const {
     openApp,
     closeStartPopup,
     makeChart,
+    makePng,
     loadImage,
     dragImage,
     clickImage,
@@ -126,17 +128,6 @@ test('New Canvas: draw, place an image, objects list, export at its physical siz
     await page.selectOption('#annotation-export-scale', '2');
     const png = (await download(page, () => page.locator('#annotation-export-png').click())).bytes();
     expect(await pngSize(png)).toEqual([1588, 2246]);
-
-    // print: the page has the canvas's size
-    await page.evaluate(() => {
-        wpd.annotations.openPrintDialog = (win) => {
-            window.printedHTML = win.document.documentElement.outerHTML;
-        };
-    });
-    await page.locator('#annotation-print').click();
-    await expect.poll(() => page.evaluate(() => window.printedHTML || '')).toContain('size: 210mm 297mm');
-    const printed = await page.evaluate(() => window.printedHTML);
-    expect(printed).toMatch(/<svg[^>]* width="210mm" height="297mm"/);
 });
 
 test('a canvas joins an image project, takes pasted images, and is saved with it', async ({
@@ -243,4 +234,51 @@ test('a transparent canvas exports without a background', async ({
     }, png.toString('base64'));
     expect(corner[0][3]).toBe(0);
     expect(corner[1]).toBe(255);
+});
+
+test('resolution check of placed pictures; poster templates', async ({
+    page
+}) => {
+    await openApp(page);
+    await closeStartPopup(page);
+    await menu(page, 'File', 'New Canvas...');
+    await expectPopupVisible(page, 'new-canvas-popup');
+    await page.selectOption('#new-canvas-preset', 'poster-a0');
+    expect(await page.inputValue('#new-canvas-width')).toBe('841');
+    expect(await page.inputValue('#new-canvas-height')).toBe('1189');
+    await page.selectOption('#new-canvas-preset', 'journal-1');
+    await page.locator('#new-canvas-create').click();
+    await expect(page.locator('#annotations-sidebar')).toBeVisible();
+
+    // a 300 x 200 px picture, placed 0.6 x 85 mm wide: about 150 dpi
+    const png = await makePng(page, 300, 200, `(ctx) => { ctx.fillStyle = '#36c'; ctx.fillRect(20, 20, 260, 160); }`);
+    await page.locator('#annotation-image-file').setInputFiles({
+        name: 'photo.png',
+        mimeType: 'image/png',
+        buffer: png
+    });
+    await expect(page.locator('#annotation-row-dpi')).toBeVisible();
+    const dpi = parseInt(await page.locator('#annotation-dpi').textContent(), 10);
+    expect(Math.abs(dpi - 300 / (0.6 * 85 / 25.4))).toBeLessThanOrEqual(2);
+    await expect(page.locator('#annotation-dpi')).toHaveClass(/annotation-dpi-low/);
+    await expect(page.locator('#annotation-objects .annotation-dpi-warning')).toHaveCount(1);
+
+    // smaller: over 300 dpi, no warning
+    await page.evaluate(() => {
+        const o = wpd.annotations.getObjects()[0];
+        const b = wpd.annotationModel.bounds(o);
+        wpd.annotations.update(0, wpd.annotationModel.fitTo(o, b, {
+            x: b.x,
+            y: b.y,
+            width: b.width / 2.2,
+            height: b.height / 2.2
+        }));
+    });
+    await expect(page.locator('#annotation-objects .annotation-dpi-warning')).toHaveCount(0);
+    await expect(page.locator('#annotation-dpi')).not.toHaveClass(/annotation-dpi-low/);
+
+    // on an ordinary image there is no print size: no resolution row
+    expect(await page.evaluate(() => wpd.annotations.imageDPI({
+        type: 'rect'
+    }))).toBe(null);
 });

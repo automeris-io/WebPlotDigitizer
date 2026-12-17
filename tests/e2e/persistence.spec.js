@@ -161,9 +161,9 @@ async function annotate(page, withScaleBar) {
             panel: true,
             bold: true
         }));
-        A.add(M.create('callout', {
+        A.add(M.create('text', {
             at: [250, 250],
-            text: M.nextCalloutNumber(A.getObjects())
+            text: 'note'
         }, style));
         if (withScaleBar) {
             const axes = A.scaleAxes()[0];
@@ -267,7 +267,7 @@ async function twoImageProject(page, url) {
     // sanity: everything is there
     expect(first.log).toHaveLength(7);
     expect(first.annotations.map(o => o.type)).toEqual(['line', 'rect', 'ellipse', 'polygon', 'text',
-        'text', 'callout', 'scalebar'
+        'text', 'text', 'scalebar'
     ]);
     expect(first.drawn).toBe(8);
     expect(first.scaleBars).toEqual(['25 um']);
@@ -419,7 +419,7 @@ test('PDF: each page keeps its own edits and annotations', async ({
     const first = await imageState(page);
     await showPage(page, 2);
     await editImage(page, 'some');
-    await page.evaluate(() => wpd.annotations.add(wpd.annotationModel.create('callout', {
+    await page.evaluate(() => wpd.annotations.add(wpd.annotationModel.create('text', {
         at: [40, 40],
         text: '7'
     }, {})));
