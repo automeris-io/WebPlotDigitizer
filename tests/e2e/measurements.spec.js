@@ -82,8 +82,7 @@ async function addScale(page) {
         const axes = new wpd.MapAxes();
         axes.calibrate(cal, 25, 'mm', 'top-left', wpd.graphicsWidget.getImageSize().height);
         axes.name = 'Scale';
-        wpd.appData.getPlotData().addAxes(axes, wpd.appData.isMultipage());
-        wpd.alignAxes.postProcessAxesAdd(axes, true);
+        wpd.alignAxes.addAxes(axes, true);
         wpd.tree.refresh();
     });
 }

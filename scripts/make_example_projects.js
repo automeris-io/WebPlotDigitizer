@@ -363,12 +363,10 @@ const EXAMPLES = [lineChart, barChart, polarChart];
 
 function pageHelpers() {
     const plotData = wpd.appData.getPlotData();
-    const fileManager = wpd.appData.getFileManager();
 
     function addAxes(axes, name) {
         axes.name = name;
-        plotData.addAxes(axes);
-        fileManager.addAxesToCurrentFile([axes]);
+        wpd.appData.addAxes(axes);
         return axes;
     }
 
@@ -419,9 +417,7 @@ function pageHelpers() {
             const ds = new wpd.Dataset();
             ds.name = name;
             ds.colorRGB = new wpd.Color(color[0], color[1], color[2]);
-            plotData.addDataset(ds);
-            plotData.setAxesForDataset(ds, axes);
-            fileManager.addDatasetsToCurrentFile([ds]);
+            wpd.appData.addDataset(ds, axes);
             return ds;
         },
         // Averaging window extraction of `color` inside a mask, as with the

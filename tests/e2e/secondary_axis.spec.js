@@ -54,12 +54,9 @@ test('secondary Y axis shares X and reads the right scale', async ({
 
     // a dataset on the right scale
     await page.evaluate(() => {
-        const plotData = wpd.appData.getPlotData();
         const ds = new wpd.Dataset();
         ds.name = 'Right';
-        plotData.addDataset(ds);
-        plotData.setAxesForDataset(ds, plotData.getAxesColl()[1]);
-        wpd.appData.getFileManager().addDatasetsToCurrentFile([ds]);
+        wpd.appData.addDataset(ds, wpd.appData.getPlotData().getAxesColl()[1]);
         wpd.tree.refresh();
     });
     await selectTree(page, 'Datasets', 'Right');

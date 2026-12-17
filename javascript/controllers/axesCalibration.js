@@ -47,8 +47,7 @@ wpd.alignAxes = (function() {
             const imageAxes = new wpd.ImageAxes();
             imageAxes.name = wpd.alignAxes.makeAxesName(wpd.ImageAxes);
             imageAxes.calibrate();
-            wpd.appData.getPlotData().addAxes(imageAxes, wpd.appData.isMultipage());
-            postProcessAxesAdd(imageAxes);
+            addAxes(imageAxes);
             wpd.tree.refresh();
             const dsNameColl = getCurrentDatasetNames();
             if (dsNameColl.length > 0) {
@@ -164,12 +163,7 @@ wpd.alignAxes = (function() {
     // Names of the datasets shown in the tree: those of the current file and,
     // for a PDF, the current page (other pages can have e.g. "Default Dataset").
     function getCurrentDatasetNames() {
-        let datasets = wpd.appData.getFileManager().filterToCurrentFileDatasets(
-            wpd.appData.getPlotData().getDatasets());
-        if (wpd.appData.isMultipage()) {
-            datasets = wpd.appData.getPageManager().filterToCurrentPageDatasets(datasets);
-        }
-        return datasets.map(ds => ds.name);
+        return wpd.appData.getCurrentDatasets().map(ds => ds.name);
     }
 
     function calibrationCompleted() {
@@ -402,19 +396,9 @@ wpd.alignAxes = (function() {
 
     function deleteAssociatedDatasets() {
         const deleteAxes = () => {
-            const plotData = wpd.appData.getPlotData();
-            const axes = wpd.tree.getActiveAxes();
-            plotData.deleteAxes(axes);
-            wpd.appData.getFileManager().deleteAxesFromCurrentFile([axes]);
-            if (wpd.appData.isMultipage()) {
-                wpd.appData.getPageManager().deleteAxesFromCurrentPage([axes]);
-            }
+            wpd.appData.removeAxes(wpd.tree.getActiveAxes());
             wpd.tree.refresh();
             wpd.tree.selectPath("/" + wpd.gettext("axes"));
-            // dispatch axes delete event
-            wpd.events.dispatch("wpd.axes.delete", {
-                axes: axes
-            });
         };
 
         const plotData = wpd.appData.getPlotData();
@@ -430,20 +414,7 @@ wpd.alignAxes = (function() {
                 wpd.gettext("delete-associated-datasets"),
                 wpd.gettext("delete-associated-datasets-text"),
                 () => {
-                    for (const dataset of axesDatasets) {
-                        plotData.deleteDataset(dataset);
-                        wpd.appData.getFileManager().deleteDatasetsFromCurrentFile([dataset]);
-                        if (wpd.appData.isMultipage()) {
-                            wpd.appData.getPageManager().deleteDatasetsFromCurrentPage([dataset]);
-                        }
-                        // dispatch dataset delete event
-                        wpd.events.dispatch("wpd.dataset.delete", {
-                            dataset: dataset
-                        });
-
-                        // no need to refresh the tree here
-                    }
-
+                    wpd.appData.removeDatasets(axesDatasets);
                     deleteAxes();
                 },
                 deleteAxes,
@@ -511,26 +482,12 @@ wpd.alignAxes = (function() {
         return fullName;
     }
 
-    function postProcessAxesAdd(axes, suppressDatasetCreation) {
-        // dispatch axes add event
-        wpd.events.dispatch("wpd.axes.add", {
-            axes: axes
-        });
-
-        const plotData = wpd.appData.getPlotData();
-        const fileManager = wpd.appData.getFileManager();
-        const pageManager = wpd.appData.getPageManager();
-
-        fileManager.addAxesToCurrentFile([axes]);
-
-        let axesColl = fileManager.filterToCurrentFileAxes(plotData.getAxesColl());
-        let datasetColl = fileManager.filterToCurrentFileDatasets(plotData.getDatasets());
-
-        if (wpd.appData.isMultipage()) {
-            pageManager.addAxesToCurrentPage([axes]);
-            axesColl = pageManager.filterToCurrentPageAxes(axesColl);
-            datasetColl = pageManager.filterToCurrentPageDatasets(datasetColl);
-        }
+    // Add new axes to the project, on the current image (and page); the
+    // first axes there gets a default dataset unless `suppressDatasetCreation`.
+    function addAxes(axes, suppressDatasetCreation) {
+        wpd.appData.addAxes(axes);
+        const axesColl = wpd.appData.getCurrentAxes();
+        const datasetColl = wpd.appData.getCurrentDatasets();
 
         // create a default dataset and associate it with the axes if this is the first
         // axes (in the file and/or page) and datasets do not yet exist
@@ -544,19 +501,9 @@ wpd.alignAxes = (function() {
 
     // a new dataset read against axes, in the current file/page
     function addDatasetForAxes(axes, name) {
-        const plotData = wpd.appData.getPlotData();
         const dataset = new wpd.Dataset();
         dataset.name = name;
-        plotData.addDataset(dataset);
-        plotData.setAxesForDataset(dataset, axes);
-        wpd.appData.getFileManager().addDatasetsToCurrentFile([dataset]);
-        if (wpd.appData.isMultipage()) {
-            wpd.appData.getPageManager().addDatasetsToCurrentPage([dataset]);
-        }
-        // dispatch dataset add event
-        wpd.events.dispatch("wpd.dataset.add", {
-            dataset: dataset
-        });
+        wpd.appData.addDataset(dataset, axes);
         return dataset;
     }
 
@@ -589,6 +536,6 @@ wpd.alignAxes = (function() {
         chooseAxesName: chooseAxesName,
         renameAxes: renameAxes,
         renameKeypress: renameKeypress,
-        postProcessAxesAdd: postProcessAxesAdd
+        addAxes: addAxes
     };
 })();

@@ -87,13 +87,7 @@ wpd.dataSeriesManagement = (function() {
     }
 
     function getDefaultAxes() {
-        const fileManager = wpd.appData.getFileManager();
-        const plotData = wpd.appData.getPlotData();
-        let axesColl = fileManager.filterToCurrentFileAxes(plotData.getAxesColl());
-        if (wpd.appData.isMultipage()) {
-            const pageManager = wpd.appData.getPageManager();
-            axesColl = pageManager.filterToCurrentPageAxes(axesColl);
-        }
+        const axesColl = wpd.appData.getCurrentAxes();
         if (axesColl.length > 0) {
             return axesColl.slice(-1)[0];
         }
@@ -115,24 +109,11 @@ wpd.dataSeriesManagement = (function() {
             return;
         }
 
-        const plotData = wpd.appData.getPlotData();
         let ds = new wpd.Dataset();
         ds.name = $singleDatasetName.value.trim();
-        plotData.addDataset(ds);
-        const defaultAxes = getDefaultAxes();
-        if (defaultAxes != null) {
-            plotData.setAxesForDataset(ds, defaultAxes);
-        }
-        wpd.appData.getFileManager().addDatasetsToCurrentFile([ds]);
-        if (wpd.appData.isMultipage()) {
-            wpd.appData.getPageManager().addDatasetsToCurrentPage([ds]);
-        }
+        wpd.appData.addDataset(ds, getDefaultAxes());
         wpd.tree.refresh();
         wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + ds.name);
-        // dispatch dataset add event
-        wpd.events.dispatch("wpd.dataset.add", {
-            dataset: ds
-        });
     }
 
     function addMultipleDatasets() {
@@ -140,9 +121,6 @@ wpd.dataSeriesManagement = (function() {
         const dsCount = parseInt($dsCount.value, 0);
         wpd.popup.close('add-dataset-popup');
         if (dsCount > 0) {
-            const plotData = wpd.appData.getPlotData();
-            const fileManager = wpd.appData.getFileManager();
-            const isMultipage = wpd.appData.isMultipage();
             let idx = getDatasetCount();
             const prefix = wpd.gettext("dataset") + " ";
             let i = 0;
@@ -155,19 +133,7 @@ wpd.dataSeriesManagement = (function() {
                     if (firstNewDataset == null) {
                         firstNewDataset = ds;
                     }
-                    plotData.addDataset(ds);
-                    const defaultAxes = getDefaultAxes();
-                    if (defaultAxes != null) {
-                        plotData.setAxesForDataset(ds, defaultAxes);
-                    }
-                    fileManager.addDatasetsToCurrentFile([ds]);
-                    if (isMultipage) {
-                        wpd.appData.getPageManager().addDatasetsToCurrentPage([ds]);
-                    }
-                    // dispatch dataset add event
-                    wpd.events.dispatch("wpd.dataset.add", {
-                        dataset: ds
-                    });
+                    wpd.appData.addDataset(ds, getDefaultAxes());
                     i++;
                 }
                 idx++;
@@ -188,19 +154,9 @@ wpd.dataSeriesManagement = (function() {
     function deleteDataset() {
         wpd.okCancelPopup.show(wpd.gettext("delete-dataset"), wpd.gettext("delete-dataset-text"),
             function() {
-                const plotData = wpd.appData.getPlotData();
-                const ds = wpd.tree.getActiveDataset();
-                plotData.deleteDataset(ds);
-                wpd.appData.getFileManager().deleteDatasetsFromCurrentFile([ds]);
-                if (wpd.appData.isMultipage()) {
-                    wpd.appData.getPageManager().deleteDatasetsFromCurrentPage([ds]);
-                }
+                wpd.appData.removeDatasets([wpd.tree.getActiveDataset()]);
                 wpd.tree.refresh();
                 wpd.tree.selectPath("/" + wpd.gettext("datasets"));
-                // dispatch dataset delete event
-                wpd.events.dispatch("wpd.dataset.delete", {
-                    dataset: ds
-                });
             });
     }
 
@@ -233,40 +189,21 @@ wpd.dataSeriesManagement = (function() {
         wpd.colorSelectionWidget.startPicker();
     }
 
-    // datasets on the current image (and page, for PDFs)
-    function getCurrentDatasets() {
-        const plotData = wpd.appData.getPlotData();
-        let datasets = wpd.appData.getFileManager().filterToCurrentFileDatasets(
-            plotData.getDatasets());
-        if (wpd.appData.isMultipage()) {
-            datasets = wpd.appData.getPageManager().filterToCurrentPageDatasets(datasets);
-        }
-        return datasets;
-    }
-
     // Delete every dataset on the current image (or PDF page), with its
     // points and point groups; other images' datasets are kept
     function clearAllDatasets() {
-        const datasets = getCurrentDatasets();
+        const datasets = wpd.appData.getCurrentDatasets();
         if (datasets.length === 0) {
             return;
         }
         wpd.okCancelPopup.show(wpd.gettext('clear-all-datasets'),
             wpd.gettext('clear-all-datasets-text'),
             function() {
-                const plotData = wpd.appData.getPlotData();
                 wpd.graphicsWidget.removeTool();
-                datasets.forEach(ds => plotData.deleteDataset(ds));
-                wpd.appData.getFileManager().deleteDatasetsFromCurrentFile(datasets);
-                if (wpd.appData.isMultipage()) {
-                    wpd.appData.getPageManager().deleteDatasetsFromCurrentPage(datasets);
-                }
+                wpd.appData.removeDatasets(datasets);
                 wpd.graphicsWidget.resetData();
                 wpd.tree.refresh();
                 wpd.tree.selectPath("/" + wpd.gettext("datasets"));
-                datasets.forEach(ds => wpd.events.dispatch("wpd.dataset.delete", {
-                    dataset: ds
-                }));
             });
     }
 

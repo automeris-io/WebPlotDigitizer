@@ -24,33 +24,14 @@ var wpd = wpd || {};
 // items. Distances and areas can use Map or Image axes for their units.
 wpd.measurementModes = (function() {
     function current(cls) {
-        const plotData = wpd.appData.getPlotData();
-        let list = wpd.appData.getFileManager().filterToCurrentFileMeasurements(
-            plotData.getMeasurementsByType(cls));
-        if (wpd.appData.isMultipage()) {
-            list = wpd.appData.getPageManager().filterToCurrentPageMeasurements(list);
-        }
-        return list[0];
+        return wpd.appData.getCurrentMeasurements(cls)[0];
     }
 
     function create(cls, withAxes) {
-        const plotData = wpd.appData.getPlotData();
-        const fileManager = wpd.appData.getFileManager();
         if (current(cls) != null) {
             return;
         }
-        const ms = new cls();
-        if (withAxes) {
-            wpd.measurementModes.assignDefaultAxes(ms);
-        }
-        if (wpd.appData.isMultipage()) {
-            plotData.addMeasurement(ms, true);
-            fileManager.addMeasurementsToCurrentFile([ms]);
-            wpd.appData.getPageManager().addMeasurementsToCurrentPage([ms]);
-        } else {
-            plotData.addMeasurement(ms);
-            fileManager.addMeasurementsToCurrentFile([ms]);
-        }
+        wpd.appData.addMeasurement(new cls(), withAxes ? wpd.measurementModes.defaultAxes() : null);
     }
 
     function mode(name, cls, connectivity, withAxes, icon) {
@@ -104,12 +85,7 @@ wpd.measurementModes.assignDefaultAxes = function(measurement) {
 };
 
 wpd.measurementModes.scaleAxesChoices = function() {
-    const plotData = wpd.appData.getPlotData();
-    let axesColl = wpd.appData.getFileManager().filterToCurrentFileAxes(plotData.getAxesColl());
-    if (wpd.appData.isMultipage()) {
-        axesColl = wpd.appData.getPageManager().filterToCurrentPageAxes(axesColl);
-    }
-    return axesColl.filter(a => a instanceof wpd.MapAxes || a instanceof wpd.ImageAxes);
+    return wpd.appData.getCurrentAxes().filter(a => a instanceof wpd.MapAxes || a instanceof wpd.ImageAxes);
 };
 
 wpd.measurementModes.defaultAxes = function() {
