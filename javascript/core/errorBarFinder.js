@@ -292,7 +292,7 @@ wpd.errorBarFinder = (function() {
             withBody: true
         };
         const isInk = (c, r) => px(c, r).ink > INK;
-        const strengthInk = (c, r) => Math.min(1, px(c, r).ink / 60);
+        const strengthInk = (c, r) => Math.min(1, px(c, r).ink / wpd.tuning.fullInkDeltaE);
         const sides = [-1, 1].map(s => follow(v, isInk, strengthInk, r0, c0, s, opt));
 
         // the stem's color, from a side with a stem over paper
@@ -439,7 +439,7 @@ wpd.errorBarFinder = (function() {
         const along = dir === 'y' ? y : x,
             across = dir === 'y' ? x : y;
         const isInk = (c, r) => px(c, r).ink > INK;
-        const strength = (c, r) => Math.min(1, px(c, r).ink / 60);
+        const strength = (c, r) => Math.min(1, px(c, r).ink / wpd.tuning.fullInkDeltaE);
         const q = follow(v, isInk, strength, Math.floor(along), across, opts.side < 0 ? -1 : 1, {
             bodyMax: opts.bodyMax || 12,
             capMax: 5,

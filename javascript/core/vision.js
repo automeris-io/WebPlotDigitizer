@@ -597,7 +597,7 @@ wpd.vision = (function() {
                 break;
             }
             const res = xs.map((x, i) => ys[i] - (slope * x + intercept));
-            const scale = 1.4826 * median(res.map(Math.abs)) || 1e-9;
+            const scale = wpd.tuning.madToSigma * median(res.map(Math.abs)) || 1e-9;
             wts = res.map(r => {
                 const a = Math.abs(r) / scale;
                 return a <= k ? 1 : k / a;

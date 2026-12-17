@@ -767,7 +767,7 @@ wpd.barFinder = (function() {
         const found = [];
         for (const c of candidates) {
             const rgb = [c.r, c.g, c.b];
-            const dist = c.distance || 60;
+            const dist = c.distance || wpd.tuning.colorDistance;
             const m = wpd.colorUtils.colorMask(opts.imageData, rgb, dist, {
                 pixels: userMask,
                 into: new wpd.Mask(W, H)

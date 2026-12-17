@@ -316,7 +316,7 @@ wpd.pieFinder = (function() {
         for (let it = 0; it < 12; it++) {
             // keep the residuals within 3 robust sigmas of the fit
             const r = pts.map((p) => resid(par, p));
-            const sig = Math.max(0.15, 1.4826 * median(r.map(Math.abs)));
+            const sig = Math.max(0.15, wpd.tuning.madToSigma * median(r.map(Math.abs)));
             use = pts.filter((p, i) => Math.abs(r[i]) < 3 * sig);
             const nPar = round ? 3 : 5;
             const J = [],
@@ -628,8 +628,9 @@ wpd.pieFinder = (function() {
                 const width = arcPx(X.a, X.b);
                 const blend = width < 4 && segDist(X.color, A.color, C.color) < SAME &&
                     dE(X.color, A.color) >= SAME && dE(X.color, C.color) >= SAME;
-                const separator = width < 5 && (dE(X.color, paperLab) < 12 || X.color[0] < 25) &&
-                    dE(A.color, paperLab) >= 12 && dE(C.color, paperLab) >= 12;
+                const PAPER = wpd.tuning.paperDeltaE;
+                const separator = width < 5 && (dE(X.color, paperLab) < PAPER || X.color[0] < 25) &&
+                    dE(A.color, paperLab) >= PAPER && dE(C.color, paperLab) >= PAPER;
                 // an anti-aliasing seam (paper showing through two edges)
                 const seam = width < 1.6;
                 const partial = ringShare(X) < 0.6;

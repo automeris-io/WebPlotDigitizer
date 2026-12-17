@@ -1,6 +1,7 @@
 {
-    "about": "The app's scripts in load order (a folder's files by name; a file listed earlier is not repeated, so the shared helpers stats.js and colorUtils.js come first). build.sh concatenates them into combined.js; dev.html, tests/index.html, karma and the digitize tool load them from this list (scripts/scriptList.js).",
+    "about": "The app's scripts in load order (a folder's files by name; a file listed earlier is not repeated, so the shared tuning.js, stats.js and colorUtils.js come first). build.sh concatenates them into combined.js; dev.html, tests/index.html, karma and the digitize tool load them from this list (scripts/scriptList.js).",
     "app": [
+        "javascript/core/tuning.js",
         "javascript/core/stats.js",
         "javascript/core/colorUtils.js",
         "javascript/core/*.js",

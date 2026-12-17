@@ -82,7 +82,7 @@ wpd.inkCheck = (function() {
         const W = imageData.width,
             H = imageData.height;
         const results = series.map((s) => {
-            const ink = inkMask(imageData, s.color, s.distance != null ? s.distance : 60, s.area || null, opts.exclude);
+            const ink = inkMask(imageData, s.color, s.distance != null ? s.distance : wpd.tuning.colorDistance, s.area || null, opts.exclude);
             const pts = (s.points || []).filter((p) => isFinite(p[0]) && isFinite(p[1]));
             let kind = s.kind;
             let stroke = s.strokeWidth;

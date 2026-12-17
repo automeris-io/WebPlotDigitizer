@@ -62,7 +62,7 @@ The build process combines JavaScript files in a specific order and generates HT
 
 ### JavaScript Load Order (`javascript/scripts.json`)
 `javascript/scripts.json` is the one list of the app's scripts; `scripts/scriptList.js` expands it (a folder's files by name) for `build.sh`, `karma.conf.js`, the digitize tool, `dev.html` (rendered by `renderHTML.py`, one `<script>` per file) and `tests/index.html` (generated, git-ignored). A new file in one of the folders is picked up everywhere; a new folder goes into the list. The order is critical for dependencies:
-1. `javascript/core/*.js` - Core data structures and algorithms (`stats.js` and `colorUtils.js` listed first: the shared helpers)
+1. `javascript/core/*.js` - Core data structures and algorithms (`tuning.js`, `stats.js` and `colorUtils.js` listed first: the shared constants and helpers)
 2. `javascript/core/curve_detection/*.js` - Curve detection algorithms
 3. `javascript/core/point_detection/templateMatcherAlgo.js` - Point detection
 4. `javascript/core/axes/*.js` - Axis type definitions (XY, Polar, Ternary, Map, Bar, Image)
@@ -109,6 +109,7 @@ Services
 
 **`javascript/core/`** - Data structures and algorithms
 - `plotData.js` - Main data container (PlotData class); reads any project version through `wpd.projectMigrations` and saves axes, datasets and measurements through their `toJSON` (adding axes names, file, page and values)
+- `tuning.js` - `wpd.tuning`: the tuning constants several algorithms share (`colorDistance` 60, the default RGB color distance; `paperDeltaE` 12; `fullInkDeltaE` 60; `madToSigma`). Only numbers repeated across modules go here
 - `stats.js` - `wpd.stats`: `median` (mean of the middle two or `upper`; `empty` value) and `quantile` (by rank), shared by the finders instead of their own copies. DOM-free
 - `colorUtils.js` - `wpd.colorUtils`: `luma` (Rec. 601), `rgbDist`/`rgbDist2`, `colorMask` (pixels within or away from a color: `<=`/`<`/`>=`/`>`, squared or square-root distance, alpha policy, a pixel list, into a Mask or Set; inkCheck, barFinder, auto/grid detection data and color removal use it), `rgbAt` (alpha policies `ignore`/`over-white`/`clear-white`), `paperColor` (paper color from the border of the image or a window, or from an area: per-channel median or 5-bit mode). DOM-free
 - `projectMigrations.js` - `wpd.projectMigrations`: older forms of `wpd.json` brought to the current one (`CURRENT`, 4.2) step by step (WPD 3's single-axes form, 4.x point metadata arrays), so PlotData reads one form; a format change bumps `CURRENT` and adds a step. DOM-free

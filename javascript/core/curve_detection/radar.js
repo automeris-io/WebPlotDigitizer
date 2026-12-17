@@ -88,7 +88,7 @@ wpd.RadarAlgo = class {
             }
         });
         if (lost.length && distanceAt != null) {
-            const cd = autoDetector.colorDistance > 0 ? autoDetector.colorDistance : 60;
+            const cd = autoDetector.colorDistance > 0 ? autoDetector.colorDistance : wpd.tuning.colorDistance;
             const loose = Math.min(150, Math.max(1.8 * cd, cd + 40));
             const looseMask = {
                 has: (i) => distanceAt(i % W, Math.floor(i / W)) < loose

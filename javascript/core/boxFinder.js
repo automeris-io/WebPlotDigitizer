@@ -76,7 +76,7 @@ wpd.boxFinder = (function() {
             lab: lab,
             inside: inside,
             dE: (c, r, ref) => wpd.colorAnalyzer.deltaE(lab(c, r), ref),
-            isPaper: (c, r) => !inside(c, r) || wpd.colorAnalyzer.deltaE(lab(c, r), paperLab) < 12
+            isPaper: (c, r) => !inside(c, r) || wpd.colorAnalyzer.deltaE(lab(c, r), paperLab) < wpd.tuning.paperDeltaE
         };
     }
 
@@ -127,7 +127,7 @@ wpd.boxFinder = (function() {
                     sp = 0,
                     q = cc;
                 while (ctx.inside(q, r) && !ctx.isPaper(q, r) && (fillIsPaper || ctx.dE(q, r, F) >= 12) && Math.abs(q - cc) < 8) {
-                    const w = Math.min(1, ctx.dE(q, r, ctx.paperLab) / 60);
+                    const w = Math.min(1, ctx.dE(q, r, ctx.paperLab) / wpd.tuning.fullInkDeltaE);
                     sw += w;
                     sp += w * (q + 0.5);
                     q += s;
@@ -163,7 +163,7 @@ wpd.boxFinder = (function() {
             return null;
         }
         const F = fillAt(ctx, c0, r0);
-        const fillIsPaper = wpd.colorAnalyzer.deltaE(F, ctx.paperLab) < 12;
+        const fillIsPaper = wpd.colorAnalyzer.deltaE(F, ctx.paperLab) < wpd.tuning.paperDeltaE;
         const maxW = Math.round(0.4 * v.nAcross);
 
         // the sides: median over rows near the click
