@@ -30,22 +30,40 @@ var wpd = wpd || {};
 wpd.guidedTrace = (function() {
     const EPS = 0.02;
 
-    // how much each pixel looks like the color, 0..1: full within half the
-    // distance, none beyond it
-    function coverage(imageData, color, distance) {
+    // how much each pixel looks like the color, 0..1. A pixel of a thin,
+    // anti-aliased stroke is the color mixed with the paper: its coverage is
+    // the share of the color in the mix, while the pixel is near that mix
+    // (full within half the distance of it, none beyond the distance); other
+    // colors (an axis line under a colored curve) have none. paper: the
+    // background color (white by default).
+    function coverage(imageData, color, distance, paper) {
         const W = imageData.width,
             H = imageData.height,
             d = imageData.data;
         const cov = new Float32Array(W * H);
         const half = Math.max(1, distance / 2);
+        const P = paper || [255, 255, 255];
+        const dr0 = color[0] - P[0],
+            dg0 = color[1] - P[1],
+            db0 = color[2] - P[2];
+        const len2 = dr0 * dr0 + dg0 * dg0 + db0 * db0;
+        const fit = (dist) => dist <= half ? 1 : dist >= distance ? 0 : (distance - dist) / half;
         for (let i = 0; i < W * H; i++) {
             const a = d[4 * i + 3] / 255;
             // transparent pixels are white
             const r = d[4 * i] * a + 255 * (1 - a),
                 g = d[4 * i + 1] * a + 255 * (1 - a),
                 b = d[4 * i + 2] * a + 255 * (1 - a);
-            const dist = Math.hypot(r - color[0], g - color[1], b - color[2]);
-            cov[i] = dist <= half ? 1 : dist >= distance ? 0 : (distance - dist) / half;
+            // as near the color itself
+            const full = fit(Math.hypot(r - color[0], g - color[1], b - color[2]));
+            let mixed = 0;
+            if (len2 > 400) {
+                // the mix of paper and color nearest the pixel
+                const t = Math.max(0, Math.min(1, ((r - P[0]) * dr0 + (g - P[1]) * dg0 + (b - P[2]) * db0) / len2));
+                const off = Math.hypot(r - P[0] - t * dr0, g - P[1] - t * dg0, b - P[2] - t * db0);
+                mixed = t * fit(off);
+            }
+            cov[i] = Math.max(full, mixed);
         }
         return {
             cov: cov,
@@ -54,31 +72,76 @@ wpd.guidedTrace = (function() {
         };
     }
 
-    // the color of the curve under a click: the palette color (not the
-    // background) with the most pixels within 5 px of it
+    // how much an [r, g, b] looks like color c (distance c.distance) over the
+    // paper P: as in coverage()
+    function coverageOf(r, g, b, c, P) {
+        const half = Math.max(1, c.distance / 2);
+        const fit = (dist) => dist <= half ? 1 : dist >= c.distance ? 0 : (c.distance - dist) / half;
+        const full = fit(Math.hypot(r - c.r, g - c.g, b - c.b));
+        const dr0 = c.r - P[0],
+            dg0 = c.g - P[1],
+            db0 = c.b - P[2];
+        const len2 = dr0 * dr0 + dg0 * dg0 + db0 * db0;
+        if (len2 <= 400) {
+            return full;
+        }
+        const t = Math.max(0, Math.min(1, ((r - P[0]) * dr0 + (g - P[1]) * dg0 + (b - P[2]) * db0) / len2));
+        return Math.max(full, t * fit(Math.hypot(r - P[0] - t * dr0, g - P[1] - t * dg0, b - P[2] - t * db0)));
+    }
+
+    // the color of the curve under a click: each pixel within 5 px votes
+    // for the palette color it looks most like (anti-aliased edges
+    // included), the nearer the click the more. Curves are what is traced:
+    // a colored one close to the click wins over the black or gray of an
+    // axis, grid line or text beside it.
     function colorAt(imageData, palette, x, y) {
         const W = imageData.width,
             H = imageData.height,
             d = imageData.data;
-        let best = null,
-            bestCount = 0;
-        for (const c of palette || []) {
-            if (c.kind === 'background') {
-                continue;
-            }
-            let count = 0;
-            for (let yy = Math.max(0, Math.floor(y) - 5); yy <= Math.min(H - 1, Math.floor(y) + 5); yy++) {
-                for (let xx = Math.max(0, Math.floor(x) - 5); xx <= Math.min(W - 1, Math.floor(x) + 5); xx++) {
-                    const i = 4 * (yy * W + xx);
-                    if (Math.hypot(d[i] - c.r, d[i + 1] - c.g, d[i + 2] - c.b) <= c.distance) {
-                        count++;
+        const colors = (palette || []).filter((c) => c.kind !== 'background');
+        if (colors.length === 0) {
+            return null;
+        }
+        const bg = (palette || []).find((c) => c.kind === 'background');
+        const P = bg ? [bg.r, bg.g, bg.b] : [255, 255, 255];
+        const score = new Map();
+        const sigma = 1.5;
+        const R = 5;
+        for (let yy = Math.max(0, Math.floor(y) - R); yy <= Math.min(H - 1, Math.floor(y) + R); yy++) {
+            for (let xx = Math.max(0, Math.floor(x) - R); xx <= Math.min(W - 1, Math.floor(x) + R); xx++) {
+                const i = 4 * (yy * W + xx);
+                let near = null,
+                    nearCov = 0.2;
+                for (const c of colors) {
+                    const v = coverageOf(d[i], d[i + 1], d[i + 2], c, P);
+                    if (v > nearCov) {
+                        nearCov = v;
+                        near = c;
                     }
                 }
+                if (near == null) {
+                    continue;
+                }
+                const dd = Math.hypot(xx + 0.5 - x, yy + 0.5 - y);
+                score.set(near, (score.get(near) || 0) + nearCov * Math.exp(-dd * dd / (2 * sigma * sigma)));
             }
-            if (count > bestCount) {
-                bestCount = count;
+        }
+        let best = null,
+            bestScore = 0,
+            chroma = null,
+            chromaScore = 0;
+        for (const [c, v] of score) {
+            if (v > bestScore) {
+                bestScore = v;
                 best = c;
             }
+            if (c.kind === 'chromatic' && v > chromaScore) {
+                chromaScore = v;
+                chroma = c;
+            }
+        }
+        if (best != null && best.kind !== 'chromatic' && chroma != null && chromaScore >= 0.3 * bestScore) {
+            best = chroma;
         }
         return best == null ? null : {
             color: [best.r, best.g, best.b],

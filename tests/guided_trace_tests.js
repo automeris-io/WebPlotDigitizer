@@ -123,3 +123,51 @@ QUnit.test("resample: every step px along the path, ends kept", function(assert)
     assert.deepEqual(pts[5], [50, 0], "evenly spaced");
     assert.deepEqual(wpd.guidedTrace.resample([], 10), [], "empty");
 });
+
+QUnit.test("colorAt: a click on or near a curve next to an axis line picks the curve (start.png)", function(assert) {
+    const done = assert.async();
+    const img = new Image();
+    img.onload = function() {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const im = ctx.getImageData(0, 0, img.width, img.height);
+        const palette = wpd.colorAnalyzer.getPalette(im);
+        const px = (x, y) => Array.from(im.data.slice(4 * (y * im.width + x), 4 * (y * im.width + x) + 3));
+        // the curve's darkest pixel in a column (a 1 px line, anti-aliased)
+        const curveY = (x, is) => {
+            let best = null,
+                bestS = -1;
+            for (let y = 50; y < 540; y++) {
+                const [r, g, b] = px(x, y);
+                const s = is(r, g, b);
+                if (s > bestS) {
+                    bestS = s;
+                    best = y;
+                }
+            }
+            return best;
+        };
+        const green = (r, g, b) => g - r - b;
+        const red = (r, g, b) => r - g - b;
+        // the plot box's left axis is at x 100, the right one at x 720
+        for (const [name, is, x] of [
+                ['green, 3 px from the left axis', green, 103],
+                ['green, 4 px from the left axis', green, 104],
+                ['red, 3 px from the left axis', red, 103],
+                ['red, 3 px from the right axis', red, 716],
+                ['green, 4 px from the right axis', green, 715]
+            ]) {
+            const y = curveY(x, is);
+            // on the line, and a pixel or so off it either way
+            for (const dy of [0.5, -0.8, 1.6]) {
+                const pick = wpd.guidedTrace.colorAt(im, palette, x + 0.5, y + dy);
+                assert.ok(pick != null && is(...pick.color) > 60, `${name}, ${dy} px: ${JSON.stringify(pick && pick.color)}`);
+            }
+        }
+        done();
+    };
+    img.src = '/start.png';
+});
