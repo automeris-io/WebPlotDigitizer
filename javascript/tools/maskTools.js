@@ -318,11 +318,23 @@ wpd.MaskPainter = class {
         const imageSize = wpd.graphicsWidget.getImageSize();
         const imgData = this._ctx.oriDataCtx.getImageData(0, 0, imageSize.width, imageSize.height);
 
-        for (let img_index of this._autoDetector.mask) {
+        const mask = this._autoDetector.mask;
+        const paint = (img_index) => {
             imgData.data[img_index * 4] = 255;
             imgData.data[img_index * 4 + 1] = 255;
             imgData.data[img_index * 4 + 2] = 0;
             imgData.data[img_index * 4 + 3] = 255 / 2;
+        };
+        if (mask.data instanceof Uint8Array && mask.data.length === imageSize.width * imageSize.height) {
+            for (let i = 0; i < mask.data.length; i++) {
+                if (mask.data[i]) {
+                    paint(i);
+                }
+            }
+        } else {
+            for (const img_index of mask) {
+                paint(img_index);
+            }
         }
 
         this._ctx.oriDataCtx.putImageData(imgData, 0, 0);

@@ -47,9 +47,7 @@ wpd.AutoDetectionData = class {
             return null;
         }
 
-        let compressedMask = wpd.rle.encode(Array.from(this.mask.values()).sort((a, b) => {
-            return (a - b);
-        }));
+        let compressedMask = wpd.rle.encodeMask(this.mask);
 
         return {
             fgColor: this.fgColor,
@@ -70,10 +68,10 @@ wpd.AutoDetectionData = class {
         this.imageWidth = jsonObj.imageWidth;
         this.imageHeight = jsonObj.imageHeight;
         if (jsonObj.mask != null) {
-            let uncompressedMaskData = wpd.rle.decode(jsonObj.mask);
-            this.mask = new Set();
-            for (let i of uncompressedMaskData) {
-                this.mask.add(i);
+            if (wpd.Mask && this.imageWidth > 0 && this.imageHeight > 0) {
+                this.mask = wpd.rle.decodeMask(jsonObj.mask, this.imageWidth, this.imageHeight);
+            } else {
+                this.mask = new Set(wpd.rle.decode(jsonObj.mask));
             }
         }
         this.colorDetectionMode = jsonObj.colorDetectionMode;
@@ -129,6 +127,14 @@ wpd.AutoDetectionData = class {
 
     setMask(mask) {
         this.mask = mask;
+    }
+
+    // a copy of a user mask (a wpd.Mask, or a Set)
+    static copyMask(mask) {
+        if (mask == null) {
+            return null;
+        }
+        return mask.data instanceof Uint8Array ? new wpd.Mask(mask.width, mask.height, mask.data.slice()) : new Set(mask);
     }
 };
 
