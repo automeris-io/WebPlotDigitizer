@@ -96,3 +96,22 @@ QUnit.test("undo/redo on empty manager does nothing", (assert) => {
     assert.false(manager.canUndo(), "canUndo() still false");
     assert.false(manager.canRedo(), "canRedo() still false");
 });
+
+QUnit.test("keeps at most MAX_ACTIONS actions, dropping the oldest", (assert) => {
+    const manager = makeManager();
+    const max = wpd.UndoManager.MAX_ACTIONS;
+    const actions = [];
+    for (let k = 0; k < max + 5; k++) {
+        actions.push(makeTestAction());
+        manager.insertAction(actions[k]);
+    }
+    let undone = 0;
+    while (manager.canUndo()) {
+        manager.undo();
+        undone++;
+    }
+    assert.equal(undone, max, "only the newest can be undone");
+    assert.false(actions[4].undo.called, "the oldest were dropped");
+    assert.true(actions[5].undo.calledOnce, "the oldest kept was undone");
+    assert.true(manager.canRedo(), "and can be redone");
+});

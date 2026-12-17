@@ -49,6 +49,11 @@ wpd.DatasetEditAction = class extends wpd.ReversibleAction {
 // image edit), its history is dropped: its states no longer fit.
 wpd.pointUndo = (function() {
     const MERGE_MS = 1000;
+    // A dataset's history keeps at most MAX_ACTIONS actions and, as each
+    // holds a copy of the points, at most MAX_POINTS points over all of
+    // them (e.g. 50 steps of 20,000 points); the oldest go first.
+    const MAX_ACTIONS = 100;
+    const MAX_POINTS = 1000000;
 
     // dataset -> {actions, index}: actions[index - 1] is undone next
     let histories = new WeakMap();
@@ -190,6 +195,7 @@ wpd.pointUndo = (function() {
             h.actions.length = h.index;
             h.actions.push(action);
             h.index++;
+            trim(h);
             last = {
                 action: action,
                 moves: onlyMoves ? moved : null,
@@ -198,6 +204,22 @@ wpd.pointUndo = (function() {
         }
         before = after;
         updateUI();
+    }
+
+    // drop the oldest actions over the limits (the newest is always kept)
+    function trim(h) {
+        const size = (a) => a._after.points.length;
+        let points = h.actions.reduce((n, a) => n + size(a), 0);
+        let drop = 0;
+        while (h.actions.length - drop > 1 &&
+            (h.actions.length - drop > MAX_ACTIONS || points > MAX_POINTS)) {
+            points -= size(h.actions[drop]);
+            drop++;
+        }
+        if (drop > 0) {
+            h.actions.splice(0, drop);
+            h.index -= drop;
+        }
     }
 
     function sameSet(a, b) {
@@ -283,6 +305,10 @@ wpd.pointUndo = (function() {
 
     return {
         reset: reset,
+        limits: {
+            actions: MAX_ACTIONS,
+            points: MAX_POINTS
+        },
         track: track,
         onChange: onChange,
         begin: begin,

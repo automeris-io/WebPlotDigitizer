@@ -20,6 +20,12 @@
 var wpd = wpd || {};
 
 wpd.UndoManager = class {
+    // the most actions kept (image edits can hold copies of the masks); the
+    // oldest go first
+    static get MAX_ACTIONS() {
+        return 50;
+    }
+
     constructor() {
         this._actions = [];
         this._actionIndex = 0;
@@ -64,6 +70,11 @@ wpd.UndoManager = class {
         }
         this._actions.push(action);
         this._actionIndex++;
+        const over = this._actions.length - wpd.UndoManager.MAX_ACTIONS;
+        if (over > 0) {
+            this._actions.splice(0, over);
+            this._actionIndex -= over;
+        }
         this.updateUI();
     }
 
