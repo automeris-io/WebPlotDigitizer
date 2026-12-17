@@ -36,6 +36,8 @@ wpd.boxFinder = (function() {
         return {
             nAlong: vertical ? H : W,
             nAcross: vertical ? W : H,
+            // the byte offset of pixel (c, r) in the image data
+            offset: vertical ? (c, r) => (r * W + c) * 4 : (c, r) => (c * W + r) * 4,
             rgb: vertical ? (c, r) => {
                 const i = (r * W + c) * 4;
                 return [d[i], d[i + 1], d[i + 2]];
@@ -57,13 +59,18 @@ wpd.boxFinder = (function() {
         const v = view(imageData, dir);
         paper = paper || wpd.colorUtils.paperColor(imageData);
         const paperLab = wpd.colorAnalyzer.rgbToLab(paper[0], paper[1], paper[2]);
+        // Lab by color (24-bit RGB): an image has far fewer colors than
+        // pixels; pixels of one color share the (read-only) array. Data
+        // other than bytes: by pixel
+        const d = imageData.data;
+        const bytes = d instanceof Uint8ClampedArray || d instanceof Uint8Array;
         const cache = new Map();
         const lab = (c, r) => {
-            const key = r * v.nAcross + c;
+            const i = v.offset(c, r);
+            const key = bytes ? (d[i] << 16) | (d[i + 1] << 8) | d[i + 2] : -1 - i;
             let e = cache.get(key);
             if (e === undefined) {
-                const rgb = v.rgb(c, r);
-                e = wpd.colorAnalyzer.rgbToLab(rgb[0], rgb[1], rgb[2]);
+                e = wpd.colorAnalyzer.rgbToLab(d[i], d[i + 1], d[i + 2]);
                 cache.set(key, e);
             }
             return e;
