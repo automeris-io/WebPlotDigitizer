@@ -415,6 +415,66 @@ wpd.vision = (function() {
         return res;
     }
 
+    // The pixels within Euclidean distance r (an integer) of a set pixel of
+    // the mask: a dilation by a disc, the same pixels as distanceTransform(
+    // mask, {to: 'mask'}) <= r without the whole transform. The disc is a
+    // stack of rows (half width k: the largest with k² + dy² <= r² at dy),
+    // so a row of the result is the runs of the rows dy away widened by k.
+    // Returns a Uint8Array.
+    function dilateDisc(mask, r, options) {
+        const opts = options || {};
+        const {
+            w,
+            h
+        } = dims(mask, opts.width, opts.height);
+        const src = bytesOf(mask, w, h);
+        const out = new Uint8Array(w * h);
+        const half = [];
+        for (let dy = 0; dy <= r; dy++) {
+            let k = 0;
+            while ((k + 1) * (k + 1) + dy * dy <= r * r) {
+                k++;
+            }
+            half.push(k);
+        }
+        // the runs of each row: starts and ends (inclusive) from first[y]
+        const first = new Int32Array(h + 1);
+        let starts = [],
+            ends = [];
+        for (let y = 0; y < h; y++) {
+            first[y] = starts.length;
+            const row = y * w;
+            let a = -1;
+            for (let x = 0; x <= w; x++) {
+                const on = x < w && src[row + x] !== 0;
+                if (on && a < 0) {
+                    a = x;
+                } else if (!on && a >= 0) {
+                    starts.push(a);
+                    ends.push(x - 1);
+                    a = -1;
+                }
+            }
+        }
+        first[h] = starts.length;
+        starts = Int32Array.from(starts);
+        ends = Int32Array.from(ends);
+        for (let y = 0; y < h; y++) {
+            const o = y * w;
+            for (let dy = -r; dy <= r; dy++) {
+                const yy = y + dy;
+                if (yy < 0 || yy >= h) {
+                    continue;
+                }
+                const k = half[Math.abs(dy)];
+                for (let q = first[yy]; q < first[yy + 1]; q++) {
+                    out.fill(1, o + Math.max(0, starts[q] - k), o + Math.min(w - 1, ends[q] + k) + 1);
+                }
+            }
+        }
+        return out;
+    }
+
     // Zhang-Suen thinning to a one-pixel skeleton, then staircase pruning
     // (corner pixels whose two neighbours already touch). Returns a Mask.
     function skeleton(mask, options) {
@@ -749,6 +809,7 @@ wpd.vision = (function() {
         rowRuns: rowRuns,
         connectedComponents: connectedComponents,
         distanceTransform: distanceTransform,
+        dilateDisc: dilateDisc,
         skeleton: skeleton,
         linearFit: linearFit,
         fitLineTLS: fitLineTLS,

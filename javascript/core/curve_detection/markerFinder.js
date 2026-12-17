@@ -199,6 +199,16 @@ wpd.markerFinder = (function() {
                 }
             }
         }
+        // the cells as flat arrays (the loops below run over them often)
+        const nc = cells.length,
+            CX = new Int32Array(nc),
+            CY = new Int32Array(nc),
+            CT = new Float64Array(nc);
+        cells.forEach(([dx, dy, t], k) => {
+            CX[k] = dx;
+            CY[k] = dy;
+            CT[k] = t;
+        });
         const size = 2 * Math.sqrt(area / Math.PI);
         // the template's own center (a marker centered between pixels
         // makes a template half a pixel off its middle cell)
@@ -213,6 +223,8 @@ wpd.markerFinder = (function() {
         tcy /= csum;
 
         const markers = [];
+        // (explainAway: the pixels of a piece already under a placed template)
+        let explained = null;
         // likeness of the ink around (cx, cy) to the template (cosine)
         const likeness = (cx, cy, only) => {
             let tp = 0,
@@ -265,12 +277,16 @@ wpd.markerFinder = (function() {
         // of the piece and little background, best first
         function explainAway(c) {
             const placed = [];
-            const res = new Map();
+            const L = c.label;
+            if (explained == null) {
+                explained = new Uint8Array(W * H);
+            }
+            // the piece's pixels: those labeled L (all in its box)
+            const inPiece = (j) => labels[j] === L;
             const centers = [];
             for (let y = c.bbox.y0; y <= c.bbox.y1; y++) {
                 for (let x = c.bbox.x0; x <= c.bbox.x1; x++) {
-                    if (labels[y * W + x] === c.label) {
-                        res.set(y * W + x, 1);
+                    if (labels[y * W + x] === L) {
                         centers.push(y * W + x);
                     }
                 }
@@ -279,15 +295,16 @@ wpd.markerFinder = (function() {
                 const x0 = i % W,
                     y0 = (i - x0) / W;
                 let s = 0;
-                for (const [dx, dy, t] of cells) {
-                    const x = x0 + dx,
-                        y = y0 + dy;
+                for (let k = 0; k < nc; k++) {
+                    const x = x0 + CX[k],
+                        y = y0 + CY[k],
+                        t = CT[k];
                     if (x < 0 || y < 0 || x >= W || y >= H) {
                         s -= t;
                         continue;
                     }
                     const j = y * W + x;
-                    if (res.get(j) === 1) {
+                    if (labels[j] === L && !explained[j]) {
                         s += t;
                     } else if (!ink[j]) {
                         s -= t;
@@ -295,14 +312,23 @@ wpd.markerFinder = (function() {
                 }
                 return s;
             };
-            const scores = new Map(centers.map(i => [i, score(i)]));
+            // scores of the centers not yet taken, in the pixels' order
+            // (the first best wins)
+            const nC = centers.length,
+                scores = new Float64Array(nC),
+                alive = new Uint8Array(nC).fill(1);
+            for (let q = 0; q < nC; q++) {
+                scores[q] = score(centers[q]);
+            }
             for (let guard = 0; guard < 10000; guard++) {
                 let bi = -1,
+                    bq = -1,
                     bs = -Infinity;
-                for (const [i, s] of scores) {
-                    if (s > bs) {
-                        bs = s;
-                        bi = i;
+                for (let q = 0; q < nC; q++) {
+                    if (alive[q] && scores[q] > bs) {
+                        bs = scores[q];
+                        bi = centers[q];
+                        bq = q;
                     }
                 }
                 if (bi < 0 || bs < 0.5 * energy) {
@@ -326,23 +352,27 @@ wpd.markerFinder = (function() {
                 markers.push(m);
                 placed.push(m);
                 // the ink under the template is explained
-                for (const [dx, dy, t] of cells) {
-                    if (t >= 0.25) {
-                        const j = (by + dy) * W + bx + dx;
-                        if (res.has(j)) {
-                            res.set(j, 0);
+                for (let k = 0; k < nc; k++) {
+                    if (CT[k] >= 0.25) {
+                        const j = (by + CY[k]) * W + bx + CX[k];
+                        if (inPiece(j)) {
+                            explained[j] = 1;
                         }
                     }
                 }
                 // scores change only near the placed template
-                for (const i of scores.keys()) {
-                    const x = i % W,
+                for (let q = 0; q < nC; q++) {
+                    if (!alive[q]) {
+                        continue;
+                    }
+                    const i = centers[q],
+                        x = i % W,
                         y = (i - x) / W;
                     if (Math.abs(x - bx) <= 2 * r && Math.abs(y - by) <= 2 * r) {
-                        scores.set(i, score(i));
+                        scores[q] = score(i);
                     }
                 }
-                scores.delete(bi);
+                alive[bq] = 0;
             }
             // each center again with the others in place: the ink they
             // explain left out (twice, nearest neighbors first)
@@ -356,17 +386,18 @@ wpd.markerFinder = (function() {
                     for (const o of others) {
                         const ox = Math.floor(o.x - tcx),
                             oy = Math.floor(o.y - tcy);
-                        for (const [dx, dy, t] of cells) {
-                            if (t >= 0.25) {
-                                taken.add((oy + dy) * W + ox + dx);
+                        for (let k = 0; k < nc; k++) {
+                            if (CT[k] >= 0.25) {
+                                taken.add((oy + CY[k]) * W + ox + CX[k]);
                             }
                         }
                     }
                     const sc = (x0, y0) => {
                         let v = 0;
-                        for (const [dx, dy, t] of cells) {
-                            const x = x0 + dx,
-                                y = y0 + dy;
+                        for (let k = 0; k < nc; k++) {
+                            const x = x0 + CX[k],
+                                y = y0 + CY[k],
+                                t = CT[k];
                             if (x < 0 || y < 0 || x >= W || y >= H) {
                                 v -= t;
                                 continue;

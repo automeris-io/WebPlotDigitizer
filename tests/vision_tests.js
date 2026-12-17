@@ -667,3 +667,37 @@ QUnit.test("skeleton is the reference Zhang-Suen thinning on random masks", func
         assert.ok(got.every((v, i) => v === want[i]), `mask ${t} (${W}×${H}, ${m.size} px)`);
     }
 });
+
+QUnit.test("dilateDisc is the distance transform within r, and its complement erodes", function(assert) {
+    let seed = 21;
+    const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const masks = [];
+    for (let t = 0; t < 6; t++) {
+        const W = 15 + Math.floor(rnd() * 40),
+            H = 10 + Math.floor(rnd() * 30);
+        const m = new Uint8Array(W * H);
+        const p = [0.01, 0.05, 0.3, 0.7, 0.97, 0.5][t];
+        for (let i = 0; i < m.length; i++) {
+            m[i] = rnd() < p ? 1 : 0;
+        }
+        masks.push([m, W, H]);
+    }
+    masks.push([new Uint8Array(12 * 9), 12, 9], [new Uint8Array(12 * 9).fill(1), 12, 9]);
+    for (const [m, W, H] of masks) {
+        const opts = {
+            width: W,
+            height: H
+        };
+        const to = wpd.vision.distanceTransform(m, Object.assign({
+            to: 'mask'
+        }, opts));
+        const off = wpd.vision.distanceTransform(m, opts);
+        for (const r of [1, 2, 3, 4, 6]) {
+            const d = wpd.vision.dilateDisc(m, r, opts);
+            assert.ok(d.every((v, i) => v === (to[i] <= r ? 1 : 0)), `dilate ${W}×${H}, r ${r}`);
+            const flipped = m.map(v => 1 - v);
+            const e = wpd.vision.dilateDisc(flipped, r, opts).map(v => 1 - v);
+            assert.ok(e.every((v, i) => v === (off[i] > r ? 1 : 0)), `erode ${W}×${H}, r ${r}`);
+        }
+    }
+});
