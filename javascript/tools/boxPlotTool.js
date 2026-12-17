@@ -97,7 +97,7 @@ wpd.BoxPlotTool = class extends wpd.Tool {
             }
             wpd.appData.addDataset(ds, this._axes);
             wpd.tree.refresh();
-            wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + this._dataset.name, true);
+            wpd.tree.selectDataset(this._dataset.name, true);
         }
         return ds;
     }

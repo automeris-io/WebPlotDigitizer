@@ -1052,3 +1052,6 @@ wpd.imageEditing = (function() {
         redo: redo
     };
 })();
+
+// leaving the image item (another tree item selected): drop a preview
+wpd.tree.onLeave(() => wpd.imageEditing.discardPreview());

@@ -52,7 +52,7 @@ wpd.alignAxes = (function() {
             const dsNameColl = getCurrentDatasetNames();
             if (dsNameColl.length > 0) {
                 const dsName = dsNameColl[dsNameColl.length - 1];
-                wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + dsName, true);
+                wpd.tree.selectDataset(dsName, true);
             }
             wpd.acquireData.load();
             return;
@@ -70,7 +70,7 @@ wpd.alignAxes = (function() {
         calibration.maxPointCount = spec.maxPointCount;
         calibrator = new CalibratorClass(calibration);
 
-        wpd.tree.selectPath("/" + wpd.gettext("axes"));
+        wpd.tree.selectPath(wpd.tree.paths.axes());
         calibrator.pickCorners();
         fillAxesNameInput();
         if (axesTypeString === "circular-chart-recorder") {
@@ -296,7 +296,7 @@ wpd.alignAxes = (function() {
         let dsNameColl = getCurrentDatasetNames();
         if (dsNameColl.length > 0) {
             let dsName = dsNameColl[0];
-            wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + dsName);
+            wpd.tree.selectDataset(dsName);
         }
     }
 
@@ -358,7 +358,7 @@ wpd.alignAxes = (function() {
         calibrator = new wpd.XYSecondaryYCalibrator(calibration);
         calibrator.setPrimary(primary);
         calibrator._nameFilled = true;
-        wpd.tree.selectPath("/" + wpd.gettext("axes"));
+        wpd.tree.selectPath(wpd.tree.paths.axes());
         calibrator.pickCorners();
         wpd.graphicsWidget.setRepainter(new wpd.AlignmentCornersRepainter(calibration, 'xy-secondary-y'));
         wpd.graphicsWidget.forceHandlerRepaint();
@@ -398,7 +398,7 @@ wpd.alignAxes = (function() {
         const deleteAxes = () => {
             wpd.appData.removeAxes(wpd.tree.getActiveAxes());
             wpd.tree.refresh();
-            wpd.tree.selectPath("/" + wpd.gettext("axes"));
+            wpd.tree.selectPath(wpd.tree.paths.axes());
         };
 
         const plotData = wpd.appData.getPlotData();
@@ -448,7 +448,7 @@ wpd.alignAxes = (function() {
         wpd.annotations.renameAxes(axes.name, name);
         axes.name = name;
         wpd.tree.refresh();
-        wpd.tree.selectPath("/" + wpd.gettext("axes") + "/" + name, true);
+        wpd.tree.selectAxes(name, true);
     }
 
     function renameKeypress(e) {

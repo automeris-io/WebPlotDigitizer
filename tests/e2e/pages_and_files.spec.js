@@ -25,6 +25,7 @@ const {
     expect,
     openApp,
     loadFiles,
+    selectTree,
     calibrateXY,
     addPoints,
     datasetValues,
@@ -147,6 +148,24 @@ test('two images keep calibration and data per image', async ({
     expectClose(await datasetValues(page, 'Default Dataset'), [
         [1, 10]
     ], [0.05, 0.6]);
+
+    // the same names on both images: the tree selects the current image's
+    await page.evaluate(() => {
+        const second = wpd.appData.getPlotData().getDatasets()[1];
+        second.name = 'Default Dataset';
+        wpd.appData.getPlotData().getAxesColl()[1].name = 'First Axes';
+    });
+    await page.selectOption('#image-file-select', {
+        index: 1
+    });
+    await selectTree(page, 'Datasets', 'Default Dataset');
+    const selected = () => page.evaluate(() => ({
+        dataset: wpd.appData.getPlotData().getDatasets().indexOf(wpd.tree.getActiveDataset()),
+        axes: wpd.appData.getPlotData().getAxesColl().indexOf(wpd.tree.getActiveAxes())
+    }));
+    expect((await selected()).dataset).toBe(1);
+    await selectTree(page, 'Axes', 'First Axes');
+    expect((await selected()).axes).toBe(1);
 });
 
 test('Delete All Datasets deletes the datasets of the image shown, not of other images', async ({

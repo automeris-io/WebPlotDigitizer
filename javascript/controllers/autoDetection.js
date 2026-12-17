@@ -1009,7 +1009,7 @@ wpd.algoManager = (function() {
             wpd.BarExtractionAlgo.writeBars(ds, barAxes, s.bars, vertical, s.baseline);
         });
         wpd.tree.refresh();
-        wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + active.name, true);
+        wpd.tree.selectDataset(active.name, true);
         wpd.colorPicker.init();
         wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(barAxes, active));
         wpd.graphicsWidget.forceHandlerRepaint();
@@ -1092,7 +1092,7 @@ wpd.algoManager = (function() {
         hideQualityNote();
         hideSuggestion();
         wpd.tree.refresh();
-        wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + active.name, true);
+        wpd.tree.selectDataset(active.name, true);
         wpd.colorPicker.init();
         wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(curveAxes, active));
         wpd.graphicsWidget.forceHandlerRepaint();

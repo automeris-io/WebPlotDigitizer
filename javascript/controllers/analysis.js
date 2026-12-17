@@ -110,7 +110,7 @@ wpd.analysis = (function() {
         wpd.alignAxes.addAxes(axes, true);
         cancelScaleBar();
         wpd.tree.refresh();
-        wpd.tree.selectPath('/' + wpd.gettext('annotations'));
+        wpd.tree.selectPath(wpd.tree.paths.annotations());
         return axes;
     }
 

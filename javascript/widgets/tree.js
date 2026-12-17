@@ -160,6 +160,20 @@ wpd.tree = (function() {
     let activeDataset = null;
     let activeAxes = null;
 
+    // The tree's item paths (in the user's language): folders, and items by
+    // name. Use these rather than building "/" + wpd.gettext(...) strings.
+    const paths = {
+        image: () => '/' + wpd.gettext('image'),
+        annotations: () => '/' + wpd.gettext('annotations'),
+        axes: () => '/' + wpd.gettext('axes'),
+        datasets: () => '/' + wpd.gettext('datasets'),
+        measurements: () => '/' + wpd.gettext('measurements'),
+        axesItem: (name) => paths.axes() + '/' + name,
+        dataset: (name) => paths.datasets() + '/' + name,
+        // kind: 'distance', 'angle' or 'area'
+        measurement: (kind) => paths.measurements() + '/' + wpd.gettext(kind)
+    };
+
     // polyfill for IE11/Microsoft Edge
     if (window.NodeList && !NodeList.prototype.forEach) {
         NodeList.prototype.forEach = function(callback, thisArg) {
@@ -194,7 +208,7 @@ wpd.tree = (function() {
         // Dataset colors
         for (let ds of plotData.getDatasets()) {
             if (ds.colorRGB != null) {
-                itemColors["/" + wpd.gettext("datasets") + "/" + ds.name] = ds.colorRGB;
+                itemColors[paths.dataset(ds.name)] = ds.colorRGB;
             }
         }
 
@@ -239,27 +253,39 @@ wpd.tree = (function() {
         });
     }
 
+    // What to undo when the selection moves on (e.g. a preview of an image
+    // edit, the annotation layer's tools): registered by the controllers
+    // with wpd.tree.onLeave(fn), run before every new selection.
+    const leaveHooks = [];
+
+    function onLeave(fn) {
+        leaveHooks.push(fn);
+    }
+
     function resetGraphics() {
-        wpd.imageEditing.discardPreview();
-        wpd.annotations.stop();
+        leaveHooks.forEach(fn => fn());
         wpd.graphicsWidget.removeTool();
         wpd.graphicsWidget.removeRepainter();
         wpd.graphicsWidget.resetData();
         wpd.sidebar.clear();
     }
 
-    function onDatasetSelection(elem, path, suppressSecondaryActions) {
-        // get dataset index
+    // the dataset or axes of this name: the current image's (names can
+    // repeat on other images and pages)
+    function byName(current, all, name) {
+        return current.find(o => o.name === name) || all.find(o => o.name === name) || null;
+    }
+
+    function onDatasetSelection(path, name, suppressSecondaryActions) {
         const plotData = wpd.appData.getPlotData();
-        const dsNamesColl = plotData.getDatasetNames();
-        const dsIdx = dsNamesColl.indexOf(path.replace("/" + wpd.gettext("datasets") + "/", ""));
-        if (dsIdx >= 0) {
+        const ds = byName(wpd.appData.getCurrentDatasets(), plotData.getDatasets(), name);
+        if (ds != null) {
             if (!suppressSecondaryActions) {
                 // clean up existing UI
                 resetGraphics();
             }
 
-            activeDataset = plotData.getDatasets()[dsIdx];
+            activeDataset = ds;
 
             if (!suppressSecondaryActions) {
                 // set up UI for the new dataset
@@ -348,13 +374,10 @@ wpd.tree = (function() {
         activeAxes = axes;
     }
 
-    function onAxesSelection(elem, path, suppressSecondaryActions) {
+    function onAxesSelection(path, name) {
         resetGraphics();
         showTreeItemWidget("axes-item-tree-widget");
-        const axName = path.replace("/" + wpd.gettext("axes") + "/", "");
-        const plotData = wpd.appData.getPlotData();
-        const axIdx = plotData.getAxesNames().indexOf(axName);
-        activeAxes = plotData.getAxesColl()[axIdx];
+        activeAxes = byName(wpd.appData.getCurrentAxes(), wpd.appData.getPlotData().getAxesColl(), name);
         // a secondary Y axis and axis breaks: XY axes only
         for (const id of ['axes-secondary-y-row', 'axes-break-row']) {
             const $row = document.getElementById(id);
@@ -372,7 +395,7 @@ wpd.tree = (function() {
         });
     }
 
-    function onImageSelection(elem, path, suppressSecondaryActions) {
+    function onImageSelection() {
         resetGraphics();
         activeAxes = null;
         showTreeItemWidget('image-item-tree-widget');
@@ -381,53 +404,104 @@ wpd.tree = (function() {
         wpd.appData.getUndoManager().updateUI();
     }
 
-    function onSelection(elem, path, suppressSecondaryActions) {
-        if (path === '/' + wpd.gettext('image')) {
-            onImageSelection(elem, path, suppressSecondaryActions);
-        } else if (path.startsWith('/' + wpd.gettext('image') + '/')) {
-            selectPath('/' + wpd.gettext('image'));
-        } else if (path === '/' + wpd.gettext('annotations')) {
+    // the measurement kinds' items, under Measurements
+    function onMeasurementSelection(kind, widget, suppressSecondaryActions) {
+        if (!suppressSecondaryActions) {
+            wpd.measurement.start(wpd.measurementModes[kind]);
+        }
+        showTreeItemWidget(widget);
+        if (kind === 'distance') {
+            renderDistanceAxesSelection();
+        } else if (kind === 'area') {
+            renderAreaAxesSelection();
+        } else {
+            activeAxes = null;
+        }
+    }
+
+    // What selecting each item does, by its path (wpd.tree.paths): `path`
+    // an item's path, or `under` a folder for its items (name: the item's).
+    const ROUTES = [{
+        path: () => paths.image(),
+        select: () => onImageSelection()
+    }, {
+        // image pages (PDFs) are shown by the image item
+        under: () => paths.image(),
+        select: () => selectPath(paths.image())
+    }, {
+        path: () => paths.annotations(),
+        select: () => {
             resetGraphics();
             activeAxes = null;
             showTreeItemWidget(null);
             wpd.annotations.start();
-        } else if (path === '/' + wpd.gettext('datasets')) {
+        }
+    }, {
+        path: () => paths.datasets(),
+        select: () => {
             onDatasetGroupSelection();
             showTreeItemWidget('dataset-group-tree-widget');
             activeAxes = null;
-        } else if (path === '/' + wpd.gettext('axes')) {
+        }
+    }, {
+        path: () => paths.axes(),
+        select: () => {
             resetGraphics();
             showTreeItemWidget('axes-group-tree-widget');
             activeAxes = null;
-        } else if (path === '/' + wpd.gettext('measurements')) {
+        }
+    }, {
+        path: () => paths.measurements(),
+        select: (path, name, suppress) => {
             showTreeItemWidget('measurement-group-tree-widget');
             activeAxes = null;
-            if (!suppressSecondaryActions) {
+            if (!suppress) {
                 resetGraphics();
                 wpd.measurement.start();
             }
-        } else if (path === '/' + wpd.gettext('measurements') + '/' + wpd.gettext('distance')) {
-            if (!suppressSecondaryActions) {
-                wpd.measurement.start(wpd.measurementModes.distance);
+        }
+    }, {
+        path: () => paths.measurement('distance'),
+        select: (path, name, suppress) => onMeasurementSelection('distance', 'distance-item-tree-widget', suppress)
+    }, {
+        path: () => paths.measurement('angle'),
+        select: (path, name, suppress) => onMeasurementSelection('angle', 'angle-item-tree-widget', suppress)
+    }, {
+        path: () => paths.measurement('area'),
+        select: (path, name, suppress) => onMeasurementSelection('area', 'area-item-tree-widget', suppress)
+    }, {
+        under: () => paths.datasets(),
+        select: onDatasetSelection,
+        rename: () => wpd.dataSeriesManagement.showRenameDataset()
+    }, {
+        under: () => paths.axes(),
+        select: onAxesSelection,
+        rename: () => wpd.alignAxes.showRenameAxes()
+    }];
+
+    // the route of a path and the item's name under its folder
+    function route(path) {
+        for (const r of ROUTES) {
+            if (r.path != null && path === r.path()) {
+                return {
+                    route: r,
+                    name: null
+                };
             }
-            showTreeItemWidget('distance-item-tree-widget');
-            renderDistanceAxesSelection();
-        } else if (path === '/' + wpd.gettext('measurements') + '/' + wpd.gettext('angle')) {
-            if (!suppressSecondaryActions) {
-                wpd.measurement.start(wpd.measurementModes.angle);
+            if (r.under != null && path.startsWith(r.under() + '/')) {
+                return {
+                    route: r,
+                    name: path.slice(r.under().length + 1)
+                };
             }
-            showTreeItemWidget('angle-item-tree-widget');
-            activeAxes = null;
-        } else if (path === '/' + wpd.gettext('measurements') + '/' + wpd.gettext('area')) {
-            if (!suppressSecondaryActions) {
-                wpd.measurement.start(wpd.measurementModes.area);
-            }
-            showTreeItemWidget('area-item-tree-widget');
-            renderAreaAxesSelection();
-        } else if (path.startsWith('/' + wpd.gettext('datasets') + '/')) {
-            onDatasetSelection(elem, path, suppressSecondaryActions);
-        } else if (path.startsWith('/' + wpd.gettext('axes') + '/')) {
-            onAxesSelection(elem, path, suppressSecondaryActions);
+        }
+        return null;
+    }
+
+    function onSelection(elem, path, suppressSecondaryActions) {
+        const found = route(path);
+        if (found != null) {
+            found.route.select(path, found.name, suppressSecondaryActions);
         } else {
             resetGraphics();
             showTreeItemWidget(null);
@@ -435,11 +509,10 @@ wpd.tree = (function() {
         }
     }
 
-    function onRename(elem, path, suppressSecondaryActions) {
-        if (path.startsWith("/" + wpd.gettext("datasets") + "/")) {
-            wpd.dataSeriesManagement.showRenameDataset();
-        } else if (path.startsWith("/" + wpd.gettext("axes") + "/")) {
-            wpd.alignAxes.showRenameAxes();
+    function onRename(elem, path) {
+        const found = route(path);
+        if (found != null && found.route.rename != null) {
+            found.route.rename();
         }
     }
 
@@ -469,6 +542,16 @@ wpd.tree = (function() {
         treeWidget.selectPath(path, suppressSecondaryActions);
     }
 
+    // select an item; `quiet`: only show it selected (suppress the
+    // secondary actions, e.g. reopening the sidebar)
+    function selectDataset(name, quiet) {
+        wpd.tree.selectPath(paths.dataset(name), quiet);
+    }
+
+    function selectAxes(name, quiet) {
+        wpd.tree.selectPath(paths.axesItem(name), quiet);
+    }
+
     function getActiveDataset() {
         return activeDataset;
     }
@@ -481,7 +564,11 @@ wpd.tree = (function() {
         init: init,
         refresh: refresh,
         refreshPreservingSelection: refreshPreservingSelection,
+        paths: paths,
+        onLeave: onLeave,
         selectPath: selectPath,
+        selectDataset: selectDataset,
+        selectAxes: selectAxes,
         getActiveDataset: getActiveDataset,
         getActiveAxes: getActiveAxes
     };

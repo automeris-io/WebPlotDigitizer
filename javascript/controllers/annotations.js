@@ -719,7 +719,7 @@ wpd.annotations = (function() {
 
     function setScale() {
         wpd.alignAxes.start('map');
-        wpd.alignAxes.returnAfter('/' + wpd.gettext('annotations'));
+        wpd.alignAxes.returnAfter(wpd.tree.paths.annotations());
     }
 
     // Standalone SVG of the current image with its annotations; the
@@ -1092,6 +1092,9 @@ wpd.projectExtras.register({
     }),
     load: (misc) => wpd.annotations.load(misc.annotations, misc.annotationAssets)
 });
+
+// leaving the annotations item: their tools and selection go away
+wpd.tree.onLeave(() => wpd.annotations.stop());
 
 wpd.AnnotationAction = class extends wpd.ReversibleAction {
     // `key`: the image (file, page) the change was made on
