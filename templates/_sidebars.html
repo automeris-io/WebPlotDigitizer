@@ -172,50 +172,28 @@
     <div id="color-picker-dominant-colors"></div>
 </div>
 
-<!-- distance measurement -->
-<div id="measure-distances-sidebar" class="sidebar">
-    <p class="sidebar-title">{{ _("Measure Distances") }}</p>
-    <p>
-        <input type="button" value="{{ _("Add Pair") }} (A)" style="width: 115px;" id="add-pair-button" onclick="wpd.measurement.addItem();" />
-        <input type="button" value="{{ _("Delete Pair") }} (D)" style="width: 115px;" id="delete-pair-button" onclick="wpd.measurement.deleteItem();" />
+<!-- measurements -->
+<div id="measure-sidebar" class="sidebar">
+    <p class="sidebar-title">{{ _("Measurements") }}</p>
+    <div class="image-editing-toolbar">
+        <button type="button" class="toolbar-button has-tooltip" id="measure-tool-select" onclick="wpd.measurement.setTool('select');" data-tooltip="{{ _("Select and move points (S)") }}"><i class="bi bi-cursor"></i></button>
+        <span class="image-editing-separator"></span>
+        <button type="button" class="toolbar-button has-tooltip" id="measure-tool-distance" onclick="wpd.measurement.setTool('distance');" data-tooltip="{{ _("Distance") }}"><i class="bi bi-rulers"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="measure-tool-angle" onclick="wpd.measurement.setTool('angle');" data-tooltip="{{ _("Angle") }}"><i class="bi bi-triangle"></i></button>
+        <button type="button" class="toolbar-button has-tooltip" id="measure-tool-area" onclick="wpd.measurement.setTool('area');" data-tooltip="{{ _("Area and perimeter") }}"><i class="bi bi-pentagon"></i></button>
+        <span class="image-editing-separator"></span>
+        <button type="button" class="toolbar-button has-tooltip" id="measure-tool-delete" onclick="wpd.measurement.setTool('delete');" data-tooltip="{{ _("Delete: click a measurement (D)") }}"><i class="bi bi-eraser"></i></button>
+    </div>
+    <p class="image-editing-hint" id="measure-hint"></p>
+    <p class="measure-scale">{{ _("Units") }}
+        <select id="measure-axes-select" class="has-tooltip" data-tooltip="{{ _("Distances and areas in the units of these axes") }}" onchange="wpd.measurement.setScaleAxes(this.value);"></select>
+        <input type="button" value="{{ _("Set Scale") }}" id="measure-set-scale" onclick="wpd.measurement.setScale();" />
     </p>
-</div>
-
-<!-- angle measurement -->
-<div id="measure-angles-sidebar" class="sidebar">
-    <p class="sidebar-title">{{ _("Measure Angles") }}</p>
-    <p>
-        <input type="button" value="{{ _("Add Angle") }} (A)" style="width: 115px;" id="add-angle-button" onclick="wpd.measurement.addItem();" />
-        <input type="button" value="{{ _("Delete Angle") }} (D)" style="width: 115px;" id="delete-angle-button" onclick="wpd.measurement.deleteItem();" />
-    </p>
-</div>
-
-<!-- distance measurement -->
-<div id="measure-area-sidebar" class="sidebar">
-    <p class="sidebar-title">{{ _("Measure Area/Perimeter") }}</p>
-    <p align="center"><input type="button" value="{{ _("Add Polygon") }} (A)" style="width: 145px;" id="add-polygon-button" onclick="wpd.measurement.addItem();" /></p>
-    <p align="center"><input type="button" value="{{ _("Delete Polygon") }} (D)" style="width: 145px;" id="delete-polygon-button" onclick="wpd.measurement.deleteItem();" /></p>
-    <br />
-    <p><span id="add-polygon-info">{{ _("Press Enter or Esc key to complete the polygon") }}</span></p>
-</div>
-
-
-<!-- open path measurement -->
-<div id="measure-open-path-sidebar" class="sidebar">
-    <p class="sidebar-title">{{ _("Measure Path") }}</p>
-    <p>
-        <input type="button" value="{{ _("Add Path") }} (A)" style="width: 115px;" id="add-open-path-button" onclick="wpd.measurement.addItem();" />
-        <input type="button" value="{{ _("Delete Path") }} (D)" style="width: 115px;" id="delete-open-path-button" onclick="wpd.measurement.deleteItem();" />
-    </p>
-</div>
-
-<!-- closed path measurement -->
-<div id="measure-closed-path-sidebar" class="sidebar">
-    <p class="sidebar-title">{{ _("Measure Closed Path") }}</p>
-    <p>
-        <input type="button" value="{{ _("Add Path") }} (A)" style="width: 115px;" id="add-closed-path-button" onclick="wpd.measurement.addItem();" />
-        <input type="button" value="{{ _("Delete Path") }} (D)" style="width: 115px;" id="delete-closed-path-button" onclick="wpd.measurement.deleteItem();" />
-    </p>
+    <div class="image-editing-log-header">
+        <span>{{ _("Results") }}</span>
+    </div>
+    <div id="measure-list" class="measure-list"></div>
+    <p class="image-editing-hint" id="measure-list-empty">{{ _("Nothing measured yet.") }}</p>
 </div>
 
 <!-- grid detection -->

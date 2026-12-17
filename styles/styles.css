@@ -535,6 +535,77 @@ label {
     color: #666;
 }
 
+/* Measurements sidebar */
+.measure-scale {
+    margin: 4px 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.measure-scale select {
+    flex: 1;
+    min-width: 0;
+}
+
+.measure-list {
+    max-height: 320px;
+    overflow-y: auto;
+    margin: 2px 4px;
+    font-size: 12px;
+}
+
+.measure-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+    color: #555;
+}
+
+.measure-group .toolbar-button,
+.measure-row .toolbar-button {
+    padding: 0 3px;
+    min-width: 0;
+    height: auto;
+    font-size: 11px;
+}
+
+.measure-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 4px;
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.measure-row:hover {
+    background: #f0f0f0;
+}
+
+.measure-row.measure-row-selected {
+    background: var(--wpd-widget-active-color);
+}
+
+.measure-name {
+    flex: 0 0 48px;
+    color: #666;
+}
+
+.measure-value {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.tree-widget-hint {
+    margin: 6px 10px;
+    color: #666;
+    font-size: 13px;
+}
+
 .new-canvas-table {
     margin: 10px auto 0 auto;
     font-size: 14px;

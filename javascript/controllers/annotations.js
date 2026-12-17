@@ -719,6 +719,7 @@ wpd.annotations = (function() {
 
     function setScale() {
         wpd.alignAxes.start('map');
+        wpd.alignAxes.returnAfter('/' + wpd.gettext('annotations'));
     }
 
     // Standalone SVG of the current image with its annotations; the

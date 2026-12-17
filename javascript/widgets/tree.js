@@ -516,9 +516,12 @@ wpd.tree = (function() {
             showTreeItemWidget('axes-group-tree-widget');
             activeAxes = null;
         } else if (path === '/' + wpd.gettext('measurements')) {
-            resetGraphics();
             showTreeItemWidget('measurement-group-tree-widget');
             activeAxes = null;
+            if (!suppressSecondaryActions) {
+                resetGraphics();
+                wpd.measurement.start();
+            }
         } else if (path === '/' + wpd.gettext('measurements') + '/' + wpd.gettext('distance')) {
             if (!suppressSecondaryActions) {
                 wpd.measurement.start(wpd.measurementModes.distance);
@@ -582,23 +585,6 @@ wpd.tree = (function() {
         treeWidget.selectPath(path, suppressSecondaryActions);
     }
 
-    function addMeasurement(mode) {
-        wpd.measurement.start(mode);
-        refresh();
-        let suppressSecondaryActions = true;
-        if (wpd.appData.isMultipage()) suppressSecondaryActions = false;
-        if (mode === wpd.measurementModes.distance) {
-            wpd.tree.selectPath("/" + wpd.gettext("measurements") + "/" + wpd.gettext("distance"),
-                suppressSecondaryActions);
-        } else if (mode === wpd.measurementModes.angle) {
-            wpd.tree.selectPath("/" + wpd.gettext("measurements") + "/" + wpd.gettext("angle"),
-                suppressSecondaryActions);
-        } else if (mode === wpd.measurementModes.area) {
-            wpd.tree.selectPath("/" + wpd.gettext("measurements") + "/" + wpd.gettext("area"),
-                suppressSecondaryActions);
-        }
-    }
-
     function getActiveDataset() {
         return activeDataset;
     }
@@ -612,7 +598,6 @@ wpd.tree = (function() {
         refresh: refresh,
         refreshPreservingSelection: refreshPreservingSelection,
         selectPath: selectPath,
-        addMeasurement: addMeasurement,
         getActiveDataset: getActiveDataset,
         getActiveAxes: getActiveAxes
     };

@@ -25,6 +25,8 @@ wpd.alignAxes = (function() {
     // calibrating a multi-panel figure one panel at a time:
     // {type, panels (wpd.plotFrame.panels), index}
     let panelRun = null;
+    // tree path to show after this calibration (e.g. back to Measurements)
+    let returnPath = null;
 
     const ALL_CALIBRATORS = [
         wpd.XYAxesCalibrator, wpd.BarAxesCalibrator, wpd.PolarAxesCalibrator,
@@ -35,6 +37,7 @@ wpd.alignAxes = (function() {
     const BY_AXES_CLASS = ALL_CALIBRATORS.map(C => [C.axesClass, C]);
 
     function initiatePlotAlignment(axesTypeString, keepPanels) {
+        returnPath = null;
         if (keepPanels !== true) {
             endPanels();
         }
@@ -290,6 +293,12 @@ wpd.alignAxes = (function() {
         }
         wpd.sidebar.clear();
         wpd.tree.refresh();
+        if (returnPath != null) {
+            const path = returnPath;
+            returnPath = null;
+            wpd.tree.selectPath(path);
+            return;
+        }
         let dsNameColl = getCurrentDatasetNames();
         if (dsNameColl.length > 0) {
             let dsName = dsNameColl[0];
@@ -550,8 +559,14 @@ wpd.alignAxes = (function() {
         return dataset;
     }
 
+    // after the calibration just started, show `path` in the tree
+    function returnAfter(path) {
+        returnPath = path;
+    }
+
     return {
         start: initiatePlotAlignment,
+        returnAfter: returnAfter,
         startPanels: startPanels,
         calibrationCompleted: calibrationCompleted,
         zoomCalPoint: zoomCalPoint,

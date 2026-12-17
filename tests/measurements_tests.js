@@ -64,8 +64,8 @@ QUnit.test("Clear All keeps the measurement and its axes (#333)", function(asser
     area.addConnection([0, 0, 10, 0, 10, 10]);
 
     const mode = {
+        name: "area",
         init: () => {},
-        sidebarId: "measure-area-sidebar",
         getData: () => area
     };
     sinon.stub(wpd.graphicsWidget, "removeTool");

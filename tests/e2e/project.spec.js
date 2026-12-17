@@ -67,9 +67,8 @@ async function buildProject(page) {
 
     // a distance measurement of 300 px
     await selectTree(page, 'Measurements');
-    await page.locator('#measurement-group-tree-widget input[value="Distance"]').click();
-    await expect(page.locator('#measure-distances-sidebar')).toBeVisible();
-    await page.locator('#add-pair-button').click();
+    await expect(page.locator('#measure-sidebar')).toBeVisible();
+    await page.locator('#measure-tool-distance').click();
     await clickImage(page, 200, 300);
     await clickImage(page, 500, 300);
 
