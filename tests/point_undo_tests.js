@@ -175,3 +175,41 @@ QUnit.test("Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z in the sidebar", function(assert) {
         ctrlKey: true
     })), "other sidebars keep their own");
 });
+
+QUnit.test("a dataset's history is bounded (actions and points)", function(assert) {
+    const limits = wpd.pointUndo.limits;
+    for (let k = 0; k < limits.actions + 10; k++) {
+        this.ds.addPixel(10 + k, 10);
+        wpd.pointUndo.flush();
+    }
+    let undone = 0;
+    while (wpd.pointUndo.canUndo()) {
+        wpd.pointUndo.undo();
+        undone++;
+    }
+    assert.equal(undone, limits.actions, "at most " + limits.actions + " steps");
+    assert.equal(this.ds.getCount(), 11, "back to the oldest state kept");
+
+    // big datasets: fewer steps (the points kept are bounded)
+    const big = new wpd.Dataset();
+    const n = Math.ceil(limits.points / 20);
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+        pts.push({
+            x: i,
+            y: i
+        });
+    }
+    big.setAllPixels(pts);
+    wpd.pointUndo.track(big);
+    for (let k = 0; k < 30; k++) {
+        big.addPixel(-k, 0);
+        wpd.pointUndo.flush();
+    }
+    let steps = 0;
+    while (wpd.pointUndo.canUndo()) {
+        wpd.pointUndo.undo();
+        steps++;
+    }
+    assert.true(steps < 20 && steps >= 18, "steps kept for " + n + " points: " + steps);
+});
