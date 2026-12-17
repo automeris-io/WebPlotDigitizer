@@ -29,6 +29,18 @@ wpd.FileManager = class {
     }
 
     _init() {
+        // the open PDF documents of the files before (each holds a pdf.js
+        // worker and the parsed file)
+        const open = new Set(Object.values(this.pageManagers || {}));
+        const current = wpd.appData.getPageManager();
+        if (current) {
+            open.add(current);
+        }
+        open.forEach((pm) => {
+            if (typeof pm.destroy === 'function') {
+                pm.destroy();
+            }
+        });
         this.currentIndex = 0;
         this.pageManagers = {};
         this.undoManagers = {};
@@ -347,15 +359,7 @@ wpd.FileManager = class {
                 if (index === 0) {
                     fileManager._savePageManager();
                 } else {
-                    filePromise = new Promise((resolve, reject) => {
-                        let reader = new FileReader();
-                        reader.onload = function() {
-                            pdfjsLib.getDocument({
-                                url: reader.result
-                            }).promise.then(pdf => resolve(pdf));
-                        };
-                        reader.readAsDataURL(this.files[index]);
-                    });
+                    filePromise = wpd.imageManager.openPDF(this.files[index]);
                 }
             }
             files.push(filePromise);

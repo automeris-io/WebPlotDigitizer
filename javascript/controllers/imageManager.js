@@ -42,40 +42,24 @@ wpd.imageManager = (function() {
         return new Promise((resolve, reject) => {
             if (imageFile.type.match("image.*")) {
                 wpd.busyNote.show();
-                let reader = new FileReader();
-                reader.onload = function() {
-                    let url = reader.result;
-                    loadFromURL(url, resumedProject).then(resolve, reject);
-                };
-                reader.onerror = function() {
-                    showLoadError(reader.error, reject);
-                };
-                reader.readAsDataURL(imageFile);
+                // decoded straight from the file (no base64 copy of it)
+                const url = URL.createObjectURL(imageFile);
+                loadFromURL(url, resumedProject).then(resolve, reject).finally(() => URL.revokeObjectURL(url));
             } else if (imageFile.type == "application/pdf") {
                 wpd.busyNote.show();
-                let reader = new FileReader();
-                reader.onload = function() {
-                    let pdfurl = reader.result;
-                    pdfjsLib.GlobalWorkerOptions.workerSrc = "node_modules/pdfjs-dist/build/pdf.worker.min.mjs";
-                    pdfjsLib.getDocument({
-                        url: pdfurl
-                    }).promise.then(function(pdf) {
-                        const existingPageManager = wpd.appData.getPageManager();
-                        if (existingPageManager) {
-                            existingPageManager.renderPage(existingPageManager.currentPage()).then(resolve);
-                        } else {
-                            const pdfManager = initializePDFManager(pdf);
-                            pdfManager.renderPage(1).then(resolve);
-                            wpd.appData.setPageManager(pdfManager);
-                        }
-                    }).catch(function(err) {
-                        showLoadError(err, reject);
-                    });
-                };
-                reader.onerror = function() {
-                    showLoadError(reader.error, reject);
-                };
-                reader.readAsDataURL(imageFile);
+                const existingPageManager = wpd.appData.getPageManager();
+                if (existingPageManager) {
+                    // back to a PDF of the project: its document is open
+                    existingPageManager.renderPage(existingPageManager.currentPage()).then(resolve, reject);
+                    return;
+                }
+                openPDF(imageFile).then(function(pdf) {
+                    const pdfManager = initializePDFManager(pdf);
+                    pdfManager.renderPage(1).then(resolve);
+                    wpd.appData.setPageManager(pdfManager);
+                }).catch(function(err) {
+                    showLoadError(err, reject);
+                });
             } else {
                 console.log(imageFile.type);
                 wpd.messagePopup.show(wpd.gettext('invalid-file'),
@@ -93,6 +77,22 @@ wpd.imageManager = (function() {
         wpd.messagePopup.show(wpd.gettext('invalid-file'),
             wpd.gettext('image-decode-error-text'));
         reject(err instanceof Error ? err : new Error("could not load file"));
+    }
+
+    // A PDF file's pdf.js document (its own worker until `destroy()`).
+    function openPDF(file) {
+        if (pdfjsLib.GlobalWorkerOptions) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = "node_modules/pdfjs-dist/build/pdf.worker.min.mjs";
+        }
+        return file.arrayBuffer().then((data) => pdfjsLib.getDocument({
+            data: data
+        }).promise);
+    }
+
+    // Show a rendered canvas (a PDF page) as the image.
+    function loadFromCanvas(canvas, resumedProject) {
+        _setImage(canvas, resumedProject);
+        return Promise.resolve();
     }
 
     function loadFromURL(url, resumedProject) {
@@ -179,6 +179,8 @@ wpd.imageManager = (function() {
     return {
         saveImage: saveImage,
         loadFromURL: loadFromURL,
+        loadFromCanvas: loadFromCanvas,
+        openPDF: openPDF,
         loadFromFile: loadFromFile,
         loadNewFile: loadNewFile,
         openImage: openImage,
