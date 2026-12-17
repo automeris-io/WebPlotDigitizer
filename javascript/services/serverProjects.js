@@ -146,8 +146,8 @@ wpd.serverProjects = (function() {
         if (name.toLowerCase().endsWith('.json')) {
             // a JSON-only project has no images: it goes on the image already open
             try {
-                await wpd.saveResume.readJSONFileOnly(file, quiet);
-                loaded = true;
+                // false: not readable (and reported)
+                loaded = await wpd.saveResume.readJSONFileOnly(file, quiet);
             } catch (err) {
                 console.log(err);
                 _showLoadError(name, err.message);

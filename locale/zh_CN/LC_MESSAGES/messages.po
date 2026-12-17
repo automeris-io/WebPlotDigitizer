@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  WebPlotDigitizer\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 20:36-0800\n"
+"POT-Creation-Date: 2026-12-16 20:53-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: nkh0472 <nkh0472@hotmail.com>\n"
 "Language: zh_CN\n"
@@ -201,7 +201,7 @@ msgstr "加载"
 #: templates/_popups.html:418 templates/_popups.html:430
 #: templates/_popups.html:480 templates/_popups.html:512
 #: templates/_popups.html:562 templates/_popups.html:648
-#: templates/_popups.html:674 templates/_strings.html:221
+#: templates/_popups.html:674 templates/_strings.html:225
 msgid "Cancel"
 msgstr "取消"
 
@@ -294,7 +294,7 @@ msgstr "摄像头拍照"
 
 #: templates/_popups.html:123 templates/_popups.html:320
 #: templates/_popups.html:333 templates/_popups.html:492
-#: templates/_popups.html:659 templates/_strings.html:220
+#: templates/_popups.html:659 templates/_strings.html:224
 msgid "OK"
 msgstr "确认"
 
@@ -664,8 +664,8 @@ msgid "Axes"
 msgstr "坐标轴"
 
 #: templates/_popups.html:424 templates/_sidebars.html:276
-#: templates/_strings.html:186 templates/_strings.html:201
-#: templates/_strings.html:205
+#: templates/_strings.html:190 templates/_strings.html:205
+#: templates/_strings.html:209
 msgid "Scale bar"
 msgstr "比例尺"
 
@@ -816,11 +816,11 @@ msgid ""
 "-1. The process would repeat for the next set of points."
 msgstr "例如，假设我们定义了3个点组：中位数、标准误差+1和标准误差-1。点将按照右侧图像中显示的顺序输入。对于每组点，首先记录中值，然后记录标准误差+1，最后记录标准误差-1。这一过程应将在每一组点上重复。"
 
-#: templates/_popups.html:547 templates/_strings.html:228
+#: templates/_popups.html:547 templates/_strings.html:232
 msgid "Group"
 msgstr "编组"
 
-#: templates/_popups.html:550 templates/_strings.html:230
+#: templates/_popups.html:550 templates/_strings.html:234
 msgid "Primary Group"
 msgstr "主要组"
 
@@ -865,7 +865,7 @@ msgid "Map (Scale Bar)"
 msgstr "地图（比例尺）"
 
 #: templates/_popups.html:578 templates/_strings.html:149
-#: templates/_strings.html:182 templates/_strings.html:202
+#: templates/_strings.html:186 templates/_strings.html:206
 #: templates/_tree.html:27
 msgid "Image"
 msgstr "像素图"
@@ -1125,7 +1125,7 @@ msgstr "图例/文字"
 msgid "Width"
 msgstr "宽度"
 
-#: templates/_sidebars.html:77 templates/_strings.html:218
+#: templates/_sidebars.html:77 templates/_strings.html:222
 msgid "Erase All"
 msgstr "全部清除"
 
@@ -1315,7 +1315,7 @@ msgstr "检测"
 msgid "Load Image"
 msgstr "导入图片"
 
-#: templates/_sidebars.html:262 templates/_strings.html:183
+#: templates/_sidebars.html:262 templates/_strings.html:187
 msgid "Annotations"
 msgstr "标注"
 
@@ -1323,23 +1323,23 @@ msgstr "标注"
 msgid "Select, move and resize"
 msgstr "选择、移动和调整大小"
 
-#: templates/_sidebars.html:265 templates/_strings.html:196
+#: templates/_sidebars.html:265 templates/_strings.html:200
 msgid "Arrow"
 msgstr "箭头"
 
-#: templates/_sidebars.html:266 templates/_strings.html:195
+#: templates/_sidebars.html:266 templates/_strings.html:199
 msgid "Line"
 msgstr "直线"
 
-#: templates/_sidebars.html:267 templates/_strings.html:197
+#: templates/_sidebars.html:267 templates/_strings.html:201
 msgid "Rectangle"
 msgstr "矩形"
 
-#: templates/_sidebars.html:268 templates/_strings.html:198
+#: templates/_sidebars.html:268 templates/_strings.html:202
 msgid "Ellipse"
 msgstr "椭圆"
 
-#: templates/_sidebars.html:269 templates/_strings.html:199
+#: templates/_sidebars.html:269 templates/_strings.html:203
 msgid "Polygon"
 msgstr "多边形"
 
@@ -1371,8 +1371,8 @@ msgstr "将 SVG 导入为可编辑形状"
 msgid "Show or hide annotations"
 msgstr "显示或隐藏标注"
 
-#: templates/_sidebars.html:288 templates/_strings.html:184
-#: templates/_strings.html:200
+#: templates/_sidebars.html:288 templates/_strings.html:188
+#: templates/_strings.html:204
 msgid "Text"
 msgstr "文本"
 
@@ -2661,98 +2661,114 @@ msgid "Not a valid project file format!"
 msgstr "不是有效的项目文件格式！"
 
 #: templates/_strings.html:173
+msgid "The project's data could not be read."
+msgstr "无法读取项目数据。"
+
+#: templates/_strings.html:174
+msgid "The project was loaded, but these parts of it could not be read:"
+msgstr "项目已加载，但以下部分无法读取："
+
+#: templates/_strings.html:175
+msgid "Image edits"
+msgstr "图像编辑"
+
+#: templates/_strings.html:176
+msgid "Canvases"
+msgstr "画布"
+
+#: templates/_strings.html:177
 msgid "Could not load this project from the server:"
 msgstr "无法从服务器加载此项目："
 
-#: templates/_strings.html:174
+#: templates/_strings.html:178
 msgid "not found"
 msgstr "未找到"
 
-#: templates/_strings.html:175
+#: templates/_strings.html:179
 msgid "Project Saved"
 msgstr "项目已保存"
 
-#: templates/_strings.html:176
+#: templates/_strings.html:180
 msgid "The project was saved on the server:"
 msgstr "项目已保存到服务器："
 
-#: templates/_strings.html:177
+#: templates/_strings.html:181
 msgid "Project Not Saved"
 msgstr "项目未保存"
 
-#: templates/_strings.html:178
+#: templates/_strings.html:182
 msgid ""
 "The project could not be saved on the server. You can still download it "
 "with 'Download Project File'."
 msgstr "无法将项目保存到服务器。您仍可以通过“下载项目文件”下载它。"
 
-#: templates/_strings.html:179
+#: templates/_strings.html:183
 msgid "Project Exists"
 msgstr "项目已存在"
 
-#: templates/_strings.html:180
+#: templates/_strings.html:184
 msgid "A project with this name is already on the server. Replace it?"
 msgstr "服务器上已有同名项目。要替换它吗？"
 
-#: templates/_strings.html:181
+#: templates/_strings.html:185
 msgid "Replace"
 msgstr "替换"
 
-#: templates/_strings.html:185
+#: templates/_strings.html:189
 msgid "Canvas"
 msgstr "画布"
 
-#: templates/_strings.html:187
+#: templates/_strings.html:191
 msgid "No scale bar found. Draw a line along it and use Set Scale instead."
 msgstr "未找到比例尺。请沿比例尺画一条线，然后使用“设置比例”。"
 
-#: templates/_strings.html:188
+#: templates/_strings.html:192
 msgid "Below 300 dpi: may look blurry in print."
 msgstr "低于 300 dpi：打印时可能模糊。"
 
-#: templates/_strings.html:189
+#: templates/_strings.html:193
 msgid "Path"
 msgstr "路径"
 
-#: templates/_strings.html:190
+#: templates/_strings.html:194
 msgid ""
 "Click for corners, drag for curves. Click the first node to close, "
 "double-click or Enter to finish. Shift: 45° steps, Alt: no snapping."
 msgstr "单击添加角点，拖动添加曲线。单击第一个节点闭合，双击或按 Enter 结束。Shift：45° 步进，Alt：不吸附。"
 
-#: templates/_strings.html:191
+#: templates/_strings.html:195
 msgid ""
 "Draw freehand; the stroke is smoothed into curves. End at the start to "
 "close it."
 msgstr "手绘；笔画会被平滑为曲线。在起点处结束即可闭合。"
 
-#: templates/_strings.html:192
+#: templates/_strings.html:196
 msgid "Import SVG"
 msgstr "导入 SVG"
 
-#: templates/_strings.html:193
+#: templates/_strings.html:197
 msgid "This is not an SVG file."
 msgstr "这不是 SVG 文件。"
 
-#: templates/_strings.html:194
+#: templates/_strings.html:198
 msgid "Nothing in this SVG could be imported."
 msgstr "此 SVG 中没有可导入的内容。"
 
-#: templates/_strings.html:203
+#: templates/_strings.html:207
 msgid "Show or hide"
 msgstr "显示或隐藏"
 
-#: templates/_strings.html:204
+#: templates/_strings.html:208
 msgid "Lock or unlock"
 msgstr "锁定或解锁"
 
-#: templates/_strings.html:206
+#: templates/_strings.html:210
 msgid ""
 "Set the image scale first: click Set Scale, then click the two ends of a "
 "known length."
 msgstr "请先设置图像比例：点击“设置比例”，然后点击已知长度的两端。"
 
-#: templates/_strings.html:207
+#: templates/_strings.html:211
 msgid ""
 "Click to select; Shift+click or drag a box to select several. Drag to "
 "move (it snaps to the page and other objects; Alt: no snapping), drag the"
@@ -2762,141 +2778,141 @@ msgstr ""
 "单击选择；Shift+单击或拖出方框可选择多个。拖动以移动（会吸附到页面和其他对象；Alt：不吸附），拖动控制点以调整大小。双击路径可添加节点。方向键微调，Del"
 " 删除。"
 
-#: templates/_strings.html:208
+#: templates/_strings.html:212
 msgid "Drag from the tail to the tip. Hold Shift for 45° steps."
 msgstr "从箭尾拖到箭头。按住 Shift 以 45° 为步长。"
 
-#: templates/_strings.html:209
+#: templates/_strings.html:213
 msgid "Drag from one end to the other. Hold Shift for 45° steps."
 msgstr "从一端拖到另一端。按住 Shift 以 45° 为步长。"
 
-#: templates/_strings.html:210
+#: templates/_strings.html:214
 msgid "Drag from corner to corner. Hold Shift for a square."
 msgstr "从一角拖到对角。按住 Shift 绘制正方形。"
 
-#: templates/_strings.html:211
+#: templates/_strings.html:215
 msgid "Drag from corner to corner. Hold Shift for a circle."
 msgstr "从一角拖到对角。按住 Shift 绘制圆形。"
 
-#: templates/_strings.html:212
+#: templates/_strings.html:216
 msgid "Click the corners. Double-click or press Enter to finish, Esc to cancel."
 msgstr "点击各个顶点。双击或按 Enter 完成，按 Esc 取消。"
 
-#: templates/_strings.html:213
+#: templates/_strings.html:217
 msgid ""
 "Click to place a label, or drag from a feature to the label position to "
 "add a leader arrow."
 msgstr "点击放置标签，或从目标特征拖到标签位置以添加引线箭头。"
 
-#: templates/_strings.html:214
+#: templates/_strings.html:218
 msgid "Click to place the next panel label."
 msgstr "点击放置下一个分图标签。"
 
-#: templates/_strings.html:215
+#: templates/_strings.html:219
 msgid ""
 "Click to place a scale bar. Its length and units come from the image "
 "scale."
 msgstr "点击放置比例尺。其长度和单位来自图像比例。"
 
-#: templates/_strings.html:216
+#: templates/_strings.html:220
 msgid "of"
 msgstr "/"
 
-#: templates/_strings.html:217
+#: templates/_strings.html:221
 msgid "Page"
 msgstr "页"
 
-#: templates/_strings.html:219
+#: templates/_strings.html:223
 msgid "Erase the whole mask? This can't be undone."
 msgstr "擦除整个遮罩？此操作无法撤销。"
 
-#: templates/_strings.html:222
+#: templates/_strings.html:226
 msgid "Yes"
 msgstr "是"
 
-#: templates/_strings.html:223
+#: templates/_strings.html:227
 msgid "No"
 msgstr "否"
 
-#: templates/_strings.html:224
+#: templates/_strings.html:228
 msgid "Delete Point Tuple"
 msgstr "删除点元组"
 
-#: templates/_strings.html:225
+#: templates/_strings.html:229
 msgid "Delete all points in the tuple?"
 msgstr "是否删除元组中的所有点？"
 
-#: templates/_strings.html:226 templates/_strings.html:229
+#: templates/_strings.html:230 templates/_strings.html:233
 msgid "Delete Group"
 msgstr "删除编组"
 
-#: templates/_strings.html:227
+#: templates/_strings.html:231
 msgid "Delete all points in deleted groups?"
 msgstr "是否删除编组中的所有点？"
 
-#: templates/_strings.html:231
+#: templates/_strings.html:235
 msgid "new tuple"
 msgstr "添加新元组"
 
-#: templates/_strings.html:232
+#: templates/_strings.html:236
 msgid "Template Matching"
 msgstr "模板匹配"
 
-#: templates/_strings.html:233
+#: templates/_strings.html:237
 msgid "No clear tilt found."
 msgstr "未发现明显倾斜。"
 
-#: templates/_strings.html:234
+#: templates/_strings.html:238
 #, python-format
 msgid "Tilted by %s°: the angle above straightens it."
 msgstr "倾斜了 %s°：上面的角度可将其拉直。"
 
-#: templates/_strings.html:235
+#: templates/_strings.html:239
 msgid ""
 "Drag a point to move it; arrow keys nudge the selected point, Del deletes"
 " its measurement."
 msgstr "拖动点以移动它；方向键微调所选点，Del 删除其测量。"
 
-#: templates/_strings.html:236
+#: templates/_strings.html:240
 msgid "Click the two ends of each distance. The tool stays on for the next one."
 msgstr "点击每段距离的两端。工具会保持开启以便测量下一个。"
 
-#: templates/_strings.html:237
+#: templates/_strings.html:241
 msgid "Click a point on one side, the vertex, then a point on the other side."
 msgstr "点击一边上的一点、顶点，然后点击另一边上的一点。"
 
-#: templates/_strings.html:238
+#: templates/_strings.html:242
 msgid ""
 "Click the corners; Enter, a double-click or a click on the first corner "
 "closes it. Backspace takes back a corner."
 msgstr "点击各个角点；按 Enter、双击或点击第一个角点即可闭合。Backspace 撤回一个角点。"
 
-#: templates/_strings.html:239
+#: templates/_strings.html:243
 msgid "Click a measurement to delete it."
 msgstr "点击一个测量以将其删除。"
 
-#: templates/_strings.html:240
+#: templates/_strings.html:244
 msgid "Pixels"
 msgstr "像素"
 
-#: templates/_strings.html:241
+#: templates/_strings.html:245
 msgid "Distances"
 msgstr "距离"
 
-#: templates/_strings.html:242
+#: templates/_strings.html:246
 msgid "Angles"
 msgstr "角度"
 
-#: templates/_strings.html:243
+#: templates/_strings.html:247
 msgid "Areas and perimeters"
 msgstr "面积和周长"
 
-#: templates/_strings.html:244 templates/_tree.html:78 templates/_tree.html:89
+#: templates/_strings.html:248 templates/_tree.html:78 templates/_tree.html:89
 #: templates/_tree.html:97 templates/_tree.html:106
 msgid "View Data"
 msgstr "查看数据"
 
-#: templates/_strings.html:245 templates/_tree.html:47
+#: templates/_strings.html:249 templates/_tree.html:47
 msgid "Delete"
 msgstr "删除"
 

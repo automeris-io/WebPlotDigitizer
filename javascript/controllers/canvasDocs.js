@@ -274,3 +274,14 @@ wpd.canvasDocs = (function() {
         createFromPopup: createFromPopup
     };
 })();
+
+// saved in the project's misc.canvases
+wpd.projectExtras.register({
+    name: 'canvases',
+    label: () => wpd.gettext('canvases'),
+    order: 30,
+    save: () => ({
+        canvases: wpd.canvasDocs.serialize()
+    }),
+    load: (misc) => wpd.canvasDocs.load(misc.canvases)
+});

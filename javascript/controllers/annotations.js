@@ -1080,6 +1080,19 @@ wpd.annotations = (function() {
     };
 })();
 
+// saved in the project's misc.annotations (objects per image and page) and
+// misc.annotationAssets (placed images)
+wpd.projectExtras.register({
+    name: 'annotations',
+    label: () => wpd.gettext('annotations'),
+    order: 20,
+    save: () => ({
+        annotations: wpd.annotations.serialize(),
+        annotationAssets: wpd.annotations.serializeAssets()
+    }),
+    load: (misc) => wpd.annotations.load(misc.annotations, misc.annotationAssets)
+});
+
 wpd.AnnotationAction = class extends wpd.ReversibleAction {
     // `key`: the image (file, page) the change was made on
     constructor(before, after, key) {

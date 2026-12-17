@@ -163,6 +163,38 @@ test('JSON round trip restores the data on the same image', async ({
     await expectProjectRestored(page, summary);
 });
 
+test('a project that cannot be read says so', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await makeChart(page));
+    await calibrateAxesDialogButton(page, 'cancel').click();
+    const loadJSON = async (name, text) => {
+        await menu(page, 'File', 'Load Project From Disk');
+        await page.locator('#import-json-file').setInputFiles({
+            name: name,
+            mimeType: 'application/json',
+            buffer: Buffer.from(text)
+        });
+        await expectPopupVisible(page, 'messagePopup');
+        const message = await page.locator('#messagePopup').innerText();
+        await page.locator('#messagePopup input[type=button]').click();
+        return message;
+    };
+    expect(await loadJSON('broken.json', '{"version": [4, 2], "axesColl": [null]}'))
+        .toContain("The project's data could not be read.");
+    expect(await loadJSON('not_json.json', 'not JSON')).toContain("The project's data could not be read.");
+    // a part saved beside the data that fails to load is named; the rest loads
+    await page.evaluate(() => {
+        wpd.annotations.load = () => {
+            throw new Error('test');
+        };
+    });
+    const message = await loadJSON('ok.json',
+        '{"version": [4, 2], "axesColl": [], "datasetColl": [], "measurementColl": [], "misc": {"annotations": {}}}');
+    expect(message).toContain('these parts of it could not be read: Annotations');
+});
+
 test('Export All Data downloads CSV, MAT, XLSX and Python files', async ({
     page
 }) => {
