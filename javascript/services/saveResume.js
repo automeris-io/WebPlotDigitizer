@@ -105,7 +105,8 @@ wpd.saveResume = (function() {
         const imageFiles = await wpd.graphicsWidget.getImageFiles();
         const imageFileNames = imageFiles.map(file => file.name);
 
-        // projectInfo
+        // projectInfo: its version is the project file's layout (4.0); the
+        // data in wpd.json has its own (wpd.projectMigrations.CURRENT)
         let projectInfo =
             JSON.stringify({
                 'version': [4, 0],

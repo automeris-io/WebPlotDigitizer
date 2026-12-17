@@ -189,125 +189,6 @@ wpd.PlotData = class {
         }
     }
 
-    _deserializePreVersion4(data) {
-        // read axes info
-        if (data.axesType == null) {
-            return true;
-        }
-        if (data.axesType !== "ImageAxes" &&
-            (data.calibration == null || data.axesParameters == null)) {
-            return false;
-        }
-
-        // get calibration points
-        let calibration = null;
-        if (data.axesType !== "ImageAxes") {
-            if (data.axesType === "TernaryAxes") {
-                calibration = new wpd.Calibration(3);
-            } else {
-                calibration = new wpd.Calibration(2);
-            }
-            for (let calIdx = 0; calIdx < data.calibration.length; calIdx++) {
-                calibration.addPoint(data.calibration[calIdx].px, data.calibration[calIdx].py,
-                    data.calibration[calIdx].dx, data.calibration[calIdx].dy,
-                    data.calibration[calIdx].dz);
-            }
-        }
-
-        let axes = null;
-        if (data.axesType === "XYAxes") {
-            axes = new wpd.XYAxes();
-            calibration.labels = ['X1', 'X2', 'Y1', 'Y2'];
-            calibration.labelPositions = ['N', 'N', 'E', 'E'];
-            calibration.maxPointCount = 4;
-            axes.calibrate(calibration, data.axesParameters.isLogX, data.axesParameters.isLogY);
-        } else if (data.axesType === "BarAxes") {
-            axes = new wpd.BarAxes();
-            calibration.labels = ['P1', 'P2'];
-            calibration.labelPositions = ['S', 'S'];
-            calibration.maxPointCount = 2;
-            axes.calibrate(calibration, data.axesParameters.isLog);
-        } else if (data.axesType === "PolarAxes") {
-            axes = new wpd.PolarAxes();
-            calibration.labels = ['Origin', 'P1', 'P2'];
-            calibration.labelPositions = ['E', 'S', 'S'];
-            calibration.maxPointCount = 3;
-            axes.calibrate(calibration, data.axesParameters.isDegrees,
-                data.axesParameters.isClockwise);
-        } else if (data.axesType === "TernaryAxes") {
-            axes = new wpd.TernaryAxes();
-            calibration.labels = ['A', 'B', 'C'];
-            calibration.labelPositions = ['S', 'S', 'E'];
-            calibration.maxPointCount = 3;
-            axes.calibrate(calibration, data.axesParameters.isRange100,
-                data.axesParameters.isNormalOrientation);
-        } else if (data.axesType === "MapAxes") {
-            axes = new wpd.MapAxes();
-            calibration.labels = ['P1', 'P2'];
-            calibration.labelPositions = ['S', 'S'];
-            calibration.maxPointCount = 2;
-            axes.calibrate(calibration, data.axesParameters.scaleLength,
-                data.axesParameters.unitString, "top-left", 0);
-        } else if (data.axesType === "ImageAxes") {
-            axes = new wpd.ImageAxes();
-        }
-
-        if (axes != null) {
-            this._axesColl.push(axes);
-        }
-
-        // datasets
-        if (data.dataSeries != null) {
-            for (let dsIdx = 0; dsIdx < data.dataSeries.length; dsIdx++) {
-                const dsData = data.dataSeries[dsIdx];
-                let ds = new wpd.Dataset();
-                ds.name = dsData.name;
-                if (dsData.metadataKeys != null && dsData.metadataKeys.length > 0) {
-                    ds.setMetadataKeys(dsData.metadataKeys.map(k => k.toLowerCase()));
-                }
-                for (let pxIdx = 0; pxIdx < dsData.data.length; pxIdx++) {
-                    // only label key existed in the past
-                    if (dsData.metadataKeys.length > 0) {
-                        const metadataKey = dsData.metadataKeys[0].toLowerCase();
-                        const metadataValue = dsData.data[pxIdx].metadata[0];
-                        ds.addPixel(dsData.data[pxIdx].x, dsData.data[pxIdx].y, {
-                            [metadataKey]: metadataValue
-                        });
-                    } else {
-                        ds.addPixel(dsData.data[pxIdx].x, dsData.data[pxIdx].y);
-                    }
-                }
-                this.addDataset(ds);
-                this.setAxesForDataset(ds, axes);
-            }
-        }
-
-        // measurements
-
-        // distances
-        if (data.distanceMeasurementData != null) {
-            let dist = new wpd.DistanceMeasurement();
-            for (let cIdx = 0; cIdx < data.distanceMeasurementData.length; cIdx++) {
-                dist.addConnection(data.distanceMeasurementData[cIdx]);
-            }
-            this.addMeasurement(dist);
-            if (axes instanceof wpd.MapAxes) {
-                this.setAxesForMeasurement(dist, axes);
-            }
-        }
-
-        // angles
-        if (data.angleMeasurementData != null) {
-            let ang = new wpd.AngleMeasurement();
-            for (let cIdx = 0; cIdx < data.angleMeasurementData.length; cIdx++) {
-                ang.addConnection(data.angleMeasurementData[cIdx]);
-            }
-            this.addMeasurement(ang);
-        }
-
-        return true;
-    }
-
     _deserializeVersion4(data) {
         // collect page data if it exists
         let documentMetadata = {};
@@ -347,70 +228,7 @@ wpd.PlotData = class {
         if (data.datasetColl != null) {
             for (let dsIdx = 0; dsIdx < data.datasetColl.length; dsIdx++) {
                 const dsData = data.datasetColl[dsIdx];
-                let ds = new wpd.Dataset();
-                ds.name = dsData.name;
-                if (dsData.colorRGB != null) {
-                    ds.colorRGB = new wpd.Color(dsData.colorRGB[0], dsData.colorRGB[1], dsData.colorRGB[2]);
-                }
-                // dataset metadata
-                if (dsData.metadata !== undefined) {
-                    ds.setMetadata(dsData.metadata);
-                }
-                // data point groups
-                if (dsData.groupNames !== undefined) {
-                    ds.setPointGroups(dsData.groupNames);
-                }
-                // data points metadata keys
-                if (dsData.metadataKeys != null) {
-                    ds.setMetadataKeys(dsData.metadataKeys);
-                }
-
-                // data points
-                for (let pxIdx = 0; pxIdx < dsData.data.length; pxIdx++) {
-                    // for backwards compatibility; metadata was updated from array
-                    // to object
-                    let metadata = dsData.data[pxIdx].metadata;
-                    if (dsData.data[pxIdx].metadata != null) {
-                        if (Array.isArray(metadata)) {
-                            // transform metadata array into object
-                            metadata = metadata.reduce((obj, val, idx) => {
-                                return {
-                                    ...obj,
-                                    [dsData.metadataKeys[idx]]: val
-                                };
-                            }, {});
-                        }
-                    }
-                    // set point group data, if present
-                    if (
-                        ds.hasPointGroups() &&
-                        dsData.data[pxIdx].tuple !== undefined &&
-                        dsData.data[pxIdx].group !== undefined
-                    ) {
-                        // addEmptyTupleAt checks if tuple exists
-                        ds.addEmptyTupleAt(dsData.data[pxIdx].tuple);
-                        ds.addToTupleAt(dsData.data[pxIdx].tuple, dsData.data[pxIdx].group, pxIdx);
-                    }
-                    const added = ds.addPixel(dsData.data[pxIdx].x, dsData.data[pxIdx].y, metadata);
-                    if (dsData.data[pxIdx].manual === true) {
-                        ds.setManual(added, true);
-                    }
-                    if (dsData.data[pxIdx].interpolated === true) {
-                        ds.setInterpolated(added, true);
-                    }
-                    const box = dsData.data[pxIdx].box;
-                    if (box != null && Array.isArray(box.edges) && box.edges.length === 2) {
-                        ds.setBox(added, box);
-                    }
-                    const errorBars = dsData.data[pxIdx].errorBars;
-                    if (errorBars != null) {
-                        for (const dir of ['y', 'x']) {
-                            if (Array.isArray(errorBars[dir]) && errorBars[dir].length === 2) {
-                                ds.setErrorBar(added, dir, errorBars[dir]);
-                            }
-                        }
-                    }
-                }
+                const ds = wpd.Dataset.fromJSON(dsData);
                 this._datasetColl.push(ds);
 
                 // collect document metadata
@@ -440,33 +258,15 @@ wpd.PlotData = class {
         if (data.measurementColl != null) {
             for (let msIdx = 0; msIdx < data.measurementColl.length; msIdx++) {
                 const msData = data.measurementColl[msIdx];
-                let ms = null;
-                if (msData.type === "Distance") {
-                    ms = new wpd.DistanceMeasurement();
-                    this._measurementColl.push(ms);
-                    // set axes
-                    const axIdx = this.getAxesNames().indexOf(msData.axesName);
-                    if (axIdx >= 0) {
-                        this.setAxesForMeasurement(ms, this._axesColl[axIdx]);
-                    }
-                } else if (msData.type === "Angle") {
-                    ms = new wpd.AngleMeasurement();
-                    this._measurementColl.push(ms);
-                } else if (msData.type === "Area") {
-                    ms = new wpd.AreaMeasurement();
-                    this._measurementColl.push(ms);
-                    // set axes
-                    const axIdx = this.getAxesNames().indexOf(msData.axesName);
-                    if (axIdx >= 0) {
-                        this.setAxesForMeasurement(ms, this._axesColl[axIdx]);
-                    }
-                }
+                const ms = wpd.ConnectedPoints.fromJSON(msData);
                 if (ms != null) {
-                    // add connections
-                    for (let cIdx = 0; cIdx < msData.data.length; cIdx++) {
-                        ms.addConnection(msData.data[cIdx]);
+                    this._measurementColl.push(ms);
+                    if (ms.constructor.usesAxes) {
+                        const axIdx = this.getAxesNames().indexOf(msData.axesName);
+                        if (axIdx >= 0) {
+                            this.setAxesForMeasurement(ms, this._axesColl[axIdx]);
+                        }
                     }
-
                     // collect document metadata
                     if (msData.file !== undefined) {
                         collectMetadata('file', 'measurements', msData.file, ms);
@@ -486,16 +286,14 @@ wpd.PlotData = class {
         return documentMetadata;
     }
 
+    // Read a project's data (any version: wpd.projectMigrations brings older
+    // ones to the current form). Returns the document metadata (file, page,
+    // misc), {} for data that isn't a project, false if it can't be read.
     deserialize(data) {
         this.reset();
         try {
-            if (data.wpd != null && data.wpd.version[0] === 3) {
-                return this._deserializePreVersion4(data.wpd);
-            }
-            if (data.version != null && data.version[0] === 4) {
-                return this._deserializeVersion4(data);
-            }
-            return true;
+            const current = wpd.projectMigrations.migrate(data);
+            return current != null ? this._deserializeVersion4(current) : {};
         } catch (e) {
             console.log(e);
             return false;
@@ -504,7 +302,7 @@ wpd.PlotData = class {
 
     serialize(documentMetadata) {
         let data = {};
-        data.version = [4, 2];
+        data.version = wpd.projectMigrations.CURRENT.slice();
         data.axesColl = [];
         data.datasetColl = [];
         data.measurementColl = [];
@@ -534,12 +332,14 @@ wpd.PlotData = class {
             const axes = this.getAxesForDataset(ds);
             const autoDetectionData = this.getAutoDetectionDataForDataset(ds);
 
-            // dataset information
-            let dsData = {};
-            dsData.name = ds.name;
-            dsData.axesName = axes != null ? axes.name : "";
-            dsData.colorRGB = ds.colorRGB.serialize();
-            dsData.metadataKeys = ds.getMetadataKeys(); // point metadata keys
+            // name, color, keys, groups, metadata and points (Dataset.toJSON)
+            const json = ds.toJSON();
+            const dsData = {
+                name: json.name,
+                axesName: axes != null ? axes.name : "",
+                colorRGB: json.colorRGB,
+                metadataKeys: json.metadataKeys
+            };
             // include file and page information, if present
             if (documentMetadata) {
                 if (documentMetadata.file && documentMetadata.file.datasets[ds.name] !== undefined) {
@@ -549,36 +349,18 @@ wpd.PlotData = class {
                     dsData.page = documentMetadata.page.datasets[ds.name];
                 }
             }
-            // include point group names, if present
-            if (ds.hasPointGroups()) {
-                dsData.groupNames = ds.getPointGroups();
+            if (json.groupNames !== undefined) {
+                dsData.groupNames = json.groupNames;
             }
-            // include dataset metadata, if present
-            if (Object.keys(ds.getMetadata()).length > 0) {
-                // this is metadata on the dataset itself, not to be confused with metadataKeys which denote metadata keys on
-                // each data point within the dataset
-                dsData.metadata = ds.getMetadata();
+            if (json.metadata !== undefined) {
+                dsData.metadata = json.metadata;
             }
-
-            // data points
-            dsData.data = [];
-            for (let pxIdx = 0; pxIdx < ds.getCount(); pxIdx++) {
-                let px = ds.getPixel(pxIdx);
-
-                // include point group data, if present
-                if (ds.hasPointGroups()) {
-                    const tupleIdx = ds.getTupleIndex(pxIdx)
-                    const groupIdx = ds.getPointGroupIndexInTuple(tupleIdx, pxIdx);
-                    if (tupleIdx > -1 && groupIdx > -1) {
-                        px.tuple = tupleIdx;
-                        px.group = groupIdx;
-                    }
-                }
-
-                dsData.data[pxIdx] = px;
-                if (axes != null) {
-                    dsData.data[pxIdx].value = axes.pixelToData(px.x, px.y);
-                }
+            // the points, with their values in the axes
+            dsData.data = json.data;
+            if (axes != null) {
+                dsData.data.forEach(p => {
+                    p.value = axes.pixelToData(p.x, p.y);
+                });
             }
             dsData.autoDetectionData =
                 autoDetectionData != null ? autoDetectionData.serialize() : null;
@@ -589,17 +371,12 @@ wpd.PlotData = class {
         for (let msIdx = 0; msIdx < this._measurementColl.length; msIdx++) {
             const ms = this._measurementColl[msIdx];
             const axes = this.getAxesForMeasurement(ms);
-            let msData = {};
-            if (ms instanceof wpd.DistanceMeasurement) {
-                msData.type = "Distance";
-                msData.name = "Distance";
-                msData.axesName = axes != null ? axes.name : "";
-            } else if (ms instanceof wpd.AngleMeasurement) {
-                msData.type = "Angle";
-                msData.name = "Angle";
-            } else if (ms instanceof wpd.AreaMeasurement) {
-                msData.type = "Area";
-                msData.name = "Area";
+            const json = ms.toJSON();
+            const msData = {
+                type: json.type,
+                name: json.name
+            };
+            if (ms.constructor.usesAxes) {
                 msData.axesName = axes != null ? axes.name : "";
             }
             if (documentMetadata) {
@@ -610,10 +387,7 @@ wpd.PlotData = class {
                     msData.page = documentMetadata.page.measurements[msIdx];
                 }
             }
-            msData.data = [];
-            for (let cIdx = 0; cIdx < ms.connectionCount(); cIdx++) {
-                msData.data.push(ms.getConnectionAt(cIdx));
-            }
+            msData.data = json.data;
             data.measurementColl.push(msData);
         }
 
