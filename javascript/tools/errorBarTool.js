@@ -71,7 +71,8 @@ wpd.ErrorBarTool = class {
 
     // image pixels per 8 screen pixels
     _reach(px) {
-        return px / wpd.graphicsWidget.getZoomRatio();
+        // the zoom ratio is in device pixels per image pixel
+        return px * (window.devicePixelRatio || 1) / wpd.graphicsWidget.getZoomRatio();
     }
 
     // find the error bar at point i; true if found

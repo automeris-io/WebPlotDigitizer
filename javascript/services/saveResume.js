@@ -32,10 +32,12 @@ wpd.saveResume = (function() {
         wpd.popup.show('import-json-window');
     }
 
-    function resumeFromJSON(json_data) {
+    // Resolves once the project's objects are on their files and pages
+    // (the page managers of later PDFs are made asynchronously).
+    async function resumeFromJSON(json_data) {
         const plotData = wpd.appData.getPlotData();
         const metadata = plotData.deserialize(json_data);
-        _loadMetadata(metadata);
+        await _loadMetadata(metadata);
         wpd.tree.refresh();
     }
 
@@ -61,12 +63,12 @@ wpd.saveResume = (function() {
         return JSON.stringify(plotData.serialize(metadata));
     }
 
-    function _loadMetadata(metadata) {
+    async function _loadMetadata(metadata) {
         let data = {};
         if (metadata && Object.keys(metadata).length !== 0) {
             data = metadata;
         }
-        wpd.appData.getFileManager().loadMetadata(data);
+        await wpd.appData.getFileManager().loadMetadata(data);
         // the objects just loaded are placed on the edited images
         wpd.imageEdits.load(data.misc ? data.misc.imageEdits : null);
         const misc = data.misc || {};
@@ -152,7 +154,7 @@ wpd.saveResume = (function() {
     // is loaded; `quiet` skips the "loaded" message.
     async function readJSONFileOnly(jsonFile, quiet) {
         const json_data = JSON.parse(await jsonFile.text());
-        resumeFromJSON(json_data);
+        await resumeFromJSON(json_data);
 
         wpd.graphicsWidget.resetData();
         wpd.graphicsWidget.removeTool();
@@ -228,7 +230,7 @@ wpd.saveResume = (function() {
 
             wpd.imageManager.initializeFileManager(wpdimages);
             await wpd.imageManager.loadFromFile(wpdimages[0], true);
-            resumeFromJSON(wpdjson);
+            await resumeFromJSON(wpdjson);
             wpd.tree.refresh();
             if (!quiet) {
                 wpd.messagePopup.show(wpd.gettext('import-json'),
@@ -288,8 +290,7 @@ wpd.saveResume = (function() {
                 wpd.messagePopup.show(wpd.gettext("invalid-project"), err);
                 wpd.loadDefaultImage();
             }
-        ).then(() => cloudProject.getProjectJSON()).then((wpdjson) => {
-            resumeFromJSON(wpdjson);
+        ).then(() => cloudProject.getProjectJSON()).then((wpdjson) => resumeFromJSON(wpdjson)).then(() => {
             wpd.tree.refresh();
             afterProjectLoaded();
         }).catch((err) => {
