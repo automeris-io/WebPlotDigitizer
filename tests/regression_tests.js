@@ -5,7 +5,7 @@ QUnit.module("Extraction regression suite (synthetic charts)");
 // tolerances). After an improvement, update the baseline with
 // `node scripts/regression.js --update`.
 QUnit.test("no metric worse than the baseline", async function(assert) {
-    const res = await fetch('/files/regression_baseline.json');
+    const res = await fetch('files/regression_baseline.json');
     const baseline = await res.json();
     const results = wpdRegression.runAll();
     assert.equal(results.length, wpdRegression.CASES.length);

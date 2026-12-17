@@ -3,6 +3,8 @@ node_modules
 combined.js
 /*.html
 wpd.min.js
+# generated from javascript/scripts.json by the build
+tests/index.html
 wpd_node.js
 experiments
 test-results/

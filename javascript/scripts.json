@@ -1,0 +1,17 @@
+{
+    "about": "The app's scripts in load order (a folder's files by name). build.sh concatenates them into combined.js; dev.html, tests/index.html, karma and the digitize tool load them from this list (scripts/scriptList.js).",
+    "app": [
+        "javascript/core/*.js",
+        "javascript/core/curve_detection/*.js",
+        "javascript/core/point_detection/templateMatcherAlgo.js",
+        "javascript/core/axes/*.js",
+        "javascript/widgets/*.js",
+        "javascript/tools/base/*.js",
+        "javascript/tools/*.js",
+        "javascript/controllers/*.js",
+        "javascript/services/*.js",
+        "javascript/main.js"
+    ],
+    "entry": "javascript/main.js",
+    "worker": "javascript/core/point_detection/templateMatcherWorker.js"
+}

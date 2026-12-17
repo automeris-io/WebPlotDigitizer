@@ -1,16 +1,13 @@
 #!/bin/sh
 
+set -e
+
+# the scripts in load order come from javascript/scripts.json
 echo "Combining Javascript Code..."
-cat javascript/core/*.js > combined.js
-cat javascript/core/curve_detection/*.js >> combined.js
-cat javascript/core/point_detection/templateMatcherAlgo.js >> combined.js
-cat javascript/core/axes/*.js >> combined.js
-cat javascript/widgets/*.js >> combined.js
-cat javascript/tools/base/*.js >> combined.js
-cat javascript/tools/*.js >> combined.js
-cat javascript/controllers/*.js >> combined.js
-cat javascript/services/*.js >> combined.js
-cat javascript/*.js >> combined.js
+node scripts/scriptList.js | xargs cat > combined.js
+
+echo "Writing tests/index.html..."
+node scripts/scriptList.js --tests-html
 
 echo "Update translation files..."
 pybabel -v extract -F templates/babel.config -o ./locale/messages.pot ./templates

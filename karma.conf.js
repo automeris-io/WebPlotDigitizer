@@ -20,6 +20,11 @@
 // Karma configuration
 // Generated on Fri Apr 29 2022 09:54:51 GMT-0400 (Eastern Daylight Time)
 
+// the app's scripts (without main.js) and the tests, from javascript/scripts.json
+const {
+    testScripts
+} = require("./scripts/scriptList.js");
+
 module.exports = function(config) {
     config.set({
 
@@ -39,26 +44,7 @@ module.exports = function(config) {
 
         // list of files / patterns to load in the browser
         files: [
-            "javascript/*.js",
-            "javascript/core/*.js",
-            "javascript/core/axes/*.js",
-            "javascript/core/curve_detection/*.js",
-            "javascript/core/point_detection/*.js",
-            "javascript/services/saveResume.js",
-            "javascript/services/events.js",
-            "javascript/services/compression.js",
-            "javascript/services/zipWriter.js",
-            "javascript/services/matWriter.js",
-            "javascript/services/xlsxWriter.js",
-            "javascript/services/tableExport.js",
-            "javascript/services/dataExport.js",
-            "javascript/widgets/*.js",
-            "javascript/tools/base/*.js",
-            "javascript/tools/*.js",
-            "javascript/controllers/*.js",
-            "tests/regression/cases.js",
-            "tests/**/*_tests.js",  // qunit tests
-            "tests/testhelpers.js", // test helper
+            ...testScripts(),
             {
                 pattern: "start.png",
                 watched: false,
@@ -80,9 +66,7 @@ module.exports = function(config) {
 
 
         // list of files / patterns to exclude
-        exclude: [
-            "javascript/main.js", // main wpd entry point
-        ],
+        exclude: [],
 
 
         // preprocess matching files before serving them to the browser
