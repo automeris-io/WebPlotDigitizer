@@ -266,7 +266,7 @@ wpd.saveResume = (function() {
         // if we have a bunch of datasets, then select the dataset group
         // (a canvas stays in the drawing tools)
         if (plotData.getDatasetCount() > 0 && !wpd.canvasDocs.current()) {
-            wpd.tree.selectPath("/" + wpd.gettext("datasets"));
+            wpd.tree.selectPath(wpd.tree.paths.datasets());
         }
     }
 

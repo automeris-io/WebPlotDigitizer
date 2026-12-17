@@ -333,7 +333,7 @@ wpd.measurement = (function() {
     function setScale() {
         _axesBeforeScale = wpd.appData.getPlotData().getAxesColl().map(a => a.name);
         wpd.alignAxes.start('map');
-        wpd.alignAxes.returnAfter('/' + wpd.gettext('measurements'));
+        wpd.alignAxes.returnAfter(wpd.tree.paths.measurements());
     }
 
     function assignNewScale() {

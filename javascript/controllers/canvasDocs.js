@@ -171,7 +171,7 @@ wpd.canvasDocs = (function() {
             $div.classList.toggle('wpd-canvas-page', current() != null);
         }
         if (current() && wpd.tree) {
-            wpd.tree.selectPath('/' + wpd.gettext('annotations'));
+            wpd.tree.selectPath(wpd.tree.paths.annotations());
         }
     }
 

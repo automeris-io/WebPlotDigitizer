@@ -177,7 +177,7 @@ Services
 - `graphicsWidget.js` - Central canvas system (8 layers: main, data, draw, hover, top + rotated versions; one raster pixel per device pixel, the layers snapped to whole device pixels so nothing is resampled); keys go to the active tool wherever the focus is, except in fields, popups, Enter/Space on a focused button, and Ctrl/Cmd shortcuts unless the tool has `handlesModifierKeys` (annotation tools)
 - `clickSnap.js` - Snap on click (`wpd.clickSnap`): clicks of tools with `snapsClicks` (calibration, Add Point, Add Measurement) land on the feature under the cursor (`wpd.featureSnap`, within 8 screen px), a ring previews it, Alt clicks exactly; on/off with the magnet button in the top toolbar (kept in localStorage)
 - `dataTable.js` - Spreadsheet-like data view
-- `tree.js` - Hierarchical project tree (axes, datasets, measurements)
+- `tree.js` - Hierarchical project tree (axes, datasets, measurements): `wpd.tree.paths` builds item paths (`datasets()`, `dataset(name)`, `axesItem(name)`, `measurement(kind)`...; use these, not `"/" + wpd.gettext(...)`), `selectDataset`/`selectAxes`; what selecting an item does is a table of routes (`ROUTES`); a dataset or axes name selects the current image's first; controllers register what to undo when the selection moves on with `wpd.tree.onLeave(fn)` (image editing previews, annotation tools)
 - `pointGroups.js` - Point group management UI
 - `popups.js` - Modal dialog system
 - `layoutManager.js` - Page layout coordination

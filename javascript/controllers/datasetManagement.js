@@ -77,7 +77,7 @@ wpd.dataSeriesManagement = (function() {
         const ds = wpd.tree.getActiveDataset();
         ds.name = $dsName.value.trim();
         wpd.tree.refresh();
-        wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + ds.name, true);
+        wpd.tree.selectDataset(ds.name, true);
     }
 
     function renameKeypress(e) {
@@ -113,7 +113,7 @@ wpd.dataSeriesManagement = (function() {
         ds.name = $singleDatasetName.value.trim();
         wpd.appData.addDataset(ds, getDefaultAxes());
         wpd.tree.refresh();
-        wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + ds.name);
+        wpd.tree.selectDataset(ds.name);
     }
 
     function addMultipleDatasets() {
@@ -140,7 +140,7 @@ wpd.dataSeriesManagement = (function() {
             }
             wpd.tree.refresh();
             if (firstNewDataset != null) {
-                wpd.tree.selectPath("/" + wpd.gettext("datasets") + "/" + firstNewDataset.name);
+                wpd.tree.selectDataset(firstNewDataset.name);
             }
         } else {
             wpd.messagePopup(wpd.gettext("add-dataset-error"),
@@ -156,7 +156,7 @@ wpd.dataSeriesManagement = (function() {
             function() {
                 wpd.appData.removeDatasets([wpd.tree.getActiveDataset()]);
                 wpd.tree.refresh();
-                wpd.tree.selectPath("/" + wpd.gettext("datasets"));
+                wpd.tree.selectPath(wpd.tree.paths.datasets());
             });
     }
 
@@ -203,7 +203,7 @@ wpd.dataSeriesManagement = (function() {
                 wpd.appData.removeDatasets(datasets);
                 wpd.graphicsWidget.resetData();
                 wpd.tree.refresh();
-                wpd.tree.selectPath("/" + wpd.gettext("datasets"));
+                wpd.tree.selectPath(wpd.tree.paths.datasets());
             });
     }
 
