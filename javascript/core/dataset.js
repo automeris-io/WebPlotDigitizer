@@ -526,6 +526,81 @@ wpd.Dataset = class {
         }
     }
 
+    // The saved form: name, color, point metadata keys, point groups and
+    // dataset metadata if any, and copies of the points (each with its
+    // tuple and group when in a point group). The project adds its axes
+    // name, file, page, values and auto-detection settings.
+    toJSON() {
+        const data = {
+            name: this.name,
+            colorRGB: this.colorRGB.serialize(),
+            metadataKeys: this.getMetadataKeys()
+        };
+        if (this.hasPointGroups()) {
+            data.groupNames = this.getPointGroups();
+        }
+        if (Object.keys(this._metadata).length > 0) {
+            data.metadata = this.getMetadata();
+        }
+        data.data = this._dataPoints.map((p, i) => {
+            const point = Object.assign({}, p);
+            if (this.hasPointGroups()) {
+                const tupleIdx = this.getTupleIndex(i);
+                const groupIdx = this.getPointGroupIndexInTuple(tupleIdx, i);
+                if (tupleIdx > -1 && groupIdx > -1) {
+                    point.tuple = tupleIdx;
+                    point.group = groupIdx;
+                }
+            }
+            return point;
+        });
+        return data;
+    }
+
+    // a dataset from its saved form (see wpd.projectMigrations for older
+    // forms)
+    static fromJSON(data) {
+        const ds = new wpd.Dataset();
+        ds.name = data.name;
+        if (data.colorRGB != null) {
+            ds.colorRGB = new wpd.Color(data.colorRGB[0], data.colorRGB[1], data.colorRGB[2]);
+        }
+        if (data.metadata !== undefined) {
+            ds.setMetadata(data.metadata);
+        }
+        if (data.groupNames !== undefined) {
+            ds.setPointGroups(data.groupNames);
+        }
+        if (data.metadataKeys != null) {
+            ds.setMetadataKeys(data.metadataKeys);
+        }
+        (data.data || []).forEach((p, pxIdx) => {
+            if (ds.hasPointGroups() && p.tuple !== undefined && p.group !== undefined) {
+                // addEmptyTupleAt checks if tuple exists
+                ds.addEmptyTupleAt(p.tuple);
+                ds.addToTupleAt(p.tuple, p.group, pxIdx);
+            }
+            const added = ds.addPixel(p.x, p.y, p.metadata);
+            if (p.manual === true) {
+                ds.setManual(added, true);
+            }
+            if (p.interpolated === true) {
+                ds.setInterpolated(added, true);
+            }
+            if (p.box != null && Array.isArray(p.box.edges) && p.box.edges.length === 2) {
+                ds.setBox(added, p.box);
+            }
+            if (p.errorBars != null) {
+                for (const dir of ['y', 'x']) {
+                    if (Array.isArray(p.errorBars[dir]) && p.errorBars[dir].length === 2) {
+                        ds.setErrorBar(added, dir, p.errorBars[dir]);
+                    }
+                }
+            }
+        });
+        return ds;
+    }
+
     // A copy of the points with their point groups (and the keys of their
     // metadata), e.g. for undo; setState puts one back (a 'reset' change)
     getState() {

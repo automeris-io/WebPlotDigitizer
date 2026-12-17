@@ -35,6 +35,30 @@ wpd.ConnectedPoints = class {
         this._connections.push(plist);
     }
 
+    // The saved form ({type, name, data: the connections}); the project adds
+    // its axes name, file and page. Types: wpd.measurementTypes.
+    toJSON() {
+        const type = this.constructor.typeName;
+        return {
+            type: type,
+            name: type,
+            data: this._connections.map(c => c.slice())
+        };
+    }
+
+    // a measurement from its saved form, or null for an unknown type
+    static fromJSON(data) {
+        const Cls = wpd.measurementTypes[data.type];
+        if (Cls == null) {
+            return null;
+        }
+        const ms = new Cls();
+        for (const c of data.data || []) {
+            ms.addConnection(c);
+        }
+        return ms;
+    }
+
     clearAll() {
         this._connections = [];
     }
@@ -227,4 +251,18 @@ wpd.AreaMeasurement = class extends wpd.ConnectedPoints {
             return totalDist;
         }
     }
+};
+
+// the kinds of measurements by their saved type name; usesAxes: distances
+// and areas can be in Map or Image axes units
+wpd.DistanceMeasurement.typeName = 'Distance';
+wpd.DistanceMeasurement.usesAxes = true;
+wpd.AngleMeasurement.typeName = 'Angle';
+wpd.AngleMeasurement.usesAxes = false;
+wpd.AreaMeasurement.typeName = 'Area';
+wpd.AreaMeasurement.usesAxes = true;
+wpd.measurementTypes = {
+    Distance: wpd.DistanceMeasurement,
+    Angle: wpd.AngleMeasurement,
+    Area: wpd.AreaMeasurement
 };
