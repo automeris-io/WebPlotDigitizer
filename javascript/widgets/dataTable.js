@@ -58,7 +58,7 @@ wpd.dataTable = (function() {
 
     function show() {
         wpd.graphicsWidget.removeTool();
-        wpd.popup.show('csvWindow');
+        wpd.popup.show('csv-window');
         // restore the formatting settings used last time (also used by Export All)
         wpd.numberFormat.writeControls(controlPrefix, wpd.numberFormat.loadSettings());
         refresh();
@@ -85,7 +85,7 @@ wpd.dataTable = (function() {
 
         let $datasetList = document.getElementById('data-table-dataset-list');
         let $sortingVariables = document.getElementById('data-sort-variables');
-        let $variableNames = document.getElementById('dataVariables');
+        let $variableNames = document.getElementById('data-variables');
         let $dateFormattingContainer = document.getElementById('data-date-formatting-container');
         let $dateFormatting = document.getElementById('data-date-formatting');
         let datasetHTML = '';
@@ -279,7 +279,7 @@ wpd.dataTable = (function() {
             return;
         }
 
-        const $digitizedDataTable = document.getElementById('digitizedDataTable');
+        const $digitizedDataTable = document.getElementById('digitized-data-table');
         const settings = readFormatSettings();
         const rows = formatDates(sortedData);
 
@@ -343,7 +343,7 @@ wpd.dataTable = (function() {
     }
 
     function copyToClipboard() {
-        var $digitizedDataTable = document.getElementById('digitizedDataTable');
+        var $digitizedDataTable = document.getElementById('digitized-data-table');
         $digitizedDataTable.focus();
         $digitizedDataTable.select();
         try {

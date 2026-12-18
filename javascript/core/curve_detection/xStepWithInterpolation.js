@@ -83,12 +83,12 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
                 logScaled: true
             }),
             xi,
-            dist_y_px, dist_x_px, ii, jj, mean_yi, y_count, pdata, pdata0, pdata1, xpoints = [],
+            distYPx, distXPx, ii, jj, meanYi, yCount, pdata, pdata0, pdata1, xpoints = [],
             ypoints = [],
-            xpoints_mean = [],
-            ypoints_mean = [],
-            mean_x, mean_y, delx, dely, xinterp,
-            yinterp, param_width = Math.abs(this._delx * (this._smoothing / 100.0)),
+            xpointsMean = [],
+            ypointsMean = [],
+            meanX, meanY, delx, dely, xinterp,
+            yinterp, paramWidth = Math.abs(this._delx * (this._smoothing / 100.0)),
             cs,
             isLogX = axes.isLogX(),
             isLogY = axes.isLogY(),
@@ -98,57 +98,57 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
             logYFactor = isLogYNegative ? -1.0 : 1.0,
             isDateX = axes.isDate(0),
             isDateY = axes.isDate(1),
-            scaled_param_xmin = this._xmin,
-            scaled_param_xmax = this._xmax,
-            scaled_param_ymin = this._ymin,
-            scaled_param_ymax = this._ymax,
-            scaled_param_width = param_width,
-            scaled_param_delx = this._delx;
+            scaledParamXmin = this._xmin,
+            scaledParamXmax = this._xmax,
+            scaledParamYmin = this._ymin,
+            scaledParamYmax = this._ymax,
+            scaledParamWidth = paramWidth,
+            scaledParamDelx = this._delx;
 
         dataSeries.clearAll();
 
         if (isLogX) {
-            scaled_param_xmax = Math.log10(logXFactor * scaled_param_xmax);
-            scaled_param_xmin = Math.log10(logXFactor * scaled_param_xmin);
-            scaled_param_width = Math.abs(Math.log10(logXFactor * this._delx) * this._smoothing / 100.0);
-            scaled_param_delx = logXFactor * Math.log10(logXFactor * scaled_param_delx);
+            scaledParamXmax = Math.log10(logXFactor * scaledParamXmax);
+            scaledParamXmin = Math.log10(logXFactor * scaledParamXmin);
+            scaledParamWidth = Math.abs(Math.log10(logXFactor * this._delx) * this._smoothing / 100.0);
+            scaledParamDelx = logXFactor * Math.log10(logXFactor * scaledParamDelx);
         }
         if (isLogY) {
-            scaled_param_ymin = Math.log10(logYFactor * scaled_param_ymin);
-            scaled_param_ymax = Math.log10(logYFactor * scaled_param_ymax);
+            scaledParamYmin = Math.log10(logYFactor * scaledParamYmin);
+            scaledParamYmax = Math.log10(logYFactor * scaledParamYmax);
         }
 
         // Calculate pixel distance between y_min and y_max:
         pdata0 = axes.dataToPixel(this._xmin, this._ymin);
         pdata1 = axes.dataToPixel(this._xmin, this._ymax);
-        dist_y_px = Math.sqrt((pdata0.x - pdata1.x) * (pdata0.x - pdata1.x) +
+        distYPx = Math.sqrt((pdata0.x - pdata1.x) * (pdata0.x - pdata1.x) +
             (pdata0.y - pdata1.y) * (pdata0.y - pdata1.y));
-        dely = (scaled_param_ymax - scaled_param_ymin) / dist_y_px;
+        dely = (scaledParamYmax - scaledParamYmin) / distYPx;
 
         // Calculate pixel distance between x_min and x_max:
         pdata1 = axes.dataToPixel(this._xmax, this._ymin);
-        dist_x_px = Math.sqrt((pdata0.x - pdata1.x) * (pdata0.x - pdata1.x) +
+        distXPx = Math.sqrt((pdata0.x - pdata1.x) * (pdata0.x - pdata1.x) +
             (pdata0.y - pdata1.y) * (pdata0.y - pdata1.y));
-        delx = (scaled_param_xmax - scaled_param_xmin) / dist_x_px;
+        delx = (scaledParamXmax - scaledParamXmin) / distXPx;
 
-        if (Math.abs(scaled_param_width / delx) > 0 && Math.abs(scaled_param_width / delx) < 1) {
-            scaled_param_width = delx;
+        if (Math.abs(scaledParamWidth / delx) > 0 && Math.abs(scaledParamWidth / delx) < 1) {
+            scaledParamWidth = delx;
         }
 
-        xi = delx > 0 ? scaled_param_xmin - 2 * delx : scaled_param_xmin + 2 * delx;
-        while ((delx > 0 && xi <= scaled_param_xmax + 2 * delx) ||
-            (delx < 0 && xi >= scaled_param_xmax - 2 * delx)) {
+        xi = delx > 0 ? scaledParamXmin - 2 * delx : scaledParamXmin + 2 * delx;
+        while ((delx > 0 && xi <= scaledParamXmax + 2 * delx) ||
+            (delx < 0 && xi >= scaledParamXmax - 2 * delx)) {
 
-            mean_yi = 0;
-            y_count = 0;
-            for (const yi of sampler.column(xi, scaled_param_ymin, dely, scaled_param_ymax)) {
-                mean_yi = (mean_yi * y_count + yi) / (parseFloat(y_count + 1));
-                y_count++;
+            meanYi = 0;
+            yCount = 0;
+            for (const yi of sampler.column(xi, scaledParamYmin, dely, scaledParamYmax)) {
+                meanYi = (meanYi * yCount + yi) / (parseFloat(yCount + 1));
+                yCount++;
             }
 
-            if (y_count > 0) {
+            if (yCount > 0) {
                 xpoints[pointsPicked] = parseFloat(xi);
-                ypoints[pointsPicked] = parseFloat(mean_yi);
+                ypoints[pointsPicked] = parseFloat(meanYi);
                 pointsPicked = pointsPicked + 1;
             }
 
@@ -159,32 +159,32 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
             return; // kill if nothing was detected so far.
         }
 
-        if (scaled_param_width > 0) {
-            xpoints_mean = [];
-            ypoints_mean = [];
+        if (scaledParamWidth > 0) {
+            xpointsMean = [];
+            ypointsMean = [];
 
             xi = xpoints[0];
             while ((delx > 0 && xi <= xpoints[xpoints.length - 1]) ||
                 (delx < 0 && xi >= xpoints[xpoints.length - 1])) {
-                mean_x = 0;
-                mean_y = 0;
-                y_count = 0;
+                meanX = 0;
+                meanY = 0;
+                yCount = 0;
                 for (ii = 0; ii < xpoints.length; ii++) {
-                    if (xpoints[ii] <= xi + scaled_param_width &&
-                        xpoints[ii] >= xi - scaled_param_width) {
-                        mean_x = (mean_x * y_count + xpoints[ii]) / parseFloat(y_count + 1);
-                        mean_y = (mean_y * y_count + ypoints[ii]) / parseFloat(y_count + 1);
-                        y_count++;
+                    if (xpoints[ii] <= xi + scaledParamWidth &&
+                        xpoints[ii] >= xi - scaledParamWidth) {
+                        meanX = (meanX * yCount + xpoints[ii]) / parseFloat(yCount + 1);
+                        meanY = (meanY * yCount + ypoints[ii]) / parseFloat(yCount + 1);
+                        yCount++;
                     }
                 }
 
-                if (y_count > 0) {
-                    xpoints_mean[xpoints_mean.length] = mean_x;
-                    ypoints_mean[ypoints_mean.length] = mean_y;
+                if (yCount > 0) {
+                    xpointsMean[xpointsMean.length] = meanX;
+                    ypointsMean[ypointsMean.length] = meanY;
                 }
 
                 // on a log X axis, step through log space like xpoints are
-                const stepWidth = isLogX ? Math.abs(scaled_param_width) : param_width;
+                const stepWidth = isLogX ? Math.abs(scaledParamWidth) : paramWidth;
                 if (delx > 0) {
                     xi = xi + stepWidth;
                 } else {
@@ -193,44 +193,44 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
             }
 
         } else {
-            xpoints_mean = xpoints;
-            ypoints_mean = ypoints;
+            xpointsMean = xpoints;
+            ypointsMean = ypoints;
         }
 
-        if (xpoints_mean.length <= 0 || ypoints_mean.length <= 0) {
+        if (xpointsMean.length <= 0 || ypointsMean.length <= 0) {
             return;
         }
 
         xinterp = [];
         ii = 0;
-        xi = scaled_param_xmin;
+        xi = scaledParamXmin;
 
         // the step must move from X_min towards X_max, otherwise the loop
         // below never ends. On a log X axis the step is log10(ΔX), so this
         // also rejects ΔX <= 1 there.
-        if (!isFinite(scaled_param_delx) || scaled_param_delx === 0 ||
-            (delx < 0 && scaled_param_delx > 0) || (delx > 0 && scaled_param_delx < 0)) {
+        if (!isFinite(scaledParamDelx) || scaledParamDelx === 0 ||
+            (delx < 0 && scaledParamDelx > 0) || (delx > 0 && scaledParamDelx < 0)) {
             return;
         }
 
-        while ((delx > 0 && xi <= scaled_param_xmax) || (delx < 0 && xi >= scaled_param_xmax)) {
+        while ((delx > 0 && xi <= scaledParamXmax) || (delx < 0 && xi >= scaledParamXmax)) {
             xinterp[ii] = xi;
             ii++;
-            xi = xi + scaled_param_delx;
+            xi = xi + scaledParamDelx;
         }
 
         if (delx < 0) {
-            xpoints_mean = xpoints_mean.reverse();
-            ypoints_mean = ypoints_mean.reverse();
+            xpointsMean = xpointsMean.reverse();
+            ypointsMean = ypointsMean.reverse();
         }
 
         // Cubic spline interpolation:
-        cs = wpd.cspline(xpoints_mean, ypoints_mean);
+        cs = wpd.cspline(xpointsMean, ypointsMean);
         if (cs != null) {
             yinterp = [];
             for (ii = 0; ii < xinterp.length; ++ii) {
                 if (!isNaN(xinterp[ii])) {
-                    yinterp[ii] = wpd.cspline_interp(cs, xinterp[ii]);
+                    yinterp[ii] = wpd.csplineInterp(cs, xinterp[ii]);
                     if (yinterp[ii] !== null) {
                         pdata = sampler.toPixel(xinterp[ii], yinterp[ii]);
                         dataSeries.addPixel(pdata.x, pdata.y);

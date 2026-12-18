@@ -149,7 +149,7 @@ QUnit.test("a new or loaded project drops the units' axes chosen before", (asser
 QUnit.test("point undo histories and a calibration under way are dropped", (assert) => {
     const ds = new wpd.Dataset();
     const $sb = document.createElement('div');
-    $sb.id = 'acquireDataSidebar';
+    $sb.id = 'acquire-data-sidebar';
     $sb.style.display = 'inline-block';
     document.body.appendChild($sb);
     const done = assert.async();

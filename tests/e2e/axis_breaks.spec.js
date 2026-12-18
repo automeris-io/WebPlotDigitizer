@@ -130,8 +130,8 @@ test('broken axes: add a Y break, points read in both parts, save and load, remo
     await closeStartPopup(page);
     await menu(page, 'File', 'Load Project From Disk');
     await page.locator('#import-json-file').setInputFiles(file.path);
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
     const again = await values();
     again.forEach((p, i) => {
         expect(p[0]).toBeCloseTo(v[i][0], 6);

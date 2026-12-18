@@ -3,19 +3,19 @@ QUnit.module("Vision primitives and template matcher");
 // The template matcher before the summed-area version (WPD 5.4), kept here
 // as the reference: on images under 1000 px with templates under 50 px it
 // scored every window, so the new matcher must give the same matches.
-function old_inBounds(x, y, imageWidth, imageHeight) {
+function oldInBounds(x, y, imageWidth, imageHeight) {
     if (x >= 0 && x < imageWidth && y >= 0 && y < imageHeight) {
         return true;
     }
     return false;
 }
 
-function old_getBBoxData(bbox, binaryData, imageWidth, imageHeight) {
+function oldGetBBoxData(bbox, binaryData, imageWidth, imageHeight) {
     let data = new Set();
     let w = bbox.xmax - bbox.xmin;
     for (let y = bbox.ymin; y < bbox.ymax; y++) {
         for (let x = bbox.xmin; x < bbox.xmax; x++) {
-            if (old_inBounds(x, y, imageWidth, imageHeight)) {
+            if (oldInBounds(x, y, imageWidth, imageHeight)) {
                 let i = y * imageWidth + x;
                 if (binaryData.has(i)) {
                     let bi = (y - bbox.ymin) * w + (x - bbox.xmin);
@@ -27,7 +27,7 @@ function old_getBBoxData(bbox, binaryData, imageWidth, imageHeight) {
     return data;
 }
 
-function old_getMatchScore(templData, sampleData, w, h, stride) {
+function oldGetMatchScore(templData, sampleData, w, h, stride) {
     /* 
         Normalized cross-correlation (TM_CCORR_NORMED in OpenCV) on binary
         masks: R = t1/sqrt(t2*t3), 1 for a perfect match
@@ -53,7 +53,7 @@ function old_getMatchScore(templData, sampleData, w, h, stride) {
     return score;
 }
 
-function old_matchTemplate(templ, matchThreshold, binaryData, imageWidth, imageHeight, raw) {
+function oldMatchTemplate(templ, matchThreshold, binaryData, imageWidth, imageHeight, raw) {
     const templData = templ.data;
     if (templData == null) {
         return null;
@@ -89,11 +89,11 @@ function old_matchTemplate(templ, matchThreshold, binaryData, imageWidth, imageH
                 xmax: x + w,
                 ymax: y + h
             };
-            let sampleData = old_getBBoxData(sampleBbox, binaryData, imageWidth, imageHeight);
+            let sampleData = oldGetBBoxData(sampleBbox, binaryData, imageWidth, imageHeight);
             if (sampleData.size === 0 || sampleData.size < templData.size / 2) {
                 continue;
             }
-            let score = old_getMatchScore(templData, sampleData, w, h, matchStride);
+            let score = oldGetMatchScore(templData, sampleData, w, h, matchStride);
             if (score > matchThreshold) {
                 matches.push([x + w / 2, y + h / 2, score, false]);
             }
@@ -380,7 +380,7 @@ QUnit.test("template matcher: same matches as before, much faster", function(ass
         }
         const threshold = 0.4 + trial * 0.05;
         // the same window scores as before, kept by score-sorted NMS
-        const before = filterMatches(old_matchTemplate(templ, threshold, set, W, H, true), w, h, W);
+        const before = filterMatches(oldMatchTemplate(templ, threshold, set, W, H, true), w, h, W);
         const now = matchTemplate(templ, threshold, wpd.Mask.fromSet(set, W, H).data, W, H);
         assert.ok(before.length > 0, "matches found");
         assert.deepEqual(now, before, `trial ${trial}: ${before.length} matches`);

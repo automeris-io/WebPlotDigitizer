@@ -92,7 +92,7 @@ wpd.clickSnap = (function() {
 
     function ring() {
         if ($ring == null) {
-            const $canvasDiv = document.getElementById('canvasDiv');
+            const $canvasDiv = document.getElementById('canvas-div');
             if ($canvasDiv == null) {
                 return null;
             }

@@ -21,7 +21,7 @@
 QUnit.module("Annotation view", {
     beforeEach: function() {
         this.$svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        this.$svg.id = 'annotationLayer';
+        this.$svg.id = 'annotation-layer';
         document.body.appendChild(this.$svg);
     },
     afterEach: function() {

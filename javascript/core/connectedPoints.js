@@ -229,14 +229,14 @@ wpd.AreaMeasurement = class extends wpd.ConnectedPoints {
     getPerimeter(index) {
         if (index < this._connections.length) {
             let totalDist = 0.0;
-            let px_prev = 0.0;
-            let py_prev = 0.0;
+            let pxPrev = 0.0;
+            let pyPrev = 0.0;
             for (let pi = 0; pi < this._connections[index].length; pi += 2) {
                 let px = this._connections[index][pi];
                 let py = this._connections[index][pi + 1];
                 if (pi >= 2) {
-                    totalDist += Math.sqrt((px - px_prev) * (px - px_prev) +
-                        (py - py_prev) * (py - py_prev));
+                    totalDist += Math.sqrt((px - pxPrev) * (px - pxPrev) +
+                        (py - pyPrev) * (py - pyPrev));
                 }
                 // include the connection between the last and first point in the set (only when >=
                 // 2 sides in the polygon):
@@ -245,8 +245,8 @@ wpd.AreaMeasurement = class extends wpd.ConnectedPoints {
                     let py0 = this._connections[index][1];
                     totalDist += Math.sqrt((px - px0) * (px - px0) + (py - py0) * (py - py0));
                 }
-                px_prev = px;
-                py_prev = py;
+                pxPrev = px;
+                pyPrev = py;
             }
             return totalDist;
         }

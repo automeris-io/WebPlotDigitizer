@@ -75,9 +75,9 @@ wpd.AveragingWindowWithStepSizeAlgo = class extends wpd.ExtractionAlgo {
             sampler = new wpd.XColumnSampler(autoDetector, axes),
             blobx = [],
             bloby = [],
-            xi, xmin_pix, xmax_pix, ymin_pix, ymax_pix, dpix,
-            r_unit_per_pix, step_pix, blobActive, blobEntry, blobExit, blobExitLocked, ii, yi,
-            mean_ii, mean_yi, pdata;
+            xi, xminPix, xmaxPix, yminPix, ymaxPix, dpix,
+            rUnitPerPix, stepPix, blobActive, blobEntry, blobExit, blobExitLocked, ii, yi,
+            meanIi, meanYi, pdata;
 
         dataSeries.clearAll();
 
@@ -89,19 +89,19 @@ wpd.AveragingWindowWithStepSizeAlgo = class extends wpd.ExtractionAlgo {
         }
 
         for (xi = this._xmin; xi <= this._xmax; xi += this._delx) {
-            step_pix = 1;
+            stepPix = 1;
 
             pdata = axes.dataToPixel(xi, this._ymin);
-            xmin_pix = pdata.x;
-            ymin_pix = pdata.y;
+            xminPix = pdata.x;
+            yminPix = pdata.y;
 
             pdata = axes.dataToPixel(xi, this._ymax);
-            xmax_pix = pdata.x;
-            ymax_pix = pdata.y;
+            xmaxPix = pdata.x;
+            ymaxPix = pdata.y;
 
-            dpix = Math.sqrt((ymax_pix - ymin_pix) * (ymax_pix - ymin_pix) +
-                (xmax_pix - xmin_pix) * (xmax_pix - xmin_pix));
-            r_unit_per_pix = (this._ymax - this._ymin) / dpix;
+            dpix = Math.sqrt((ymaxPix - yminPix) * (ymaxPix - yminPix) +
+                (xmaxPix - xminPix) * (xmaxPix - xminPix));
+            rUnitPerPix = (this._ymax - this._ymin) / dpix;
 
             blobActive = false;
             blobEntry = 0;
@@ -111,7 +111,7 @@ wpd.AveragingWindowWithStepSizeAlgo = class extends wpd.ExtractionAlgo {
             blobExitLocked = false;
 
             for (ii = 0; ii <= dpix; ii++) {
-                yi = -ii * step_pix * r_unit_per_pix + this._ymax;
+                yi = -ii * stepPix * rUnitPerPix + this._ymax;
                 pdata = axes.dataToPixel(xi, yi);
 
                 if (sampler.contains(pdata)) {
@@ -146,10 +146,10 @@ wpd.AveragingWindowWithStepSizeAlgo = class extends wpd.ExtractionAlgo {
                                 blobExit = ii;
                             }
 
-                            mean_ii = (blobEntry + blobExit) / 2.0;
-                            mean_yi = -mean_ii * step_pix * r_unit_per_pix + this._ymax;
+                            meanIi = (blobEntry + blobExit) / 2.0;
+                            meanYi = -meanIi * stepPix * rUnitPerPix + this._ymax;
 
-                            pdata = axes.dataToPixel(xi, mean_yi);
+                            pdata = axes.dataToPixel(xi, meanYi);
                             dataSeries.addPixel(parseFloat(pdata.x), parseFloat(pdata.y));
                             pointsPicked = pointsPicked + 1;
                         }

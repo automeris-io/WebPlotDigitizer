@@ -106,7 +106,7 @@ QUnit.test("mat - det2x2, inv2x2, mult2x2, mult2x2Vec, multVec2x2", function(ass
     assert.ok(Math.abs(R[3] - 3) < eps, "mult [3] = 3");
 });
 
-QUnit.test("cspline and cspline_interp", function(assert) {
+QUnit.test("cspline and csplineInterp", function(assert) {
     const eps = 1e-10;
 
     // Too few points → null
@@ -120,16 +120,16 @@ QUnit.test("cspline and cspline_interp", function(assert) {
 
     // The cubic Hermite formula guarantees exact reproduction at knot boundaries (t=0 and t=1).
     // x=1 and x=2 land at t=1 of their segments and must equal y[1]=1 and y[2]=2.
-    assert.ok(Math.abs(wpd.cspline_interp(cs, 1.0) - 1.0) < eps, "knot value x=1 → y=1");
-    assert.ok(Math.abs(wpd.cspline_interp(cs, 2.0) - 2.0) < eps, "knot value x=2 → y=2");
+    assert.ok(Math.abs(wpd.csplineInterp(cs, 1.0) - 1.0) < eps, "knot value x=1 → y=1");
+    assert.ok(Math.abs(wpd.csplineInterp(cs, 2.0) - 2.0) < eps, "knot value x=2 → y=2");
     // Interior x returns a non-null number
-    let midVal = wpd.cspline_interp(cs, 0.5);
+    let midVal = wpd.csplineInterp(cs, 0.5);
     assert.ok(midVal !== null && typeof midVal === "number", "x=0.5 → non-null number");
 
     // Out-of-bounds → null
-    assert.equal(wpd.cspline_interp(cs, -0.1), null, "x below range → null");
-    assert.equal(wpd.cspline_interp(cs, 3.0), null, "x at upper bound → null");
-    assert.equal(wpd.cspline_interp(cs, 5), null, "x above range → null");
+    assert.equal(wpd.csplineInterp(cs, -0.1), null, "x below range → null");
+    assert.equal(wpd.csplineInterp(cs, 3.0), null, "x at upper bound → null");
+    assert.equal(wpd.csplineInterp(cs, 5), null, "x above range → null");
 });
 
 QUnit.test("normalizeAngleDeg", function(assert) {

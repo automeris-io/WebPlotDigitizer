@@ -85,11 +85,11 @@ wpd.BarAxes = (function() {
 
         this.pixelToData = function(pxi, pyi) {
             let data = [],
-                c_c2 = ((pyi - y1) * (y2 - y1) + (x2 - x1) * (pxi - x1)) /
+                cC2 = ((pyi - y1) * (y2 - y1) + (x2 - x1) * (pxi - x1)) /
                 ((y2 - y1) * (y2 - y1) + (x2 - x1) * (x2 - x1));
             // We could return X pixel value (or Y, depending on orientation) but that's not very
             // useful. For now, just return the bar value. That's it.
-            data[0] = (p2 - p1) * c_c2 + p1;
+            data[0] = (p2 - p1) * cC2 + p1;
             if (isLogScale) {
                 data[0] = Math.pow(10, data[0]);
             }

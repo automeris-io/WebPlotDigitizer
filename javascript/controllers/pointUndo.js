@@ -79,7 +79,7 @@ wpd.pointUndo = (function() {
     }
 
     function isRecording() {
-        const $sb = document.getElementById('acquireDataSidebar');
+        const $sb = document.getElementById('acquire-data-sidebar');
         return $sb != null && $sb.style.display === 'inline-block';
     }
 

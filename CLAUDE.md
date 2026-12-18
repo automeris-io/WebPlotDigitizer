@@ -185,7 +185,7 @@ Services
 - `templateMatcherWorker.js` - Worker script: normalized cross-correlation over every window, with a summed-area table to skip sparse windows and integer sums (≈140× faster than before, same window scores); non-maximum suppression best score first (touching markers stay two matches); `refineMatches` for sub-pixel positions. Loads as a plain script too (for `matchTemplate`)
 
 **`javascript/widgets/`** - UI widgets and layouts
-- `annotationView.js` - SVG layer (`#annotationLayer`, inside `#canvasDiv`) that draws annotations over the image following zoom/rotation; also builds the standalone SVG export
+- `annotationView.js` - SVG layer (`#annotation-layer`, inside `#canvas-div`) that draws annotations over the image following zoom/rotation; also builds the standalone SVG export
 - `graphicsWidget.js` - Central canvas system (8 layers: main, data, draw, hover, top + rotated versions; one raster pixel per device pixel, the layers snapped to whole device pixels so nothing is resampled); keys go to the active tool wherever the focus is, except in fields, popups, Enter/Space on a focused button, and Ctrl/Cmd shortcuts unless the tool has `handlesModifierKeys` (annotation tools)
 - `clickSnap.js` - Snap on click (`wpd.clickSnap`): clicks of tools with `snapsClicks` (calibration, Add Point, Add Measurement) land on the feature under the cursor (`wpd.featureSnap`, within 8 screen px), a ring previews it, Alt clicks exactly; on/off with the magnet button in the top toolbar (kept in localStorage)
 - `dom.js` - `wpd.dom`: `byId`, `readFields(prefix, names)`/`writeFields(prefix, values)` (fields `prefix + name`; checkboxes as booleans), `listOf` (a typed comma/semicolon/newline list)

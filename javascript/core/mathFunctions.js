@@ -23,15 +23,15 @@
 var wpd = wpd || {};
 
 wpd.taninverse = function(y, x) {
-    var inv_ans;
+    var invAns;
     if (y > 0) // I & II
-        inv_ans = Math.atan2(y, x);
+        invAns = Math.atan2(y, x);
     else if (y <= 0) // III & IV
-        inv_ans = Math.atan2(y, x) + 2 * Math.PI;
+        invAns = Math.atan2(y, x) + 2 * Math.PI;
 
-    if (inv_ans >= 2 * Math.PI)
-        inv_ans = 0.0;
-    return inv_ans;
+    if (invAns >= 2 * Math.PI)
+        invAns = 0.0;
+    return invAns;
 };
 
 wpd.sqDist2d = function(x1, y1, x2, y2) {
@@ -125,7 +125,7 @@ wpd.cspline =
         return cs;
     };
 
-wpd.cspline_interp =
+wpd.csplineInterp =
     function(cs, x) {
         var i = 0,
             t, a, b, c, d;

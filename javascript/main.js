@@ -24,7 +24,7 @@ wpd.initApp = function() { // This is run when the page loads.
     wpd.layoutManager.initialLayout();
     wpd.handleLaunchArgs();
     wpd.log();
-    document.getElementById('loadingCurtain').style.display = 'none';
+    document.getElementById('loading-curtain').style.display = 'none';
 };
 
 // showLoadPopup: false keeps the "Load Image" popup closed (e.g. so it doesn't
@@ -45,7 +45,7 @@ wpd.loadDefaultImage = function(showLoadPopup = true) {
         await wpd.imageManager.loadFromFile(file);
         wpd.busyNote.close();
         if (showLoadPopup && !wpd.browserInfo.isElectronBrowser()) {
-            wpd.popup.show('loadNewImage');
+            wpd.popup.show('load-new-image');
         }
     };
     loadImage();

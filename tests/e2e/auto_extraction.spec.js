@@ -231,8 +231,8 @@ test('Limit to plot area masks inside the frame, keeping the mask drawn so far',
 
     // a box drawn first is cut to the plot area
     await page.locator('#erase-mask').click();
-    await page.locator('#clearMaskBtn').click();
-    await page.locator('#okCancelPopup input[value="OK"]').click();
+    await page.locator('#clear-mask-btn').click();
+    await page.locator('#ok-cancel-popup input[value="OK"]').click();
     await page.locator('#box-mask').click();
     await dragImage(page, [50, 50], [400, 300]);
     await page.locator('#plot-area-mask').click();
@@ -279,7 +279,7 @@ test('Legend/Text leaves the legend and text out of the mask', async ({
     await loadImage(page, await makeChart(page, drawWithLegend));
     await calibrateXY(page);
     await page.locator('#color-button').click();
-    await page.locator('#color-picker-dominant-colors .colorOptionBox[style*="rgb(31, 119, 180)"]').click();
+    await page.locator('#color-picker-dominant-colors .color-option-box[style*="rgb(31, 119, 180)"]').click();
     await page.locator('#color-picker-widget button', {
         hasText: 'X'
     }).click();
@@ -488,7 +488,7 @@ test('markers are suggested the marker finder, which finds them all', async ({
     }));
     await calibrateXY(page);
     await page.locator('#color-button').click();
-    await page.locator('#color-picker-dominant-colors .colorOptionBox[style*="rgb(148, 103, 189)"]').click();
+    await page.locator('#color-picker-dominant-colors .color-option-box[style*="rgb(148, 103, 189)"]').click();
     await page.locator('#color-picker-widget button', {
         hasText: 'X'
     }).click();
@@ -518,7 +518,7 @@ test('Separate Curves: one dataset per curve of one color, crossings drawn hollo
     }));
     await calibrateXY(page);
     await page.locator('#color-button').click();
-    await page.locator('#color-picker-dominant-colors .colorOptionBox[style*="rgb(31, 119, 180)"]').click();
+    await page.locator('#color-picker-dominant-colors .color-option-box[style*="rgb(31, 119, 180)"]').click();
     await page.locator('#color-picker-widget button', {
         hasText: 'X'
     }).click();
@@ -579,7 +579,7 @@ test('X in Adjust Point swaps two curves from the selected point on, and back', 
     }));
     await calibrateXY(page);
     await page.locator('#color-button').click();
-    await page.locator('#color-picker-dominant-colors .colorOptionBox[style*="rgb(31, 119, 180)"]').click();
+    await page.locator('#color-picker-dominant-colors .color-option-box[style*="rgb(31, 119, 180)"]').click();
     await page.locator('#color-picker-widget button', {
         hasText: 'X'
     }).click();
@@ -614,7 +614,7 @@ test('X in Adjust Point swaps two curves from the selected point on, and back', 
     // away from any other curve: a message, nothing swapped
     await clickImage(page, ...CHART.toPixel(Math.PI / 2, 80));
     await page.keyboard.press('x');
-    await expect(page.locator('#messagePopup')).toBeVisible();
+    await expect(page.locator('#message-popup')).toBeVisible();
     expect(await upperShare()).toEqual([1, 0]);
 });
 
@@ -791,7 +791,7 @@ test('Marker Finder: markers on their own line and overlapping pairs, no size gi
     }`));
     await calibrateXY(page);
     await page.locator('#color-button').click();
-    await page.locator('#color-picker-dominant-colors .colorOptionBox[style*="rgb(44, 160, 44)"]').click();
+    await page.locator('#color-picker-dominant-colors .color-option-box[style*="rgb(44, 160, 44)"]').click();
     await page.locator('#color-picker-widget button', {
         hasText: 'X'
     }).click();

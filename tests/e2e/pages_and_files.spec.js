@@ -72,7 +72,7 @@ test('multi-page PDF keeps calibration and data per page', async ({
     });
     await addPoints(page, [toPixel(2, 20), toPixel(8, 80)]);
 
-    await page.locator('#imageAndPageNavbar input[value="Next"]').click();
+    await page.locator('#image-and-page-navbar input[value="Next"]').click();
     await expect(page.locator('#image-page-nav-select')).toHaveValue('2');
     // the new page has no axes yet
     await expect(page.locator('#tree-container')).not.toContainText('Page 1 Axes');
@@ -87,7 +87,7 @@ test('multi-page PDF keeps calibration and data per page', async ({
         [0.5, 0.5]
     ], 0.01);
 
-    await page.locator('#imageAndPageNavbar input[value="Previous"]').click();
+    await page.locator('#image-and-page-navbar input[value="Previous"]').click();
     await expect(page.locator('#image-page-nav-select')).toHaveValue('1');
     const tree = page.locator('#tree-container');
     await expect(tree).toContainText('Page 1 Axes');

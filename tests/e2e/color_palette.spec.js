@@ -66,9 +66,9 @@ test('palette chips and the eyedropper set color and distance', async ({
     await calibrateXY(page);
     await page.locator('#color-button').click();
 
-    const chips = page.locator('#color-picker-dominant-colors .colorOptionBox');
-    await expect(chips.first()).toHaveClass(/colorOption-background/);
-    const kinds = await chips.evaluateAll(els => els.map(e => e.className.match(/colorOption-(\w+)/)[1]));
+    const chips = page.locator('#color-picker-dominant-colors .color-option-box');
+    await expect(chips.first()).toHaveClass(/color-option-background/);
+    const kinds = await chips.evaluateAll(els => els.map(e => e.className.match(/color-option-(?!box)(\w+)/)[1]));
     expect(kinds.filter(k => k === 'chromatic').length, kinds.join(' ')).toBe(3);
     expect(kinds.indexOf('neutral')).toBeGreaterThan(kinds.lastIndexOf('chromatic'));
 

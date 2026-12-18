@@ -64,7 +64,7 @@ async function buildProject(page) {
         label: 'Shifted'
     });
     await selectTree(page, 'Datasets', 'On Shifted');
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
     await addPoints(page, [CHART.toPixel(5, 50)]);
 
     // a distance measurement of 300 px
@@ -126,9 +126,9 @@ async function loadProject(page, file) {
     await menu(page, 'File', 'Load Project From Disk');
     await expectPopupVisible(page, 'import-json-window');
     await page.locator('#import-json-file').setInputFiles(file);
-    await expectPopupVisible(page, 'messagePopup');
-    await expect(page.locator('#messagePopup')).toContainText('loaded');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await expect(page.locator('#message-popup')).toContainText('loaded');
+    await page.locator('#message-popup input[type=button]').click();
 }
 
 test('project file (.tar.gz) round trip restores everything', async ({
@@ -160,8 +160,8 @@ test('JSON round trip restores the data on the same image', async ({
     await calibrateAxesDialogButton(page, 'cancel').click();
     await menu(page, 'File', 'Load Project From Disk');
     await page.locator('#import-json-file').setInputFiles(file.path);
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
     await expectProjectRestored(page, summary);
 });
 
@@ -178,9 +178,9 @@ test('a project that cannot be read says so', async ({
             mimeType: 'application/json',
             buffer: Buffer.from(text)
         });
-        await expectPopupVisible(page, 'messagePopup');
-        const message = await page.locator('#messagePopup').innerText();
-        await page.locator('#messagePopup input[type=button]').click();
+        await expectPopupVisible(page, 'message-popup');
+        const message = await page.locator('#message-popup').innerText();
+        await page.locator('#message-popup input[type=button]').click();
         return message;
     };
     expect(await loadJSON('broken.json', '{"version": [4, 2], "axesColl": [null]}'))

@@ -35,7 +35,7 @@ test('About shows the build commit and links to GitHub', async ({
     await openApp(page);
     await closeStartPopup(page);
     await menu(page, 'Help', 'About WebPlotDigitizer');
-    await expectPopupVisible(page, 'helpWindow');
+    await expectPopupVisible(page, 'help-window');
     const $commit = page.locator('#about-commit');
     await expect($commit).toHaveText(/^[0-9a-f]{7}$/);
     const hash = await $commit.textContent();

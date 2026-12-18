@@ -166,7 +166,7 @@ wpd.canvasDocs = (function() {
 
     // A canvas opens in the drawing tools, and shows the edge of its page.
     function onImageShown() {
-        const $div = document.getElementById('canvasDiv');
+        const $div = document.getElementById('canvas-div');
         if ($div) {
             $div.classList.toggle('wpd-canvas-page', current() != null);
         }

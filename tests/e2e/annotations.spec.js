@@ -117,8 +117,8 @@ test('draw with each tool; select, move, resize, delete; undo and redo', async (
     expect(objs[7].text).toBe('peak');
     near(objs[7].target[0], 300);
     // the SVG layer shows them
-    await expect(page.locator('#annotationLayer [data-index]')).toHaveCount(8);
-    await expect(page.locator('#annotationLayer text').filter({
+    await expect(page.locator('#annotation-layer [data-index]')).toHaveCount(8);
+    await expect(page.locator('#annotation-layer text').filter({
         hasText: 'peak'
     })).toHaveCount(1);
 
@@ -170,9 +170,9 @@ test('draw with each tool; select, move, resize, delete; undo and redo', async (
 
     // hide and show
     await page.locator('#annotation-visible').click();
-    await expect(page.locator('#annotationLayer')).toBeHidden();
+    await expect(page.locator('#annotation-layer')).toBeHidden();
     await page.locator('#annotation-visible').click();
-    await expect(page.locator('#annotationLayer')).toBeVisible();
+    await expect(page.locator('#annotation-layer')).toBeVisible();
 });
 
 test('scale bar from Set Scale; SVG and PNG export', async ({
@@ -190,11 +190,11 @@ test('scale bar from Set Scale; SVG and PNG export', async ({
     expect(bar.type).toBe('scalebar');
     expect(bar.length).toBe(50);
     expect(bar.unit).toBe('um');
-    await expect(page.locator('#annotationLayer text').filter({
+    await expect(page.locator('#annotation-layer text').filter({
         hasText: '50 um'
     })).toHaveCount(1);
     const width = await page.evaluate(() =>
-        document.querySelector('#annotationLayer [data-type=scalebar] rect').getAttribute('width'));
+        document.querySelector('#annotation-layer [data-type=scalebar] rect').getAttribute('width'));
     expect(parseFloat(width)).toBeCloseTo(200, 3);
 
     // a new length from the sidebar
@@ -202,7 +202,7 @@ test('scale bar from Set Scale; SVG and PNG export', async ({
     await clickImage(page, 150, 560);
     await page.locator('#annotation-length').fill('25');
     await page.locator('#annotation-length').dispatchEvent('change');
-    await expect(page.locator('#annotationLayer text').filter({
+    await expect(page.locator('#annotation-layer text').filter({
         hasText: '25 um'
     })).toHaveCount(1);
 
@@ -271,11 +271,11 @@ test('annotations move with image edits and are saved with the project', async (
     await closeStartPopup(page);
     await menu(page, 'File', 'Load Project From Disk');
     await page.locator('#import-json-file').setInputFiles(project.path);
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
     await expect.poll(async () => (await objects(page)).length).toBe(2);
     expect(await objects(page)).toEqual(afterCrop);
-    await expect(page.locator('#annotationLayer [data-index]')).toHaveCount(2);
+    await expect(page.locator('#annotation-layer [data-index]')).toHaveCount(2);
 });
 
 async function saveProject(page) {

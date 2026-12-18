@@ -48,7 +48,7 @@ async function calibrateBars(page, categories = '') {
     await page.fill('#bar-axes-p2', '100');
     await page.fill('#bar-axes-categories', categories);
     await page.locator('#bar-axes-calibrate').click();
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
 }
 
 // values 40, 75.5, 55, 90.25 on 0..100 over py 500..100 (4 px per unit)
@@ -90,7 +90,7 @@ test('bar extraction ignores the legend swatch and error bars', async ({
 
     // the bar color from its chip
     await page.locator('#color-button').click();
-    await page.locator('#color-picker-dominant-colors .colorOptionBox[style*="rgb(76, 114, 176)"]').click();
+    await page.locator('#color-picker-dominant-colors .color-option-box[style*="rgb(76, 114, 176)"]').click();
     await page.locator('#color-picker-widget button', {
         hasText: 'X'
     }).click();

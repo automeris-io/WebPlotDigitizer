@@ -26,15 +26,15 @@ wpd.MapAxes = (function() {
 
             scaleLength, scaleUnits, dist, originLocation, imageHeight,
 
-            processCalibration = function(cal, scale_length, scale_units, origin_location, image_height) {
+            processCalibration = function(cal, length, units, origin, height) {
                 var cp0 = cal.getPoint(0),
                     cp1 = cal.getPoint(1);
                 dist = Math.sqrt((cp0.px - cp1.px) * (cp0.px - cp1.px) +
                     (cp0.py - cp1.py) * (cp0.py - cp1.py));
-                scaleLength = parseFloat(scale_length);
-                scaleUnits = scale_units;
-                originLocation = origin_location != null ? origin_location : "top-left";
-                imageHeight = parseFloat(image_height);
+                scaleLength = parseFloat(length);
+                scaleUnits = units;
+                originLocation = origin != null ? origin : "top-left";
+                imageHeight = parseFloat(height);
                 return true;
             };
 
@@ -44,9 +44,9 @@ wpd.MapAxes = (function() {
             return isCalibrated;
         };
 
-        this.calibrate = function(calib, scale_length, scale_units, origin_location, image_height) {
+        this.calibrate = function(calib, length, units, origin, height) {
             this.calibration = calib;
-            isCalibrated = processCalibration(calib, scale_length, scale_units, origin_location, image_height);
+            isCalibrated = processCalibration(calib, length, units, origin, height);
             return isCalibrated;
         };
 

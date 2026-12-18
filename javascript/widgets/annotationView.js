@@ -38,7 +38,7 @@ wpd.annotationView = (function() {
     let _assetURL = () => null; // image object ref -> data URL
 
     function init() {
-        $svg = document.getElementById('annotationLayer');
+        $svg = document.getElementById('annotation-layer');
         if ($svg == null) {
             return false;
         }
@@ -60,7 +60,7 @@ wpd.annotationView = (function() {
         const o = gw.imageToScreenPx(0, 0),
             ex = gw.imageToScreenPx(1, 0),
             ey = gw.imageToScreenPx(0, 1);
-        const $main = document.getElementById('mainCanvas');
+        const $main = document.getElementById('main-canvas');
         $svg.style.width = $main.style.width;
         $svg.style.height = $main.style.height;
         $svg.setAttribute('width', parseFloat($main.style.width) || 0);

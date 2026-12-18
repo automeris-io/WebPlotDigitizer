@@ -35,9 +35,9 @@ wpd.XYAxes = (function() {
             initialFormattingX, initialFormattingY,
 
             x1, x2, x3, x4, y1, y2, y3, y4, xmin, xmax, ymin, ymax,
-            a_mat = [0, 0, 0, 0],
-            a_inv_mat = [0, 0, 0, 0],
-            c_vec = [0, 0],
+            aMat = [0, 0, 0, 0],
+            aInvMat = [0, 0, 0, 0],
+            cVec = [0, 0],
 
             // Broken axes: more parts of the X or Y axis, each with its own
             // scale from two ticks ({p1: {x, y}, p2: {x, y}, v1, v2}: image
@@ -56,8 +56,8 @@ wpd.XYAxes = (function() {
 
             // the main calibration's linear values at a pixel (before log)
             rawAt = function(px, py) {
-                const d = wpd.mat.mult2x2Vec(a_mat, [px, py]);
-                return [d[0] + c_vec[0], d[1] + c_vec[1]];
+                const d = wpd.mat.mult2x2Vec(aMat, [px, py]);
+                return [d[0] + cVec[0], d[1] + cVec[1]];
             },
 
             // a value in an axis' linear space (log10 on a log axis)
@@ -158,7 +158,7 @@ wpd.XYAxes = (function() {
                     cp3 = cal.getPoint(2),
                     cp4 = cal.getPoint(3),
                     ip = new wpd.InputParser(),
-                    dat_mat, pix_mat;
+                    datMat, pixMat;
 
                 x1 = cp1.px;
                 y1 = cp1.py;
@@ -239,31 +239,31 @@ wpd.XYAxes = (function() {
                     }
                 }
 
-                dat_mat = [xmin - xmax, 0, 0, ymin - ymax];
-                pix_mat = [x1 - x2, x3 - x4, y1 - y2, y3 - y4];
+                datMat = [xmin - xmax, 0, 0, ymin - ymax];
+                pixMat = [x1 - x2, x3 - x4, y1 - y2, y3 - y4];
 
-                a_mat = wpd.mat.mult2x2(dat_mat, wpd.mat.inv2x2(pix_mat));
+                aMat = wpd.mat.mult2x2(datMat, wpd.mat.inv2x2(pixMat));
 
                 if (noRotation) {
                     // avoid rotating the axes if this is selected.
-                    if (Math.abs(a_mat[0] * a_mat[3]) > Math.abs(a_mat[1] * a_mat[2])) {
+                    if (Math.abs(aMat[0] * aMat[3]) > Math.abs(aMat[1] * aMat[2])) {
                         // snap to zero deg
-                        a_mat[1] = 0;
-                        a_mat[2] = 0;
-                        a_mat[0] = (xmax - xmin) / (x2 - x1);
-                        a_mat[3] = (ymax - ymin) / (y4 - y3);
+                        aMat[1] = 0;
+                        aMat[2] = 0;
+                        aMat[0] = (xmax - xmin) / (x2 - x1);
+                        aMat[3] = (ymax - ymin) / (y4 - y3);
                     } else {
                         // snap to +/- 90 deg since it appears x-axis is vertical and y is horizontal
-                        a_mat[0] = 0;
-                        a_mat[3] = 0;
-                        a_mat[1] = (xmax - xmin) / (y2 - y1);
-                        a_mat[2] = (ymax - ymin) / (x4 - x3);
+                        aMat[0] = 0;
+                        aMat[3] = 0;
+                        aMat[1] = (xmax - xmin) / (y2 - y1);
+                        aMat[2] = (ymax - ymin) / (x4 - x3);
                     }
                 }
 
-                a_inv_mat = wpd.mat.inv2x2(a_mat);
-                c_vec[0] = xmin - a_mat[0] * x1 - a_mat[1] * y1;
-                c_vec[1] = ymin - a_mat[2] * x3 - a_mat[3] * y3;
+                aInvMat = wpd.mat.inv2x2(aMat);
+                cVec[0] = xmin - aMat[0] * x1 - aMat[1] * y1;
+                cVec[1] = ymin - aMat[2] * x3 - aMat[3] * y3;
 
                 calibration = cal;
                 prepareBreaks();
@@ -293,17 +293,17 @@ wpd.XYAxes = (function() {
 
         this.pixelToData = function(pxi, pyi) {
             let data = [],
-                xp, yp, xf, yf, dat_vec;
+                xp, yp, xf, yf, datVec;
 
             xp = parseFloat(pxi);
             yp = parseFloat(pyi);
 
-            dat_vec = wpd.mat.mult2x2Vec(a_mat, [xp, yp]);
-            dat_vec[0] = dat_vec[0] + c_vec[0];
-            dat_vec[1] = dat_vec[1] + c_vec[1];
+            datVec = wpd.mat.mult2x2Vec(aMat, [xp, yp]);
+            datVec[0] = datVec[0] + cVec[0];
+            datVec[1] = datVec[1] + cVec[1];
 
-            xf = dat_vec[0];
-            yf = dat_vec[1];
+            xf = datVec[0];
+            yf = datVec[1];
 
             // broken axes: the part's own scale
             if (parts.x != null) {
@@ -332,7 +332,7 @@ wpd.XYAxes = (function() {
         };
 
         this.dataToPixel = function(x, y) {
-            let xf, yf, dat_vec, rtnPix;
+            let xf, yf, datVec, rtnPix;
 
             if (isLogScaleX) {
                 x = isLogScaleXNegative ? Math.log(-x) / Math.log(10) : Math.log(x) / Math.log(10);
@@ -347,8 +347,8 @@ wpd.XYAxes = (function() {
                 y = positionOf('y', y);
             }
 
-            dat_vec = [x - c_vec[0], y - c_vec[1]];
-            rtnPix = wpd.mat.mult2x2Vec(a_inv_mat, dat_vec);
+            datVec = [x - cVec[0], y - cVec[1]];
+            rtnPix = wpd.mat.mult2x2Vec(aInvMat, datVec);
 
             xf = rtnPix[0];
             yf = rtnPix[1];
@@ -502,8 +502,8 @@ wpd.XYAxes = (function() {
                     const other = axis === 'x' ? [ymin, ymax] : [xmin, xmax];
                     const span = other[1] - other[0];
                     const ends = [other[0] - 0.05 * span, other[1] + 0.05 * span].map((w) => {
-                        const v = axis === 'x' ? [u - c_vec[0], w - c_vec[1]] : [w - c_vec[0], u - c_vec[1]];
-                        const q = wpd.mat.mult2x2Vec(a_inv_mat, v);
+                        const v = axis === 'x' ? [u - cVec[0], w - cVec[1]] : [w - cVec[0], u - cVec[1]];
+                        const q = wpd.mat.mult2x2Vec(aInvMat, v);
                         return {
                             x: q[0],
                             y: q[1]

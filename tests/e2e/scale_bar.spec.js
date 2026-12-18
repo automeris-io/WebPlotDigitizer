@@ -106,7 +106,7 @@ test('no scale bar: a message, and no axes are added', async ({
     await selectTree(page, 'Annotations');
     await page.locator('#annotation-tool-scalebar').click();
     await page.locator('#analysis-find-scalebar').click();
-    await expectPopupVisible(page, 'messagePopup');
-    await expect(page.locator('#messagePopup')).toContainText('No scale bar found');
+    await expectPopupVisible(page, 'message-popup');
+    await expect(page.locator('#message-popup')).toContainText('No scale bar found');
     expect(await page.evaluate(() => wpd.appData.getPlotData().getAxesColl().length)).toBe(0);
 });

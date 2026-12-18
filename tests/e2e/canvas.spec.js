@@ -74,7 +74,7 @@ test('New Canvas: draw, place an image, objects list, export at its physical siz
         width: 794,
         height: 1123
     });
-    await expect(page.locator('#canvasDiv')).toHaveClass(/wpd-canvas-page/);
+    await expect(page.locator('#canvas-div')).toHaveClass(/wpd-canvas-page/);
 
     await page.locator('#annotation-tool-rect').click();
     await dragImage(page, [100, 100], [400, 300]);
@@ -91,7 +91,7 @@ test('New Canvas: draw, place an image, objects list, export at its physical siz
     // an 800 x 600 chart fits in 60% of the page width, centered
     expect(img.p[1][0] - img.p[0][0]).toBeCloseTo(794 * 0.6, 6);
     expect((img.p[2][1] - img.p[0][1]) / (img.p[1][0] - img.p[0][0])).toBeCloseTo(0.75, 6);
-    await expect(page.locator('#annotationLayer image')).toHaveCount(1);
+    await expect(page.locator('#annotation-layer image')).toHaveCount(1);
 
     // resize the picture from a corner: it keeps its shape
     const corner = img.p[2];
@@ -107,7 +107,7 @@ test('New Canvas: draw, place an image, objects list, export at its physical siz
     await expect(rows.nth(2)).toContainText('Rectangle');
     // hide the rectangle, lock the label
     await rows.nth(2).locator('.annotation-object-toggle').first().click();
-    await expect(page.locator('#annotationLayer [data-index]')).toHaveCount(2);
+    await expect(page.locator('#annotation-layer [data-index]')).toHaveCount(2);
     await rows.nth(1).locator('.annotation-object-toggle').nth(1).click();
     expect((await objects(page))[1].locked).toBe(true);
     await page.locator('#annotation-tool-select').click();
@@ -169,7 +169,7 @@ test('a canvas joins an image project, takes pasted images, and is saved with it
         index: 0
     });
     await expect.poll(() => page.evaluate(() => wpd.graphicsWidget.getImageSize().width)).toBe(800);
-    await expect(page.locator('#canvasDiv')).not.toHaveClass(/wpd-canvas-page/);
+    await expect(page.locator('#canvas-div')).not.toHaveClass(/wpd-canvas-page/);
     expect(await objects(page)).toEqual([]);
     expect(await datasetValues(page, 'Default Dataset')).toEqual(values);
 
@@ -184,8 +184,8 @@ test('a canvas joins an image project, takes pasted images, and is saved with it
     await closeStartPopup(page);
     await menu(page, 'File', 'Load Project From Disk');
     await page.locator('#import-json-file').setInputFiles(project.path);
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
     expect(await files(page)).toEqual(['chart.png', 'Canvas 1.png']);
     expect(await datasetValues(page, 'Default Dataset')).toEqual(values);
 
@@ -193,9 +193,9 @@ test('a canvas joins an image project, takes pasted images, and is saved with it
         index: 1
     });
     await expect(page.locator('#annotations-sidebar')).toBeVisible();
-    await expect(page.locator('#canvasDiv')).toHaveClass(/wpd-canvas-page/);
+    await expect(page.locator('#canvas-div')).toHaveClass(/wpd-canvas-page/);
     await expect.poll(() => objects(page)).toEqual(drawn);
-    await expect(page.locator('#annotationLayer image')).toHaveCount(1);
+    await expect(page.locator('#annotation-layer image')).toHaveCount(1);
     expect(await page.evaluate(() => wpd.annotations.assetURL(wpd.annotations.getObjects()[0].ref)))
         .toMatch(/^data:image\/png;base64,/);
     expect(await page.evaluate(() => wpd.canvasDocs.physicalSize())).toEqual({

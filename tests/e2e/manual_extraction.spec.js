@@ -68,8 +68,8 @@ test('XY calibration and manual extraction, delete and view data', async ({
     // the data table shows the remaining values
     await selectTree(page, 'Datasets', 'Default Dataset');
     await page.locator('#dataset-item-tree-widget input[value="View Data"]').click();
-    await expectPopupVisible(page, 'csvWindow');
-    const table = (await page.locator('#digitizedDataTable').inputValue()).trim().split('\n')
+    await expectPopupVisible(page, 'csv-window');
+    const table = (await page.locator('#digitized-data-table').inputValue()).trim().split('\n')
         .map((row) => row.split(',').map(Number));
     expectClose(table, [truth[0], truth[2]], [0.05, 0.6]);
 });
@@ -111,7 +111,7 @@ test('adding a dataset selects it, and new points go to it', async ({
     await expectPopupVisible(page, 'add-dataset-popup', false);
 
     await expect.poll(() => page.evaluate(() => wpd.tree.getActiveDataset()?.name)).toBe('Second');
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
     await addPoints(page, [CHART.toPixel(3, 30), CHART.toPixel(4, 40)]);
 
     expectClose(await datasetValues(page, 'Default Dataset'), [
@@ -208,9 +208,9 @@ test('the magnified view hides and shows from the toolbar, kept between sessions
 }) => {
     await openApp(page);
     await closeStartPopup(page);
-    const $zoom = page.locator('#zoomDiv');
+    const $zoom = page.locator('#zoom-div');
     const $btn = page.locator('#magnified-view-btn');
-    const sidebarHeight = () => page.evaluate(() => document.getElementById('sidebarControlsContainer').offsetHeight);
+    const sidebarHeight = () => page.evaluate(() => document.getElementById('sidebar-controls-container').offsetHeight);
     await expect($zoom).toBeVisible();
     await expect($btn).toHaveClass(/pressed-button/);
     const before = await sidebarHeight();
@@ -264,7 +264,7 @@ test('keyboard: nudging and tool keys work after clicking outside the image, not
     expect((await pts()).sel).toEqual([1]);
 
     // a click on the sidebar (or a toolbar button) no longer cuts the keys off
-    await page.locator('#acquireDataSidebar').click({
+    await page.locator('#acquire-data-sidebar').click({
         position: {
             x: 5,
             y: 5
@@ -285,7 +285,7 @@ test('keyboard: nudging and tool keys work after clicking outside the image, not
 
     // typing in a field doesn't move points or switch tools
     const before = await pts();
-    const $field = page.locator('#acquireDataSidebar input[type="text"]:visible').first();
+    const $field = page.locator('#acquire-data-sidebar input[type="text"]:visible').first();
     await $field.click();
     await page.keyboard.type('ads');
     await page.keyboard.press('ArrowRight');
@@ -308,7 +308,7 @@ test('bar charts: E edits the selected label, then W/Q/E and the arrows carry on
     await page.fill('#bar-axes-p1', '0');
     await page.fill('#bar-axes-p2', '100');
     await page.locator('#bar-axes-calibrate').click();
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
     await addPoints(page, [
         [200, 340],
         [320, 200],
@@ -397,7 +397,7 @@ test.describe('on a 2x display', () => {
             wpd.graphicsWidget.zoomFit();
         });
         const layout = await page.evaluate(() => {
-            const c = document.getElementById('dataCanvas');
+            const c = document.getElementById('data-canvas');
             const r = c.getBoundingClientRect();
             return {
                 raster: c.width,
@@ -413,7 +413,7 @@ test.describe('on a 2x display', () => {
         // across the marker: the fill, then the dark ring, then the white halo
         const ring = await page.evaluate(() => {
             const p = wpd.graphicsWidget.imageToCanvasPx(400, 300);
-            const ctx = document.getElementById('dataCanvas').getContext('2d');
+            const ctx = document.getElementById('data-canvas').getContext('2d');
             const at = (dx) => Array.from(ctx.getImageData(Math.round(p.x + dx), Math.round(p.y), 1, 1).data);
             return {
                 center: at(0),
@@ -443,7 +443,7 @@ test('at high zoom the overlay layers cover the view, not the whole image; point
         const o = gw.getOverlayRect();
         const p = wpd.tree.getActiveDataset().getPixel(0);
         const c = gw.imageToCanvasPx(p.x, p.y);
-        const ctx = document.getElementById('dataCanvas').getContext('2d');
+        const ctx = document.getElementById('data-canvas').getContext('2d');
         const px = ctx.getImageData(Math.round(c.x - o.x), Math.round(c.y - o.y), 1, 1).data;
         return {
             o: o,
@@ -464,7 +464,7 @@ test('at high zoom the overlay layers cover the view, not the whole image; point
 
     // scrolled far away and back: placed again, still drawn
     await page.evaluate(() => {
-        const c = document.getElementById('graphicsContainer');
+        const c = document.getElementById('graphics-container');
         c.scrollLeft = 0;
         c.scrollTop = 0;
     });

@@ -26,7 +26,7 @@ wpd.TernaryAxes = (function() {
 
             x0, y0, x1, y1, x2, y2, L, phi0, root3, isRange0to100, isOrientationNormal,
 
-            processCalibration = function(cal, range100, is_normal) {
+            processCalibration = function(cal, range100, isNormal) {
                 const cp0 = cal.getPoint(0),
                     cp1 = cal.getPoint(1),
                     cp2 = cal.getPoint(2);
@@ -46,7 +46,7 @@ wpd.TernaryAxes = (function() {
 
                 isRange0to100 = range100;
 
-                isOrientationNormal = is_normal;
+                isOrientationNormal = isNormal;
 
                 return true;
             };
@@ -57,9 +57,9 @@ wpd.TernaryAxes = (function() {
 
         this.calibration = null;
 
-        this.calibrate = function(calib, range100, is_normal) {
+        this.calibrate = function(calib, range100, isNormal) {
             this.calibration = calib;
-            isCalibrated = processCalibration(calib, range100, is_normal);
+            isCalibrated = processCalibration(calib, range100, isNormal);
             return isCalibrated;
         };
 

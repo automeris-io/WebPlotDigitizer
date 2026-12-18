@@ -49,7 +49,7 @@ async function openProject(page, url) {
     await page.goto(url);
     await page.waitForFunction(() => window.wpd && wpd.appData &&
         wpd.appData.getPlotData().getDatasetCount() > 0);
-    await expect(page.locator('#loadingCurtain')).toBeHidden();
+    await expect(page.locator('#loading-curtain')).toBeHidden();
 }
 
 test('?project= opens an example project from the projects folder', async ({
@@ -61,8 +61,8 @@ test('?project= opens an example project from the projects folder', async ({
     expect(summary.datasets.map((d) => d.name)).toEqual(['Overdamped', 'Underdamped', 'Measured']);
     expect(summary.datasets.every((d) => d.count > 0)).toBe(true);
     // opened quietly: no "loaded" message and no "Load Image" popup
-    expect(await isPopupVisible(page, 'messagePopup')).toBe(false);
-    expect(await isPopupVisible(page, 'loadNewImage')).toBe(false);
+    expect(await isPopupVisible(page, 'message-popup')).toBe(false);
+    expect(await isPopupVisible(page, 'load-new-image')).toBe(false);
     await expect(page.locator('#project-name-input')).toHaveValue('example_line_chart');
 });
 
@@ -71,9 +71,9 @@ test('an unknown ?project= reports the error and starts as usual', async ({
 }) => {
     await page.goto('/index.html?project=no_such_project.tar.gz');
     await waitForAppReady(page);
-    await expectPopupVisible(page, 'messagePopup');
-    await expect(page.locator('#messagePopup')).toContainText('no_such_project.tar.gz');
-    expect(await isPopupVisible(page, 'loadNewImage')).toBe(false);
+    await expectPopupVisible(page, 'message-popup');
+    await expect(page.locator('#message-popup')).toContainText('no_such_project.tar.gz');
+    expect(await isPopupVisible(page, 'load-new-image')).toBe(false);
     expect(await page.evaluate(() => wpd.appData.getPlotData().getDatasetCount())).toBe(0);
 });
 
@@ -94,8 +94,8 @@ test('Load Project From Server lists and opens the example projects', async ({
     await items.filter({
         hasText: 'example_bar_chart'
     }).click();
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
     const summary = await projectSummary(page);
     expect(summary.datasets).toEqual([{
         name: 'Rainfall (mm)',
@@ -149,17 +149,17 @@ test('Save to Server saves, asks before replacing, and reopens the project', asy
     };
 
     await saveToServer();
-    await expectPopupVisible(page, 'messagePopup');
-    await expect(page.locator('#messagePopup')).toContainText(name + '.tar.gz');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await expect(page.locator('#message-popup')).toContainText(name + '.tar.gz');
+    await page.locator('#message-popup input[type=button]').click();
     expect([...fs.readFileSync(saved).subarray(0, 2)]).toEqual([0x1f, 0x8b]);
     expect(new URL(page.url()).searchParams.get('project')).toBe(name + '.tar.gz');
 
     // saving the open project again replaces it without asking
     await addPoints(page, [CHART.toPixel(3, 30)]);
     await saveToServer();
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
 
     // reopen it from the URL
     await openProject(page, `${writableURL}/index.html?project=${name}.tar.gz`);
@@ -174,14 +174,14 @@ test('Save to Server saves, asks before replacing, and reopens the project', asy
     await loadImage(page, await makeChart(page));
     await calibrateXY(page);
     await saveToServer();
-    await expectPopupVisible(page, 'okCancelPopup');
+    await expectPopupVisible(page, 'ok-cancel-popup');
     await page.locator('#ok-cancel-popup-cancel-button').click();
     expect(fs.statSync(saved).size).toBeGreaterThan(0);
     const before = fs.readFileSync(saved);
     await saveToServer();
-    await expectPopupVisible(page, 'okCancelPopup');
+    await expectPopupVisible(page, 'ok-cancel-popup');
     await page.locator('#ok-cancel-popup-ok-button').click();
-    await expectPopupVisible(page, 'messagePopup');
+    await expectPopupVisible(page, 'message-popup');
     await expect.poll(() => fs.readFileSync(saved).equals(before)).toBe(false);
 
     fs.rmSync(saved, {

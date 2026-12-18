@@ -41,8 +41,8 @@ QUnit.test("Linear XY axes", function(assert) {
     for (let x = 0; x <= 100; x += 1) { // jump pixels as this algo can interpolate
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     // X step w/ Interpolation
@@ -79,8 +79,8 @@ QUnit.test("Linear XY axes", function(assert) {
     for (let x = 9; x <= 41; x += 2) { // jump pixels as this algo can interpolate, also make sure end point have data
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     algo.setParams({
@@ -118,8 +118,8 @@ QUnit.test("Linear negative XY axes", function(assert) {
     for (let x = -100; x <= 0; x += 1) { // jump pixels as this algo can interpolate
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     // X step w/ Interpolation
@@ -155,8 +155,8 @@ QUnit.test("Linear negative XY axes", function(assert) {
     for (let x = -41; x <= -9; x += 2) { // jump pixels as this algo can interpolate, also make sure end point have data
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     algo.setParams({
@@ -196,8 +196,8 @@ QUnit.test("Log scale in X direction", function(assert) {
     for (let x = 1e-5; x <= 10; x *= 10) { // jump pixels as this algo can interpolate
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     // X step w/ Interpolation
@@ -242,8 +242,8 @@ QUnit.test("Log scale in negative X direction", function(assert) {
     for (let x = -1e-5; x >= -10; x *= 10) { // jump pixels as this algo can interpolate
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     // X step w/ Interpolation
@@ -287,8 +287,8 @@ QUnit.test("Log scale in Y direction", function(assert) {
     for (let x = 0; x <= 100; x += 1) { // jump pixels as this algo can interpolate
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     // X step w/ Interpolation
@@ -332,8 +332,8 @@ QUnit.test("Log scale in negative Y direction", function(assert) {
     for (let x = 0; x <= 100; x += 1) { // jump pixels as this algo can interpolate
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     // X step w/ Interpolation
@@ -377,8 +377,8 @@ QUnit.test("Log scale in Y direction, base 2", function(assert) {
     for (let x = 0; x <= 100; x += 1) { // jump pixels as this algo can interpolate
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     // X step w/ Interpolation

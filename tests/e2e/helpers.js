@@ -48,7 +48,7 @@ async function openApp(page, path = '/index.html') {
 async function waitForAppReady(page) {
     await page.waitForFunction(() => window.wpd && wpd.appData && wpd.graphicsWidget &&
         wpd.appData.getFileManager().getFiles().length > 0);
-    await expect(page.locator('#loadingCurtain')).toBeHidden();
+    await expect(page.locator('#loading-curtain')).toBeHidden();
 }
 
 async function isPopupVisible(page, id) {
@@ -60,10 +60,10 @@ async function expectPopupVisible(page, id, visible = true) {
 }
 
 async function closeStartPopup(page) {
-    if (await isPopupVisible(page, 'loadNewImage')) {
+    if (await isPopupVisible(page, 'load-new-image')) {
         // [Load] [Cancel]: by position, so this also works in other languages
-        await page.locator('#loadNewImage input[type=button]').nth(1).click();
-        await expectPopupVisible(page, 'loadNewImage', false);
+        await page.locator('#load-new-image input[type=button]').nth(1).click();
+        await expectPopupVisible(page, 'load-new-image', false);
     }
 }
 
@@ -122,11 +122,11 @@ async function makeChart(page, draw) {
 
 // Load image/PDF files through the "Load Image" popup.
 async function loadFiles(page, files) {
-    if (!(await isPopupVisible(page, 'loadNewImage'))) {
+    if (!(await isPopupVisible(page, 'load-new-image'))) {
         await page.locator('button[data-tooltip="Load Image/PDF"]').click();
     }
-    await page.locator('#fileLoadBox').setInputFiles(files);
-    await expectPopupVisible(page, 'loadNewImage', false);
+    await page.locator('#file-load-box').setInputFiles(files);
+    await expectPopupVisible(page, 'load-new-image', false);
 }
 
 async function loadImage(page, buffer, name = 'chart.png') {
@@ -142,7 +142,7 @@ async function loadImage(page, buffer, name = 'chart.png') {
 // Screen position of an image pixel, then click it.
 async function imageToScreen(page, x, y) {
     return page.evaluate(([x, y]) => {
-        const rect = document.getElementById('mainCanvas').getBoundingClientRect();
+        const rect = document.getElementById('main-canvas').getBoundingClientRect();
         const s = wpd.graphicsWidget.imageToScreenPx(x, y);
         return {
             x: rect.left + s.x,
@@ -202,7 +202,7 @@ async function calibrateXY(page, {
     }
     await page.locator('#xy-axes-calibrate').click();
     // calibration done: manual extraction starts on the dataset
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
 }
 
 // Add points with the manual "Add Point" tool on the active dataset.

@@ -21,7 +21,7 @@
     <div class="wpd-menu-header">{{ _("File") }}</div>
     <div class="wpd-menu-dropdown">
         <ul>
-            <li onclick="wpd.popup.show('loadNewImage');">{{ _("Load Image(s)/PDF(s)") }}</li>
+            <li onclick="wpd.popup.show('load-new-image');">{{ _("Load Image(s)/PDF(s)") }}</li>
             <li id="wpd-filemenu-new-canvas" onclick="wpd.canvasDocs.showNewCanvas();">{{ _("New Canvas...") }}</li>
             <li onclick="wpd.saveResume.load();">{{ _("Load Project From Disk") }}</li>
             {% if app_mode != 'offline' %}
@@ -40,7 +40,7 @@
     <div class="wpd-menu-header">{{ _("Help") }}</div>
     <div class="wpd-menu-dropdown">
         <ul>
-            <li id="wpd-helpmenu-about" onclick="wpd.popup.show('helpWindow');">{{ _("About WebPlotDigitizer") }}</li>
+            <li id="wpd-helpmenu-about" onclick="wpd.popup.show('help-window');">{{ _("About WebPlotDigitizer") }}</li>
             {% if app_mode == 'cloud' %}
             <li id="wpd-helpmenu-manual" onclick="window.open('/docs/', '_blank');">{{ _("User Manual") }}</li>
             {% else %}

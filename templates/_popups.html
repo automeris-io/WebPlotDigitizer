@@ -27,12 +27,12 @@
 </div>
 
 <!-- Load Image -->
-<div id="loadNewImage" class="popup" style="width: 400px;">
+<div id="load-new-image" class="popup" style="width: 400px;">
     <div class="popupheading">{{ _("Load Image File(s)") }}</div>
     <p align="center">{{ _("Select image files or PDF documents") }}</p>
     <p>&nbsp;</p>
     <p align="center">
-        <input type="file" id="fileLoadBox" multiple onchange="wpd.imageManager.load();" />
+        <input type="file" id="file-load-box" multiple onchange="wpd.imageManager.load();" />
     </p>
     <p>&nbsp;</p>
     <p align="center">{{ _("You can also drag and drop or paste images") }}</p>
@@ -40,7 +40,7 @@
     <p align="center">
         <input type="button" value="{{ _("Load") }}" onclick="wpd.imageManager.load();" />
         &nbsp;&nbsp;
-        <input type="button" value="{{ _("Cancel") }}" onclick="wpd.popup.close('loadNewImage');" />
+        <input type="button" value="{{ _("Cancel") }}" onclick="wpd.popup.close('load-new-image');" />
     </p>
 </div>
 
@@ -96,26 +96,26 @@
 </div>
 
 <!-- Run Script -->
-<div id="runScriptPopup" class="popup" style="width: 500px;">
+<div id="run-script-popup" class="popup" style="width: 500px;">
     <div class="popupheading">{{ _("Run Script") }}</div>
     <p align="left">{{ _("Load a Javascript file to further extend the capabilities of WebPlotDigitizer.") }}</p>
     <p align="left">{{ _("For examples, visit the") }} <a href="https://github.com/ankitrohatgi/WebPlotDigitizer/tree/master/script_examples" target="_blank">{{ _("WebPlotDigitizer repository") }}</a>.</p>
     <p>&nbsp;</p>
-    <p align="center"><input type="file" id="runScriptFileInput" /></p>
+    <p align="center"><input type="file" id="run-script-file-input" /></p>
     <p>&nbsp;</p>
     <p align="center"><input type="button" value="{{ _("Run") }}" onclick="wpd.scriptInjector.load();" /> <input type="button" value="{{ _("Cancel") }}" onclick="wpd.scriptInjector.cancel();" /></p>
 </div>
 
 <!-- Webcam Capture -->
-<div id="webcamCapture" class="popup" style="width: 650px;">
+<div id="webcam-capture" class="popup" style="width: 650px;">
     <div class="popupheading">{{ _("Webcam Capture") }}</div>
     <p>&nbsp;</p>
-    <p align="center"><video id="webcamVideo" autoplay="true" height="350"></video></p>
+    <p align="center"><video id="webcam-video" autoplay="true" height="350"></video></p>
     <p align="center"><input type="button" value="{{ _("Capture") }}" onclick="wpd.webcamCapture.capture();" /> <input type="button" value="{{ _("Cancel") }}" onclick="wpd.webcamCapture.cancel();" /></p>
 </div>
 
 <!-- Generic Message Popup -->
-<div id="messagePopup" class="popup" style="width: 400px;">
+<div id="message-popup" class="popup" style="width: 400px;">
     <div id="message-popup-heading" class="popupheading"></div>
     <p>&nbsp;</p>
     <p align="center" id="message-popup-text"></p>
@@ -124,7 +124,7 @@
 </div>
 
 <!-- Generic Ok/Cancel Popup -->
-<div id="okCancelPopup" class="popup" style="width: 400px; z-index: 110;">
+<div id="ok-cancel-popup" class="popup" style="width: 400px; z-index: 110;">
     <div id="ok-cancel-popup-heading" class="popupheading"></div>
     <p>&nbsp;</p>
     <p align="center" id="ok-cancel-popup-text"></p>
@@ -136,7 +136,7 @@
 </div>
 
 <!-- View Data -->
-<div id="csvWindow" class="popup" style="width: 800px; height: 480px;">
+<div id="csv-window" class="popup" style="width: 800px; height: 480px;">
     <div class="popupheading">{{ _("Acquired Data") }}</div>
     <table style="width:780px;">
         <tr>
@@ -145,8 +145,8 @@
                 <span id="data-table-dataset-control">
                     <p>{{ _("Dataset") }}: <select id="data-table-dataset-list" onchange="wpd.dataTable.changeDataset();"></select></p>
                 </span>
-                <p align="center">{{ _("Variables") }}: <span id="dataVariables"></span></p>
-                <p align="center"><textarea id="digitizedDataTable" style="width: 480px; height: 250px;"></textarea></p>
+                <p align="center">{{ _("Variables") }}: <span id="data-variables"></span></p>
+                <p align="center"><textarea id="digitized-data-table" style="width: 480px; height: 250px;"></textarea></p>
                 <p align="center">
                     <input type="button" value="{{ _("Copy to Clipboard") }}" onclick="wpd.dataTable.copyToClipboard();" />
                     <select id="data-table-download-format">
@@ -156,14 +156,14 @@
                         <option value="python">{{ _("Python (.py)") }}</option>
                     </select>
                     <input type="button" value="{{ _("Download") }}" onclick="wpd.dataTable.download();" />
-                    <input type="button" value="{{ _("Close") }}" onclick="wpd.popup.close('csvWindow');" />
+                    <input type="button" value="{{ _("Close") }}" onclick="wpd.popup.close('csv-window');" />
                 </p>
             </td>
             <td valign="top" style="width:250px;">
                 <!-- data side controls -->
                 <p><b>{{ _("Sort") }}</b></p>
-                <p class="leftIndent">{{ _("Sort by") }}: <select id="data-sort-variables" onchange="wpd.dataTable.reSort();"></select></p>
-                <p class="leftIndent">{{ _("Order") }}:
+                <p class="left-indent">{{ _("Sort by") }}: <select id="data-sort-variables" onchange="wpd.dataTable.reSort();"></select></p>
+                <p class="left-indent">{{ _("Order") }}:
                     <select id="data-sort-order" onchange="wpd.dataTable.reSort();">
                         <option value="ascending">{{ _("Ascending") }}</option>
                         <option value="descending">{{ _("Descending") }}</option>
@@ -171,13 +171,13 @@
                 </p>
                 <hr />
                 <p><b>{{ _("Format") }}</b></p>
-                <p class="leftIndent">
+                <p class="left-indent">
                     <span id="data-date-formatting-container">
                         {{ _("Date Formatting") }}:
                         <span id="data-date-formatting"></span>
                     </span>
                 </p>
-                <p class="leftIndent">{{ _("Number Formatting") }}:</p>
+                <p class="left-indent">{{ _("Number Formatting") }}:</p>
                 <p>{{ _("Digits") }}: <input type="text" value="5" size="2" id="data-number-format-digits" />
                     <select id="data-number-format-style">
                         <option value="ignore">{{ _("Ignore") }}</option>
@@ -201,7 +201,7 @@
 </div>
 
 <!-- About WPD -->
-<div id="helpWindow" class="popup" style="width: 600px;">
+<div id="help-window" class="popup" style="width: 600px;">
     <div class="popupheading">{{ _("WebPlotDigitizer - Extract Data From Charts") }}</div>
     <div style="margin:auto; width:100px; height:100px; display: block;">
         <img src="images/icon/icon.svg" width="100" heigh="100" />
@@ -217,7 +217,7 @@
     <p>&nbsp;</p>
     <p>{{ _("WebPlotDigitizer is distributed under the <a href=\"https://www.gnu.org/licenses/agpl-3.0.en.html\" target=\"_blank\">GNU Affero General Public License Version 3.0</a>.") }}</p>
     <p>&nbsp;</p>
-    <p align="center"><input type="button" value="{{ _("Close") }}" onclick="wpd.popup.close('helpWindow');"></p>
+    <p align="center"><input type="button" value="{{ _("Close") }}" onclick="wpd.popup.close('help-window');"></p>
 </div>
 
 <!-- Export JSON -->

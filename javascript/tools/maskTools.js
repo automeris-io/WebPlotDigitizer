@@ -149,7 +149,7 @@ wpd.PenMaskTool = class extends wpd.Tool {
     onMouseDown(ev, pos, imagePos) {
         if (this._isDrawing === true)
             return;
-        const lwidth = parseInt(document.getElementById('paintThickness').value, 10);
+        const lwidth = parseInt(document.getElementById('paint-thickness').value, 10);
         const canvasPos = wpd.graphicsWidget.screenToCanvasPx(pos.x, pos.y);
         this._isDrawing = true;
         this._ctx.dataCtx.globalCompositeOperation = "xor";
@@ -235,7 +235,7 @@ wpd.EraseMaskTool = class extends wpd.Tool {
     onMouseDown(ev, pos, imagePos) {
         if (this._isDrawing === true)
             return;
-        const lwidth = parseInt(document.getElementById('eraseThickness').value, 10);
+        const lwidth = parseInt(document.getElementById('erase-thickness').value, 10);
         const canvasPos = wpd.graphicsWidget.screenToCanvasPx(pos.x, pos.y);
         this._isDrawing = true;
         this._ctx.dataCtx.globalCompositeOperation = "destination-out";
@@ -319,11 +319,11 @@ wpd.MaskPainter = class {
         const imgData = this._ctx.oriDataCtx.getImageData(0, 0, imageSize.width, imageSize.height);
 
         const mask = this._autoDetector.mask;
-        const paint = (img_index) => {
-            imgData.data[img_index * 4] = 255;
-            imgData.data[img_index * 4 + 1] = 255;
-            imgData.data[img_index * 4 + 2] = 0;
-            imgData.data[img_index * 4 + 3] = 255 / 2;
+        const paint = (imgIndex) => {
+            imgData.data[imgIndex * 4] = 255;
+            imgData.data[imgIndex * 4 + 1] = 255;
+            imgData.data[imgIndex * 4 + 2] = 0;
+            imgData.data[imgIndex * 4 + 3] = 255 / 2;
         };
         if (mask.data instanceof Uint8Array && mask.data.length === imageSize.width * imageSize.height) {
             for (let i = 0; i < mask.data.length; i++) {
@@ -332,8 +332,8 @@ wpd.MaskPainter = class {
                 }
             }
         } else {
-            for (const img_index of mask) {
-                paint(img_index);
+            for (const imgIndex of mask) {
+                paint(imgIndex);
             }
         }
 

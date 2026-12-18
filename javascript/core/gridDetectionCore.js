@@ -70,14 +70,14 @@ wpd.gridDetectionCore = (function() {
         return gridData;
     }
 
-    function setHorizontalParameters(has_horizontal, x_perc) {
-        hasHorizontal = has_horizontal;
-        xFrac = Math.abs(parseFloat(x_perc) / 100.0);
+    function setHorizontalParameters(enabled, percent) {
+        hasHorizontal = enabled;
+        xFrac = Math.abs(parseFloat(percent) / 100.0);
     }
 
-    function setVerticalParameters(has_vertical, y_perc) {
-        hasVertical = has_vertical;
-        yFrac = Math.abs(parseFloat(y_perc) / 100.0);
+    function setVerticalParameters(enabled, percent) {
+        hasVertical = enabled;
+        yFrac = Math.abs(parseFloat(percent) / 100.0);
     }
 
     return {
