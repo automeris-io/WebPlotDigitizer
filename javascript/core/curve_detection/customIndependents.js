@@ -131,30 +131,30 @@ wpd.CustomIndependents = class extends wpd.ExtractionAlgo {
         let ymin = this._ymin;
         let ymax = this._ymax;
 
-        let scaled_xmin = xmin;
-        let scaled_xmax = xmax;
-        let scaled_ymin = ymin;
-        let scaled_ymax = ymax;
+        let scaledXmin = xmin;
+        let scaledXmax = xmax;
+        let scaledYmin = ymin;
+        let scaledYmax = ymax;
 
         if (isLogX) {
-            scaled_xmin = Math.log10(logXFactor * scaled_xmin);
-            scaled_xmax = Math.log10(logXFactor * scaled_xmax);
+            scaledXmin = Math.log10(logXFactor * scaledXmin);
+            scaledXmax = Math.log10(logXFactor * scaledXmax);
         }
         if (isLogY) {
-            scaled_ymin = Math.log10(logYFactor * scaled_ymin);
-            scaled_ymax = Math.log10(logYFactor * scaled_ymax);
+            scaledYmin = Math.log10(logYFactor * scaledYmin);
+            scaledYmax = Math.log10(logYFactor * scaledYmax);
         }
 
         // pixel distance between xmin and xmax, ymin and ymax:
-        let xmin_ymin_px = axes.dataToPixel(xmin, this._ymin);
-        let xmax_ymin_px = axes.dataToPixel(xmax, this._ymin);
-        let xmin_ymax_px = axes.dataToPixel(xmin, this._ymax);
-        let distX = Math.sqrt((xmin_ymin_px.x - xmax_ymin_px.x) * (xmin_ymin_px.x - xmax_ymin_px.x) + (xmin_ymin_px.y - xmax_ymin_px.y) * (xmin_ymin_px.y - xmax_ymin_px.y));
-        let distY = Math.sqrt((xmin_ymin_px.x - xmin_ymax_px.x) * (xmin_ymin_px.x - xmin_ymax_px.x) + (xmin_ymin_px.y - xmin_ymax_px.y) * (xmin_ymin_px.y - xmin_ymax_px.y));
+        let xminYminPx = axes.dataToPixel(xmin, this._ymin);
+        let xmaxYminPx = axes.dataToPixel(xmax, this._ymin);
+        let xminYmaxPx = axes.dataToPixel(xmin, this._ymax);
+        let distX = Math.sqrt((xminYminPx.x - xmaxYminPx.x) * (xminYminPx.x - xmaxYminPx.x) + (xminYminPx.y - xmaxYminPx.y) * (xminYminPx.y - xmaxYminPx.y));
+        let distY = Math.sqrt((xminYminPx.x - xminYmaxPx.x) * (xminYminPx.x - xminYmaxPx.x) + (xminYminPx.y - xminYmaxPx.y) * (xminYminPx.y - xminYmaxPx.y));
 
         // change in axes units per pixel:
-        let delX = (scaled_xmax - scaled_xmin) / distX;
-        let delY = (scaled_ymax - scaled_ymin) / distY;
+        let delX = (scaledXmax - scaledXmin) / distX;
+        let delY = (scaledYmax - scaledYmin) / distY;
 
         const sampler = new wpd.XColumnSampler(autoDetector, axes, {
             logScaled: true
@@ -163,21 +163,21 @@ wpd.CustomIndependents = class extends wpd.ExtractionAlgo {
         let ypoints = [];
 
         let overflowPixels = this._curveWidth > 2.0 ? this._curveWidth : 2.0;
-        for (let xi = scaled_xmin - overflowPixels * delX; xi <= scaled_xmax + overflowPixels * delX; xi += delX) {
-            let mean_yi = 0;
-            let y_count = 0;
+        for (let xi = scaledXmin - overflowPixels * delX; xi <= scaledXmax + overflowPixels * delX; xi += delX) {
+            let meanYi = 0;
+            let yCount = 0;
             // upward from the lower of Y min and Y max
-            const ylo = delY > 0 ? scaled_ymin : scaled_ymax,
-                yhi = delY > 0 ? scaled_ymax : scaled_ymin;
+            const ylo = delY > 0 ? scaledYmin : scaledYmax,
+                yhi = delY > 0 ? scaledYmax : scaledYmin;
             for (const yi of sampler.column(xi, ylo, Math.abs(delY), yhi)) {
-                mean_yi += yi;
-                y_count++;
+                meanYi += yi;
+                yCount++;
             }
 
-            if (y_count > 0) {
-                mean_yi /= y_count;
+            if (yCount > 0) {
+                meanYi /= yCount;
                 xpoints.push(parseFloat(xi));
-                ypoints.push(parseFloat(mean_yi));
+                ypoints.push(parseFloat(meanYi));
             }
         }
 
@@ -228,7 +228,7 @@ wpd.CustomIndependents = class extends wpd.ExtractionAlgo {
             }
 
             const scaledX = isLogX ? Math.log10(logXFactor * pVal) : pVal;
-            let yinterp = wpd.cspline_interp(cs, scaledX);
+            let yinterp = wpd.csplineInterp(cs, scaledX);
             if (yinterp == null) {
                 // averaging over the curve width pulls the first and last knots
                 // inward, so a value at the very end of the line (where ink

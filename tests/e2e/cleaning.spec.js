@@ -188,8 +188,8 @@ test('flatten, remove noise, remove a color and erase: preview, apply, undo, sav
     await closeStartPopup(page);
     await menu(page, 'File', 'Load Project From Disk');
     await page.locator('#import-json-file').setInputFiles(project.path);
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
     await selectTree(page, 'Image');
     expect(await editLog(page)).toEqual(log.slice(0, 3));
     expect(await page.evaluate(() => Array.from(wpd.graphicsWidget.getImageData().data.slice(0, 4000 * 4))))

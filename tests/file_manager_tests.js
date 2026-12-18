@@ -38,7 +38,7 @@ const createInstance = () => {
 
     sinon
         .stub(document, "getElementById")
-        .withArgs("navSeparator")
+        .withArgs("nav-separator")
         .returns({
             hidden: null
         });

@@ -141,8 +141,8 @@ test('XY: Find All, outliers, drag the median, delete a box, export, save and lo
     await closeStartPopup(page);
     await menu(page, 'File', 'Load Project From Disk');
     await page.locator('#import-json-file').setInputFiles(file.path);
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
     await selectTree(page, 'Datasets', 'Default Dataset');
     const again = await table(page, 'Default Dataset');
     expect(again.rawData).toEqual(t.rawData);
@@ -179,7 +179,7 @@ test('bar axes: filled horizontal boxes with category names', async ({
     await page.fill('#bar-axes-p2', '100');
     await page.fill('#bar-axes-categories', 'Low, Mid, High');
     await page.locator('#bar-axes-calibrate').click();
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
     await page.locator('#box-plot-button').click();
     await expect(page.locator('#box-plot-direction')).toHaveValue('x');
     await page.locator('#box-plot-find-all').click();

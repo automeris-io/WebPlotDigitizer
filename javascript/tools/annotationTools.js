@@ -208,11 +208,11 @@ wpd.AnnotationDragTool = class extends wpd.Tool {
     }
 
     onAttach() {
-        document.getElementById('graphicsContainer').style.cursor = 'crosshair';
+        document.getElementById('graphics-container').style.cursor = 'crosshair';
     }
 
     onRemove() {
-        document.getElementById('graphicsContainer').style.cursor = '';
+        document.getElementById('graphics-container').style.cursor = '';
         wpd.annotations.refresh();
     }
 
@@ -731,7 +731,7 @@ wpd.AnnotationSelectTool = class extends wpd.Tool {
     onAttach() {}
 
     onRemove() {
-        document.getElementById('graphicsContainer').style.cursor = '';
+        document.getElementById('graphics-container').style.cursor = '';
         wpd.annotationToolUtils.clearGuides();
     }
 

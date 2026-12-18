@@ -28,24 +28,24 @@ QUnit.module(
         before: () => image.decode(),
         beforeEach: () => {
             // create graphics container + canvas elements, mirroring the
-            // production DOM nesting (#graphicsContainer > #canvasDiv >
+            // production DOM nesting (#graphics-container > #canvas-div >
             // canvases) so that scroll/CSS-transform-dependent behavior
             // (zoom anchoring, wheel-zoom preview) can be exercised for real
             const graphicsContainer = document.createElement("div");
-            graphicsContainer.setAttribute("id", "graphicsContainer");
+            graphicsContainer.setAttribute("id", "graphics-container");
             graphicsContainer.style.width = "400px";
             graphicsContainer.style.height = "300px";
             graphicsContainer.style.overflow = "auto";
             document.body.appendChild(graphicsContainer);
 
             const canvasDiv = document.createElement("div");
-            canvasDiv.setAttribute("id", "canvasDiv");
+            canvasDiv.setAttribute("id", "canvas-div");
             graphicsContainer.appendChild(canvasDiv);
 
             canvasIDs.forEach((id, index) => {
                 canvasDiv.insertAdjacentHTML(
                     "beforeend",
-                    `<canvas id="${id}" class="canvasLayers" style="z-index:${index + 1};"></canvas>`
+                    `<canvas id="${id}" class="canvas-layers" style="z-index:${index + 1};"></canvas>`
                 );
             });
 
@@ -66,8 +66,8 @@ QUnit.module(
                 document.getElementById(id).remove();
             });
 
-            document.getElementById("canvasDiv").remove();
-            document.getElementById("graphicsContainer").remove();
+            document.getElementById("canvas-div").remove();
+            document.getElementById("graphics-container").remove();
 
             // restore mocks and fakes
             sinon.restore();
@@ -77,20 +77,20 @@ QUnit.module(
 
 // consts are also hoisted, defined here for organizational reasons
 const canvasIDs = [
-    "mainCanvas",
-    "dataCanvas",
-    "drawCanvas",
-    "hoverCanvas",
-    "topCanvas",
-    "zoomCanvas",
-    "zoomCrossHair"
+    "main-canvas",
+    "data-canvas",
+    "draw-canvas",
+    "hover-canvas",
+    "top-canvas",
+    "zoom-canvas",
+    "zoom-cross-hair"
 ];
 
 // builds a ctrl/cmd-modified wheel event positioned at the given point,
 // expressed in wpd.graphicsWidget.posn()'s coordinate space (CSS px
-// relative to #mainCanvas's current on-screen top-left)
+// relative to #main-canvas's current on-screen top-left)
 function wheelEventAt(pos, deltaY, modifiers = {}) {
-    const rect = document.getElementById("mainCanvas").getBoundingClientRect();
+    const rect = document.getElementById("main-canvas").getBoundingClientRect();
     return new WheelEvent("wheel", {
         deltaY,
         clientX: rect.left + pos.x,
@@ -104,7 +104,7 @@ function wheelEventAt(pos, deltaY, modifiers = {}) {
 
 function dispatchWheel(pos, deltaY, modifiers) {
     const ev = wheelEventAt(pos, deltaY, modifiers);
-    document.getElementById("graphicsContainer").dispatchEvent(ev);
+    document.getElementById("graphics-container").dispatchEvent(ev);
     return ev;
 }
 
@@ -276,7 +276,7 @@ QUnit.test("Get rotated coordinates", (assert) => {
 QUnit.test("Zoom keeps the same image point under a given screen anchor", (assert) => {
     wpd.graphicsWidget.loadImage(image);
 
-    const graphicsContainer = document.getElementById("graphicsContainer");
+    const graphicsContainer = document.getElementById("graphics-container");
 
     // scroll away from the origin first so this can't pass by coincidence
     graphicsContainer.scrollLeft = 100;
@@ -315,7 +315,7 @@ QUnit.test("Wheel zoom requires a Ctrl/Cmd modifier", (assert) => {
 
     assert.equal(ev.defaultPrevented, false, "unmodified wheel scroll is not intercepted");
     assert.equal(wpd.graphicsWidget.getZoomRatio(), startingRatio, "zoom ratio unaffected");
-    assert.equal(document.getElementById("canvasDiv").style.transform, "", "no preview transform applied");
+    assert.equal(document.getElementById("canvas-div").style.transform, "", "no preview transform applied");
 });
 
 QUnit.test("Ctrl+wheel zoom defers the real commit and coalesces rapid events", (assert) => {
@@ -372,7 +372,7 @@ QUnit.test("Ctrl+wheel zoom shows a live CSS preview before committing", (assert
     // let the (rAF-batched) preview transform apply, but stay well under
     // the idle-commit delay
     clock.tick(20);
-    const canvasDiv = document.getElementById("canvasDiv");
+    const canvasDiv = document.getElementById("canvas-div");
     assert.ok(canvasDiv.style.transform.indexOf("scale(") === 0, "a live scale preview is applied");
     assert.equal(wpd.graphicsWidget.getZoomRatio(), startingRatio, "not committed yet");
 
@@ -509,11 +509,11 @@ QUnit.test("A real zoom mid-gesture cancels the pending wheel-zoom preview", (as
         ctrlKey: true
     });
     clock.tick(20);
-    assert.notEqual(document.getElementById("canvasDiv").style.transform, "", "preview is active");
+    assert.notEqual(document.getElementById("canvas-div").style.transform, "", "preview is active");
 
     // a real zoom from another source (e.g. the 100% button) interrupts the gesture
     wpd.graphicsWidget.zoom100perc();
-    assert.equal(document.getElementById("canvasDiv").style.transform, "", "preview transform cleared immediately");
+    assert.equal(document.getElementById("canvas-div").style.transform, "", "preview transform cleared immediately");
     assert.equal(wpd.graphicsWidget.getZoomRatio(), 1, "zoom100perc's own ratio wins");
 
     // the wheel gesture's now-cancelled idle timer must not fire a stale commit later
@@ -523,7 +523,7 @@ QUnit.test("A real zoom mid-gesture cancels the pending wheel-zoom preview", (as
 
 QUnit.test("Repainting keeps the layers' pixels when their size stays", (assert) => {
     wpd.graphicsWidget.loadImage(image);
-    const $data = document.getElementById("dataCanvas");
+    const $data = document.getElementById("data-canvas");
     const ctx = $data.getContext("2d");
     ctx.fillStyle = "red";
     ctx.fillRect(0, 0, 10, 10);

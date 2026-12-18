@@ -64,7 +64,7 @@ const stacked = `(ctx) => {
 // the palette chip nearest a color
 async function pickColor(page, rgb) {
     await page.locator('#color-button').click();
-    const chips = page.locator('#color-picker-dominant-colors .colorOptionBox');
+    const chips = page.locator('#color-picker-dominant-colors .color-option-box');
     const styles = await chips.evaluateAll(els => els.map(e => getComputedStyle(e).backgroundColor));
     const dist = (s) => {
         const c = s.match(/\d+/g).map(Number);
@@ -141,8 +141,8 @@ test('stacked areas: suggestion, values, lower and height columns, save and load
     await closeStartPopup(page);
     await menu(page, 'File', 'Load Project From Disk');
     await page.locator('#import-json-file').setInputFiles(file.path);
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
     const again = await page.evaluate(() => {
         const plotData = wpd.appData.getPlotData();
         const ds = plotData.getDatasets()[0];

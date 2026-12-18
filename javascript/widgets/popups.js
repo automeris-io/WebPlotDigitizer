@@ -196,19 +196,19 @@ wpd.busyNote = (function() {
 })();
 
 wpd.messagePopup = (function() {
-    var close_callback;
+    var closeCallback;
 
     function show(title, msg, callback) {
-        wpd.popup.show('messagePopup');
+        wpd.popup.show('message-popup');
         document.getElementById('message-popup-heading').innerHTML = title;
         document.getElementById('message-popup-text').innerHTML = msg;
-        close_callback = callback;
+        closeCallback = callback;
     }
 
     function close() {
-        wpd.popup.close('messagePopup');
-        if (close_callback != null) {
-            close_callback();
+        wpd.popup.close('message-popup');
+        if (closeCallback != null) {
+            closeCallback();
         }
     }
 
@@ -221,25 +221,25 @@ wpd.messagePopup = (function() {
 wpd.okCancelPopup = (function() {
     var okCallback, cancelCallback;
 
-    function show(title, msg, ok_callback, cancel_callback, ok_text, cancel_text) {
-        wpd.popup.show("okCancelPopup");
+    function show(title, msg, onOk, onCancel, okText, cancelText) {
+        wpd.popup.show("ok-cancel-popup");
         document.getElementById("ok-cancel-popup-heading").innerHTML = title;
         document.getElementById("ok-cancel-popup-text").innerHTML = msg;
-        document.getElementById("ok-cancel-popup-ok-button").value = ok_text || wpd.gettext("ok");
-        document.getElementById("ok-cancel-popup-cancel-button").value = cancel_text || wpd.gettext("cancel");
-        okCallback = ok_callback;
-        cancelCallback = cancel_callback;
+        document.getElementById("ok-cancel-popup-ok-button").value = okText || wpd.gettext("ok");
+        document.getElementById("ok-cancel-popup-cancel-button").value = cancelText || wpd.gettext("cancel");
+        okCallback = onOk;
+        cancelCallback = onCancel;
     }
 
     function ok() {
-        wpd.popup.close("okCancelPopup");
+        wpd.popup.close("ok-cancel-popup");
         if (okCallback != null) {
             okCallback();
         }
     }
 
     function cancel() {
-        wpd.popup.close("okCancelPopup");
+        wpd.popup.close("ok-cancel-popup");
         if (cancelCallback != null) {
             cancelCallback();
         }

@@ -82,7 +82,7 @@ async function startRadarCalibration(page) {
 
 async function pickColor(page, rgb) {
     await page.locator('#color-button').click();
-    const chips = page.locator('#color-picker-dominant-colors .colorOptionBox');
+    const chips = page.locator('#color-picker-dominant-colors .color-option-box');
     const styles = await chips.evaluateAll(els => els.map(e => getComputedStyle(e).backgroundColor));
     const dist = (s) => {
         const c = s.match(/\d+/g).map(Number);
@@ -126,7 +126,7 @@ test('radar: Detect Spokes, Radar Vertices, names, own scale, table, save and lo
     await page.fill('#radar-axes-categories', 'A, B, C, D, E, F');
     await page.fill('#radar-axes-ranges', ', , 0:50');
     await page.locator('#radar-axes-calibrate').click();
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
     // no guided trace on radar axes
     await expect(page.locator('#trace-button')).toBeHidden();
 
@@ -168,8 +168,8 @@ test('radar: Detect Spokes, Radar Vertices, names, own scale, table, save and lo
     await closeStartPopup(page);
     await menu(page, 'File', 'Load Project From Disk');
     await page.locator('#import-json-file').setInputFiles(file.path);
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
     await selectTree(page, 'Datasets', 'Default Dataset');
     const again = await radarTable(page);
     expect(again.rawData.map((r) => [r[0], r[1].toFixed(4)])).toEqual(table.rawData.map((r) => [r[0], r[1].toFixed(4)]));
@@ -200,7 +200,7 @@ test('radar by hand: typed spokes, anticlockwise, points added by clicking, kept
     // drawn clockwise: with anticlockwise the second spoke is the last one
     await page.selectOption('#radar-axes-direction', 'anticlockwise');
     await page.locator('#radar-axes-calibrate').click();
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
 
     await page.locator('#manual-select-button').click();
     const pt = (k, f) => [400 + f * 200 * Math.cos(-Math.PI / 2 + k * 2 * Math.PI / 5), 300 + f * 200 * Math.sin(-Math.PI / 2 + k * 2 * Math.PI / 5)];

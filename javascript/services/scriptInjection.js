@@ -21,16 +21,16 @@ var wpd = wpd || {};
 
 wpd.scriptInjector = (function() {
     function start() {
-        wpd.popup.show('runScriptPopup');
+        wpd.popup.show('run-script-popup');
     }
 
     function cancel() {
-        wpd.popup.close('runScriptPopup');
+        wpd.popup.close('run-script-popup');
     }
 
     function load() {
-        var $scriptFileInput = document.getElementById('runScriptFileInput');
-        wpd.popup.close('runScriptPopup');
+        var $scriptFileInput = document.getElementById('run-script-file-input');
+        wpd.popup.close('run-script-popup');
         if ($scriptFileInput.files.length == 1) {
             var fileReader = new FileReader();
             fileReader.onload = function() {

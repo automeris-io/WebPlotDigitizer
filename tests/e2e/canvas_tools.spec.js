@@ -98,7 +98,7 @@ test('pen, node editing and freehand', async ({
     near(path.n[1].i[1], 400, tol);
     expect(path.n[1].s).toBe(true);
     expect(path.n[0].o).toBeUndefined();
-    await expect(page.locator('#annotationLayer [data-type="path"] path')).toHaveCount(1);
+    await expect(page.locator('#annotation-layer [data-type="path"] path')).toHaveCount(1);
 
     // node editing: drag the last node; drag a control point (the other
     // one turns with it)
@@ -177,7 +177,7 @@ test('select several, snap, copy and paste', async ({
     await dragImage(page, [380, 420], [401.5, 301.5]);
     let objs = await objects(page);
     expect(objs[3].p[1][0]).toBe(400);
-    await expect(page.locator('#annotationLayer .annotation-guide'), 'no guide left after drawing').toHaveCount(0);
+    await expect(page.locator('#annotation-layer .annotation-guide'), 'no guide left after drawing').toHaveCount(0);
     expect(objs[3].p[0][1]).toBe(300);
     await page.locator('#annotation-undo').click();
     // exact geometry for the checks below
@@ -207,7 +207,7 @@ test('select several, snap, copy and paste', async ({
     await page.locator('#annotation-tool-select').click();
     await dragImage(page, [50, 50], [650, 350]);
     expect(await selection(page)).toEqual([0, 1, 2]);
-    await expect(page.locator('#annotationLayer .annotation-band')).toHaveCount(0);
+    await expect(page.locator('#annotation-layer .annotation-band')).toHaveCount(0);
 
     // Shift+click takes one out
     await page.keyboard.down('Shift');
@@ -221,9 +221,9 @@ test('select several, snap, copy and paste', async ({
     await page.mouse.down();
     await moveTo(page, 250, 140);
     await moveTo(page, 351.5, 140);
-    await expect(page.locator('#annotationLayer .annotation-guide')).not.toHaveCount(0);
+    await expect(page.locator('#annotation-layer .annotation-guide')).not.toHaveCount(0);
     await page.mouse.up();
-    await expect(page.locator('#annotationLayer .annotation-guide')).toHaveCount(0);
+    await expect(page.locator('#annotation-layer .annotation-guide')).toHaveCount(0);
     objs = await objects(page);
     expect(objs[0].p[0][0]).toBe(300);
     expect(objs[2].p[0][0]).toBe(750, 'moved with it');
@@ -296,7 +296,7 @@ test('import SVG as shapes; WPD SVG round trip', async ({
     expect(objs[2].n).toHaveLength(3);
     expect(objs[3].text).toBe('Imported');
     expect(await selection(page)).toEqual([0, 1, 2, 3]);
-    await expect(page.locator('#annotationLayer [data-type="path"]')).toHaveCount(1);
+    await expect(page.locator('#annotation-layer [data-type="path"]')).toHaveCount(1);
 
     // move them, export as SVG, clear, import the export: the same objects
     await page.evaluate(() => {
@@ -327,6 +327,6 @@ test('import SVG as shapes; WPD SVG round trip', async ({
         mimeType: 'image/svg+xml',
         buffer: Buffer.from('hello')
     });
-    await expectPopupVisible(page, 'messagePopup');
-    await expect(page.locator('#messagePopup')).toContainText('not an SVG');
+    await expectPopupVisible(page, 'message-popup');
+    await expect(page.locator('#message-popup')).toContainText('not an SVG');
 });

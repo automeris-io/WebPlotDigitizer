@@ -1071,11 +1071,11 @@ wpd.graphicsWidget = (function() {
 
     function init() {
         dpRatio = window.devicePixelRatio;
-        $mainCanvas = document.getElementById('mainCanvas');
-        $dataCanvas = document.getElementById('dataCanvas');
-        $drawCanvas = document.getElementById('drawCanvas');
-        $hoverCanvas = document.getElementById('hoverCanvas');
-        $topCanvas = document.getElementById('topCanvas');
+        $mainCanvas = document.getElementById('main-canvas');
+        $dataCanvas = document.getElementById('data-canvas');
+        $drawCanvas = document.getElementById('draw-canvas');
+        $hoverCanvas = document.getElementById('hover-canvas');
+        $topCanvas = document.getElementById('top-canvas');
 
         $oriImageCanvas = document.createElement('canvas');
         $oriDataCanvas = document.createElement('canvas');
@@ -1095,8 +1095,8 @@ wpd.graphicsWidget = (function() {
         oriDataCtx = $oriDataCanvas.getContext('2d');
         tempImageCtx = $tempImageCanvas.getContext('2d');
 
-        $canvasDiv = document.getElementById('canvasDiv');
-        $graphicsContainer = document.getElementById('graphicsContainer');
+        $canvasDiv = document.getElementById('canvas-div');
+        $graphicsContainer = document.getElementById('graphics-container');
 
         // Ctrl/Cmd + scroll (or trackpad pinch) to zoom, centered on the cursor
         if ($graphicsContainer != null) {

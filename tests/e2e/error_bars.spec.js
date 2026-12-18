@@ -123,9 +123,9 @@ test('XY: Find All, drag an end, delete one, table, export, save and load', asyn
 
     // View Data and CSV export carry the columns
     await page.locator('input[value="View Data"]').first().click();
-    await expectPopupVisible(page, 'csvWindow');
-    await expect(page.locator('#csvWindow')).toContainText('Y Lo');
-    await page.locator('#csvWindow input[value="Close"]').click();
+    await expectPopupVisible(page, 'csv-window');
+    await expect(page.locator('#csv-window')).toContainText('Y Lo');
+    await page.locator('#csv-window input[value="Close"]').click();
     await selectTree(page, 'Datasets');
     await page.locator('#dataset-group-tree-widget input[value="Export All Data"]').click();
     await expectPopupVisible(page, 'export-all-data-popup');
@@ -145,8 +145,8 @@ test('XY: Find All, drag an end, delete one, table, export, save and load', asyn
     await closeStartPopup(page);
     await menu(page, 'File', 'Load Project From Disk');
     await page.locator('#import-json-file').setInputFiles(file.path);
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
     await selectTree(page, 'Datasets', 'Default Dataset');
     const again = await table(page);
     expect(again.rawData).toEqual(t.rawData);
@@ -183,7 +183,7 @@ test('bars: error bars drawn over the bars, Value Lo / Value Hi', async ({
     await page.fill('#bar-axes-p1', '0');
     await page.fill('#bar-axes-p2', '100');
     await page.locator('#bar-axes-calibrate').click();
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
     await expect(page.locator('#error-bar-row')).toBeVisible();
     await page.locator('#manual-select-button').click();
     await page.keyboard.down('Alt');
@@ -211,7 +211,7 @@ test('pie axes have no error bars', async ({
     await clickImage(page, 400, 300);
     await clickImage(page, 400, 150);
     await page.locator('#pie-axes-calibrate').click();
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
     await expect(page.locator('#error-bar-row')).toBeHidden();
     await page.keyboard.press('b');
     await expect(page.locator('#error-bar-controls')).toBeHidden();

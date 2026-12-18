@@ -90,7 +90,7 @@ wpd.pasteImage = (function() {
     }
 
     function receive(file) {
-        wpd.popup.close('loadNewImage');
+        wpd.popup.close('load-new-image');
         if (!hasWork()) {
             replace(named(file));
             return;

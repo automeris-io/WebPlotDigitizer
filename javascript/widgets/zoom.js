@@ -38,8 +38,8 @@ wpd.zoomView = (function() {
 
     function init() {
         dpRatio = window.devicePixelRatio;
-        zCanvas = document.getElementById('zoomCanvas');
-        zCrossHair = document.getElementById('zoomCrossHair');
+        zCanvas = document.getElementById('zoom-canvas');
+        zCrossHair = document.getElementById('zoom-cross-hair');
         if (dpRatio != 1) {
             zCanvas.width = zWindowWidth * dpRatio;
             zCanvas.height = zWindowHeight * dpRatio;
@@ -55,7 +55,7 @@ wpd.zoomView = (function() {
             zWindowHeight = zWindowHeight * dpRatio;
         }
         tempCanvas = document.createElement('canvas');
-        $mPosn = document.getElementById('mousePosition');
+        $mPosn = document.getElementById('mouse-position');
         zctx = zCanvas.getContext('2d');
         zchCtx = zCrossHair.getContext("2d");
         tctx = tempCanvas.getContext('2d');
@@ -209,7 +209,7 @@ wpd.zoomView = (function() {
 
     function applyShown() {
         const on = isShown();
-        const $zoomDiv = document.getElementById('zoomDiv');
+        const $zoomDiv = document.getElementById('zoom-div');
         if ($zoomDiv == null) {
             return;
         }

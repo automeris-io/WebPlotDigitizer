@@ -102,7 +102,7 @@ test('pie: Detect Pie, Pie Wedges, names, table, export, save and load', async (
     expect(Math.hypot(cal[1].px - 400, cal[1].py - 120)).toBeLessThan(1.5); // the rim at 12 o'clock
     await page.fill('#pie-axes-categories', 'A, B, C, D, E');
     await page.locator('#pie-axes-calibrate').click();
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
 
     // Pie Wedges is the algorithm for pie axes
     await expect(page.locator('#auto-extract-algo-name option')).toHaveCount(1);
@@ -117,10 +117,10 @@ test('pie: Detect Pie, Pie Wedges, names, table, export, save and load', async (
     expect(table.rawData.map((r) => r[4])).toEqual(WEDGES.map((w) => w[0]));
 
     // the data table popup and CSV export carry the same columns
-    await page.locator('#acquireDataSidebar input[value="View Data"], input[value="View Data"]').first().click();
-    await expectPopupVisible(page, 'csvWindow');
-    await expect(page.locator('#csvWindow')).toContainText('Percent');
-    await page.locator('#csvWindow input[value="Close"]').click();
+    await page.locator('#acquire-data-sidebar input[value="View Data"], input[value="View Data"]').first().click();
+    await expectPopupVisible(page, 'csv-window');
+    await expect(page.locator('#csv-window')).toContainText('Percent');
+    await page.locator('#csv-window input[value="Close"]').click();
     await selectTree(page, 'Datasets');
     await page.locator('#dataset-group-tree-widget input[value="Export All Data"]').click();
     await expectPopupVisible(page, 'export-all-data-popup');
@@ -141,8 +141,8 @@ test('pie: Detect Pie, Pie Wedges, names, table, export, save and load', async (
     await closeStartPopup(page);
     await menu(page, 'File', 'Load Project From Disk');
     await page.locator('#import-json-file').setInputFiles(file.path);
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
     await selectTree(page, 'Datasets', 'Default Dataset');
     const again = await pieTable(page);
     expect(again.rawData.map((r) => r.slice(0, 2).map((v) => typeof v === 'number' ? v.toFixed(3) : v)))
@@ -163,7 +163,7 @@ test('donut by hand: two clicks, anticlockwise, wedges added by clicking, labels
     await page.keyboard.up('Alt');
     await page.selectOption('#pie-axes-direction', 'anticlockwise');
     await page.locator('#pie-axes-calibrate').click();
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
 
     // boundaries at 12 o'clock and between B and C (60% clockwise = 216°)
     await page.locator('#manual-select-button').click();
@@ -213,7 +213,7 @@ test('Detect Pie on a tilted donut finds its hole and tilt', async ({
     await startPieCalibration(page);
     await page.locator('#pie-axes-detect').click();
     await page.locator('#pie-axes-calibrate').click();
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
     const shape = await page.evaluate(() => wpd.appData.getPlotData().getAxesColl()[0].getShape());
     expect(shape.ratio).toBeCloseTo(0.55, 1);
     expect(shape.tilt).toBeCloseTo(0.2, 1);

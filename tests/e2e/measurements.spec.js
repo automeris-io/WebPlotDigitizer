@@ -248,7 +248,7 @@ test('the item being drawn: no line from the previous one; an angle shows its ar
     await clickImage(page, 600, 300);
     await clickImage(page, 500, 300);
     const p = await page.evaluate(() => {
-        const rect = document.getElementById('mainCanvas').getBoundingClientRect();
+        const rect = document.getElementById('main-canvas').getBoundingClientRect();
         const s = wpd.graphicsWidget.imageToScreenPx(500, 200);
         return {
             x: rect.left + s.x,

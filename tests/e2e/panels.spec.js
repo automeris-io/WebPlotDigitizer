@@ -91,7 +91,7 @@ test('multi-panel figure: one axes per panel, calibrated in turn', async ({
         await expect(page.locator('#xy-axes-name')).toHaveValue(`Panel ${i + 1}`);
         // the panel is in view, zoomed in
         const view = await page.evaluate(([x0, y0, x1, y1]) => {
-            const c = document.getElementById('graphicsContainer');
+            const c = document.getElementById('graphics-container');
             const r = c.getBoundingClientRect();
             const a = wpd.graphicsWidget.imageToScreenPx(x0, y0),
                 b = wpd.graphicsWidget.imageToScreenPx(x1, y1);
@@ -113,7 +113,7 @@ test('multi-panel figure: one axes per panel, calibrated in turn', async ({
         await page.fill('#xy-axes-y2', String(10 * (i + 1)));
         await page.locator('#xy-axes-calibrate').click();
     }
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
     await expect(page.locator('#xy-axes-sidebar p.panel-status')).toBeHidden();
 
     const summary = await page.evaluate(() => {
@@ -150,7 +150,7 @@ test('multi-panel figure: one axes per panel, calibrated in turn', async ({
     await page.locator('#tree-container').getByText('Panel 3', {
         exact: true
     }).last().click();
-    await expect(page.locator('#acquireDataSidebar')).toBeVisible();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
     await page.locator('#plot-area-mask').click();
     const mask = await page.evaluate(() => {
         const plotData = wpd.appData.getPlotData();

@@ -53,10 +53,10 @@ wpd.layoutManager = (function() {
     // Set initial layout. Called right when the app is loaded.
     function initialLayout() {
         // do initial layout and also bind to the window resize event
-        $graphicsContainer = document.getElementById('graphicsContainer');
-        $sidebarContainer = document.getElementById('sidebarContainer');
-        $sidebarControlsContainer = document.getElementById('sidebarControlsContainer');
-        $mainContainer = document.getElementById('mainContainer');
+        $graphicsContainer = document.getElementById('graphics-container');
+        $sidebarContainer = document.getElementById('sidebar-container');
+        $sidebarControlsContainer = document.getElementById('sidebar-controls-container');
+        $mainContainer = document.getElementById('main-container');
         $treeContainer = document.getElementById('left-side-container');
         wpd.zoomView.applyShown();
         wpd.clickSnap.syncButton();

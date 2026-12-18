@@ -43,7 +43,7 @@
 
 <body>
 
-    <div id="loadingCurtain" style="position: absolute; top: 0px; left: 0px; z-index: 100; width: 100%; height: 100%; background-color: white;">
+    <div id="loading-curtain" style="position: absolute; top: 0px; left: 0px; z-index: 100; width: 100%; height: 100%; background-color: white;">
         {{ _("Loading application, please wait...") }}
         <br />
         <br />
@@ -52,20 +52,20 @@
 
     <div id="wpd-tooltip"></div>
 
-    <div id="allContainer">
+    <div id="all-container">
         <!-- toolbar + graphics -->
-        <div id="mainContainer">
-            <div id="topContainer">
+        <div id="main-container">
+            <div id="top-container">
                 <div style="display: inline-block; width: 170px; text-align: center; padding-top: 9px;">
 
                     <img src="images/icon/icon.svg" width="18" height="18" style="vertical-align: middle;" />
 
                     <a href="https://automeris.io" target="_blank" style="text-decoration: none; color: black; vertical-align: middle;">automeris.io</a>
                 </div>
-                <div id="menuButtonsContainer">{% include "_menubar.html" %}</div>
+                <div id="menu-buttons-container">{% include "_menubar.html" %}</div>
 
 
-                <div id="topToolbarContainer">
+                <div id="top-toolbar-container">
                     <!-- controls that show on top -->
                     <div style="position:relative;">
                         <!-- Extra toolbars go here -->
@@ -97,32 +97,32 @@
                     {% include "_tree.html" %}
                 </div>
 
-                <div id="graphicsContainer" style="flex: 1;">
+                <div id="graphics-container" style="flex: 1;">
                     <!-- the main canvas goes here -->
-                    <div id="canvasDiv" style="position:relative;">
-                        <canvas id="mainCanvas" class="canvasLayers" style="z-index:1;"></canvas>
-                        <canvas id="dataCanvas" class="canvasLayers" style="z-index:2;"></canvas>
-                        <canvas id="drawCanvas" class="canvasLayers" style="z-index:3;"></canvas>
-                        <svg id="annotationLayer" class="canvasLayers" style="z-index:3; pointer-events:none; overflow:hidden;" xmlns="http://www.w3.org/2000/svg"></svg>
-                        <canvas id="hoverCanvas" class="canvasLayers" style="z-index:4;"></canvas>
-                        <canvas id="topCanvas" class="canvasLayers" style="z-index:5;"></canvas>
+                    <div id="canvas-div" style="position:relative;">
+                        <canvas id="main-canvas" class="canvas-layers" style="z-index:1;"></canvas>
+                        <canvas id="data-canvas" class="canvas-layers" style="z-index:2;"></canvas>
+                        <canvas id="draw-canvas" class="canvas-layers" style="z-index:3;"></canvas>
+                        <svg id="annotation-layer" class="canvas-layers" style="z-index:3; pointer-events:none; overflow:hidden;" xmlns="http://www.w3.org/2000/svg"></svg>
+                        <canvas id="hover-canvas" class="canvas-layers" style="z-index:4;"></canvas>
+                        <canvas id="top-canvas" class="canvas-layers" style="z-index:5;"></canvas>
                     </div>
                 </div>
             </div>
 
-            <div id="bottomContainer">
-                <div id="bottomNavbarContainer">{% include "_navbar.html" %}</div>
+            <div id="bottom-container">
+                <div id="bottom-navbar-container">{% include "_navbar.html" %}</div>
             </div>
         </div>
 
         <!-- sidebar + zoom -->
-        <div id="sidebarContainer">
+        <div id="sidebar-container">
             <!-- zoom window goes here -->
-            <div style="position:relative;" id="zoomDiv">
-                <canvas id="zoomCanvas" class="zoomLayers" width=250 height=250 style="position:relative; top: 0px; left: 0px; z-index:1;"></canvas>
-                <canvas id="zoomCrossHair" class="zoomLayers" width=250 height=250 style="position:absolute; top: 0px; left: 0px; z-index:2; background:transparent;"></canvas>
-                <div id="cursorPosition" style="position:relative;">
-                    [<span id="mousePosition"></span>]
+            <div style="position:relative;" id="zoom-div">
+                <canvas id="zoom-canvas" class="zoom-layers" width=250 height=250 style="position:relative; top: 0px; left: 0px; z-index:1;"></canvas>
+                <canvas id="zoom-cross-hair" class="zoom-layers" width=250 height=250 style="position:absolute; top: 0px; left: 0px; z-index:2; background:transparent;"></canvas>
+                <div id="cursor-position" style="position:relative;">
+                    [<span id="mouse-position"></span>]
                 </div>
                 <div id="zoom-hint">{{ _("Tip: nudge the selected point with the arrow keys (Shift: faster, zoom in: finer)") }}</div>
             </div>
@@ -133,7 +133,7 @@
                 </button>
             </div>
 
-            <div style="position:relative;" id="sidebarControlsContainer">
+            <div style="position:relative;" id="sidebar-controls-container">
                 <!-- side bars go here -->
                 {% include "_sidebars.html" %}
             </div>

@@ -29,7 +29,7 @@ wpd.PolarAxes = (function() {
 
             x0, y0, x1, y1, x2, y2, r1, theta1, r2, theta2, dist10, dist20, dist12, phi0, alpha0;
 
-        let processCalibration = function(cal, is_degrees, is_clockwise, is_log_r) {
+        let processCalibration = function(cal, inDegrees, clockwise, isLogR) {
             const cp0 = cal.getPoint(0),
                 cp1 = cal.getPoint(1),
                 cp2 = cal.getPoint(2);
@@ -46,15 +46,15 @@ wpd.PolarAxes = (function() {
             r2 = cp2.dx;
             theta2 = cp2.dy;
 
-            isDegrees = is_degrees;
-            isClockwise = is_clockwise;
+            isDegrees = inDegrees;
+            isClockwise = clockwise;
 
             if (isDegrees === true) { // if degrees
                 theta1 = (Math.PI / 180.0) * theta1;
                 theta2 = (Math.PI / 180.0) * theta2;
             }
 
-            if (is_log_r) {
+            if (isLogR) {
                 if (!(parseFloat(r1) > 0 && parseFloat(r2) > 0)) {
                     // log scale needs positive radii
                     return false;
@@ -92,9 +92,9 @@ wpd.PolarAxes = (function() {
             return isCalibrated;
         };
 
-        this.calibrate = function(calib, is_degrees, is_clockwise, is_log_r) {
+        this.calibrate = function(calib, inDegrees, clockwise, isLogR) {
             this.calibration = calib;
-            isCalibrated = processCalibration(calib, is_degrees, is_clockwise, is_log_r);
+            isCalibrated = processCalibration(calib, inDegrees, clockwise, isLogR);
             return isCalibrated;
         };
 

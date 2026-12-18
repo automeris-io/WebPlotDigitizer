@@ -71,8 +71,8 @@ test('metadata keys and parameters from a project file are shown as text', async
         mimeType: 'application/json',
         buffer: Buffer.from(json)
     });
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
 
     // Automatic Extraction: the parameter field holds the text
     await selectTree(page, 'Datasets', 'Default Dataset');
@@ -82,12 +82,12 @@ test('metadata keys and parameters from a project file are shown as text', async
 
     // View Data: the variable names and the sort menu
     await page.locator('input[value="View Data"]').first().click();
-    await expectPopupVisible(page, 'csvWindow');
-    await expect(page.locator('#dataVariables')).toContainText(PAYLOAD);
-    await expect(page.locator('#csvWindow img')).toHaveCount(0);
+    await expectPopupVisible(page, 'csv-window');
+    await expect(page.locator('#data-variables')).toContainText(PAYLOAD);
+    await expect(page.locator('#csv-window img')).toHaveCount(0);
     expect(await page.locator('#data-sort-variables option').allTextContents())
         .toContain(PAYLOAD);
-    await page.locator('#csvWindow input[value="Close"]').click();
+    await page.locator('#csv-window input[value="Close"]').click();
 
     await page.waitForTimeout(200);
     expect(await page.evaluate(() => window.__xss)).toBeUndefined();
@@ -97,7 +97,7 @@ test('a ?projectId= that cannot be fetched is shown as text', async ({
     page
 }) => {
     await openApp(page, '/index.html?projectId=' + encodeURIComponent(PAYLOAD));
-    await expectPopupVisible(page, 'messagePopup');
+    await expectPopupVisible(page, 'message-popup');
     // the fetch failed: the message names the project id, as typed
     await expect(page.locator('#message-popup-text')).toContainText(PAYLOAD);
     await expect(page.locator('#message-popup-text img')).toHaveCount(0);

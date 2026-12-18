@@ -36,9 +36,9 @@ wpd.saveResume = (function() {
     // (the page managers of later PDFs are made asynchronously). Throws if
     // the project's data can't be read; parts saved beside it
     // (wpd.projectExtras) that fail to load are reported, the rest loads.
-    async function resumeFromJSON(json_data) {
+    async function resumeFromJSON(jsonData) {
         const plotData = wpd.appData.getPlotData();
-        const metadata = plotData.deserialize(json_data);
+        const metadata = plotData.deserialize(jsonData);
         if (metadata === false) {
             throw new Error('the project data could not be read');
         }

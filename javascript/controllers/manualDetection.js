@@ -127,7 +127,7 @@ wpd.acquireData = (function() {
     }
 
     function showSidebar() {
-        wpd.sidebar.show('acquireDataSidebar');
+        wpd.sidebar.show('acquire-data-sidebar');
         updateControlVisibility();
         wpd.dataPointCounter.setCount(dataset.getCount());
     }

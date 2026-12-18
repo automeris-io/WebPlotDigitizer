@@ -194,8 +194,8 @@ async function imageState(page) {
             view: hash(new TextEncoder().encode(wpd.graphicsWidget.getBase64Image())),
             log: wpd.imageEdits.describe(),
             annotations: wpd.annotations.getObjects(),
-            drawn: document.querySelectorAll('#annotationLayer [data-index]').length,
-            scaleBars: Array.from(document.querySelectorAll('#annotationLayer [data-type=scalebar] text'))
+            drawn: document.querySelectorAll('#annotation-layer [data-index]').length,
+            scaleBars: Array.from(document.querySelectorAll('#annotation-layer [data-type=scalebar] text'))
                 .map(t => t.textContent)
         };
     });
@@ -327,8 +327,8 @@ async function loadFromDisk(page, file) {
     await closeStartPopup(page);
     await menu(page, 'File', 'Load Project From Disk');
     await page.locator('#import-json-file').setInputFiles(file);
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
 }
 
 test('.tar.gz: every edit and annotation on each image comes back', async ({
@@ -358,7 +358,7 @@ test('.tar.gz: every edit and annotation on each image comes back', async ({
     await expect(page.locator('#annotation-undo')).toBeDisabled();
     await page.evaluate(() => wpd.annotations.undo());
     expect((await imageState(page)).annotations).toEqual(expected.images[0].annotations);
-    await expect(page.locator('#annotationLayer')).toBeVisible();
+    await expect(page.locator('#annotation-layer')).toBeVisible();
 });
 
 test('JSON: edits and annotations are applied to the same images', async ({
@@ -388,8 +388,8 @@ test('server project: Save to Server and ?project= bring everything back', async
     const expected = await twoImageProject(page, writableURL + '/index.html');
     await saveDialog(page, name);
     await page.locator('#save-to-server-button').click();
-    await expectPopupVisible(page, 'messagePopup');
-    await page.locator('#messagePopup input[type=button]').click();
+    await expectPopupVisible(page, 'message-popup');
+    await page.locator('#message-popup input[type=button]').click();
 
     await page.goto(`${writableURL}/index.html?project=${name}.tar.gz`);
     await page.waitForFunction(() => window.wpd && wpd.appData &&

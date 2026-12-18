@@ -68,7 +68,7 @@ wpd.colorSelectionWidget = (function() {
             return;
         }
         const colors = palette();
-        $container.querySelectorAll('.colorOptionBox').forEach(($chip) => {
+        $container.querySelectorAll('.color-option-box').forEach(($chip) => {
             const c = colors[parseInt($chip.dataset.index, 10)];
             const on = c != null && c.r === color[0] && c.g === color[1] && c.b === color[2];
             $chip.classList.toggle('selected', on);
@@ -118,7 +118,7 @@ wpd.colorSelectionWidget = (function() {
         $container.innerHTML = '';
         colors.forEach((c, k) => {
             const $chip = document.createElement('div');
-            $chip.className = 'colorOptionBox colorOption-' + (c.kind || 'chromatic');
+            $chip.className = 'color-option-box color-option-' + (c.kind || 'chromatic');
             $chip.dataset.index = k;
             $chip.style.backgroundColor = 'rgb(' + c.r + ',' + c.g + ',' + c.b + ')';
             let title = 'RGB ' + c.r + ', ' + c.g + ', ' + c.b + ' · ' + c.percentage.toFixed(2) + '%';
@@ -156,12 +156,12 @@ wpd.colorSelectionWidget = (function() {
     }
 
     function setColor() {
-        let gui_color = [];
-        gui_color[0] = parseInt(document.getElementById('color-picker-red').value, 10);
-        gui_color[1] = parseInt(document.getElementById('color-picker-green').value, 10);
-        gui_color[2] = parseInt(document.getElementById('color-picker-blue').value, 10);
-        color = gui_color;
-        setColorDelegate(gui_color);
+        let guiColor = [];
+        guiColor[0] = parseInt(document.getElementById('color-picker-red').value, 10);
+        guiColor[1] = parseInt(document.getElementById('color-picker-green').value, 10);
+        guiColor[2] = parseInt(document.getElementById('color-picker-blue').value, 10);
+        color = guiColor;
+        setColorDelegate(guiColor);
         apply();
     }
 
@@ -181,18 +181,18 @@ wpd.colorSelectionWidget = (function() {
             return;
         }
 
-        for (let img_index of maskPixels) {
+        for (let imgIndex of maskPixels) {
 
-            if (binaryData.has(img_index)) {
-                dataLayer.data[img_index * 4] = 255;
-                dataLayer.data[img_index * 4 + 1] = 255;
-                dataLayer.data[img_index * 4 + 2] = 0;
-                dataLayer.data[img_index * 4 + 3] = 255;
+            if (binaryData.has(imgIndex)) {
+                dataLayer.data[imgIndex * 4] = 255;
+                dataLayer.data[imgIndex * 4 + 1] = 255;
+                dataLayer.data[imgIndex * 4 + 2] = 0;
+                dataLayer.data[imgIndex * 4 + 3] = 255;
             } else {
-                dataLayer.data[img_index * 4] = 0;
-                dataLayer.data[img_index * 4 + 1] = 0;
-                dataLayer.data[img_index * 4 + 2] = 0;
-                dataLayer.data[img_index * 4 + 3] = 120;
+                dataLayer.data[imgIndex * 4] = 0;
+                dataLayer.data[imgIndex * 4 + 1] = 0;
+                dataLayer.data[imgIndex * 4 + 2] = 0;
+                dataLayer.data[imgIndex * 4 + 3] = 120;
             }
         }
 
@@ -258,12 +258,12 @@ wpd.colorPicker = (function() {
         } else {
             color = autoDetector.bgColor;
         }
-        let color_distance = autoDetector.colorDistance;
+        let colorDist = autoDetector.colorDistance;
 
         $colorBtn.style.backgroundColor = 'rgb(' + color[0] + ',' + color[1] + ',' + color[2] + ')';
         $colorBtn.style.color = (color[0] + color[1] + color[2] < 3 * 120) ? "rgb(255,255,255)" : "rgb(0,0,0)";
 
-        $colorDistance.value = color_distance;
+        $colorDistance.value = colorDist;
         $modeSelector.value = autoDetector.colorDetectionMode;
     }
 
@@ -276,8 +276,8 @@ wpd.colorPicker = (function() {
     }
 
     function changeColorDistance() {
-        let color_distance = parseFloat(document.getElementById('color-distance-value').value);
-        getAutoDetectionData().colorDistance = color_distance;
+        let colorDist = parseFloat(document.getElementById('color-distance-value').value);
+        getAutoDetectionData().colorDistance = colorDist;
     }
 
     function testColorDetection() {

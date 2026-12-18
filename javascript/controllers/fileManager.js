@@ -23,7 +23,7 @@ wpd.FileManager = class {
     constructor() {
         this.$pageInfoElements = document.getElementsByClassName('paged');
         this.$fileSelectorContainers = document.getElementsByClassName('files');
-        this.$navSeparator = document.getElementById('navSeparator');
+        this.$navSeparator = document.getElementById('nav-separator');
         this.$fileSelector = document.getElementById('image-file-select');
         this._init();
     }

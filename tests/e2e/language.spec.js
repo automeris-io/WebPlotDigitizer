@@ -58,7 +58,7 @@ test('switch to German and extract data, then back to English', async ({
     await switchLanguage(page, 'Deutsch');
     expect(new URL(page.url()).pathname).toBe('/index.de_DE.html');
     await expect(page.locator('#tree-container')).toContainText('Datensätze');
-    await expect(page.locator('#loadNewImage .popupheading')).toHaveText('Bilddatei(en) laden');
+    await expect(page.locator('#load-new-image .popupheading')).toHaveText('Bilddatei(en) laden');
 
     await loadImage(page, await makeChart(page));
     await calibrateXY(page);
@@ -73,5 +73,5 @@ test('switch to German and extract data, then back to English', async ({
     await switchLanguage(page, 'English');
     expect(new URL(page.url()).pathname).toBe('/index.html');
     await expect(page.locator('#tree-container')).toContainText('Datasets');
-    await expectPopupVisible(page, 'loadNewImage');
+    await expectPopupVisible(page, 'load-new-image');
 });

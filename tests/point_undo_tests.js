@@ -21,7 +21,7 @@
 QUnit.module("Point undo", {
     beforeEach: function() {
         this.$sb = document.createElement('div');
-        this.$sb.id = 'acquireDataSidebar';
+        this.$sb.id = 'acquire-data-sidebar';
         this.$sb.style.display = 'inline-block';
         document.body.appendChild(this.$sb);
         sinon.stub(wpd.graphicsWidget, "resetData");

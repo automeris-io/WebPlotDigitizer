@@ -474,7 +474,7 @@ async function makeExample(page, baseURL, ex) {
         });
 
         // load it as a new image
-        wpd.popup.close('loadNewImage');
+        wpd.popup.close('load-new-image');
         wpd.imageManager.initializeFileManager([file]);
         wpd.appData.setPageManager(null);
         await wpd.imageManager.loadFromFile(file);

@@ -277,7 +277,7 @@ wpd.DeleteMeasurementTool = class extends wpd.Tool {
     }
 
     onRemove() {
-        const $c = document.getElementById('topCanvas');
+        const $c = document.getElementById('top-canvas');
         if ($c) {
             $c.style.cursor = '';
         }

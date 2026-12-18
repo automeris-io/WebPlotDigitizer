@@ -41,8 +41,8 @@ QUnit.test("Linear XY axes", function(assert) {
     for (let x = 0; x <= 100; x += 1) { // jump pixels as this algo can interpolate
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     let algo = new wpd.CustomIndependents();
@@ -90,8 +90,8 @@ QUnit.test("Linear negative axes", function(assert) {
     for (let x = -100; x <= 0; x += 1) { // jump pixels as this algo can interpolate
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     let algo = new wpd.CustomIndependents();
@@ -139,8 +139,8 @@ QUnit.test("Log scale X axes", function(assert) {
     for (let x = 1e-5; x <= 10; x *= 10) { // jump pixels as this algo can interpolate
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     let algo = new wpd.CustomIndependents();
@@ -188,8 +188,8 @@ QUnit.test("Log scale X axes negative", function(assert) {
     for (let x = -1e-5; x >= -10; x *= 10) { // jump pixels as this algo can interpolate
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     let algo = new wpd.CustomIndependents();
@@ -238,8 +238,8 @@ QUnit.test("Log scale Y axes", function(assert) {
     for (let x = 0; x <= 10; x += 0.01) {
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     let algo = new wpd.CustomIndependents();
@@ -288,8 +288,8 @@ QUnit.test("Log scale Y axes negative", function(assert) {
     for (let x = 0; x <= 10; x += 0.01) {
         let y = dataFn(x);
         let pix = xyaxes.dataToPixel(x, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     let algo = new wpd.CustomIndependents();
@@ -338,8 +338,8 @@ QUnit.test("Date axes", function(assert) {
         let y = dataFn(x);
         let datex = (x / 100.0) * (wpd.dateConverter.parse("2011/1/1") - wpd.dateConverter.parse("2010/1/1")) + wpd.dateConverter.parse("2010/1/1")
         let pix = xyaxes.dataToPixel(datex, y);
-        let img_index = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
-        autodetection.binaryData.add(img_index);
+        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        autodetection.binaryData.add(imgIndex);
     }
 
     let algo = new wpd.CustomIndependents();

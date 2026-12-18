@@ -25,7 +25,7 @@
 </div>
 
 <!-- acquire data -->
-<div id="acquireDataSidebar" class="sidebar">
+<div id="acquire-data-sidebar" class="sidebar">
     <p class="sidebar-title sidebar-title-actions">
         <span>{{ _("Manual Extraction") }}</span>
         <span>
@@ -73,11 +73,11 @@
     <p>{{ _("Mask") }} <input type="button" value="{{ _("Box") }}" style="width:50px;" onclick="wpd.dataMask.markBox();" id="box-mask"><input type="button" value="{{ _("Pen") }}" style="width:45px;" onClick="wpd.dataMask.markPen();" id="pen-mask"><input type="button" value="{{ _("Erase") }}" style="width:50px;" onClick="wpd.dataMask.eraseMarks();" id="erase-mask"><input type="button" value="{{ _("View") }}" style="width:40px;" onclick="wpd.dataMask.viewMask();" id="view-mask" /></p>
     <p style="margin-top: 3px;"><button id="plot-area-mask" onclick="wpd.dataMask.limitToPlotArea();" class="has-tooltip" data-tooltip="{{ _("Limit to plot area (inside the frame or axes)") }}"><i class="bi bi-bounding-box"></i> {{ _("Plot Area") }}</button><button id="legend-text-mask" onclick="wpd.dataMask.excludeLegendText();" class="has-tooltip" data-tooltip="{{ _("Leave the legend and text out of the mask") }}"><i class="bi bi-type-strikethrough"></i> {{ _("Legend/Text") }}</button></p>
     <div id="mask-erase-container" class="sidebar-extras">
-        <p align="center">{{ _("Width") }} <input type="range" id="eraseThickness" min="1" max="150" value="20" style="width:100px;" oninput="document.getElementById('eraseThicknessValue').value = this.value;"> <input type="number" id="eraseThicknessValue" min="1" max="150" value="20" style="width:50px;" oninput="wpd.dataMask.setStrokeWidth('eraseThickness', this.value);"></p>
-        <p align="center"><input type="button" id="clearMaskBtn" value="{{ _("Erase All") }}" style="width:80px;" onclick="wpd.dataMask.confirmClearMask();" /></p>
+        <p align="center">{{ _("Width") }} <input type="range" id="erase-thickness" min="1" max="150" value="20" style="width:100px;" oninput="document.getElementById('erase-thickness-value').value = this.value;"> <input type="number" id="erase-thickness-value" min="1" max="150" value="20" style="width:50px;" oninput="wpd.dataMask.setStrokeWidth('erase-thickness', this.value);"></p>
+        <p align="center"><input type="button" id="clear-mask-btn" value="{{ _("Erase All") }}" style="width:80px;" onclick="wpd.dataMask.confirmClearMask();" /></p>
     </div>
     <div id="mask-paint-container" class="sidebar-extras">
-        <p align="center">{{ _("Width") }} <input type="range" id="paintThickness" min="1" max="150" value="20" style="width:100px;" oninput="document.getElementById('paintThicknessValue').value = this.value;"> <input type="number" id="paintThicknessValue" min="1" max="150" value="20" style="width:50px;" oninput="wpd.dataMask.setStrokeWidth('paintThickness', this.value);"></p>
+        <p align="center">{{ _("Width") }} <input type="range" id="paint-thickness" min="1" max="150" value="20" style="width:100px;" oninput="document.getElementById('paint-thickness-value').value = this.value;"> <input type="number" id="paint-thickness-value" min="1" max="150" value="20" style="width:50px;" oninput="wpd.dataMask.setStrokeWidth('paint-thickness', this.value);"></p>
     </div>
     <hr />
     <p>{{ _("Color") }}
@@ -252,7 +252,7 @@
     <p class="sidebar-title">WebPlotDigitizer {{ wpdVersion }}</p>
     <br />
     <center>
-        <p><input type="button" value="{{ _("Load Image") }}" style="width: 180px;" onclick="wpd.popup.show('loadNewImage');" /></p>
+        <p><input type="button" value="{{ _("Load Image") }}" style="width: 180px;" onclick="wpd.popup.show('load-new-image');" /></p>
         <p><input type="button" value="{{ _("User Manual") }}" style="width: 180px;" onclick="window.open('/docs/','_blank');" /></p>
     </center>
 </div>

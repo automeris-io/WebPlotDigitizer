@@ -40,8 +40,8 @@ wpd.webcamCapture = (function() {
             unsupportedBrowser();
             return;
         }
-        wpd.popup.show('webcamCapture');
-        var $camVideo = document.getElementById('webcamVideo');
+        wpd.popup.show('webcam-capture');
+        var $camVideo = document.getElementById('webcam-video');
         navigator.getUserMedia = getUserMedia();
         navigator.getUserMedia({
                 video: true
@@ -55,7 +55,7 @@ wpd.webcamCapture = (function() {
 
     function capture() {
         var $webcamCanvas = document.createElement('canvas'),
-            $camVideo = document.getElementById('webcamVideo'),
+            $camVideo = document.getElementById('webcam-video'),
             webcamCtx = $webcamCanvas.getContext('2d'),
             imageData;
         $webcamCanvas.width = $camVideo.videoWidth;
@@ -76,7 +76,7 @@ wpd.webcamCapture = (function() {
         if (cameraStream != undefined) {
             cameraStream.stop();
         }
-        wpd.popup.close('webcamCapture');
+        wpd.popup.close('webcam-capture');
     }
 
     function cancel() {

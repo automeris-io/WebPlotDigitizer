@@ -28,14 +28,14 @@ wpd.imageManager = (function() {
     }
 
     function load() {
-        let $input = document.getElementById('fileLoadBox');
+        let $input = document.getElementById('file-load-box');
         if ($input.files.length > 0) {
             _newLoad = true;
             initializeFileManager($input.files);
             wpd.appData.setPageManager(null);
             loadFromFile($input.files[0]);
         }
-        wpd.popup.close('loadNewImage');
+        wpd.popup.close('load-new-image');
     }
 
     function loadFromFile(imageFile, resumedProject) {

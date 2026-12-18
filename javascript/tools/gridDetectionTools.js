@@ -155,11 +155,11 @@ wpd.GridMaskPainter = class {
         const imageSize = wpd.graphicsWidget.getImageSize();
         const imgData = this._ctx.oriDataCtx.getImageData(0, 0, imageSize.width, imageSize.height);
 
-        for (let img_index of this._autoDetector.gridMask.pixels) {
-            imgData.data[img_index * 4] = 255;
-            imgData.data[img_index * 4 + 1] = 255;
-            imgData.data[img_index * 4 + 2] = 0;
-            imgData.data[img_index * 4 + 3] = 200;
+        for (let imgIndex of this._autoDetector.gridMask.pixels) {
+            imgData.data[imgIndex * 4] = 255;
+            imgData.data[imgIndex * 4 + 1] = 255;
+            imgData.data[imgIndex * 4 + 2] = 0;
+            imgData.data[imgIndex * 4 + 3] = 200;
         }
 
         this._ctx.oriDataCtx.putImageData(imgData, 0, 0);

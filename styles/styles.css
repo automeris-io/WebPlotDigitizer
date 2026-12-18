@@ -25,17 +25,17 @@ td {
     padding: 0;
 }
 
-#allContainer {
+#all-container {
     width: 100%;
     height: 100%;
     margin-left: 5px;
 }
 
-#mainContainer {
+#main-container {
     float: left;
 }
 
-#topContainer {
+#top-container {
     border-bottom: thin lightgrey solid;
     line-height: 28px;
     padding-bottom: 10px;
@@ -47,38 +47,38 @@ td {
     border-right: thin lightgray solid;
 }
 
-#menuButtonsContainer {
+#menu-buttons-container {
     padding-top: 4px;
     padding-left: 5px;
     padding-right: 5px;
     display: inline-block;
 }
 
-#topToolbarContainer {
+#top-toolbar-container {
     display: inline-block;
     flex-grow: 4;
     padding-top: 9px;
 }
 
-#graphicsContainer {
+#graphics-container {
     overflow: auto;
     display: inline-block;
 }
 
-#sidebarContainer {
+#sidebar-container {
     float: right;
     width: 260px;
     height: 100%;
     border-left: thin lightgray solid;
 }
 
-#bottomContainer {
+#bottom-container {
     width: 100%;
     height: 40px;
     border-top: thin lightgrey solid;
 }
 
-#canvasDiv {
+#canvas-div {
     height: 400px;
     /* temporary */
     width: 600px;
@@ -88,28 +88,28 @@ td {
     margin: 0;
 }
 
-#mainCanvas {
+#main-canvas {
     background: white;
 }
 
-#canvasDiv:hover {
+#canvas-div:hover {
     cursor: crosshair;
 }
 
-.canvasLayers {
+.canvas-layers {
     background: transparent;
     position: absolute;
     top: 0px;
     left: 0px;
 }
 
-.zoomLayers {
+.zoom-layers {
     border: thin grey solid;
     margin: 0;
     padding: 0;
 }
 
-#zoomDiv {
+#zoom-div {
     margin: 0px;
     margin-bottom: 5px;
     padding: 0px;
@@ -127,7 +127,7 @@ td {
     background: white;
 }
 
-#cursorPosition {
+#cursor-position {
     padding: 0px 0px;
     margin: 0;
     margin-top: -5px;
@@ -150,7 +150,7 @@ select>option {
     font-size: 15px;
 }
 
-.standardToolbar {
+.standard-toolbar {
     height: 25px;
     padding: 0 0px;
     margin: 0 0px;
@@ -282,7 +282,7 @@ select>option {
     font-size: 10px;
 }
 
-.leftIndent {
+.left-indent {
     margin-left: 10px;
 }
 
@@ -300,7 +300,7 @@ select>option {
     padding: 0px;
 }
 
-.colorOptionBox {
+.color-option-box {
     display: inline-block;
     height: 20px;
     width: 20px;
@@ -312,16 +312,16 @@ select>option {
 }
 
 /* the background chip stands apart from the series colors */
-.colorOptionBox.colorOption-background {
+.color-option-box.color-option-background {
     margin-right: 6px;
 }
 
-.colorOptionBox.selected {
+.color-option-box.selected {
     outline: 2px solid #1a73e8;
     outline-offset: 1px;
 }
 
-.largeColorBox {
+.large-color-box {
     display: inline-block;
     height: 40px;
     width: 40px;
@@ -357,25 +357,25 @@ select>option {
     position: relative;
 }
 
-#bottomNavbarContainer {
+#bottom-navbar-container {
     height: 100%;
 }
 
-#imageAndPageNavbar {
+#image-and-page-navbar {
     height: 100%;
     display: flex;
     align-items: center;
 }
 
-#imageAndPageNavbar .paged {
+#image-and-page-navbar .paged {
     margin-left: 10px;
 }
 
-#imageAndPageNavbar .files {
+#image-and-page-navbar .files {
     margin-left: 10px;
 }
 
-#navSeparator {
+#nav-separator {
     height: 100%;
     margin: 0px 10px 0px 20px;
     border-left: thin lightgray solid;
@@ -632,7 +632,7 @@ td.new-canvas-info {
     font-size: 12px;
 }
 
-#canvasDiv.wpd-canvas-page {
+#canvas-div.wpd-canvas-page {
     box-shadow: 0 0 0 1px #c8c8c8;
 }
 

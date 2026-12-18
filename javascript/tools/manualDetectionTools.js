@@ -588,7 +588,7 @@ wpd.AdjustDataPointTool = class extends wpd.Tool {
         this._$button.classList.add('pressed-button');
         this._$overrideButton.classList.remove('pressed-button');
         wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(this._axes, this._dataset));
-        wpd.toolbar.show('adjustDataPointsToolbar');
+        wpd.toolbar.show('adjust-data-points-toolbar');
     }
 
     onRemove() {
@@ -853,7 +853,7 @@ wpd.AdjustDataPointTool = class extends wpd.Tool {
         // create a mask that makes this tool appear to still be selected
         // when the override popup is engaged
         this._$button.classList.add('pressed-button');
-        wpd.toolbar.show('adjustDataPointsToolbar');
+        wpd.toolbar.show('adjust-data-points-toolbar');
         this._$overrideSection.hidden = false;
         this._$overrideButton.classList.add('pressed-button');
     }
