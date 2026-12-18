@@ -34,6 +34,8 @@
 //   boxes:   boxes found / missed / extra, worst quartile/median/whisker
 //            error (px)
 //   errorbars: found / missed, worst end error (px)
+//   grid:    grid ink left and data ink changed by the grid removal (0..1),
+//            and the curve extracted from the result
 // (x-step and area-fill cases are curves)
 // tests/regression_tests.js checks the metrics against
 // tests/files/regression_baseline.json; scripts/regression.js prints them.
@@ -1209,6 +1211,295 @@ var wpdRegression = (function() {
         })
     );
 
+    // grid removal: a chart drawn with and without its grid; the removal
+    // (automatic, as a user's one click) is scored against the chart without
+    // it: `left`, the share of the grid's ink left (0: all gone), `damage`,
+    // the share of the data's ink changed (0: none; crossings restored count),
+    // and, with a curve, the curve extracted from the result.
+    // o.grid: {color, width, dash, xs, ys (data values), offset (px)},
+    // o.minor: the same for a second set; o.panel (plot area color),
+    // o.gradient ([from, to] paper colors), o.tilt (degrees), o.gridOnTop,
+    // o.noFrame, o.noise (amplitude), o.curve: [pts, color, width],
+    // o.content(ctx); o.grid null: a chart with no grid (nothing to remove)
+    function gridCase(name, o) {
+        const c = Object.assign({
+            kind: 'grid',
+            name: name,
+            distance: 60,
+            algorithm: 'averaging-window',
+            params: {
+                xStep: 5,
+                yStep: 5
+            }
+        }, o);
+        if (c.curve) {
+            // (turned with the chart)
+            const t = (c.tilt || 0) * Math.PI / 180;
+            c.truth = [c.curve[0].map(([x, y]) => [W / 2 + (x - W / 2) * Math.cos(t) - (y - H / 2) * Math.sin(t),
+                H / 2 + (x - W / 2) * Math.sin(t) + (y - H / 2) * Math.cos(t)
+            ])];
+            c.color = c.curve[1];
+        }
+        const gridLines = (ctx, g) => {
+            ctx.strokeStyle = g.color;
+            ctx.lineWidth = g.width || 1;
+            ctx.lineCap = 'butt';
+            ctx.setLineDash(g.dash || []);
+            const d = g.offset || 0;
+            ctx.beginPath();
+            for (const x of g.xs || [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+                ctx.moveTo(px(x) + d, F.y0);
+                ctx.lineTo(px(x) + d, F.y1);
+            }
+            for (const y of g.ys || [10, 20, 30, 40, 50, 60, 70, 80, 90]) {
+                ctx.moveTo(F.x0, py(y) + d);
+                ctx.lineTo(F.x1, py(y) + d);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+        };
+        // what: 'grid' (all), 'clean' (no grid), 'blank' (paper and frame)
+        c.render = (ctx, what) => {
+            if (c.gradient) {
+                const gr = ctx.createLinearGradient(0, 0, W, H);
+                gr.addColorStop(0, c.gradient[0]);
+                gr.addColorStop(1, c.gradient[1]);
+                ctx.fillStyle = gr;
+            } else {
+                ctx.fillStyle = '#ffffff';
+            }
+            ctx.fillRect(0, 0, W, H);
+            ctx.save();
+            if (c.tilt) {
+                ctx.translate(W / 2, H / 2);
+                ctx.rotate(c.tilt * Math.PI / 180);
+                ctx.translate(-W / 2, -H / 2);
+            }
+            if (c.panel) {
+                ctx.fillStyle = c.panel;
+                ctx.fillRect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0);
+            }
+            const grid = () => {
+                if (what === 'grid' && c.grid) {
+                    if (c.minor) {
+                        gridLines(ctx, c.minor);
+                    }
+                    gridLines(ctx, c.grid);
+                }
+            };
+            if (!c.gridOnTop) {
+                grid();
+            }
+            if (what !== 'blank') {
+                if (c.content) {
+                    c.content(ctx);
+                }
+                if (c.curve) {
+                    stroke(ctx, c.curve[0], c.curve[1], c.curve[2]);
+                }
+            }
+            if (c.gridOnTop) {
+                grid();
+            }
+            if (!c.noFrame) {
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0);
+                ctx.fillStyle = '#000000';
+                ctx.font = '12px sans-serif';
+                for (let k = 0; k <= 10; k += 2) {
+                    ctx.fillText(String(k), px(k) - 4, F.y1 + 16);
+                    ctx.fillText(String(k * 10), F.x0 - 28, py(k * 10) + 4);
+                }
+            }
+            ctx.restore();
+            if (c.noise) {
+                // the same noise on every rendering (a scan's grain)
+                const im = ctx.getImageData(0, 0, W, H);
+                const rnd = random(11);
+                for (let k = 0; k < im.data.length; k += 4) {
+                    const n = (rnd() + rnd() + rnd() - 1.5) * c.noise;
+                    for (let ch = 0; ch < 3; ch++) {
+                        im.data[k + ch] = Math.max(0, Math.min(255, im.data[k + ch] + n));
+                    }
+                }
+                ctx.putImageData(im, 0, 0);
+            }
+        };
+        c.draw = (ctx) => c.render(ctx, 'grid');
+        return c;
+    }
+
+    const step = (x) => x < 3 ? 50 : x < 6.5 ? 30 : 75;
+    const stepPts = [];
+    for (let x = 0.2; x <= 9.8 + 1e-9; x += 0.02) {
+        stepPts.push([px(x), py(step(x))]);
+    }
+    const logY = [0, 25, 50, 75, 100];
+    const logMinor = [];
+    for (const base of [0, 25, 50, 75]) {
+        for (let m = 2; m <= 9; m++) {
+            logMinor.push(base + 25 * Math.log10(m));
+        }
+    }
+    CASES.push(
+        gridCase('grid: light gray', {
+            grid: {
+                color: '#cccccc',
+                offset: 0.5
+            },
+            curve: [sinePts, '#1f77b4', 2]
+        }),
+        gridCase('grid: anti-aliased gray', {
+            grid: {
+                color: '#888888'
+            },
+            curve: [sinePts, '#1f77b4', 2]
+        }),
+        gridCase('grid: black, black curve', {
+            grid: {
+                color: '#000000',
+                offset: 0.5
+            },
+            curve: [sinePts, '#000000', 2]
+        }),
+        gridCase('grid: dashed', {
+            grid: {
+                color: '#aaaaaa',
+                dash: [4, 3],
+                offset: 0.5
+            },
+            curve: [sinePts, '#d62728', 2]
+        }),
+        gridCase('grid: dotted', {
+            grid: {
+                color: '#999999',
+                dash: [1, 3],
+                offset: 0.5
+            },
+            curve: [sinePts, '#1f77b4', 2]
+        }),
+        gridCase('grid: tilted 1.5 degrees', {
+            grid: {
+                color: '#bbbbbb'
+            },
+            tilt: 1.5,
+            curve: [sinePts, '#1f77b4', 2]
+        }),
+        gridCase('grid: ggplot panel', {
+            panel: '#ebebeb',
+            grid: {
+                color: '#ffffff',
+                width: 1.2
+            },
+            minor: {
+                color: '#ffffff',
+                width: 0.6,
+                xs: [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5],
+                ys: [5, 15, 25, 35, 45, 55, 65, 75, 85, 95]
+            },
+            noFrame: true,
+            curve: [sinePts, '#d62728', 2]
+        }),
+        gridCase('grid: log minor lines', {
+            grid: {
+                color: '#999999',
+                ys: logY,
+                offset: 0.5
+            },
+            minor: {
+                color: '#dddddd',
+                xs: [],
+                ys: logMinor,
+                offset: 0.5
+            },
+            curve: [sigPts, '#2ca02c', 2]
+        }),
+        gridCase('grid: on top of the curve', {
+            grid: {
+                color: '#bbbbbb',
+                offset: 0.5
+            },
+            gridOnTop: true,
+            curve: [sinePts, '#1f77b4', 2]
+        }),
+        gridCase('grid: flat curve on grid lines', {
+            grid: {
+                color: '#cccccc'
+            },
+            curve: [stepPts, '#d62728', 2]
+        }),
+        gridCase('grid: scanned paper', {
+            gradient: ['#ffffff', '#e8dcc2'],
+            grid: {
+                color: '#c0ac8c',
+                offset: 0.5
+            },
+            curve: [sinePts, '#000000', 2]
+        }),
+        gridCase('grid: hidden by bars and a legend', {
+            grid: {
+                color: '#bbbbbb',
+                offset: 0.5
+            },
+            content: (ctx) => {
+                ctx.fillStyle = '#ff7f0e';
+                for (let k = 0; k < 9; k++) {
+                    const x = px(0.6 + k * 1.05);
+                    const y = py(20 + 60 * Math.abs(Math.sin(k)));
+                    ctx.fillRect(x, y, 22, F.y1 - y);
+                }
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 1;
+                ctx.fillRect(px(6.6), py(97), 120, 40);
+                ctx.strokeRect(px(6.6) + 0.5, py(97) + 0.5, 120, 40);
+                ctx.fillStyle = '#000000';
+                ctx.font = '13px sans-serif';
+                ctx.fillText('Measured', px(7.4), py(90));
+            }
+        }),
+        gridCase('grid: noisy scan', {
+            grid: {
+                color: '#b4b4b4',
+                offset: 0.5
+            },
+            noise: 24,
+            curve: [sinePts, '#1f77b4', 2]
+        }),
+        gridCase('grid: none (nothing to remove)', {
+            grid: null,
+            content: (ctx) => {
+                ctx.fillStyle = '#ff7f0e';
+                for (let k = 0; k < 4; k++) {
+                    ctx.fillRect(px(0.5 + k * 2.4), py(15 + 15 * k), 30, F.y1 - py(15 + 15 * k));
+                }
+                for (let x = 1; x < 10; x += 1.5) {
+                    marker(ctx, 'square', px(x), py(85 - 4 * x), 8, '#2ca02c');
+                }
+                stroke(ctx, [
+                    [px(0.3), py(60)],
+                    [px(9.7), py(60)]
+                ], '#999999', 1, [6, 4]);
+                ctx.fillStyle = '#000000';
+                ctx.font = '14px sans-serif';
+                ctx.fillText('Threshold', px(7.5), py(63));
+            },
+            curve: [sinePts, '#1f77b4', 2]
+        }),
+        gridCase('grid: thick, markers on it', {
+            grid: {
+                color: '#999999',
+                width: 2
+            },
+            content: (ctx) => {
+                for (let x = 1; x < 10; x += 1) {
+                    marker(ctx, 'circle', px(x), py(sine(x)), 9, '#1f77b4');
+                }
+            }
+        })
+    );
+
     // ------------------------------------------------------------ running
 
     function calibration(points) {
@@ -1243,6 +1534,15 @@ var wpdRegression = (function() {
     function hex(c) {
         const v = parseInt(c.slice(1), 16);
         return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+    }
+
+    function rendered(c, what) {
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        c.render(ctx, what);
+        return ctx.getImageData(0, 0, W, H);
     }
 
     function image(c) {
@@ -1791,6 +2091,42 @@ var wpdRegression = (function() {
         };
     }
 
+    // grid removal as a user's one click: everything automatic
+    function removeGrid(c, imageData) {
+        return wpd.gridRemoval.remove(imageData).image;
+    }
+
+    function scoreGrid(c, result) {
+        const withGrid = image(c),
+            clean = rendered(c, 'clean'),
+            blank = rendered(c, 'blank');
+        const dist = (a, b, k) => Math.sqrt((a[k] - b[k]) ** 2 + (a[k + 1] - b[k + 1]) ** 2 + (a[k + 2] - b[k + 2]) ** 2);
+        let gridInk = 0,
+            gridLeft = 0,
+            dataInk = 0,
+            dataChanged = 0;
+        for (let k = 0; k < W * H * 4; k += 4) {
+            const g = dist(withGrid.data, clean.data, k);
+            if (g > 8) {
+                gridInk += g;
+                gridLeft += Math.min(g, dist(result.data, clean.data, k));
+            }
+            const ink = dist(clean.data, blank.data, k);
+            if (ink > 40) {
+                dataInk += ink;
+                dataChanged += Math.min(ink, dist(result.data, clean.data, k));
+            }
+        }
+        const out = {
+            left: r3(gridInk ? gridLeft / gridInk : 0),
+            damage: r3(dataInk ? dataChanged / dataInk : 0)
+        };
+        if (c.curve) {
+            Object.assign(out, scoreCurve(c, extract(c, result)));
+        }
+        return out;
+    }
+
     // per kind: [extract(c, imageData), score(c, extracted)]
     const KINDS = {
         curve: [extract, scoreCurve],
@@ -1802,7 +2138,8 @@ var wpdRegression = (function() {
         radar: [extractRadar, scoreRadar],
         tracker: [extractTracks, scoreTracks],
         boxes: [extractBoxes, scoreBoxes],
-        errorbars: [extractErrorBars, scoreErrorBars]
+        errorbars: [extractErrorBars, scoreErrorBars],
+        grid: [removeGrid, scoreGrid]
     };
 
     function runCase(c) {
@@ -1827,7 +2164,9 @@ var wpdRegression = (function() {
         error: (b, n) => n > b * 1.1 + 0.05,
         missed: (b, n) => n > b,
         extra: (b, n) => n > b,
-        slots: (b, n) => n < b
+        slots: (b, n) => n < b,
+        left: (b, n) => n > b + 0.02,
+        damage: (b, n) => n > b + 0.02
     };
 
     function compare(baseline, results) {

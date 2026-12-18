@@ -186,24 +186,47 @@ wpd.imageEdits = (function() {
         if (grid == null) {
             return null;
         }
-        const pixels = new Set(wpd.rle.decode(grid.pixels));
-        const moved = wpd.imageTransform.transformMask(pixels, g.inputWidth, g.inputHeight,
-            g.inverse, g.forward, g.width, g.height);
-        return {
-            pixels: wpd.rle.encode(Array.from(moved).sort((a, b) => a - b)),
-            fill: grid.fill
+        const move = (runs) => {
+            const pixels = new Set(wpd.rle.decode(runs));
+            const moved = wpd.imageTransform.transformMask(pixels, g.inputWidth, g.inputHeight,
+                g.inverse, g.forward, g.width, g.height);
+            return wpd.rle.encode(Array.from(moved).sort((a, b) => a - b));
         };
+        const out = Object.assign({}, grid, {
+            pixels: move(grid.pixels)
+        });
+        if (grid.pixels2 != null) {
+            out.pixels2 = move(grid.pixels2);
+        }
+        return out;
     }
 
     // Grid removal: `pixels` (a Set of pixel indices of the current image),
-    // painted with `fill` ([r, g, b]); null removes it.
-    function setGridRemoval(pixels, fill) {
+    // painted with `fill` ([r, g, b]); null removes it. With `repair`
+    // ({sets: [Set, Set], colors, paper}, from wpd.gridRemoval) the lines
+    // are repaired instead (pixels: the first set, pixels2: the second).
+    function setGridRemoval(pixels, fill, repair) {
         const edits = getEdits(true);
-        if (pixels == null || pixels.size === 0) {
+        const encode = (set) => wpd.rle.encode(Array.from(set).sort((a, b) => a - b));
+        if (repair != null) {
+            const [a, b] = repair.sets;
+            if (a.size + b.size === 0) {
+                edits.grid = null;
+            } else {
+                edits.grid = {
+                    mode: 'repair',
+                    pixels: encode(a),
+                    pixels2: encode(b),
+                    colors: repair.colors.map((c) => [c[0], c[1], c[2]]),
+                    paper: [repair.paper[0], repair.paper[1], repair.paper[2]],
+                    fill: [repair.paper[0], repair.paper[1], repair.paper[2], 255]
+                };
+            }
+        } else if (pixels == null || pixels.size === 0) {
             edits.grid = null;
         } else {
             edits.grid = {
-                pixels: wpd.rle.encode(Array.from(pixels).sort((a, b) => a - b)),
+                pixels: encode(pixels),
                 fill: [fill[0], fill[1], fill[2], 255]
             };
         }

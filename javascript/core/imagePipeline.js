@@ -506,9 +506,26 @@ wpd.imagePipeline = (function() {
         // Paint pixels (indices into this op's input image, run-length
         // encoded as [[start, count], ...]) with a fill color. Used for grid
         // removal, so the original pixels are kept and the removal is undoable.
+        // mode 'repair': the pixels (and pixels2, the lines the other way) are
+        // grid lines repaired by wpd.gridRemoval (p.colors, p.paper) instead.
         paint: {
             geometric: false,
             apply: (img, p) => {
+                if (p.mode === 'repair') {
+                    const sets = [p.pixels, p.pixels2 || []].map((runs) => {
+                        const set = new Set();
+                        for (const [start, count] of runs) {
+                            for (let k = start; k < start + count; k++) {
+                                set.add(k);
+                            }
+                        }
+                        return set;
+                    });
+                    return wpd.gridRemoval.repair(img, sets, {
+                        colors: p.colors,
+                        paper: p.paper
+                    });
+                }
                 const out = cloneImageData(img),
                     n = img.width * img.height;
                 const fill = p.fill || WHITE;
@@ -848,7 +865,11 @@ wpd.imagePipeline = (function() {
             geometric = memo('grid', base, JSON.stringify(edits.grid), () => applyOp(base, {
                 type: 'paint',
                 pixels: edits.grid.pixels,
+                pixels2: edits.grid.pixels2,
                 fill: edits.grid.fill,
+                mode: edits.grid.mode,
+                colors: edits.grid.colors,
+                paper: edits.grid.paper,
                 reason: 'grid'
             }));
         }
