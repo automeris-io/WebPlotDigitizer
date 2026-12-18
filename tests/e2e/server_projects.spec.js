@@ -221,7 +221,9 @@ test('the server refuses unsafe requests', async ({
     expect((await put('/api/projects/fake.json', {}, Buffer.from('{not json'))).status()).toBe(400);
 
     // reading: no files outside the app, no hidden files
-    for (const url of ['/%2e%2e/%2e%2e/etc/passwd', '/..%2Fpackage.json', '/.git/config', '/projects/..%2Fserver.js']) {
+    for (const url of ['/%2e%2e/%2e%2e/etc/passwd', '/..%2Fpackage.json', '/.git/config', '/projects/..%2Fserver.js',
+            '/digitized/fig1/spec.json', '/research/notes.md'
+        ]) {
         expect((await request.get(writableURL + url)).status(), url).toBe(404);
     }
     expect((await request.get(writableURL + '/package.json')).status()).toBe(200);

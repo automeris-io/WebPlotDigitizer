@@ -78,3 +78,13 @@ QUnit.test("settings are remembered (#87)", (assert) => {
     assert.equal(loaded.digits, 3);
     assert.equal(loaded.columnSeparator, '; ');
 });
+
+QUnit.test("CSV text cells that look like formulas are not run", (assert) => {
+    const nf = wpd.numberFormat;
+    assert.equal(nf.formatRow(['=HYPERLINK("x")', '+1+2', '@SUM(A1)', '-x', '-1.5', 'Bar-1', -2], {
+        style: 'ignore',
+        digits: 5,
+        decimalSeparator: 'point',
+        columnSeparator: ';'
+    }), "\"'=HYPERLINK(\"\"x\"\")\";'+1+2;'@SUM(A1);'-x;-1.5;Bar-1;-2", "numbers and ordinary text unchanged");
+});

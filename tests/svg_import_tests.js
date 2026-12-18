@@ -268,3 +268,30 @@ QUnit.test("SVG import: WPD's own SVG comes back exactly; placing on the page", 
     const small = S.place(objects.slice(0, 1), 200, 200);
     assert.deepEqual(small[0], objects[0], "fits: left as is");
 });
+
+QUnit.test("SVG import: nothing in the SVG runs", function(assert) {
+    const done = assert.async();
+    window.__svgImportRan = 0;
+    const objects = wpd.svgImport.toObjects(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
+        <script>window.parent.__svgImportRan++; window.__svgImportRan++;</script>
+        <foreignObject width="10" height="10"><img xmlns="http://www.w3.org/1999/xhtml" src="x:" onerror="window.parent.__svgImportRan++; window.__svgImportRan++"/></foreignObject>
+        <image href="x:" width="5" height="5" onerror="window.parent.__svgImportRan++; window.__svgImportRan++"/>
+        <style>rect { stroke: #00ff00; }</style>
+        <rect x="10" y="10" width="20" height="10" fill="#ff0000" onload="window.parent.__svgImportRan++"/>
+        <a href="javascript:window.parent.__svgImportRan++"><circle cx="50" cy="50" r="5" fill="#0000ff"/></a>
+    </svg>`, () => 'r');
+    assert.deepEqual(objects.map(o => o.type), ['rect', 'ellipse'], "the drawing is still imported");
+    assert.equal(objects[0].color, '#00ff00', "its own styles still apply");
+    assert.notEqual(getComputedStyle(document.body).getPropertyValue('stroke'), 'rgb(0, 255, 0)');
+    // a WPD SVG's picture must be data too
+    const linked = wpd.svgImport.toObjects(`<svg xmlns="http://www.w3.org/2000/svg">
+        <metadata id="wpd-metadata">{"generator": "WebPlotDigitizer", "annotations": [{"type": "image", "p": [[0, 0], [5, 0], [5, 5], [0, 5]], "ref": "x"}]}</metadata>
+        <g data-index="0"><image href="https://example.com/beacon.png"/></g>
+    </svg>`, () => 'r');
+    assert.deepEqual(linked, [], "a linked picture is left out");
+    setTimeout(() => {
+        assert.equal(window.__svgImportRan, 0, "no script or handler ran");
+        delete window.__svgImportRan;
+        done();
+    }, 300);
+});
