@@ -138,18 +138,11 @@ wpd.AutoDetectionData = class {
     }
 };
 
+// Remove Grid settings of the project: the box to search (gridMask) and
+// the grid's line color (null: found by wpd.gridRemoval)
 wpd.GridDetectionData = class {
     constructor() {
-        this.mask = {
-            xmin: null,
-            xmax: null,
-            ymin: null,
-            ymax: null,
-            pixels: []
-        };
-        this.lineColor = [255, 255, 255];
-        this.colorDistance = 10;
-        this.gridData = null;
+        this.lineColor = null;
         this.gridMask = {
             xmin: null,
             xmax: null,
@@ -157,38 +150,7 @@ wpd.GridDetectionData = class {
             ymax: null,
             pixels: new Set()
         };
-        this.binaryData = new Set();
         this.imageWidth = 0;
         this.imageHeight = 0;
-        this.gridBackgroundMode = true;
-    }
-
-    generateBinaryData(imageData) {
-        this.imageWidth = imageData.width;
-        this.imageHeight = imageData.height;
-        this.binaryData = wpd.Mask ? new wpd.Mask(this.imageWidth, this.imageHeight) : new Set();
-
-        // pixels away from the grid line color (background mode) or near
-        // it; transparent pixels count as white
-        const opts = {
-            alpha: 'clear-white',
-            metric: 'sqrt',
-            test: this.gridBackgroundMode ? '>' : '<',
-            into: this.binaryData
-        };
-
-        // use the full image if no grid mask is present
-        if (this.gridMask.pixels == null || this.gridMask.pixels.size === 0) {
-            wpd.colorUtils.colorMask(imageData, this.lineColor, this.colorDistance, opts);
-            this.gridMask.pixels = new Set(this.binaryData);
-            this.gridMask.xmin = 0;
-            this.gridMask.xmax = this.imageWidth;
-            this.gridMask.ymin = 0;
-            this.gridMask.ymax = this.imageHeight;
-            return;
-        }
-
-        opts.pixels = this.gridMask.pixels;
-        wpd.colorUtils.colorMask(imageData, this.lineColor, this.colorDistance, opts);
     }
 };

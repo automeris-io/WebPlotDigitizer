@@ -812,3 +812,76 @@ td.new-canvas-info {
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
     pointer-events: none;
 }
+
+/* Remove Grid sidebar */
+.sidebar p.grid-actions {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+}
+
+.sidebar p.grid-actions button {
+    flex: 1 1 0;
+    white-space: nowrap;
+}
+
+.sidebar p.grid-status {
+    min-height: 1.2em;
+    font-size: 12px;
+    color: #333;
+    text-align: center;
+}
+
+.sidebar p.grid-status .grid-swatch {
+    display: inline-block;
+    width: 18px;
+    height: 0;
+    margin: 0 3px 3px 6px;
+    vertical-align: middle;
+    border-top: 3px solid rgb(0, 150, 255);
+}
+
+.sidebar p.grid-status .grid-swatch.grid-swatch-minor {
+    border-top-style: dotted;
+}
+
+.sidebar p.grid-status .grid-swatch.grid-swatch-kept {
+    border-top-color: rgb(255, 140, 0);
+    border-top-style: dashed;
+}
+
+.grid-options {
+    display: grid;
+    white-space: nowrap;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 8px;
+    margin: 6px 4px 8px;
+    font-size: 13px;
+}
+
+.grid-advanced {
+    margin: 4px;
+    border-top: 1px solid #ddd;
+    padding-top: 4px;
+}
+
+.grid-advanced summary {
+    cursor: pointer;
+    font-size: 13px;
+    color: #444;
+}
+
+.sidebar p.grid-advanced-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    margin-bottom: 2px;
+}
+
+.sidebar p.grid-advanced-row span {
+    flex: 0 0 72px;
+}
+
+.sidebar p.grid-advanced-row input[type="button"] {
+    flex: 1 1 0;
+}

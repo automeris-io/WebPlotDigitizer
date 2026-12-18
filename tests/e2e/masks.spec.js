@@ -207,6 +207,7 @@ test('grid removal only inside its Box mask', async ({
     await expect(page.locator('#grid-detection-sidebar')).toBeVisible();
 
     // only the left half
+    await page.locator('#grid-advanced summary').click();
     await page.locator('#grid-mask-box').click();
     await expect(page.locator('#grid-mask-box')).toHaveClass(/pressed-button/);
     await dragImage(page, [105, 105], [395, 495]);
@@ -221,9 +222,8 @@ test('grid removal only inside its Box mask', async ({
     expect(Math.abs(gridMask[1] - 395)).toBeLessThan(3);
     expect(gridMask[4]).toBeGreaterThan(280 * 380);
 
-    await page.fill('#grid-horiz-perc', '30');
-    await page.fill('#grid-vert-perc', '30');
-    await page.locator('#grid-detection-sidebar input[value="Detect"]').click();
+    await page.locator('#grid-detect').click();
+    await page.locator('#grid-apply').click();
     const pixel = (x, y) => page.evaluate(([x, y]) => {
         const img = wpd.graphicsWidget.getImageData();
         const i = (y * img.width + x) * 4;

@@ -202,49 +202,39 @@
     <p class="image-editing-hint" id="measure-list-empty">{{ _("Nothing measured yet.") }}</p>
 </div>
 
-<!-- grid detection -->
+<!-- grid removal -->
 <div id="grid-detection-sidebar" class="sidebar">
-    <p class="sidebar-title">{{ _("Detect Grid") }}</p>
-    <p>
-        {{ _("Mask") }}
-        <input type="button" value="{{ _("Box") }}" style="width: 60px;" id="grid-mask-box" onclick="wpd.gridDetection.markBox();" />
-        <input type="button" value="{{ _("Clear") }}" style="width: 60px;" id="grid-mask-clear" onclick="wpd.gridDetection.clearMask();" />
-        <input type="button" value="{{ _("View") }}" style="width: 60px;" id="grid-mask-view" onclick="wpd.gridDetection.viewMask();" />
+    <p class="sidebar-title">{{ _("Remove Grid") }}</p>
+    <p class="image-editing-hint">{{ _("The grid lines found in the plot area are outlined. Click a line to keep it, then Apply.") }}</p>
+    <p class="grid-actions">
+        <button type="button" id="grid-detect" class="has-tooltip" data-tooltip="{{ _("Find the grid lines again") }}" onclick="wpd.gridDetection.detect();"><i class="bi bi-search"></i> {{ _("Detect") }}</button>
+        <button type="button" id="grid-apply" class="has-tooltip" data-tooltip="{{ _("Remove the outlined lines from the image") }}" onclick="wpd.gridDetection.apply();" disabled><i class="bi bi-check-lg"></i> {{ _("Apply") }}</button>
+        <button type="button" id="grid-reset" class="has-tooltip" data-tooltip="{{ _("Put the grid back") }}" onclick="wpd.gridDetection.reset();" disabled><i class="bi bi-arrow-counterclockwise"></i> {{ _("Reset") }}</button>
     </p>
-    <hr />
-    <p>
-        {{ _("Color") }}
-        <input type="button" value="{{ _("Pick") }}" style="width: 60px;" id="grid-color-picker-button" onclick="wpd.gridDetection.startColorPicker();" />
-        <input type="text" value="10" style="width: 60px;" id="grid-color-distance" onchange="wpd.gridDetection.changeColorDistance();" />
-        <input type="button" value="{{ _("Test") }}" style="width: 60px;" id="grid-color-test" onclick="wpd.gridDetection.testColor();" />
-    </p>
-    <div id="grid-color-picker-container"></div>
-    <p align="center"><input type="checkbox" id="grid-background-mode" checked onchange="wpd.gridDetection.changeBackgroundMode();" /> {{ _("Background Mode") }}</p>
-    <hr />
-    <table>
-        <tr>
-            <td align="right">{{ _("Horizontal") }} </td>
-            <td><input type="checkbox" id="grid-horiz-enable" checked /></td>
-        </tr>
-        <tr>
-            <td align="right">{{ _("X%") }} </td>
-            <td>&nbsp; <input type="text" value="80" id="grid-horiz-perc" style="width: 40px;" /></td>
-        </tr>
-        <tr>
-            <td align="right">{{ _("Vertical") }} </td>
-            <td><input type="checkbox" id="grid-vert-enable" checked /></td>
-        </tr>
-        <tr>
-            <td align="right">{{ _("Y%") }} </td>
-            <td>&nbsp; <input type="text" value="80" id="grid-vert-perc" style="width: 40px;" /></td>
-        </tr>
-    </table>
-    <hr />
-    <p align="center">
-        <input type="button" value="{{ _("Detect") }}" style="width: 100px;" onclick="wpd.gridDetection.run();" />
-        &nbsp;
-        <input type="button" value="{{ _("Reset") }}" style="width: 100px;" onclick="wpd.gridDetection.reset();" />
-    </p>
+    <p id="grid-status" class="grid-status"></p>
+    <div class="grid-options">
+        <label><input type="checkbox" id="grid-horiz-enable" checked onchange="wpd.gridDetection.changeOptions();" /> {{ _("Horizontal") }}</label>
+        <label><input type="checkbox" id="grid-vert-enable" checked onchange="wpd.gridDetection.changeOptions();" /> {{ _("Vertical") }}</label>
+        <label class="has-tooltip" data-tooltip="{{ _("The fainter lines between the main ones") }}"><input type="checkbox" id="grid-minor-enable" checked onchange="wpd.gridDetection.changeOptions();" /> {{ _("Minor lines") }}</label>
+        <label class="has-tooltip" data-tooltip="{{ _("Keep the box around the plot and the axis lines") }}"><input type="checkbox" id="grid-keep-frame" checked onchange="wpd.gridDetection.detect();" /> {{ _("Keep frame") }}</label>
+    </div>
+    <details id="grid-advanced" class="grid-advanced">
+        <summary>{{ _("Advanced") }}</summary>
+        <p class="grid-advanced-row">
+            <span>{{ _("Area") }}</span>
+            <input type="button" value="{{ _("Box") }}" id="grid-mask-box" onclick="wpd.gridDetection.markBox();" />
+            <input type="button" value="{{ _("Clear") }}" id="grid-mask-clear" onclick="wpd.gridDetection.clearMask();" />
+            <input type="button" value="{{ _("View") }}" id="grid-mask-view" onclick="wpd.gridDetection.viewMask();" />
+        </p>
+        <p class="image-editing-hint">{{ _("Look for lines only inside a box drawn over the image.") }}</p>
+        <p class="grid-advanced-row">
+            <span>{{ _("Line color") }}</span>
+            <input type="button" value="{{ _("Pick") }}" id="grid-color-picker-button" onclick="wpd.gridDetection.startColorPicker();" />
+            <input type="button" value="{{ _("Auto") }}" id="grid-color-auto" onclick="wpd.gridDetection.autoColor();" />
+        </p>
+        <div id="grid-color-picker-container"></div>
+        <p class="image-editing-hint">{{ _("Remove only lines of this color. Auto finds the grid's colors.") }}</p>
+    </details>
 </div>
 
 <!-- startup sidebar -->
