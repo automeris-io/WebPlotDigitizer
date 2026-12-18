@@ -987,6 +987,21 @@ wpd.gridRemoval = (function() {
     }
 
     // detect, then repair: {image, found, sets}
+    // The image with its grid removed, the last one kept: extraction with
+    // "Ignore grid lines" reads it (each control asks again; the same image
+    // object gives the same result).
+    let last = null;
+
+    function removedFor(imageData) {
+        if (last == null || last.input !== imageData) {
+            last = {
+                input: imageData,
+                output: remove(imageData).image
+            };
+        }
+        return last.output;
+    }
+
     function remove(imageData, opts) {
         const found = detect(imageData, opts);
         const sets = masks(imageData.width, imageData.height, found);
@@ -1004,6 +1019,7 @@ wpd.gridRemoval = (function() {
         detect: detect,
         masks: masks,
         repair: repair,
-        remove: remove
+        remove: remove,
+        removedFor: removedFor
     };
 })();

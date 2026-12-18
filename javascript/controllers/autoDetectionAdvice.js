@@ -148,7 +148,7 @@ wpd.extractionAdvice = (function() {
             hideSuggestion();
             return;
         }
-        const imageData = wpd.graphicsWidget.getImageData();
+        const imageData = autoDetector.imageFor(wpd.graphicsWidget.getImageData());
         const W = imageData.width,
             H = imageData.height;
         const where = checkArea(imageData, autoDetector);

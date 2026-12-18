@@ -18,7 +18,8 @@
 */
 
 // Remove Grid: lines found when the sidebar opens, outlined; a click keeps
-// one; Apply, undo/redo; the options; reopening and Reset.
+// one; Apply, undo/redo; the options; reopening and Reset. Ignore grid
+// lines in Automatic Extraction.
 
 const {
     test,
@@ -29,6 +30,7 @@ const {
     clickImage,
     selectTree,
     calibrateXY,
+    datasetValues,
 } = require('./helpers');
 
 // gray grid lines every 50 px down and 60 px across inside the frame
@@ -197,4 +199,62 @@ test('a line color under Advanced removes only lines of that color', async ({
     await page.locator('#grid-color-auto').click();
     await expect(page.locator('#grid-color-auto')).toHaveClass(/pressed-button/);
     expect(await page.evaluate(() => wpd.appData.getPlotData().getGridDetectionData().lineColor)).toBe(null);
+});
+
+test('Ignore grid lines: extraction reads the image without its grid, the image is kept', async ({
+    page
+}) => {
+    await openApp(page);
+    // a black line y = 9x over a dark grid of the same color
+    await loadImage(page, await makeChart(page, (ctx) => {
+        ctx.strokeStyle = 'rgb(0,0,0)';
+        ctx.lineWidth = 1;
+        for (let y = 150.5; y < 500; y += 50) {
+            ctx.beginPath();
+            ctx.moveTo(101, y);
+            ctx.lineTo(699, y);
+            ctx.stroke();
+        }
+        for (let x = 160.5; x < 700; x += 60) {
+            ctx.beginPath();
+            ctx.moveTo(x, 101);
+            ctx.lineTo(x, 499);
+            ctx.stroke();
+        }
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(100, 500);
+        ctx.lineTo(700, 140);
+        ctx.stroke();
+    }));
+    await calibrateXY(page);
+    await page.evaluate(() => {
+        const ad = wpd.appData.getPlotData().getAutoDetectionDataForDataset(wpd.tree.getActiveDataset());
+        ad.fgColor = [0, 0, 0];
+        ad.colorDistance = 120;
+    });
+    await page.locator('#plot-area-mask').click();
+    const offLine = async () => (await datasetValues(page)).filter(([x, y]) => Math.abs(y - 9 * x) > 1).length;
+
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBeGreaterThan(40);
+    // the grid lines are read as the curve too
+    expect(await offLine()).toBeGreaterThan(5);
+
+    await page.locator('#ignore-grid').check();
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(offLine).toBe(0);
+    const xs = (await datasetValues(page)).map(([x]) => x);
+    expect(Math.min(...xs)).toBeLessThan(0.5);
+    expect(Math.max(...xs)).toBeGreaterThan(9.5);
+    // the image itself still has its grid
+    expect(await pixelAt(page, 330, 250)).toEqual([0, 0, 0]);
+    expect(await page.evaluate(() => wpd.imageEdits.getEdits().grid)).toBe(null);
+
+    // saved with the dataset's extraction settings
+    const saved = await page.evaluate(() => {
+        const ad = wpd.appData.getPlotData().getAutoDetectionDataForDataset(wpd.tree.getActiveDataset());
+        return ad.serialize().ignoreGrid;
+    });
+    expect(saved).toBe(true);
 });

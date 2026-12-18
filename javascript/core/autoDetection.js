@@ -33,7 +33,16 @@ wpd.AutoDetectionData = class {
         this.colorDetectionMode = 'fg';
         this.colorDistance = 120;
         this.algorithm = null;
+        // extract from the image with its grid lines removed (the image
+        // itself is not changed)
+        this.ignoreGrid = false;
         this.name = wpd._AutoDetectionDataCounter++;
+    }
+
+    // the image extraction reads: imageData, or with ignoreGrid the same
+    // image with the grid lines removed (wpd.gridRemoval)
+    imageFor(imageData) {
+        return this.ignoreGrid && wpd.gridRemoval ? wpd.gridRemoval.removedFor(imageData) : imageData;
     }
 
     serialize() {
@@ -58,7 +67,8 @@ wpd.AutoDetectionData = class {
             algorithm: algoData,
             name: this.name,
             imageWidth: this.imageWidth,
-            imageHeight: this.imageHeight
+            imageHeight: this.imageHeight,
+            ignoreGrid: this.ignoreGrid || undefined
         };
     }
 
@@ -85,6 +95,7 @@ wpd.AutoDetectionData = class {
             }
         }
 
+        this.ignoreGrid = jsonObj.ignoreGrid === true;
         this.name = jsonObj.name;
     }
 
