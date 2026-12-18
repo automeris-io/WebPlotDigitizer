@@ -292,7 +292,7 @@ wpd.svgImport = (function() {
     }
 
     function styleOf(el, m) {
-        const cs = getComputedStyle(el);
+        const cs = el.ownerDocument.defaultView.getComputedStyle(el);
         const scale = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) || 1;
         const stroke = parseColor(cs.stroke);
         const fill = parseColor(cs.fill);
@@ -534,7 +534,7 @@ wpd.svgImport = (function() {
                         const img = svg.querySelector(`g[data-index="${i}"] image`);
                         const href = img && (img.getAttribute('href') || img.getAttributeNS(
                             'http://www.w3.org/1999/xlink', 'href'));
-                        return href ? Object.assign({}, o, {
+                        return isImageData(href) ? Object.assign({}, o, {
                             ref: addAsset(href)
                         }) : null;
                     }).filter(o => o != null);
@@ -543,17 +543,26 @@ wpd.svgImport = (function() {
                 // fall through to the drawing itself
             }
         }
-        // render it (hidden) so transforms and styles resolve
-        const host = document.createElement('div');
+        // render it (hidden) so transforms and styles resolve: in a sandboxed
+        // frame where nothing of it can run, with what could run taken out
+        removeActive(svg);
+        const frame = document.createElement('iframe');
+        frame.setAttribute('sandbox', 'allow-same-origin');
+        frame.setAttribute('aria-hidden', 'true');
+        frame.tabIndex = -1;
+        frame.style.cssText = 'position:absolute;left:-10000px;top:0;width:10px;height:10px;border:0;visibility:hidden;';
+        document.body.appendChild(frame);
+        const fdoc = frame.contentDocument;
+        const host = fdoc.createElement('div');
         host.style.cssText = 'position:absolute;left:-10000px;top:0;width:0;height:0;overflow:hidden;visibility:hidden;';
-        const live = document.importNode(svg, true);
+        const live = fdoc.importNode(svg, true);
         host.appendChild(live);
-        document.body.appendChild(host);
+        fdoc.body.appendChild(host);
         try {
             const out = [];
             // an empty group at the root has the root's user units (the
             // viewBox); its CTM's inverse brings every element's CTM there
-            const probe = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            const probe = fdoc.createElementNS('http://www.w3.org/2000/svg', 'g');
             live.appendChild(probe);
             const pm = probe.getCTM();
             const rootInverse = pm ? pm.inverse() : null;
@@ -563,7 +572,34 @@ wpd.svgImport = (function() {
             }
             return out;
         } finally {
-            host.remove();
+            frame.remove();
+        }
+    }
+
+    // a picture's data URL (not a link to elsewhere)
+    function isImageData(href) {
+        return typeof href === 'string' && /^data:image\//i.test(href);
+    }
+
+    // Take out of an SVG what could run or load something: scripts, HTML
+    // inside it, event handler attributes, links other than to its own
+    // elements or to picture data.
+    const ACTIVE = 'script, foreignObject, iframe, object, embed, handler, listener';
+    const XLINK = 'http://www.w3.org/1999/xlink';
+
+    function removeActive(svg) {
+        for (const el of Array.from(svg.querySelectorAll(ACTIVE))) {
+            el.remove();
+        }
+        for (const el of [svg].concat(Array.from(svg.querySelectorAll('*')))) {
+            for (const attr of Array.from(el.attributes)) {
+                const name = attr.localName.toLowerCase();
+                if (name.startsWith('on')) {
+                    el.removeAttributeNode(attr);
+                } else if (name === 'href' && !(attr.value.trim().startsWith('#') || isImageData(attr.value.trim()))) {
+                    el.removeAttributeNode(attr);
+                }
+            }
         }
     }
 

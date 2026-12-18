@@ -344,11 +344,18 @@ function sendFile(req, res, filePath, stat) {
     fs.createReadStream(filePath).on('error', () => res.destroy()).pipe(res);
 }
 
+// Folders of the WPD folder that hold the user's own work or local files,
+// not the app: never served (the server may be reachable from the network)
+const PRIVATE_DIRS = new Set(['digitized', 'experiments', 'research', 'test-results', 'playwright-report']);
+
 // Resolve a URL path inside a folder; null if it escapes the folder or names a
 // hidden file (.git, .env, ...).
 function resolveInside(dir, relPath) {
     const parts = relPath.split('/').filter((p) => p !== '');
     if (parts.some((p) => p.startsWith('.') || p.includes('\\') || p.includes('\0'))) {
+        return null;
+    }
+    if (dir === ROOT && parts.length > 0 && PRIVATE_DIRS.has(parts[0])) {
         return null;
     }
     const resolved = path.resolve(dir, ...parts);

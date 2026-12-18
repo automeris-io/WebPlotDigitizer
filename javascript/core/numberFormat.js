@@ -100,8 +100,16 @@ wpd.numberFormat = (function() {
         return text;
     }
 
+    // A text cell starting like a formula (= + - @, tab, CR) gets a ' in
+    // front, so a spreadsheet opening the CSV shows it instead of running
+    // it; numbers (-1.5) are left alone.
+    function guardFormula(text) {
+        return /^[=+\-@\t\r]/.test(text) && !isFinite(Number(text)) ? "'" + text : text;
+    }
+
     function formatRow(values, settings) {
-        return values.map(v => quoteCell(formatValue(v, settings), settings.columnSeparator))
+        return values.map(v => quoteCell(typeof v === 'string' ? guardFormula(formatValue(v, settings)) :
+                formatValue(v, settings), settings.columnSeparator))
             .join(columnSeparatorChar(settings.columnSeparator));
     }
 

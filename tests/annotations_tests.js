@@ -378,3 +378,15 @@ QUnit.test("the same picture placed twice is stored once", function(assert) {
     assert.equal(b, a, "same ref");
     assert.notEqual(c, a, "another picture: its own ref");
 });
+
+QUnit.test("pictures are data, never links to elsewhere", function(assert) {
+    const A = wpd.annotations;
+    assert.equal(A.addAsset('https://example.com/beacon.png'), null);
+    assert.equal(A.addAsset('javascript:alert(1)'), null);
+    A.load({}, {
+        good: 'data:image/png;base64,AAAA',
+        bad: 'https://example.com/beacon.png'
+    });
+    assert.equal(A.assetURL('good'), 'data:image/png;base64,AAAA');
+    assert.equal(A.assetURL('bad'), null, "a link in a project is left out");
+});

@@ -322,6 +322,10 @@ wpd.annotations = (function() {
     }
 
     function addAsset(dataURL) {
+        // pictures are data, never links to elsewhere
+        if (!isImageData(dataURL)) {
+            return null;
+        }
         // the same picture placed again shares its data (saved once)
         for (const r in _assets) {
             if (_assets[r].length === dataURL.length && _assets[r] === dataURL) {
@@ -334,6 +338,10 @@ wpd.annotations = (function() {
         } while (_assets[ref] != null);
         _assets[ref] = dataURL;
         return ref;
+    }
+
+    function isImageData(s) {
+        return typeof s === 'string' && /^data:image\//i.test(s);
     }
 
     // Place a picture (data URL, natural size w x h) in the middle of the
@@ -460,7 +468,12 @@ wpd.annotations = (function() {
     // insets, color bars, charts) are left out.
     function load(saved, assets) {
         clear();
-        _assets = Object.assign({}, assets || {});
+        _assets = {};
+        for (const ref in assets || {}) {
+            if (isImageData(assets[ref])) {
+                _assets[ref] = assets[ref];
+            }
+        }
         if (saved != null) {
             for (const file in saved) {
                 _docs[file] = {};
