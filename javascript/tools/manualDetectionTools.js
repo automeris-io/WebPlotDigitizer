@@ -725,6 +725,9 @@ wpd.AdjustDataPointTool = class extends wpd.Tool {
 
         // key strokes that do not need each point processed
         if (wpd.keyCodes.isAlphabet(ev.keyCode, 'r') && this._axes.supportsValueOverrides !== false) {
+            // the editor focuses its first field: the R must not be typed in it
+            ev.preventDefault();
+            ev.stopPropagation();
             wpd.dataPointValueOverrideEditor.show(this._dataset, this._axes, selIndexes, this);
             return;
         }

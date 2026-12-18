@@ -315,16 +315,27 @@ wpd.dataTable = (function() {
         const rows = formatDates(sortedData).map(row => row.map(value =>
             wpd.numberFormat.roundNumber(value, settings.style, digits)));
 
-        var datasetName =
-            selectedDataset != null ?
-            selectedDataset.name :
-            ((selectedMeasurement instanceof wpd.AngleMeasurement) ? "angles" : "distances");
+        var datasetName = tableName();
 
         return {
             name: datasetName,
             headers: dataCache.fields,
             rows: rows
         };
+    }
+
+    // the name of what is shown: the dataset's, or the kind of measurement
+    function tableName() {
+        if (selectedDataset != null) {
+            return selectedDataset.name;
+        }
+        if (selectedMeasurement instanceof wpd.AngleMeasurement) {
+            return "angles";
+        }
+        if (selectedMeasurement instanceof wpd.AreaMeasurement) {
+            return "areas";
+        }
+        return "distances";
     }
 
     function download() {
@@ -354,10 +365,7 @@ wpd.dataTable = (function() {
     }
 
     function generateCSV() {
-        var datasetName =
-            selectedDataset != null ?
-            selectedDataset.name :
-            ((selectedMeasurement instanceof wpd.AngleMeasurement) ? "angles" : "distances");
+        var datasetName = tableName();
         wpd.download.csv(tableText, datasetName + ".csv");
     }
 
