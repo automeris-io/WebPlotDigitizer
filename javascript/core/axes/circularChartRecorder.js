@@ -37,6 +37,7 @@ wpd.CircularChartRecorderAxes = class extends wpd.AxesBase {
 
     chartToPenDist = 0;
     thetac0 = 0;
+    penSide = -1;
     thetaStartOffset = 0;
     timeFormat = null;
     time0 = 0;
@@ -91,6 +92,12 @@ wpd.CircularChartRecorderAxes = class extends wpd.AxesBase {
 
         this.thetac0 = wpd.taninverse(penCircle.y0 - chartCircle.y0, penCircle.x0 - chartCircle.x0) * 180.0 / Math.PI;
 
+        // the side of the line from the chart's center to the pen's pivot
+        // the pen's arc is on (the points at T0 are): +1 clockwise of it on
+        // screen, -1 the other way
+        this.penSide = ((penCircle.x0 - chartCircle.x0) * (cp2.py - chartCircle.y0) -
+            (penCircle.y0 - chartCircle.y0) * (cp2.px - chartCircle.x0)) >= 0 ? 1 : -1;
+
         // find offset for tStart:
         this.thetaStartOffset = 360.0 * (this.tStart - this.time0) / (this.timeMax - this.time0);
 
@@ -121,17 +128,19 @@ wpd.CircularChartRecorderAxes = class extends wpd.AxesBase {
 
         // calc time angle
         let thetap = wpd.taninverse(pyi - this.yChart, pxi - this.xChart);
-        let alpha = Math.acos((this.chartToPenDist * this.chartToPenDist + rPx * rPx - this.rPen * this.rPen) / (2.0 * this.chartToPenDist * rPx));
-        let timeVal = 0;
-        if (this.rotationDirection === 'anticlockwise') {
-            let thetac = thetap + alpha;
-            let thetacDeg = wpd.normalizeAngleDeg(thetac * 180.0 / Math.PI);
-            timeVal = (this.tEnd - this.tStart) * (wpd.normalizeAngleDeg(thetacDeg - this.thetac0 - this.thetaStartOffset)) / 360.0 + this.tStart;
-        } else if (this.rotationDirection === 'clockwise') {
-            let thetac = thetap - alpha;
-            let thetacDeg = wpd.normalizeAngleDeg(thetac * 180.0 / Math.PI);
-            timeVal = (this.tEnd - this.tStart) * (wpd.normalizeAngleDeg(-(thetacDeg - this.thetac0) - this.thetaStartOffset)) / 360.0 + this.tStart;
-        }
+        // the angle at the chart's center between the pen's pivot and where
+        // the pen's arc crosses this radius (a point just out of its reach,
+        // e.g. by rounding, is taken as at its end)
+        const cosAlpha = (this.chartToPenDist * this.chartToPenDist + rPx * rPx - this.rPen * this.rPen) / (2.0 * this.chartToPenDist * rPx);
+        const alpha = Math.acos(Math.max(-1, Math.min(1, cosAlpha)));
+        // the chart's angle when the pen drew this point: turned until the
+        // point was under the pen. On screen (y down) angles grow clockwise,
+        // and a chart turning anticlockwise puts later times clockwise.
+        const thetac = thetap - this.penSide * alpha;
+        const thetacDeg = wpd.normalizeAngleDeg(thetac * 180.0 / Math.PI);
+        const sense = this.rotationDirection === 'clockwise' ? -1 : 1;
+        const timeVal = (this.tEnd - this.tStart) *
+            wpd.normalizeAngleDeg(sense * (thetacDeg - this.thetac0) - this.thetaStartOffset) / 360.0 + this.tStart;
         data[0] = timeVal;
         data[1] = r;
 
