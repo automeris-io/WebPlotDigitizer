@@ -201,36 +201,77 @@ wpd.imageEdits = (function() {
         return out;
     }
 
-    // Grid removal: `pixels` (a Set of pixel indices of the current image),
-    // painted with `fill` ([r, g, b]); null removes it. With `repair`
-    // ({sets: [Set, Set], colors, paper}, from wpd.gridRemoval) the lines
-    // are repaired instead (pixels: the first set, pixels2: the second).
-    function setGridRemoval(pixels, fill, repair) {
-        const edits = getEdits(true);
+    // A grid removal edit: `pixels` (a Set of pixel indices of the current
+    // image) painted with `fill` ([r, g, b]), or with `repair` ({sets: [Set,
+    // Set], colors, paper, lines}, from wpd.gridRemoval) the lines repaired
+    // (pixels: the first set, pixels2: the second; lines: how many). null
+    // when there is nothing to remove.
+    function gridEdit(pixels, fill, repair) {
         const encode = (set) => wpd.rle.encode(Array.from(set).sort((a, b) => a - b));
         if (repair != null) {
             const [a, b] = repair.sets;
             if (a.size + b.size === 0) {
-                edits.grid = null;
-            } else {
-                edits.grid = {
-                    mode: 'repair',
-                    pixels: encode(a),
-                    pixels2: encode(b),
-                    colors: repair.colors.map((c) => [c[0], c[1], c[2]]),
-                    paper: [repair.paper[0], repair.paper[1], repair.paper[2]],
-                    fill: [repair.paper[0], repair.paper[1], repair.paper[2], 255]
-                };
+                return null;
             }
-        } else if (pixels == null || pixels.size === 0) {
-            edits.grid = null;
-        } else {
-            edits.grid = {
-                pixels: encode(pixels),
-                fill: [fill[0], fill[1], fill[2], 255]
+            const grid = {
+                mode: 'repair',
+                pixels: encode(a),
+                pixels2: encode(b),
+                colors: repair.colors.map((c) => [c[0], c[1], c[2]]),
+                paper: [repair.paper[0], repair.paper[1], repair.paper[2]],
+                fill: [repair.paper[0], repair.paper[1], repair.paper[2], 255]
             };
+            if (repair.lines != null) {
+                grid.lines = repair.lines;
+            }
+            return grid;
         }
+        if (pixels == null || pixels.size === 0) {
+            return null;
+        }
+        return {
+            pixels: encode(pixels),
+            fill: [fill[0], fill[1], fill[2], 255]
+        };
+    }
+
+    // Set the grid removal of the current image (not undoable; the sidebar
+    // uses setGridEdit); arguments as gridEdit, null removes it.
+    function setGridRemoval(pixels, fill, repair) {
+        getEdits(true).grid = gridEdit(pixels, fill, repair);
         return show(true);
+    }
+
+    // Change the grid removal from `before` to `after` (gridEdit's form or
+    // null) as an undoable action.
+    function setGridEdit(before, after) {
+        const action = new wpd.GridRemovalAction(before, after);
+        wpd.appData.getUndoManager().insertAction(action);
+        action.execute();
+    }
+
+    // The image of the current edits without the grid removal (and tone
+    // adjustment): what grid detection reads.
+    function getImageWithoutGrid() {
+        if (_source == null) {
+            return null;
+        }
+        return wpd.imagePipeline.render(_source, Object.assign({}, getEdits(false), {
+            grid: null,
+            adjust: null
+        }), _cache).extract;
+    }
+
+    // Show the image without its grid removal (while lines are picked);
+    // show(true) puts the edits back.
+    function showWithoutGrid() {
+        if (_source == null) {
+            return;
+        }
+        const out = wpd.imagePipeline.render(_source, Object.assign({}, getEdits(false), {
+            grid: null
+        }), _cache);
+        display(out.extract, out.view, true);
     }
 
     function clear() {
@@ -305,6 +346,10 @@ wpd.imageEdits = (function() {
         getUnadjustedImage: getUnadjustedImage,
         transformGrid: transformGrid,
         setGridRemoval: setGridRemoval,
+        gridEdit: gridEdit,
+        setGridEdit: setGridEdit,
+        getImageWithoutGrid: getImageWithoutGrid,
+        showWithoutGrid: showWithoutGrid,
         clear: clear,
         serialize: serialize,
         load: load,
@@ -371,6 +416,26 @@ wpd.ImageOpAction = class extends wpd.ReversibleAction {
                 wpd.imageTransform.invertGeometry(g));
         }
         wpd.imageEdits.show(this._op.type === 'crop');
+    }
+};
+
+// Change the grid removal of the current image (wpd.imageEdits.gridEdit's
+// form, or null).
+wpd.GridRemovalAction = class extends wpd.ReversibleAction {
+    constructor(before, after) {
+        super();
+        this._before = before;
+        this._after = after;
+    }
+
+    execute() {
+        wpd.imageEdits.getEdits(true).grid = this._after;
+        wpd.imageEdits.show(true);
+    }
+
+    undo() {
+        wpd.imageEdits.getEdits(true).grid = this._before;
+        wpd.imageEdits.show(true);
     }
 };
 

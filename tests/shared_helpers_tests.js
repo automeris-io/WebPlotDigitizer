@@ -290,24 +290,6 @@ QUnit.test("imageAnalysis.components: wpd.vision's components with pixel lists",
     assert.equal(cc.labels[19], 4);
 });
 
-QUnit.test("grid detection data: transparent pixels are white inside a grid mask too", function(assert) {
-    // transparent black, opaque black, white
-    const img = helperImage(3, 1, (x) => [
-        [0, 0, 0, 0],
-        [0, 0, 0, 255],
-        [255, 255, 255, 255]
-    ][x]);
-    const gd = new wpd.GridDetectionData();
-    gd.lineColor = [255, 255, 255];
-    gd.colorDistance = 10;
-    gd.gridBackgroundMode = true;
-    gd.generateBinaryData(img);
-    assert.deepEqual([...gd.binaryData], [1], "whole image");
-    gd.gridMask.pixels = new Set([0, 1, 2]);
-    gd.generateBinaryData(img);
-    assert.deepEqual([...gd.binaryData], [1], "inside a grid mask");
-});
-
 QUnit.test("tuning constants", function(assert) {
     const T = wpd.tuning;
     assert.equal(T.colorDistance, 60);

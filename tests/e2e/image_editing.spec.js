@@ -407,8 +407,9 @@ test('grid removal is kept through later edits and with the project', async ({
     await selectTree(page, 'Axes');
     await page.locator('input[value="Remove Grid"]').click();
     await expect(page.locator('#grid-detection-sidebar')).toBeVisible();
-    // found by itself: no box, no color
-    await page.locator('#grid-detection-sidebar input[value="Detect"]').click();
+    // found by itself when the sidebar opens: no box, no color
+    await expect(page.locator('#grid-apply')).toBeEnabled();
+    await page.locator('#grid-apply').click();
     await expect.poll(() => extractPixelAt(page, 300, 250)).toEqual([255, 255, 255]);
     // the curve where it crosses the line y = 250 (x = 110 + 230 * 580 / 360)
     const crossing = Math.round(110 + (480 - 250.5) * 580 / 360);

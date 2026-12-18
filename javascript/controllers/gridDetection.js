@@ -17,51 +17,267 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>
 */
 
+
 var wpd = wpd || {};
 
+// Remove Grid sidebar: wpd.gridRemoval finds the grid lines of the current
+// image (without any grid removal already applied), they are outlined over
+// the image, a click on one keeps it, Apply removes the others as an image
+// edit (wpd.GridRemovalAction: undoable, saved with the project).
 wpd.gridDetection = (function() {
+    let found = null; // the last detection: wpd.gridRemoval.detect's result
+    let kept = new Set(); // lines (of found.lines) the user keeps
+    let previewing = false; // the image without its grid removal is shown
+
+    function $(id) {
+        return document.getElementById(id);
+    }
+
+    function gridData() {
+        return wpd.appData.getPlotData().getGridDetectionData();
+    }
+
     function start() {
         wpd.graphicsWidget.removeTool();
         wpd.graphicsWidget.removeRepainter();
         wpd.graphicsWidget.resetData();
         wpd.sidebar.show('grid-detection-sidebar');
-        sidebarInit();
+        found = null;
+        kept = new Set();
+        showColor();
+        const applied = wpd.imageEdits.getEdits(false).grid;
+        if (applied != null) {
+            // already removed: say so, Detect starts over
+            setStatus(wpd.gettext('grid-applied'));
+            updateButtons();
+        } else {
+            detect();
+        }
     }
 
-    function sidebarInit() {
-        let $colorPickerBtn = document.getElementById('grid-color-picker-button');
-        let $backgroundMode = document.getElementById('grid-background-mode');
-        let autodetector = wpd.appData.getPlotData().getGridDetectionData();
-        let color = autodetector.lineColor;
-        let backgroundMode = autodetector.gridBackgroundMode;
+    // the lines the options show (all directions and kinds being found)
+    function shownLines() {
+        if (found == null) {
+            return [];
+        }
+        const horizontal = $('grid-horiz-enable').checked,
+            vertical = $('grid-vert-enable').checked,
+            minor = $('grid-minor-enable').checked;
+        return found.lines.filter((l) => (l.horizontal ? horizontal : vertical) &&
+            (minor || l.kind !== 'minor'));
+    }
 
-        if (color != null) {
-            $colorPickerBtn.style.backgroundColor =
-                'rgb(' + color[0] + ',' + color[1] + ',' + color[2] + ')';
-            if (color[0] + color[1] + color[2] < 200) {
-                $colorPickerBtn.style.color = 'rgb(255,255,255)';
-            } else {
-                $colorPickerBtn.style.color = 'rgb(0,0,0)';
+    function removedLines() {
+        return shownLines().filter((l) => !kept.has(l));
+    }
+
+    function detect() {
+        wpd.graphicsWidget.removeTool();
+        wpd.graphicsWidget.removeRepainter();
+        // the image as it is without the grid removal, also on screen while
+        // the lines are outlined
+        if (wpd.imageEdits.getEdits(false).grid != null) {
+            wpd.imageEdits.showWithoutGrid();
+            previewing = true;
+        }
+        const imageData = wpd.imageEdits.getImageWithoutGrid() || wpd.graphicsWidget.getImageData();
+        const gd = gridData();
+        const mask = gd.gridMask;
+        const opts = {
+            keepFrame: $('grid-keep-frame').checked
+        };
+        if (mask.pixels != null && mask.pixels.size > 0) {
+            opts.box = {
+                x0: mask.xmin,
+                y0: mask.ymin,
+                x1: mask.xmax + 1,
+                y1: mask.ymax + 1
+            };
+        }
+        if (gd.lineColor != null) {
+            opts.color = gd.lineColor;
+        }
+        found = wpd.gridRemoval.detect(imageData, opts);
+        kept = new Set();
+        wpd.graphicsWidget.setRepainter(new wpd.GridLinesRepainter());
+        wpd.graphicsWidget.setTool(new wpd.GridLinesTool());
+        wpd.graphicsWidget.forceHandlerRepaint();
+        showCounts();
+    }
+
+    // the checkboxes changed: show the lines they pick
+    function changeOptions() {
+        if (found == null) {
+            return;
+        }
+        wpd.graphicsWidget.forceHandlerRepaint();
+        showCounts();
+    }
+
+    // the shown line within reach (image px) of (x, y), or null
+    function lineAt(x, y, reach) {
+        let best = null,
+            bestD = Infinity;
+        for (const l of shownLines()) {
+            const d = distanceTo(l, x, y);
+            if (d != null && d - l.half < bestD) {
+                bestD = d - l.half;
+                best = l;
             }
         }
-
-        $backgroundMode.checked = backgroundMode;
+        return best != null && bestD <= reach ? best : null;
     }
 
+    // a click: keep (or remove again) the shown line at (x, y)
+    function toggleLineAt(x, y, reach) {
+        const l = lineAt(x, y, reach);
+        if (l == null) {
+            return false;
+        }
+        if (kept.has(l)) {
+            kept.delete(l);
+        } else {
+            kept.add(l);
+        }
+        wpd.graphicsWidget.forceHandlerRepaint();
+        showCounts();
+        return true;
+    }
+
+    // distance (image px) from (x, y) to line l inside the found box, or null
+    function distanceTo(l, x, y) {
+        const b = found.box;
+        const u = l.horizontal ? x : y,
+            v = l.horizontal ? y : x;
+        const u0 = l.horizontal ? b.x0 : b.y0,
+            u1 = l.horizontal ? b.x1 : b.y1;
+        if (u < u0 - 2 || u > u1 + 2) {
+            return null;
+        }
+        return Math.abs(v - (l.c + (u - (u0 + u1) / 2) * l.slope));
+    }
+
+    // a line's ends in image px, for drawing
+    function endsOf(l) {
+        const b = found.box;
+        const u0 = l.horizontal ? b.x0 : b.y0,
+            u1 = l.horizontal ? b.x1 : b.y1;
+        const uc = (u0 + u1) / 2;
+        return [u0, u1].map((u) => {
+            const v = l.c + (u - uc) * l.slope;
+            return l.horizontal ? {
+                x: u,
+                y: v
+            } : {
+                x: v,
+                y: u
+            };
+        });
+    }
+
+    function apply() {
+        if (found == null) {
+            return;
+        }
+        const lines = removedLines();
+        const size = wpd.graphicsWidget.getImageSize();
+        const sets = wpd.gridRemoval.masks(size.width, size.height, found, lines);
+        const before = wpd.imageEdits.getEdits(false).grid;
+        const after = wpd.imageEdits.gridEdit(null, null, {
+            sets: sets,
+            colors: found.colors,
+            paper: found.paper,
+            lines: lines.length
+        });
+        previewing = false;
+        found = null;
+        kept = new Set();
+        wpd.graphicsWidget.removeTool();
+        wpd.graphicsWidget.removeRepainter();
+        wpd.imageEdits.setGridEdit(before, after);
+        setStatus(after == null ? wpd.gettext('grid-none') :
+            wpd.gettext('grid-removed').replace('{n}', lines.length));
+        updateButtons();
+    }
+
+    // put the grid back (undoable)
+    function reset() {
+        wpd.graphicsWidget.removeTool();
+        wpd.graphicsWidget.removeRepainter();
+        found = null;
+        kept = new Set();
+        previewing = false;
+        const before = wpd.imageEdits.getEdits(false).grid;
+        if (before != null) {
+            wpd.imageEdits.setGridEdit(before, null);
+        } else {
+            wpd.imageEdits.show(true);
+        }
+        setStatus('');
+        updateButtons();
+    }
+
+    // leaving the sidebar: a detection not applied is dropped and the image
+    // shows its edits again
+    function leave() {
+        if (found != null || previewing) {
+            found = null;
+            kept = new Set();
+            if (previewing) {
+                previewing = false;
+                wpd.imageEdits.show(true);
+            }
+        }
+    }
+
+    function showCounts() {
+        const lines = shownLines();
+        const removed = lines.length - [...kept].filter((l) => lines.includes(l)).length;
+        if (found.lines.length === 0) {
+            setStatus(wpd.gettext('grid-none-found'));
+        } else {
+            const major = lines.filter((l) => l.kind !== 'minor').length;
+            const minor = lines.length - major;
+            const parts = ['<span class="grid-swatch"></span>' + wpd.gettext('grid-major') + ' ' + major];
+            if (minor > 0) {
+                parts.push('<span class="grid-swatch grid-swatch-minor"></span>' + wpd.gettext('grid-minor') + ' ' + minor);
+            }
+            if (kept.size > 0) {
+                parts.push('<span class="grid-swatch grid-swatch-kept"></span>' + wpd.gettext('grid-kept') + ' ' + kept.size);
+            }
+            setStatus(wpd.gettext('grid-found').replace('{n}', removed) + '<br>' + parts.join(' '), true);
+        }
+        updateButtons();
+    }
+
+    function setStatus(text, html) {
+        const $status = $('grid-status');
+        if (html) {
+            $status.innerHTML = text;
+        } else {
+            $status.textContent = text;
+        }
+    }
+
+    function updateButtons() {
+        $('grid-apply').disabled = found == null || removedLines().length === 0;
+        $('grid-reset').disabled = found == null && wpd.imageEdits.getEdits(false).grid == null;
+    }
+
+    // ------------------------------------------------------------ area
+
     function markBox() {
-        let tool = new wpd.GridBoxTool();
-        wpd.graphicsWidget.setTool(tool);
+        wpd.graphicsWidget.setTool(new wpd.GridBoxTool());
     }
 
     function viewMask() {
-        let tool = new wpd.GridViewMaskTool();
-        wpd.graphicsWidget.setTool(tool);
+        wpd.graphicsWidget.setTool(new wpd.GridViewMaskTool());
     }
 
     function clearMask() {
         wpd.graphicsWidget.removeTool();
         wpd.graphicsWidget.removeRepainter();
-        wpd.appData.getPlotData().getGridDetectionData().gridMask = {
+        gridData().gridMask = {
             xmin: null,
             xmax: null,
             ymin: null,
@@ -78,7 +294,7 @@ wpd.gridDetection = (function() {
         let maskDataPx = ctx.oriDataCtx.getImageData(0, 0, imageSize.width, imageSize.height);
         let maskData = new Set();
         let mi = 0;
-        let autoDetector = wpd.appData.getPlotData().getGridDetectionData();
+        let gd = gridData();
 
         for (let i = 0; i < maskDataPx.data.length; i += 4) {
             if (maskDataPx.data[i] === 255 && maskDataPx.data[i + 1] === 255 &&
@@ -91,131 +307,77 @@ wpd.gridDetection = (function() {
                 let y = parseInt((i / 4) / imageSize.width, 10);
 
                 if (mi === 1) {
-                    autoDetector.gridMask.xmin = x;
-                    autoDetector.gridMask.xmax = x;
-                    autoDetector.gridMask.ymin = y;
-                    autoDetector.gridMask.ymax = y;
+                    gd.gridMask.xmin = x;
+                    gd.gridMask.xmax = x;
+                    gd.gridMask.ymin = y;
+                    gd.gridMask.ymax = y;
                 } else {
-                    if (x < autoDetector.gridMask.xmin) {
-                        autoDetector.gridMask.xmin = x;
-                    }
-                    if (x > autoDetector.gridMask.xmax) {
-                        autoDetector.gridMask.xmax = x;
-                    }
-                    if (y < autoDetector.gridMask.ymin) {
-                        autoDetector.gridMask.ymin = y;
-                    }
-                    if (y > autoDetector.gridMask.ymax) {
-                        autoDetector.gridMask.ymax = y;
-                    }
+                    gd.gridMask.xmin = Math.min(gd.gridMask.xmin, x);
+                    gd.gridMask.xmax = Math.max(gd.gridMask.xmax, x);
+                    gd.gridMask.ymin = Math.min(gd.gridMask.ymin, y);
+                    gd.gridMask.ymax = Math.max(gd.gridMask.ymax, y);
                 }
             }
         }
-        autoDetector.gridMask.pixels = maskData;
+        gd.gridMask.pixels = maskData;
     }
 
-    function run() {
+    // ------------------------------------------------------------ color
 
-        wpd.graphicsWidget.removeTool();
-        wpd.graphicsWidget.removeRepainter();
-        wpd.graphicsWidget.resetData();
-
-        // For now, just reset before detecting, otherwise users will get confused:
-        reset();
-
-        let autoDetector = wpd.appData.getPlotData().getGridDetectionData();
-        // detect on the image without any earlier grid removal
-        let imageData = wpd.graphicsWidget.getImageData();
-        const mask = autoDetector.gridMask;
-        const opts = {
-            horizontal: document.getElementById('grid-horiz-enable').checked,
-            vertical: document.getElementById('grid-vert-enable').checked
-        };
-        if (mask.pixels != null && mask.pixels.size > 0) {
-            opts.box = {
-                x0: mask.xmin,
-                y0: mask.ymin,
-                x1: mask.xmax + 1,
-                y1: mask.ymax + 1
-            };
-        }
-        if (autoDetector.lineColor != null && !autoDetector.gridBackgroundMode) {
-            opts.color = autoDetector.lineColor;
-        }
-        const found = wpd.gridRemoval.detect(imageData, opts);
-        const sets = wpd.gridRemoval.masks(imageData.width, imageData.height, found);
-
-        // repair the grid lines: an image edit, so it is saved with the
-        // project and kept through later edits
-        wpd.imageEdits.setGridRemoval(null, null, {
-            sets: sets,
-            colors: found.colors,
-            paper: found.paper
-        });
-    }
-
-    function reset() {
-        wpd.graphicsWidget.removeTool();
-        wpd.appData.getPlotData().getGridDetectionData().gridData = null;
-        wpd.graphicsWidget.removeRepainter();
-        wpd.graphicsWidget.resetData();
-        if (wpd.imageEdits.getEdits(false).grid != null) {
-            wpd.imageEdits.setGridRemoval(null);
+    function showColor() {
+        const color = gridData().lineColor;
+        const $pick = $('grid-color-picker-button');
+        $('grid-color-auto').classList.toggle('pressed-button', color == null);
+        if (color != null) {
+            $pick.style.backgroundColor = 'rgb(' + color[0] + ',' + color[1] + ',' + color[2] + ')';
+            $pick.style.color = color[0] + color[1] + color[2] < 3 * 120 ? 'rgb(255,255,255)' : 'rgb(0,0,0)';
+        } else {
+            $pick.style.backgroundColor = '';
+            $pick.style.color = '';
         }
     }
 
     function startColorPicker() {
+        const gd = gridData();
+        const start = gd.lineColor || (found && found.colors[0]) || [190, 190, 190];
         wpd.colorSelectionWidget.setParams({
-            color: wpd.appData.getPlotData().getGridDetectionData().lineColor,
+            color: start,
             triggerElementId: 'grid-color-picker-button',
             parentElementId: 'grid-color-picker-container',
-            setColorDelegate: function(
-                col) {
-                wpd.appData.getPlotData().getGridDetectionData().lineColor = col;
+            setColorDelegate: function(col) {
+                gd.lineColor = col;
+                showColor();
             }
         });
         wpd.colorSelectionWidget.startPicker();
     }
 
-    function testColor() {
-        wpd.graphicsWidget.removeTool();
-        wpd.graphicsWidget.resetData();
-        wpd.graphicsWidget.setRepainter(new wpd.GridColorFilterRepainter());
-
-        let autoDetector = wpd.appData.getPlotData().getGridDetectionData();
-
-        changeColorDistance();
-
-        let ctx = wpd.graphicsWidget.getAllContexts();
-        let imageSize = wpd.graphicsWidget.getImageSize();
-        let imageData = ctx.oriImageCtx.getImageData(0, 0, imageSize.width, imageSize.height);
-        autoDetector.generateBinaryData(imageData);
-
-        wpd.colorSelectionWidget.paintFilteredColor(autoDetector.binaryData,
-            autoDetector.gridMask.pixels);
-    }
-
-    function changeColorDistance() {
-        let colorDist = parseFloat(document.getElementById('grid-color-distance').value);
-        wpd.appData.getPlotData().getGridDetectionData().colorDistance = colorDist;
-    }
-
-    function changeBackgroundMode() {
-        let backgroundMode = document.getElementById('grid-background-mode').checked;
-        wpd.appData.getPlotData().getGridDetectionData().gridBackgroundMode = backgroundMode;
+    function autoColor() {
+        gridData().lineColor = null;
+        showColor();
+        detect();
     }
 
     return {
         start: start,
+        detect: detect,
+        apply: apply,
+        reset: reset,
+        changeOptions: changeOptions,
+        toggleLineAt: toggleLineAt,
+        lineAt: lineAt,
+        shownLines: shownLines,
+        isKept: (l) => kept.has(l),
+        endsOf: endsOf,
+        getFound: () => found,
         markBox: markBox,
         clearMask: clearMask,
         viewMask: viewMask,
         grabMask: grabMask,
         startColorPicker: startColorPicker,
-        changeColorDistance: changeColorDistance,
-        changeBackgroundMode: changeBackgroundMode,
-        testColor: testColor,
-        run: run,
-        reset: reset
+        autoColor: autoColor,
+        leave: leave
     };
 })();
+
+wpd.tree.onLeave(() => wpd.gridDetection.leave());

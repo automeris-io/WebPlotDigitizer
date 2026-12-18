@@ -19,15 +19,78 @@
 
 var wpd = wpd || {};
 
-wpd.GridColorFilterRepainter = class {
+// The grid lines found (wpd.gridDetection): those to remove in blue (minor
+// ones dotted), those the user keeps dashed in orange.
+wpd.GridLinesRepainter = class {
     constructor() {
-        this.painterName = 'gridColorFilterRepainter';
+        this.painterName = 'gridLinesRepainter';
+    }
+
+    _draw() {
+        const gd = wpd.gridDetection;
+        if (gd.getFound() == null) {
+            return;
+        }
+        // kept lines last, over the ones they cross
+        const lines = gd.shownLines();
+        for (const l of lines.filter((l) => !gd.isKept(l))) {
+            if (l.kind === 'minor') {
+                wpd.graphicsHelper.drawPolyline(gd.endsOf(l), 'rgba(0, 150, 255, 0.8)', 1.5, false, [2, 3]);
+            } else {
+                wpd.graphicsHelper.drawPolyline(gd.endsOf(l), 'rgba(0, 150, 255, 0.6)', 2);
+            }
+        }
+        for (const l of lines.filter((l) => gd.isKept(l))) {
+            wpd.graphicsHelper.drawPolyline(gd.endsOf(l), 'rgba(255, 140, 0, 0.95)', 3, false, [6, 4]);
+        }
+    }
+
+    onAttach() {
+        wpd.graphicsWidget.resetData();
+        this._draw();
     }
 
     onRedraw() {
-        const autoDetector = wpd.appData.getPlotData().getGridDetectionData();
-        wpd.colorSelectionWidget.paintFilteredColor(autoDetector.binaryData,
-            autoDetector.gridMask.pixels);
+        this._draw();
+    }
+
+    onForcedRedraw() {
+        wpd.graphicsWidget.resetData();
+        this._draw();
+    }
+};
+
+// Clicks on the outlined grid lines keep them (or remove them again); the
+// line under the cursor is highlighted.
+wpd.GridLinesTool = class extends wpd.Tool {
+    onMouseMove(ev, pos, imagePos) {
+        const l = wpd.gridDetection.lineAt(imagePos.x, imagePos.y, wpd.toolUtils.reach(6));
+        if (l === this._hover) {
+            return;
+        }
+        this._hover = l;
+        wpd.graphicsWidget.resetHover();
+        if (l != null) {
+            const ctx = wpd.graphicsWidget.getAllContexts().hoverCtx;
+            const [a, b] = wpd.gridDetection.endsOf(l).map((p) => wpd.graphicsWidget.imageToCanvasPx(p.x, p.y));
+            wpd.graphicsHelper.shapes.line(ctx, a, b, window.devicePixelRatio || 1, 'rgba(255, 140, 0, 0.9)', 5, false);
+        }
+    }
+
+    onMouseOut() {
+        this._hover = null;
+        wpd.graphicsWidget.resetHover();
+    }
+
+    onMouseClick(ev, pos, imagePos) {
+        if (wpd.gridDetection.toggleLineAt(imagePos.x, imagePos.y, wpd.toolUtils.reach(6))) {
+            this._hover = undefined;
+            this.onMouseMove(ev, pos, imagePos);
+        }
+    }
+
+    onRemove() {
+        wpd.graphicsWidget.resetHover();
     }
 };
 
