@@ -265,6 +265,13 @@ wpd.colorPicker = (function() {
 
         $colorDistance.value = colorDist;
         $modeSelector.value = autoDetector.colorDetectionMode;
+        document.getElementById('ignore-grid').checked = autoDetector.ignoreGrid === true;
+    }
+
+    // Ignore grid lines: extraction reads the image with the grid removed
+    function changeIgnoreGrid() {
+        getAutoDetectionData().ignoreGrid = document.getElementById('ignore-grid').checked;
+        wpd.extractionAdvice.updateSuggestion();
     }
 
     function setDistance(distance) {
@@ -289,7 +296,7 @@ wpd.colorPicker = (function() {
         let autoDetector = getAutoDetectionData();
         let imageSize = wpd.graphicsWidget.getImageSize();
 
-        let imageData = wpd.graphicsWidget.getImageData();
+        let imageData = autoDetector.imageFor(wpd.graphicsWidget.getImageData());
         autoDetector.generateBinaryData(imageData);
         wpd.graphicsWidget.setRepainter(new wpd.ColorFilterRepainter());
     }
@@ -317,6 +324,7 @@ wpd.colorPicker = (function() {
         startPicker: startPicker,
         changeDetectionMode: changeDetectionMode,
         changeColorDistance: changeColorDistance,
+        changeIgnoreGrid: changeIgnoreGrid,
         init: init,
         testColorDetection: testColorDetection
     };

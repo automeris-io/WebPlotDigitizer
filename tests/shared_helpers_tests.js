@@ -290,6 +290,36 @@ QUnit.test("imageAnalysis.components: wpd.vision's components with pixel lists",
     assert.equal(cc.labels[19], 4);
 });
 
+QUnit.test("extraction with Ignore grid lines reads the image without its grid", function(assert) {
+    // white with a gray grid line every 10 px (rows 10, 20, ...) and a
+    // black dot
+    const img = helperImage(60, 60, (x, y) => (x === 30 && y === 33) ? [0, 0, 0, 255] :
+        (y % 10 === 0 && y > 0 && x > 2 && x < 57) || (x % 10 === 0 && x > 0 && y > 2 && y < 57) ? [180, 180, 180, 255] : [255, 255, 255, 255]);
+    const ad = new wpd.AutoDetectionData();
+    assert.strictEqual(ad.imageFor(img), img, "off: the image itself");
+    ad.ignoreGrid = true;
+    const clean = ad.imageFor(img);
+    assert.notStrictEqual(clean, img, "on: another image");
+    assert.strictEqual(ad.imageFor(img), clean, "kept for the same image");
+    assert.deepEqual(Array.from(clean.data.slice(4 * (20 * 60 + 25), 4 * (20 * 60 + 25) + 3)), [255, 255, 255], "a grid pixel is paper");
+    assert.deepEqual(Array.from(clean.data.slice(4 * (33 * 60 + 30), 4 * (33 * 60 + 30) + 3)), [0, 0, 0], "the dot stays");
+    assert.equal(img.data[4 * (20 * 60 + 25)], 180, "the image is not changed");
+
+    ad.algorithm = new wpd.AveragingWindowAlgo();
+    ad.algorithm._wasRun = true;
+    const json = ad.serialize();
+    assert.equal(json.ignoreGrid, true, "saved");
+    const back = new wpd.AutoDetectionData();
+    back.deserialize(json);
+    assert.equal(back.ignoreGrid, true, "read back");
+    const old = new wpd.AutoDetectionData();
+    old.deserialize({
+        fgColor: [0, 0, 0],
+        colorDistance: 10
+    });
+    assert.equal(old.ignoreGrid, false, "off in older projects");
+});
+
 QUnit.test("tuning constants", function(assert) {
     const T = wpd.tuning;
     assert.equal(T.colorDistance, 60);

@@ -94,6 +94,7 @@
     <p>{{ _("Distance") }} <input type="text" size="3" id="color-distance-value" onchange="wpd.colorPicker.changeColorDistance();" />
         <input type="button" value="{{ _("Filter Colors") }}" onclick="wpd.colorPicker.testColorDetection();" style="width: 90px;">
     </p>
+    <p><label class="has-tooltip" data-tooltip="{{ _("Extract as if the grid lines were removed; the image is not changed") }}"><input type="checkbox" id="ignore-grid" onchange="wpd.colorPicker.changeIgnoreGrid();" /> <i class="bi bi-grid-3x3"></i> {{ _("Ignore grid lines") }}</label></p>
     <hr />
     <p>{{ _("Algorithm") }}
         <select id="auto-extract-algo-name" onchange="wpd.algoManager.applyAlgoSelection();"></select>

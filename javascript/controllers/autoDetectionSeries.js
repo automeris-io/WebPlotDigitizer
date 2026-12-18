@@ -54,7 +54,7 @@ wpd.extractionSeries = (function() {
         }
         algo.setParams(params);
         wpd.graphicsWidget.removeTool();
-        const imageData = wpd.graphicsWidget.getImageData();
+        const imageData = autoDetector.imageFor(wpd.graphicsWidget.getImageData());
         const width = imageData.width,
             height = imageData.height;
         const orientation = barAxes.getOrientation();
@@ -89,6 +89,7 @@ wpd.extractionSeries = (function() {
             const ad = plotData.getAutoDetectionDataForDataset(ds);
             ad.fgColor = s.color.slice();
             ad.colorDistance = s.distance;
+            ad.ignoreGrid = autoDetector.ignoreGrid;
             ad.colorDetectionMode = 'fg';
             if (autoDetector.mask != null && ad !== autoDetector) {
                 ad.setMask(wpd.AutoDetectionData.copyMask(autoDetector.mask));
@@ -132,7 +133,7 @@ wpd.extractionSeries = (function() {
             new wpd.AveragingWindowAlgo();
         algo.setParams(params);
         wpd.graphicsWidget.removeTool();
-        const imageData = wpd.graphicsWidget.getImageData();
+        const imageData = autoDetector.imageFor(wpd.graphicsWidget.getImageData());
         const W = imageData.width,
             H = imageData.height;
         const where = wpd.extractionAdvice.checkArea(imageData, autoDetector);
@@ -161,6 +162,7 @@ wpd.extractionSeries = (function() {
                 const ad = plotData.getAutoDetectionDataForDataset(ds);
                 ad.fgColor = autoDetector.fgColor.slice();
                 ad.colorDistance = autoDetector.colorDistance;
+                ad.ignoreGrid = autoDetector.ignoreGrid;
                 ad.colorDetectionMode = 'fg';
                 if (autoDetector.mask != null) {
                     ad.setMask(wpd.AutoDetectionData.copyMask(autoDetector.mask));
