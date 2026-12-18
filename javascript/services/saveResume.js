@@ -300,6 +300,7 @@ wpd.saveResume = (function() {
 
     function loadCloudProject(projectId) {
         let cloudProject = new wpd.CloudProject(projectId);
+        let fetchFailed = false;
         cloudProject.download().then(
             (projectFiles) => {
                 let wpdimages = cloudProject.getAllProjectImages();
@@ -307,12 +308,20 @@ wpd.saveResume = (function() {
                 return wpd.imageManager.loadFromFile(wpdimages[0], true);
             },
             (err) => {
-                wpd.messagePopup.show(wpd.gettext("invalid-project"), err);
+                fetchFailed = true;
+                // the message holds the projectId from the URL: shown as text
+                wpd.messagePopup.show(wpd.gettext("invalid-project"),
+                    wpd.utils.escapeHTML(err && err.message || err));
                 wpd.loadDefaultImage();
             }
-        ).then(() => cloudProject.getProjectJSON()).then((wpdjson) => resumeFromJSON(wpdjson)).then(() => {
-            wpd.tree.refresh();
-            afterProjectLoaded();
+        ).then(() => {
+            if (fetchFailed) {
+                return null;
+            }
+            return cloudProject.getProjectJSON().then((wpdjson) => resumeFromJSON(wpdjson)).then(() => {
+                wpd.tree.refresh();
+                afterProjectLoaded();
+            });
         }).catch(showLoadError);
     }
 

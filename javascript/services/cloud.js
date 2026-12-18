@@ -50,7 +50,7 @@ wpd.CloudProject = class {
 
     _fetchProjectFileList() {
         return new Promise((resolve, reject) => {
-            fetch("/api/files?projectId=" + this.projectId, {
+            fetch("/api/files?projectId=" + encodeURIComponent(this.projectId), {
                 method: "get",
                 credentials: "include"
             }).then((response) => {

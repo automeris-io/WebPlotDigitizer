@@ -129,23 +129,24 @@ wpd.dataTable = (function() {
         }
 
         // Variable Names
-        $variableNames.innerHTML = dataCache.fields.join(', ');
+        // field names come from the project (metadata keys): text, not HTML
+        $variableNames.textContent = dataCache.fields.join(', ');
 
         $dateFormattingContainer.style.display = 'none';
         sortingHTML += '<option value="raw">' + wpd.gettext('raw') + '</option>';
         for (let i = 0; i < dataCache.fields.length; i++) {
+            const field = wpd.utils.escapeHTML(dataCache.fields[i]);
 
             // Sorting
             if (dataCache.isFieldSortable[i]) {
-                sortingHTML += '<option value="' + dataCache.fields[i] + '">' +
-                    dataCache.fields[i] + '</option>';
+                sortingHTML += '<option value="' + field + '">' + field + '</option>';
             }
 
             // Date formatting
             if (dataCache.fieldDateFormat[i] != null) {
                 dateFormattingHTML +=
-                    '<p>' + dataCache.fields[i] + ' <input type="text" length="15" value="' +
-                    dataCache.fieldDateFormat[i] + '" id="data-format-string-' + i + '"/></p>';
+                    '<p>' + field + ' <input type="text" length="15" value="' +
+                    wpd.utils.escapeHTML(dataCache.fieldDateFormat[i]) + '" id="data-format-string-' + i + '"/></p>';
                 isAnyVariableDate = true;
             }
         }

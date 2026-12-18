@@ -86,7 +86,7 @@ wpd.algoManager = (function() {
             let algoParam = algoParams[algoParamKeys[pi]];
             tableString += '<tr><td>' + algoParam[0] +
                 '</td><td><input type="text" size=3 id="algo-param-' + algoParamKeys[pi] +
-                '" class="algo-params" value="' + algoParam[2] + '"/></td><td>' +
+                '" class="algo-params" value="' + wpd.utils.escapeHTML(algoParam[2]) + '"/></td><td>' +
                 algoParam[1] + '</td></tr>';
         }
 

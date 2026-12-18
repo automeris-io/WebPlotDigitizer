@@ -155,9 +155,9 @@ wpd.zoomView = (function() {
     function setCoords(imageX, imageY) {
         const axes = wpd.tree.getActiveAxes();
         if (axes != null) {
-            $mPosn.innerHTML = axes.pixelToLiveString(imageX, imageY);
+            $mPosn.textContent = axes.pixelToLiveString(imageX, imageY);
         } else {
-            $mPosn.innerHTML = imageX.toFixed(2) + ', ' + imageY.toFixed(2);
+            $mPosn.textContent = imageX.toFixed(2) + ', ' + imageY.toFixed(2);
         }
     }
 
