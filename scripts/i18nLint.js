@@ -24,6 +24,9 @@
 //   - every defined key is used: by a literal call, under a prefix, or as a
 //     string literal anywhere in the JavaScript (tables of keys, ternaries;
 //     KEY_SUFFIXES are added to literals, for keys built like key + '-1')
+//   - every string of the templates is translated in locale/*/messages.po:
+//     none empty, none marked fuzzy (the build leaves fuzzy ones out, so
+//     the page shows them in English)
 // node scripts/i18nLint.js; exits 1 with the problems listed.
 
 const fs = require('fs');
@@ -85,10 +88,60 @@ function lint() {
             problems.push(`templates/_strings.html: i18n-string-${key} is not used`);
         }
     }
+    problems.push(...poProblems());
     return {
         keys: keys.size,
         problems: problems
     };
+}
+
+// Untranslated (empty) and fuzzy entries of the translations.
+function poProblems() {
+    const problems = [];
+    const localeDir = path.join(ROOT, 'locale');
+    for (const lang of fs.readdirSync(localeDir)) {
+        if (lang === 'en_US') {
+            continue; // the language of the templates
+        }
+        const file = path.join(localeDir, lang, 'LC_MESSAGES', 'messages.po');
+        if (!fs.existsSync(file)) {
+            continue;
+        }
+        const rel = path.relative(ROOT, file);
+        // entries are separated by blank lines; obsolete ones (#~) are not used
+        for (const entry of fs.readFileSync(file, 'utf8').split(/\n\s*\n/)) {
+            const lines = entry.split('\n').filter(l => !l.startsWith('#~'));
+            const id = joined(lines, 'msgid');
+            if (id == null || id === '') {
+                continue; // the header
+            }
+            const str = joined(lines, 'msgstr');
+            const short = JSON.stringify(id.length > 60 ? id.slice(0, 57) + '...' : id);
+            if (lines.some(l => l.startsWith('#,') && l.includes('fuzzy'))) {
+                problems.push(`${rel}: ${short} is marked fuzzy (check the translation, then remove the flag)`);
+            } else if (str === '') {
+                problems.push(`${rel}: ${short} is not translated`);
+            }
+        }
+    }
+    return problems;
+}
+
+// The text of a msgid/msgstr field, its quoted lines joined; null if absent.
+function joined(lines, field) {
+    const start = lines.findIndex(l => l.startsWith(field + ' '));
+    if (start < 0) {
+        return null;
+    }
+    let text = '';
+    for (let i = start; i < lines.length; i++) {
+        const m = (i === start ? lines[i].slice(field.length + 1) : lines[i]).match(/^"(.*)"$/);
+        if (!m) {
+            break;
+        }
+        text += m[1];
+    }
+    return text;
 }
 
 if (require.main === module) {
@@ -97,9 +150,10 @@ if (require.main === module) {
         console.error(result.problems.join('\n'));
         process.exit(1);
     }
-    console.log(`i18n keys: ${result.keys} defined, all used and present`);
+    console.log(`i18n keys: ${result.keys} defined, all used and present; translations complete`);
 }
 
 module.exports = {
-    lint
+    lint,
+    poProblems
 };

@@ -317,24 +317,23 @@ msgstr "复制到剪贴板"
 
 #: templates/_popups.html:153 templates/_popups.html:380
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
 #: templates/_popups.html:154 templates/_popups.html:381
 msgid "MATLAB (.mat)"
-msgstr ""
+msgstr "MATLAB (.mat)"
 
 #: templates/_popups.html:155 templates/_popups.html:382
 msgid "Excel (.xlsx)"
-msgstr ""
+msgstr "Excel (.xlsx)"
 
 #: templates/_popups.html:156 templates/_popups.html:383
 msgid "Python (.py)"
-msgstr ""
+msgstr "Python (.py)"
 
 #: templates/_popups.html:158 templates/_popups.html:385
-#, fuzzy
 msgid "Download"
-msgstr "下载 JSON"
+msgstr "下载"
 
 #: templates/_popups.html:159 templates/_popups.html:220
 #: templates/_popups.html:310
@@ -394,9 +393,8 @@ msgid "Exponential"
 msgstr "科学计数"
 
 #: templates/_popups.html:189 templates/_popups.html:368
-#, fuzzy
 msgid "Decimal Separator"
-msgstr "列分隔符"
+msgstr "小数分隔符"
 
 #: templates/_popups.html:191 templates/_popups.html:370
 msgid "Auto (browser language)"
@@ -445,15 +443,14 @@ msgid "Export JSON or Project File"
 msgstr "导出 JSON 或项目文件"
 
 #: templates/_popups.html:226
-#, fuzzy
 msgid ""
 "Export a JSON file containing the axes calibrations, digitized data and "
 "measurements. This JSON file can be loaded to resume work at a later "
 "time. You can also download a combined 'project file' which includes this"
 " JSON and also the image in a single gzip-compressed TAR file."
 msgstr ""
-"导出包含坐标轴标定，数字化数据和测量结果的 JSON 文件。 稍后该 JSON 文件可被导入以恢复工作。 您还可以单个 TAR "
-"文件的形式下载包含此 JSON 和图像的打包“项目文件”。"
+"导出包含坐标轴标定、数字化数据和测量结果的 JSON 文件。稍后可导入该 JSON 文件以继续工作。您还可以下载一个打包的“项目文件”，它将此 "
+"JSON 和图像一起放在一个 gzip 压缩的 TAR 文件中。"
 
 #: templates/_popups.html:228
 msgid "Project name:"
@@ -464,9 +461,8 @@ msgid "Download JSON"
 msgstr "下载 JSON"
 
 #: templates/_popups.html:232
-#, fuzzy
 msgid "Download Project File (.tar.gz)"
-msgstr "下载项目文件 (.tar)"
+msgstr "下载项目文件 (.tar.gz)"
 
 #: templates/_popups.html:233
 msgid "Save to Server"
@@ -495,9 +491,8 @@ msgid "Import JSON/Project"
 msgstr "导入 JSON / 项目"
 
 #: templates/_popups.html:254
-#, fuzzy
 msgid "Load a previously exported JSON or project file (.tar or .tar.gz)"
-msgstr "加载之前导出的 JSON 或项目文件（.tar）"
+msgstr "加载之前导出的 JSON 或项目文件（.tar 或 .tar.gz）"
 
 #: templates/_popups.html:257
 msgid "JSON/Project File"
