@@ -77,7 +77,7 @@ async function main() {
     }
     const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : {};
     const cols = ['points', 'median', 'p95', 'coverage', 'outliers', 'f1', 'error', 'found', 'missed', 'extra',
-        'slots'
+        'slots', 'left', 'damage'
     ];
     const fmt = (v) => v == null ? '' : typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(3) : String(v);
     const width = Math.max(...results.map((r) => r.name.length));

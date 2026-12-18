@@ -376,7 +376,7 @@ test('tone adjustments change only the display unless used for extraction', asyn
     expect(await editLog(page)).toEqual(['adjust: invert (display only)']);
 });
 
-test('grid removal is kept through later edits', async ({
+test('grid removal is kept through later edits and with the project', async ({
     page
 }) => {
     await openApp(page);
@@ -395,16 +395,37 @@ test('grid removal is kept through later edits', async ({
             ctx.lineTo(x, 499);
             ctx.stroke();
         }
+        // a red curve across them
+        ctx.strokeStyle = 'rgb(220,0,0)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(110, 480);
+        ctx.lineTo(690, 120);
+        ctx.stroke();
     }));
     await calibrateXY(page);
     await selectTree(page, 'Axes');
     await page.locator('input[value="Remove Grid"]').click();
     await expect(page.locator('#grid-detection-sidebar')).toBeVisible();
-    // the lines cross 75% of the image
-    await page.fill('#grid-horiz-perc', '50');
-    await page.fill('#grid-vert-perc', '50');
+    // found by itself: no box, no color
     await page.locator('#grid-detection-sidebar input[value="Detect"]').click();
     await expect.poll(() => extractPixelAt(page, 300, 250)).toEqual([255, 255, 255]);
+    // the curve where it crosses the line y = 250 (x = 110 + 230 * 580 / 360)
+    const crossing = Math.round(110 + (480 - 250.5) * 580 / 360);
+    const red = await extractPixelAt(page, crossing, 250);
+    expect(red[0] > 180 && red[1] < 80 && red[2] < 80, String(red)).toBe(true);
+    const grid = await page.evaluate(() => wpd.imageEdits.getEdits().grid);
+    expect(grid.mode).toBe('repair');
+    expect(grid.colors.length).toBe(1);
+
+    // saved and read back: the same pixels
+    const before = await page.evaluate(() => Array.from(wpd.graphicsWidget.getImageData().data.slice(0, 800 * 600 * 4)).join());
+    await page.evaluate(() => {
+        const saved = JSON.parse(JSON.stringify(wpd.imageEdits.serialize()));
+        wpd.imageEdits.load(saved);
+        wpd.imageEdits.show(true);
+    });
+    expect(await page.evaluate(() => Array.from(wpd.graphicsWidget.getImageData().data.slice(0, 800 * 600 * 4)).join())).toBe(before);
 
     await selectTree(page, 'Image');
     expect(await editLog(page)).toEqual(['remove grid lines']);

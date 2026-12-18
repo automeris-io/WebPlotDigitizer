@@ -124,34 +124,34 @@ wpd.gridDetection = (function() {
         reset();
 
         let autoDetector = wpd.appData.getPlotData().getGridDetectionData();
-        let $xperc = document.getElementById('grid-horiz-perc');
-        let $yperc = document.getElementById('grid-vert-perc');
-        let horizEnable = document.getElementById('grid-horiz-enable').checked;
-        let vertEnable = document.getElementById('grid-vert-enable').checked;
         // detect on the image without any earlier grid removal
         let imageData = wpd.graphicsWidget.getImageData();
-        autoDetector.generateBinaryData(imageData);
-
-        // gather detection parameters from GUI
-        wpd.gridDetectionCore.setHorizontalParameters(horizEnable, $xperc.value);
-        wpd.gridDetectionCore.setVerticalParameters(vertEnable, $yperc.value);
-
-        autoDetector.gridData = wpd.gridDetectionCore.run(autoDetector);
-
-        // paint the grid lines with the background color: an image edit, so
-        // it is saved with the project and kept through later edits
-        let bgColor = wpd.appData.getPlotData().getTopColors()[0];
-        if (bgColor == null) {
-            bgColor = {
-                r: 255,
-                g: 0,
-                b: 0
+        const mask = autoDetector.gridMask;
+        const opts = {
+            horizontal: document.getElementById('grid-horiz-enable').checked,
+            vertical: document.getElementById('grid-vert-enable').checked
+        };
+        if (mask.pixels != null && mask.pixels.size > 0) {
+            opts.box = {
+                x0: mask.xmin,
+                y0: mask.ymin,
+                x1: mask.xmax + 1,
+                y1: mask.ymax + 1
             };
         }
-        wpd.imageEdits.setGridRemoval(autoDetector.gridData, [bgColor.r, bgColor.g, bgColor.b]);
+        if (autoDetector.lineColor != null && !autoDetector.gridBackgroundMode) {
+            opts.color = autoDetector.lineColor;
+        }
+        const found = wpd.gridRemoval.detect(imageData, opts);
+        const sets = wpd.gridRemoval.masks(imageData.width, imageData.height, found);
 
-        // cleanup memory
-        wpd.appData.getPlotData().getGridDetectionData().gridData = null;
+        // repair the grid lines: an image edit, so it is saved with the
+        // project and kept through later edits
+        wpd.imageEdits.setGridRemoval(null, null, {
+            sets: sets,
+            colors: found.colors,
+            paper: found.paper
+        });
     }
 
     function reset() {
