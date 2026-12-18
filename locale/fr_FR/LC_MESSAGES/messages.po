@@ -327,24 +327,23 @@ msgstr "Copier dans le presse-papier"
 
 #: templates/_popups.html:153 templates/_popups.html:380
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
 #: templates/_popups.html:154 templates/_popups.html:381
 msgid "MATLAB (.mat)"
-msgstr ""
+msgstr "MATLAB (.mat)"
 
 #: templates/_popups.html:155 templates/_popups.html:382
 msgid "Excel (.xlsx)"
-msgstr ""
+msgstr "Excel (.xlsx)"
 
 #: templates/_popups.html:156 templates/_popups.html:383
 msgid "Python (.py)"
-msgstr ""
+msgstr "Python (.py)"
 
 #: templates/_popups.html:158 templates/_popups.html:385
-#, fuzzy
 msgid "Download"
-msgstr "Télécharger JSON"
+msgstr "Télécharger"
 
 #: templates/_popups.html:159 templates/_popups.html:220
 #: templates/_popups.html:310
@@ -404,9 +403,8 @@ msgid "Exponential"
 msgstr "Exponentielle"
 
 #: templates/_popups.html:189 templates/_popups.html:368
-#, fuzzy
 msgid "Decimal Separator"
-msgstr "Séparateur de colonne"
+msgstr "Séparateur décimal"
 
 #: templates/_popups.html:191 templates/_popups.html:370
 msgid "Auto (browser language)"
@@ -455,18 +453,17 @@ msgid "Export JSON or Project File"
 msgstr "Exporter JSON ou fichier de projet"
 
 #: templates/_popups.html:226
-#, fuzzy
 msgid ""
 "Export a JSON file containing the axes calibrations, digitized data and "
 "measurements. This JSON file can be loaded to resume work at a later "
 "time. You can also download a combined 'project file' which includes this"
 " JSON and also the image in a single gzip-compressed TAR file."
 msgstr ""
-"Exporter un fichier JSON contenant les calibrages des axes, des données "
-"numérisées et des mesures. Ce fichier JSON peut être chargé pour "
+"Exporter un fichier JSON contenant les calibrages des axes, les données "
+"numérisées et les mesures. Ce fichier JSON peut être chargé pour "
 "reprendre le travail ultérieurement. Vous pouvez également télécharger un"
-" 'fichier de projet' combiné qui inclut ce fichier JSON et également "
-"l'image dans un seul fichier TAR."
+" « fichier de projet » combiné qui contient ce JSON et l'image dans un "
+"seul fichier TAR compressé avec gzip."
 
 #: templates/_popups.html:228
 msgid "Project name:"
@@ -477,9 +474,8 @@ msgid "Download JSON"
 msgstr "Télécharger JSON"
 
 #: templates/_popups.html:232
-#, fuzzy
 msgid "Download Project File (.tar.gz)"
-msgstr "Télécharger le fichier projet (.tar)"
+msgstr "Télécharger le fichier de projet (.tar.gz)"
 
 #: templates/_popups.html:233
 msgid "Save to Server"
@@ -512,9 +508,10 @@ msgid "Import JSON/Project"
 msgstr "Importer JSON / Projet"
 
 #: templates/_popups.html:254
-#, fuzzy
 msgid "Load a previously exported JSON or project file (.tar or .tar.gz)"
-msgstr "Chargez un JSON précédemment exporté ou fichier de projet (.tar)"
+msgstr ""
+"Charger un fichier JSON ou un fichier de projet exporté précédemment "
+"(.tar ou .tar.gz)"
 
 #: templates/_popups.html:257
 msgid "JSON/Project File"

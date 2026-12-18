@@ -326,24 +326,23 @@ msgstr "Скопировать в буфер обмена"
 
 #: templates/_popups.html:153 templates/_popups.html:380
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
 #: templates/_popups.html:154 templates/_popups.html:381
 msgid "MATLAB (.mat)"
-msgstr ""
+msgstr "MATLAB (.mat)"
 
 #: templates/_popups.html:155 templates/_popups.html:382
 msgid "Excel (.xlsx)"
-msgstr ""
+msgstr "Excel (.xlsx)"
 
 #: templates/_popups.html:156 templates/_popups.html:383
 msgid "Python (.py)"
-msgstr ""
+msgstr "Python (.py)"
 
 #: templates/_popups.html:158 templates/_popups.html:385
-#, fuzzy
 msgid "Download"
-msgstr "Скачать JSON"
+msgstr "Скачать"
 
 #: templates/_popups.html:159 templates/_popups.html:220
 #: templates/_popups.html:310
@@ -403,9 +402,8 @@ msgid "Exponential"
 msgstr "Экспоненциальный"
 
 #: templates/_popups.html:189 templates/_popups.html:368
-#, fuzzy
 msgid "Decimal Separator"
-msgstr "Разделитель столбцов"
+msgstr "Десятичный разделитель"
 
 #: templates/_popups.html:191 templates/_popups.html:370
 msgid "Auto (browser language)"
@@ -454,7 +452,6 @@ msgid "Export JSON or Project File"
 msgstr "Экспорт JSON или файла проекта"
 
 #: templates/_popups.html:226
-#, fuzzy
 msgid ""
 "Export a JSON file containing the axes calibrations, digitized data and "
 "measurements. This JSON file can be loaded to resume work at a later "
@@ -463,8 +460,8 @@ msgid ""
 msgstr ""
 "Экспортируйте файл JSON, содержащий калибровку осей, оцифрованные данные "
 "и измерения. Этот файл JSON можно загрузить позже, чтобы продолжить "
-"работу. Также можно скачать объединённый «файл проекта», который включает"
-" этот JSON и изображение в одном TAR-файле."
+"работу. Также можно скачать объединённый «файл проекта», который содержит"
+" этот JSON и изображение в одном TAR-файле, сжатом gzip."
 
 #: templates/_popups.html:228
 msgid "Project name:"
@@ -475,9 +472,8 @@ msgid "Download JSON"
 msgstr "Скачать JSON"
 
 #: templates/_popups.html:232
-#, fuzzy
 msgid "Download Project File (.tar.gz)"
-msgstr "Скачать файл проекта (.tar)"
+msgstr "Скачать файл проекта (.tar.gz)"
 
 #: templates/_popups.html:233
 msgid "Save to Server"
@@ -508,9 +504,10 @@ msgid "Import JSON/Project"
 msgstr "Импорт JSON/проекта"
 
 #: templates/_popups.html:254
-#, fuzzy
 msgid "Load a previously exported JSON or project file (.tar or .tar.gz)"
-msgstr "Загрузите ранее экспортированный файл JSON или файл проекта (.tar)"
+msgstr ""
+"Загрузите ранее экспортированный файл JSON или файл проекта (.tar или "
+".tar.gz)"
 
 #: templates/_popups.html:257
 msgid "JSON/Project File"

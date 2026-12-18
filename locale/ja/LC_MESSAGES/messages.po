@@ -319,24 +319,23 @@ msgstr "クリップボードにコピー"
 
 #: templates/_popups.html:153 templates/_popups.html:380
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
 #: templates/_popups.html:154 templates/_popups.html:381
 msgid "MATLAB (.mat)"
-msgstr ""
+msgstr "MATLAB (.mat)"
 
 #: templates/_popups.html:155 templates/_popups.html:382
 msgid "Excel (.xlsx)"
-msgstr ""
+msgstr "Excel (.xlsx)"
 
 #: templates/_popups.html:156 templates/_popups.html:383
 msgid "Python (.py)"
-msgstr ""
+msgstr "Python (.py)"
 
 #: templates/_popups.html:158 templates/_popups.html:385
-#, fuzzy
 msgid "Download"
-msgstr "JSONをダウンロード"
+msgstr "ダウンロード"
 
 #: templates/_popups.html:159 templates/_popups.html:220
 #: templates/_popups.html:310
@@ -396,9 +395,8 @@ msgid "Exponential"
 msgstr "指数表記"
 
 #: templates/_popups.html:189 templates/_popups.html:368
-#, fuzzy
 msgid "Decimal Separator"
-msgstr "列の区切り文字"
+msgstr "小数点記号"
 
 #: templates/_popups.html:191 templates/_popups.html:370
 msgid "Auto (browser language)"
@@ -448,13 +446,12 @@ msgid "Export JSON or Project File"
 msgstr "JSONまたはプロジェクトファイルをエクスポート"
 
 #: templates/_popups.html:226
-#, fuzzy
 msgid ""
 "Export a JSON file containing the axes calibrations, digitized data and "
 "measurements. This JSON file can be loaded to resume work at a later "
 "time. You can also download a combined 'project file' which includes this"
 " JSON and also the image in a single gzip-compressed TAR file."
-msgstr "軸の較正情報、デジタル化したデータ、測定結果を含むJSONファイルをエクスポートします。このJSONファイルを読み込むことで、後から作業を再開できます。また、このJSONと画像を1つのTARファイルにまとめた「プロジェクトファイル」をダウンロードすることもできます。"
+msgstr "軸のキャリブレーション、デジタル化したデータ、測定結果を含むJSONファイルをエクスポートします。このJSONファイルを読み込むと、後で作業を再開できます。このJSONと画像をgzip圧縮した1つのTARファイルにまとめた「プロジェクトファイル」をダウンロードすることもできます。"
 
 #: templates/_popups.html:228
 msgid "Project name:"
@@ -465,9 +462,8 @@ msgid "Download JSON"
 msgstr "JSONをダウンロード"
 
 #: templates/_popups.html:232
-#, fuzzy
 msgid "Download Project File (.tar.gz)"
-msgstr "プロジェクトファイル（.tar）をダウンロード"
+msgstr "プロジェクトファイル（.tar.gz）をダウンロード"
 
 #: templates/_popups.html:233
 msgid "Save to Server"
@@ -496,9 +492,8 @@ msgid "Import JSON/Project"
 msgstr "JSON/プロジェクトをインポート"
 
 #: templates/_popups.html:254
-#, fuzzy
 msgid "Load a previously exported JSON or project file (.tar or .tar.gz)"
-msgstr "以前にエクスポートしたJSONまたはプロジェクトファイル（.tar）を読み込みます"
+msgstr "以前にエクスポートしたJSONまたはプロジェクトファイル（.tar または .tar.gz）を読み込む"
 
 #: templates/_popups.html:257
 msgid "JSON/Project File"
