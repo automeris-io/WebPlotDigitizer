@@ -144,6 +144,7 @@ wpd.GridMaskPainter = class {
         this._ctx = wpd.graphicsWidget.getAllContexts();
         this._autoDetector = wpd.appData.getPlotData().getGridDetectionData();
         this.painterName = 'gridMaskPainter';
+        this.preventGrab = false;
     }
 
     _painter() {
@@ -167,12 +168,18 @@ wpd.GridMaskPainter = class {
     }
 
     onRedraw() {
-        wpd.gridDetection.grabMask();
+        // the mask as drawn so far, except while the layers are being cleared
+        // to show it (it would read back as empty, as in MaskPainter)
+        if (!this.preventGrab) {
+            wpd.gridDetection.grabMask();
+        }
         this._painter();
     }
 
     onAttach() {
+        this.preventGrab = true;
         wpd.graphicsWidget.resetData();
+        this.preventGrab = false;
         this._painter();
     }
 };
