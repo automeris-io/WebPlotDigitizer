@@ -11,9 +11,10 @@ when `degrees` is true; `clockwise` says which way angles grow; `rLog` for a log
  "checks": [{"px": [720, 430], "r": 1.0, "theta": 0}]}
 ```
 
-- Find the origin as the center of the radial grid circles: read the leftmost and rightmost
-  (or top and bottom) points of one circle from a `grid` view and take the midpoint.
-- Put p1 and p2 on labeled rings, at labeled angles.
+- Run `polar <image>`: it finds the center, rings and spokes and writes a montage of their
+  labels; read it, then `polar <image> --labels "r:... a:..."` prints the axes fragment.
+- With no grid circles found: the origin is the midpoint of a circle's leftmost and rightmost
+  points (`grid` view); put p1 and p2 on labeled rings, at labeled angles.
 
 ## Extraction
 

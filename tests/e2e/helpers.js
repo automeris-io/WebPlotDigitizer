@@ -120,6 +120,59 @@ async function makeChart(page, draw) {
     }`);
 }
 
+// A polar plot, 800x600: gray rings at r 0.2..1.0 (50..250 px about
+// POLAR's center), gray spokes every 45°, a black outer circle, angle labels
+// outside it, ring labels along 22.5°, a blue curve r = 0.55 + 0.35 cos 3θ.
+// compass: angles labeled clockwise from the top (0° up, 90° right).
+const POLAR = {
+    cx: 400.3,
+    cy: 300.7,
+    R: 250
+};
+
+async function makePolar(page, compass) {
+    return makePng(page, 800, 600, `(ctx) => {
+        const P = ${JSON.stringify(POLAR)}, compass = ${!!compass};
+        const at = (r, deg) => [P.cx + r * Math.cos(deg * Math.PI / 180), P.cy - r * Math.sin(deg * Math.PI / 180)];
+        ctx.strokeStyle = '#b0b0b0';
+        ctx.lineWidth = 1;
+        for (let k = 1; k < 5; k++) {
+            ctx.beginPath();
+            ctx.arc(P.cx, P.cy, P.R * k / 5, 0, 2 * Math.PI);
+            ctx.stroke();
+        }
+        for (let d = 0; d < 360; d += 45) {
+            ctx.beginPath();
+            ctx.moveTo(P.cx, P.cy);
+            ctx.lineTo(...at(P.R, d));
+            ctx.stroke();
+        }
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(P.cx, P.cy, P.R, 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.fillStyle = '#000000';
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let d = 0; d < 360; d += 45) {
+            ctx.fillText((compass ? (450 - d) % 360 : d) + '°', ...at(P.R + 20, d));
+        }
+        for (let k = 1; k <= 5; k++) {
+            ctx.fillText((k / 5).toFixed(1), ...at(P.R * k / 5, 22.5));
+        }
+        ctx.strokeStyle = '#1f77b4';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let t = 0; t <= 2 * Math.PI + 1e-9; t += 0.01) {
+            const p = at(P.R * (0.55 + 0.35 * Math.cos(3 * t)), t * 180 / Math.PI);
+            t === 0 ? ctx.moveTo(...p) : ctx.lineTo(...p);
+        }
+        ctx.stroke();
+    }`);
+}
+
 // Load image/PDF files through the "Load Image" popup.
 async function loadFiles(page, files) {
     if (!(await isPopupVisible(page, 'load-new-image'))) {
@@ -318,6 +371,8 @@ module.exports = {
     makePng,
     makeChart,
     CHART,
+    makePolar,
+    POLAR,
     loadFiles,
     loadImage,
     imageToScreen,

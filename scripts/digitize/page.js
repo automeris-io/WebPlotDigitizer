@@ -695,6 +695,313 @@ window.wpdAgent = (function() {
         return out;
     }
 
+    // A polar plot's grid (wpd.polarFinder): the center, the rings and the
+    // spokes, the label beside each (ring labels about their radius, angle
+    // labels past the outer ring on their spoke's line) and a montage of
+    // them tagged r1.. (inner to outer) and a1.. (counterclockwise from
+    // east). With `labels` ({r: [...], a: [...]}, one value per ring and
+    // spoke, null to skip), a polar axes spec fragment.
+    async function polar(b64, {
+        labels = null,
+        montage = true
+    } = {}) {
+        const im = await decode(b64);
+        const det = wpd.polarFinder.detect(im.imageData);
+        if (det == null) {
+            return {
+                found: false
+            };
+        }
+        const c = det.center,
+            R = det.outer;
+        const r2 = (v) => +v.toFixed(2);
+        const paper = wpd.colorUtils.paperColor(im.imageData, {
+            method: 'mode',
+            step: 2,
+            alpha: 'over-white'
+        });
+        // the text with the grid lines taken out: across a ring or spoke,
+        // the band of 2 px each side is painted paper where there is paper
+        // 3.5 px each side (glyph strokes crossing a line keep their pixels)
+        const W = im.width,
+            H = im.height;
+        const src = im.imageData.data;
+        const copy = new Uint8ClampedArray(src);
+        const lp = wpd.colorUtils.luma(...paper);
+        const inkAt = (x, y) => {
+            const xi = Math.floor(x),
+                yi = Math.floor(y);
+            if (xi < 0 || yi < 0 || xi >= W || yi >= H) {
+                return false;
+            }
+            const i = 4 * (yi * W + xi);
+            return wpd.colorUtils.rgbDist([src[i], src[i + 1], src[i + 2]], paper) > 40 ||
+                lp - wpd.colorUtils.luma(src[i], src[i + 1], src[i + 2]) > 25;
+        };
+        // a line at (x, y) with (nx, ny) across it
+        const clear = (x, y, nx, ny) => {
+            if (inkAt(x - 3.5 * nx, y - 3.5 * ny) || inkAt(x + 3.5 * nx, y + 3.5 * ny)) {
+                return;
+            }
+            for (let o = -2; o <= 2; o += 0.5) {
+                const xi = Math.floor(x + o * nx),
+                    yi = Math.floor(y + o * ny);
+                if (xi >= 0 && yi >= 0 && xi < W && yi < H) {
+                    const i = 4 * (yi * W + xi);
+                    copy[i] = paper[0];
+                    copy[i + 1] = paper[1];
+                    copy[i + 2] = paper[2];
+                }
+            }
+        };
+        for (const rg of det.rings) {
+            const n = Math.ceil(4 * Math.PI * rg.r);
+            for (let k = 0; k < n; k++) {
+                const a = 2 * Math.PI * k / n;
+                const ux = Math.cos(a),
+                    uy = Math.sin(a);
+                clear(c.x + rg.r * ux, c.y + rg.r * uy, ux, uy);
+            }
+        }
+        for (const s of det.spokes) {
+            const a = s.angle * Math.PI / 180;
+            const ux = Math.cos(a),
+                uy = -Math.sin(a);
+            for (let r = 0; r <= R; r += 0.5) {
+                clear(c.x + r * ux, c.y + r * uy, -uy, ux);
+            }
+        }
+        const text = wpd.textDetection.find({
+            data: copy,
+            width: W,
+            height: H
+        }, {
+            background: paper,
+            frame: {
+                contains: () => false
+            }
+        });
+        // words: lines split at gaps wider than half their height
+        const words = [];
+        for (const l of text.lines) {
+            const ms = l.members.slice().sort((a, b) => a.bbox.x0 - b.bbox.x0);
+            let w = null;
+            for (const m of ms) {
+                if (w && m.bbox.x0 - w.x1 - 1 <= Math.max(2, 0.5 * l.height)) {
+                    w.x1 = Math.max(w.x1, m.bbox.x1);
+                    w.y0 = Math.min(w.y0, m.bbox.y0);
+                    w.y1 = Math.max(w.y1, m.bbox.y1);
+                } else {
+                    w = {
+                        x0: m.bbox.x0,
+                        y0: m.bbox.y0,
+                        x1: m.bbox.x1,
+                        y1: m.bbox.y1
+                    };
+                    words.push(w);
+                }
+            }
+        }
+        for (const w of words) {
+            const wx = (w.x0 + w.x1 + 1) / 2,
+                wy = (w.y0 + w.y1 + 1) / 2;
+            w.rho = Math.hypot(wx - c.x, wy - c.y);
+            w.angle = wpd.polarFinder.angleOf(wx - c.x, wy - c.y);
+            w.h = w.y1 - w.y0 + 1;
+            w.half = 0.5 * Math.hypot(w.x1 - w.x0 + 1, w.h);
+            // (a little wider: a curve crossing a glyph can cut it off)
+            const grow = Math.round(Math.max(2, 0.4 * w.h));
+            w.box = [Math.max(0, w.x0 - grow), w.y0, Math.min(W, w.x1 + 1 + grow), w.y1 + 1];
+        }
+        const used = new Set();
+        // angle labels: past the outer ring, on the spoke's line
+        const spokes = det.spokes.slice().sort((p, q) => p.angle - q.angle).map((s, k) => {
+            let best = null,
+                bestD = Infinity;
+            for (const w of words) {
+                if (w.rho < R + 2 || w.rho > R + 4 * w.h + 40) {
+                    continue;
+                }
+                let da = Math.abs(w.angle - s.angle) % 360;
+                da = Math.min(da, 360 - da);
+                const off = w.rho * Math.sin(Math.min(90, da) * Math.PI / 180);
+                if (da < 90 && off < w.half + 6 && off < bestD) {
+                    best = w;
+                    bestD = off;
+                }
+            }
+            if (best) {
+                used.add(best);
+            }
+            return {
+                n: k + 1,
+                angle: s.angle,
+                score: s.score,
+                label: best ? best.box : null
+            };
+        });
+        const rings = det.rings.map((rg, k) => {
+            let best = null,
+                bestD = Infinity;
+            for (const w of words) {
+                const d = Math.abs(w.rho - rg.r);
+                if (!used.has(w) && w.rho <= R + 0.5 * w.h + 4 && d < Math.max(6, 0.6 * w.h) && d < bestD) {
+                    best = w;
+                    bestD = d;
+                }
+            }
+            return {
+                n: k + 1,
+                r: rg.r,
+                score: rg.score,
+                label: best ? best.box : null
+            };
+        });
+        const out = {
+            found: true,
+            center: [r2(c.x), r2(c.y)],
+            rings: rings,
+            spokes: spokes
+        };
+        if (montage) {
+            out.montage = await labelMontage(im, [
+                ['r', {
+                    anchors: rings
+                }],
+                ['a', {
+                    anchors: spokes
+                }]
+            ]);
+        }
+        if (labels) {
+            out.spec = polarSpec(det, rings, spokes, labels);
+        }
+        return out;
+    }
+
+    // A polar axes spec fragment from ring and spoke values: p1 on the
+    // innermost valued ring, p2 on the outermost, at valued spokes' angles;
+    // the other valued rings and spokes are checks. Degrees unless every
+    // angle value fits radians with a fraction; the direction from how the
+    // angle values go round; a log radius when the ring values fit it far
+    // better.
+    function polarSpec(det, rings, spokes, labels) {
+        const errors = [];
+        const rv = labels.r || [],
+            av = labels.a || [];
+        if (rv.length !== rings.length) {
+            errors.push(`r: ${rv.length} values for ${rings.length} rings`);
+        }
+        if (av.length !== spokes.length) {
+            errors.push(`a: ${av.length} values for ${spokes.length} spokes`);
+        }
+        const rs = rings.map((g, k) => ({
+            px: g.r,
+            v: rv[k]
+        })).filter(p => typeof p.v === 'number');
+        const as = spokes.map((s, k) => ({
+            phi: s.angle,
+            v: av[k]
+        })).filter(p => typeof p.v === 'number');
+        if (rs.length < 2) {
+            errors.push('r: give values for at least two rings');
+        }
+        if (as.length < 1) {
+            errors.push('a: give a value for at least one spoke');
+        }
+        if (errors.length) {
+            return {
+                errors: errors
+            };
+        }
+        const degrees = !(as.every(p => Math.abs(p.v) <= 2 * Math.PI + 1e-9) && as.some(p => p.v !== Math.round(p.v)));
+        const toDeg = (v) => degrees ? v : v * 180 / Math.PI;
+        // the direction: the angle values against the screen angles
+        const spread = (s) => {
+            const offs = as.map(p => ((toDeg(p.v) - s * p.phi) % 360 + 360) % 360);
+            let best = Infinity;
+            for (const ref of offs) {
+                const dev = offs.map(o => {
+                    const d = Math.abs(o - ref) % 360;
+                    return Math.min(d, 360 - d);
+                });
+                best = Math.min(best, Math.max(...dev));
+            }
+            return best;
+        };
+        const ccw = spread(1),
+            cw = spread(-1);
+        const clockwise = as.length >= 2 && cw < ccw;
+        const angleError = as.length >= 2 ? Math.min(cw, ccw) : 0;
+        // linear or log radius: residual (px) of a straight fit of the
+        // ring radii against the values (or their logs)
+        const residual = (f) => {
+            const xs = rs.map(p => f(p.v)),
+                ys = rs.map(p => p.px);
+            if (xs.some(x => !isFinite(x))) {
+                return Infinity;
+            }
+            const n = xs.length,
+                mx = xs.reduce((a, b) => a + b) / n,
+                my = ys.reduce((a, b) => a + b) / n;
+            let sxx = 0,
+                sxy = 0;
+            xs.forEach((x, i) => {
+                sxx += (x - mx) ** 2;
+                sxy += (x - mx) * (ys[i] - my);
+            });
+            const b = sxx ? sxy / sxx : 0;
+            return Math.sqrt(xs.reduce((s, x, i) => s + (my + b * (x - mx) - ys[i]) ** 2, 0) / n);
+        };
+        const lin = residual(v => v),
+            lg = residual(v => v > 0 ? Math.log10(v) : NaN);
+        const rLog = rs.length >= 3 && lg < 0.5 * lin && lin > 1;
+        const at = (r, phi) => {
+            const p = wpd.polarFinder.pointAt(det, r, phi);
+            return [+p.x.toFixed(2), +p.y.toFixed(2)];
+        };
+        const inner = rs[0],
+            outer = rs[rs.length - 1];
+        const a1 = as[0];
+        // p2 on another valued spoke, about a quarter turn on
+        const a2 = as.slice(1).sort((p, q) => Math.abs(Math.abs(p.phi - a1.phi) - 90) - Math.abs(Math.abs(q.phi - a1.phi) - 90))[0] || a1;
+        const checks = [];
+        for (const p of rs.slice(1, -1)) {
+            checks.push({
+                px: at(p.px, a1.phi),
+                r: p.v,
+                theta: a1.v
+            });
+        }
+        for (const p of as) {
+            if (p !== a1 && p !== a2) {
+                checks.push({
+                    px: at(outer.px, p.phi),
+                    r: outer.v,
+                    theta: p.v
+                });
+            }
+        }
+        return {
+            axes: {
+                type: 'polar',
+                degrees: degrees,
+                clockwise: clockwise,
+                rLog: rLog,
+                calibration: {
+                    origin: [+det.center.x.toFixed(2), +det.center.y.toFixed(2)],
+                    p1: [...at(inner.px, a1.phi), inner.v, a1.v],
+                    p2: [...at(outer.px, a2.phi), outer.v, a2.v]
+                },
+                checks: checks
+            },
+            residual: {
+                r: +(rLog ? lg : lin).toFixed(2),
+                theta: +angleError.toFixed(2)
+            }
+        };
+    }
+
     function boxOf(b) {
         return [b.x0, b.y0, b.x1, b.y1].map((v) => +v.toFixed(1));
     }
@@ -2951,6 +3258,7 @@ window.wpdAgent = (function() {
         series,
         axes,
         draft,
+        polar,
         profile,
         pixels,
         snap,

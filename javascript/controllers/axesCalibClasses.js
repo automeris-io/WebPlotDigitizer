@@ -276,6 +276,34 @@ wpd.PolarAxesCalibrator = class extends wpd.AxesCalibrator {
         };
     }
 
+    // the origin at the center of the grid's circles (wpd.polarFinder);
+    // the other points are still clicked
+    detect() {
+        const cal = this._calibration;
+        const res = wpd.polarFinder.detect(wpd.graphicsWidget.getImageData());
+        if (res == null) {
+            wpd.messagePopup.show(wpd.gettext('polar-not-found'), wpd.gettext('polar-not-found-text'));
+            return false;
+        }
+        if (cal.getCount() === 0) {
+            cal.addPoint(res.center.x, res.center.y, 0, 0);
+        } else {
+            cal.changePointPx(0, res.center.x, res.center.y);
+        }
+        cal.unselectAll();
+        cal.selectPoint(0);
+        const done = cal.getCount() === cal.maxPointCount;
+        const tool = new wpd.AxesCornersTool(cal, done);
+        if (!done) {
+            // go on with P1, P2
+            tool.pointCount = cal.getCount();
+        }
+        wpd.graphicsWidget.setTool(tool);
+        wpd.graphicsWidget.forceHandlerRepaint();
+        wpd.graphicsWidget.updateZoomToImagePosn(res.center.x, res.center.y);
+        return true;
+    }
+
     align() {
         const f = this.readFields(['r1', 'theta1', 'r2', 'theta2', 'angular-units', 'angular-orientation', 'scale']);
         for (const k of ['r1', 'theta1', 'r2', 'theta2']) {

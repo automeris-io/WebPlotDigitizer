@@ -68,6 +68,13 @@
 //       for several curves of a color, ignoreGrid for colors of the grid's).
 //       --panel n: panel n of a multi-panel figure (the panels command), its
 //       axes named "Panel n"; --append adds it to the spec at --out.
+//   polar <image> [--out <png>] [--labels "r:0.2,0.4 a:0,45"] [--json]
+//       A polar plot's grid: the center (sub-pixel, from circle fits of the
+//       rings), the rings' radii, the spokes' angles, and a montage of their
+//       labels (tags r1.. inner to outer, a1.. counterclockwise from east;
+//       default <image>-labels.png). --labels with one value per ring and
+//       spoke (_ skips one; 45° reads as 45) prints a polar axes spec
+//       fragment: origin, p1/p2 on valued rings at valued angles, checks.
 //   profile <image> --color C (--x 101,215 | --y 300) [--distance D] [--box B] [--json]
 //       Runs of a color down columns (--x) or along rows (--y): where a line
 //       crosses, how thick it is, which of two crossing lines is where. One
@@ -673,6 +680,45 @@ async function cmdImageOp(args, op) {
             const tags = res.legend ? res.legend.entries.map((e, k) => `L${k + 1}:?`).join(',') : '';
             console.log(`next: draft ${file}${panelArgs} --labels "x:${q(res.x.anchors.length)} y:${q(res.y.anchors.length)}"` +
                 (tags ? ` --names "${tags}"` : '') + ' --out <work folder>/spec.json');
+        } else if (op === 'polar') {
+            const labels = args.labels ? parsePolarLabels(args.labels) : null;
+            const res = await call('polar', img.b64, {
+                labels: labels,
+                montage: !labels
+            });
+            if (!res.found) {
+                fail('no polar grid found (concentric gray or black circles); read the center off a grid view');
+            }
+            let montageOut = null;
+            if (res.montage) {
+                montageOut = args.out || file.replace(/\.[^./]+$/, '') + '-labels.png';
+                writeB64(montageOut, res.montage.png);
+                delete res.montage.png;
+            }
+            if (args.json) {
+                console.log(JSON.stringify(res));
+                return;
+            }
+            if (labels) {
+                if (res.spec.errors) {
+                    fail(res.spec.errors.join('; '));
+                }
+                const r = res.spec.residual;
+                console.log(`fit residual: r ${r.r} px (rings against a straight fit of their values), theta ${r.theta}° (angle values against the spokes)` +
+                    (r.r > 1.5 || r.theta > 1 ? '  CHECK the values (a skipped or shifted label?)' : ''));
+                console.log(JSON.stringify(res.spec.axes));
+                return;
+            }
+            const lab = (t) => t.label ? '' : ' (no label)';
+            console.log(`center ${res.center.join(',')}`);
+            console.log(`rings (radius px, inner to outer): ` + res.rings.map((g) => `r${g.n} ${+g.r.toFixed(2)}${lab(g)}`).join('  '));
+            console.log(`spokes (degrees counterclockwise from east on screen): ` +
+                (res.spokes.length ? res.spokes.map((s) => `a${s.n} ${+s.angle.toFixed(2)}${lab(s)}`).join('  ') : 'none'));
+            if (montageOut) {
+                console.log(`labels: ${montageOut} (${res.montage.width}x${res.montage.height}; tags r1.. inner to outer, a1.. counterclockwise from east)`);
+            }
+            console.log(`next: polar ${file} --labels "r:${res.rings.map(() => '?').join(',')} a:${res.spokes.map(() => '?').join(',')}"` +
+                ' (_ skips one)');
         } else if (op === 'panels') {
             const res = await call('panels', img.b64);
             if (args.json) {
@@ -788,6 +834,19 @@ function parseNames(text) {
             fail(`--names: expected L1:name,L2:name (got ${part})`);
         }
         out[part.slice(0, k).trim()] = part.slice(k + 1).trim();
+    }
+    return out;
+}
+
+// --labels of `polar`: "r:0.2,0.4,... a:0,45,..." (_ skips one)
+function parsePolarLabels(text) {
+    const out = {};
+    for (const part of String(text).trim().split(/\s+/)) {
+        const m = /^([ra]):(.*)$/.exec(part);
+        if (!m) {
+            fail(`--labels: expected r:v1,v2,... a:v1,v2,... (got ${part})`);
+        }
+        out[m[1]] = m[2].split(',').map((v) => v === '_' || v === '' || !Number.isFinite(parseFloat(v)) ? null : parseFloat(v));
     }
     return out;
 }
@@ -1061,7 +1120,7 @@ async function main() {
     const args = parseArgs(rest);
     if (cmd === 'prepare') {
         await cmdPrepare(args);
-    } else if (['crop', 'grid', 'lines', 'colors', 'panels', 'series', 'axes', 'draft', 'profile', 'pixels', 'snap'].includes(cmd)) {
+    } else if (['crop', 'grid', 'lines', 'colors', 'panels', 'series', 'axes', 'draft', 'polar', 'profile', 'pixels', 'snap'].includes(cmd)) {
         await cmdImageOp(args, cmd);
     } else if (cmd === 'run') {
         await cmdRun(args);

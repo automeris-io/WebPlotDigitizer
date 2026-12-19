@@ -837,6 +837,9 @@
 <div id="polar-axes-sidebar" class="sidebar">
     <p class="sidebar-title">{{ _("Polar Diagram Calibration") }}</p>
     <p>{{ _("Specify origin and two known points (P1, P2)") }}</p>
+    <p align="center">
+        <button type="button" id="polar-axes-detect" onclick="wpd.alignAxes.detectPolar();" class="has-tooltip" data-tooltip="{{ _("Put the origin at the center of the grid circles") }}"><i class="bi bi-bullseye"></i> {{ _("Detect Origin") }}</button>
+    </p>
     <table style="padding: 10px;">
         <tr>
             <td>{{ _("Radial") }}</td>
