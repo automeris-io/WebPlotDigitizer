@@ -64,17 +64,26 @@ node scripts/digitize/cli.js prepare <paths...> --out digitized/<batch>
 This converts every image to PNG and renders every PDF page (at 3x, `--scale` to change, and
 `--pages 2,5-7` to choose pages) into `digitized/<batch>/images/`, listed in `manifest.json`.
 
-Look at each image (open it with your image-viewing or file-reading tool) to find the figures.
-When a page holds a figure among text, cut the figure out first:
+For PDF pages, let the tool find the figures:
+
+```
+node scripts/digitize/cli.js figures <page.png> --crop digitized/<batch>/images
+```
+
+It writes each figure on the page (the plot with its labels, legend and titles; panels of one
+figure together; not the body text or caption) as `<page>-fig<k>.png`. Look at the crops, a
+small view each, to see what they are, and read the captions from the page only when you
+need them. Pages where it finds nothing (figures without axes lines, photos): look at the
+page and cut the figure out by hand:
 
 ```
 node scripts/digitize/cli.js grid <page.png> --out <view.png>      # find the figure's pixel box
 node scripts/digitize/cli.js crop <page.png> --box x0,y0,x1,y1 --out digitized/<batch>/images/<figure>.png
 ```
 
-Keep the axis labels and legend inside the crop. Make one project per figure. The panels of a
-multi-panel figure go in one project, each panel with its own axes. Note what you already know
-about each figure (chart type, panels, values in the caption or text) for its brief.
+Images that are a single chart need no cropping. Make one project per figure; the panels of
+a multi-panel figure go in one project, each panel with its own axes. Note what you already
+know about each figure (chart type, panels, values in the caption or text) for its brief.
 
 ## 4. Digitize each figure with a fresh agent
 

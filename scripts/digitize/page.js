@@ -1202,6 +1202,141 @@ window.wpdAgent = (function() {
         });
     }
 
+    // The figures on a document page (a rendered PDF page): the plots
+    // (wpd.plotFrame.panels) with room for their tick labels, grown over the
+    // ink beside them (legends, titles, axis titles) but not over body text
+    // or captions (text lines wider than a quarter of the page), panels of
+    // one figure merged; in reading order. Returns [{box, panels}].
+    async function figures(b64) {
+        const im = await decode(b64);
+        const W = im.width,
+            H = im.height;
+        // full size: a page reduced to 1400 px turns thin axes faint
+        const ps = wpd.plotFrame.panels(im.imageData, {
+            minSize: 0.06,
+            maxSide: 6000
+        });
+        if (!ps.length) {
+            return [];
+        }
+        const text = wpd.textDetection.find(im.imageData);
+        const body = text.lines.filter((l) => l.x1 - l.x0 + 1 > 0.25 * W);
+        const overlaps = (a, b) => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;
+        const inBody = (b) => body.some((l) => overlaps(b, l));
+        const pieces = text.components.filter((c) => c.area >= 3 && c.w < 0.9 * W && c.h < 0.9 * H && !inBody(c.bbox));
+        let regions = ps.map((p) => {
+            const r = wpd.plotFrame.labelRegion(p.rect);
+            return {
+                x0: Math.max(0, r.x0),
+                y0: Math.max(0, r.y0),
+                x1: Math.min(W - 1, r.x1),
+                y1: Math.min(H - 1, r.y1),
+                panels: 1
+            };
+        });
+        // trim the label room back where it reaches body text
+        for (const r of regions) {
+            for (const l of body) {
+                if (!overlaps(r, l)) {
+                    continue;
+                }
+                if (l.y0 >= (r.y0 + r.y1) / 2) {
+                    r.y1 = Math.min(r.y1, l.y0 - 1);
+                } else if (l.y1 <= (r.y0 + r.y1) / 2) {
+                    r.y0 = Math.max(r.y0, l.y1 + 1);
+                }
+            }
+        }
+        const gap = 0.012 * Math.max(W, H);
+        // the caption line right below a region (a body line starting within
+        // its width), to tell figures side by side from panels of one
+        const captionOf = (r) => body.find((l) => l.y0 > r.y1 && l.y0 - r.y1 < 0.06 * H && l.x0 < r.x1 && l.x1 > r.x0 &&
+            !body.some((o) => o !== l && o.y0 > r.y1 && o.y0 < l.y0 && o.x0 < r.x1 && o.x1 > r.x0)) || null;
+        // one figure: regions in a row or a column with no body text between
+        // them, unless each has a caption of its own
+        const between = (a, b) => ({
+            x0: Math.min(a.x1, b.x1),
+            y0: Math.min(a.y1, b.y1),
+            x1: Math.max(a.x0, b.x0),
+            y1: Math.max(a.y0, b.y0)
+        });
+        const together = (a, b) => {
+            if (overlaps(a, b)) {
+                return true;
+            }
+            const rows = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.5 * Math.min(a.y1 - a.y0, b.y1 - b.y0);
+            const cols = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.5 * Math.min(a.x1 - a.x0, b.x1 - b.x0);
+            if (!rows && !cols) {
+                return false;
+            }
+            const g = between(a, b);
+            const span = rows ? {
+                x0: g.x0,
+                x1: g.x1,
+                y0: Math.max(a.y0, b.y0),
+                y1: Math.min(a.y1, b.y1)
+            } : {
+                x0: Math.max(a.x0, b.x0),
+                x1: Math.min(a.x1, b.x1),
+                y0: g.y0,
+                y1: g.y1
+            };
+            if (body.some((l) => overlaps(l, span))) {
+                return false;
+            }
+            const ca = captionOf(a),
+                cb = captionOf(b);
+            return !(rows && ca && cb && ca !== cb);
+        };
+        for (let pass = 0; pass < 40; pass++) {
+            let grew = false;
+            for (const r of regions) {
+                const reach = {
+                    x0: r.x0 - gap,
+                    y0: r.y0 - gap,
+                    x1: r.x1 + gap,
+                    y1: r.y1 + gap
+                };
+                for (const c of pieces) {
+                    if (overlaps(c.bbox, reach) && !(c.bbox.x0 >= r.x0 && c.bbox.x1 <= r.x1 && c.bbox.y0 >= r.y0 && c.bbox.y1 <= r.y1)) {
+                        grew = true;
+                        r.x0 = Math.min(r.x0, c.bbox.x0);
+                        r.y0 = Math.min(r.y0, c.bbox.y0);
+                        r.x1 = Math.max(r.x1, c.bbox.x1);
+                        r.y1 = Math.max(r.y1, c.bbox.y1);
+                    }
+                }
+            }
+            // panels of one figure
+            const merged = [];
+            for (const r of regions) {
+                const m = merged.find((q) => together(q, r));
+                if (m) {
+                    m.x0 = Math.min(m.x0, r.x0);
+                    m.y0 = Math.min(m.y0, r.y0);
+                    m.x1 = Math.max(m.x1, r.x1);
+                    m.y1 = Math.max(m.y1, r.y1);
+                    m.panels += r.panels;
+                } else {
+                    merged.push(Object.assign({}, r));
+                }
+            }
+            grew = grew || merged.length < regions.length;
+            regions = merged;
+            if (!grew) {
+                break;
+            }
+        }
+        const pad = Math.round(0.004 * Math.max(W, H));
+        regions.sort((a, b) => (a.y1 < b.y0 ? -1 : b.y1 < a.y0 ? 1 : a.x0 - b.x0));
+        return regions.map((r) => ({
+            box: [Math.max(0, Math.floor(r.x0) - pad), Math.max(0, Math.floor(r.y0) - pad),
+                Math.min(W, Math.ceil(r.x1) + 1 + pad), Math.min(H, Math.ceil(r.y1) + 1 + pad)
+            ],
+            panels: r.panels
+        }));
+    }
+
     async function series(b64, {
         box = null,
         top = 12
@@ -3720,6 +3855,7 @@ window.wpdAgent = (function() {
         grid,
         colors,
         panels,
+        figures,
         series,
         axes,
         draft,
