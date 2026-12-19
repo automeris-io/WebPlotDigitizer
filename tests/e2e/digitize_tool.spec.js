@@ -1170,7 +1170,7 @@ test('draft: one montage of tick and legend labels, then a spec that runs clean'
     const specFile = path.join(dir, 'work', 'spec.json');
     const made = cli('draft', image, '--labels', 'x:0,2,4,6,8,10 y:0,20,40,60,80,100', '--names', 'L1:Linear,L2:Samples',
         '--out', specFile, '--name', 'drafted');
-    expect(made).toMatch(/^wrote .*spec\.json: xy axes, 3 dataset\(s\)/m);
+    expect(made).toMatch(/^wrote .*spec\.json: xy axes Plot, 3 dataset\(s\)/m);
     const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
     expect(spec.name).toBe('drafted');
     expect(spec.images).toEqual(['../chart.png']);
