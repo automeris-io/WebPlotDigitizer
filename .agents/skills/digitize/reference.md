@@ -109,8 +109,17 @@ plain pixel coordinates and needs no calibration.
 - `color`: the dataset color shown in WPD (defaults to the extraction color).
 - `extract`: one automatic extraction per dataset. It is saved in the project, so the user can
   rerun it in WPD.
-  - `box` or `include`: the areas to search. `exclude`: areas left out. `circles` (optional):
+  - `box` or `include`: the areas to search. Leave both out (or `"box": "plot"`) for the plot
+    area: the plot frame holding the axes' calibration points, inset by the tick marks pointing
+    in, with text and the legend left out (`"keepText": true` keeps them). The run prints the
+    area it used. `exclude`: areas left out (also of the plot area). `circles` (optional):
     also keep only pixels inside these circles, useful for polar plots.
+  - `algorithm`: `"auto"` picks it from what the color draws in the area, as `series` reports:
+    `averaging-window` (step from the stroke width) for lines, `marker-finder` for markers,
+    `bars` on bar axes, `area` for filled areas. The run prints the choice; `params` given
+    override its step.
+  - `ignoreGrid`: `true` reads the image with the grid lines removed (WPD's "Ignore grid
+    lines"), for black or gray series drawn over a grid of a similar color.
   - An area in `include`/`exclude` can be a box `[x0, y0, x1, y1]`, a polygon
     `{"polygon": [[x, y], ...]}`, or a band `{"band": [[x, y], ...], "width": 10}` (every
     pixel within width/2 of the polyline). A band along each of two same-colored curves keeps
@@ -138,7 +147,7 @@ Params left out take WPD's defaults; for the X-step algorithms those come from t
 | `custom-x` | `ymin`, `ymax`, `curveWidth` (px), plus `"xvals": [1, 2, 5]` in `extract` | Y at the given X values. `xvals` may be dates (`["2024/01/01", "2024/02/01"]`). Values at the line's very ends work. The tool warns when some X values found no curve pixels, typically under an axis; add those as `points`. |
 | `blobs` | `minDia`, `maxDia` (px, defaults 0 / 5000) | One point per blob (its centroid), plus area and moment columns. Set the diameters to separate markers from line pieces and text. |
 | `markers` | `shape` (`circle`, `square`, `diamond`, `triangle`, `triangle-down`, `plus`, `cross`), `size` (px, the marker's width), `hollow`, `stroke` (outline or arm width, px; default size/5), `threshold` (0–1, default 0.6); or `seed: [px, py]` on one clean marker instead of shape/size | Template matching: one point per marker, centered to a fraction of a pixel. Finds markers joined by a same-color line or touching each other, where `blobs` can't. Measure `size` (and `stroke` for hollow markers) with `pixels`; a template stroke thicker than the drawn one misses markers. Lower `threshold` if markers are missed, raise it if line pieces match |
-| `curves` | `near: [px, py]` (a pixel on this dataset's curve), `step` (px of x, default 10) | Several curves of one color that cross or touch: the tracker follows them all and keeps the one through `near` (one dataset per curve, same color and box). Without `near` and with several curves, the run stops and lists them (start and end pixels). Points where curves cross are estimated (`interpolated`, hollow in WPD); `extraction.crossings` gives their x ranges, and a warning names the long ones (curves running together), where the curve may leave on the wrong branch. The check leaves out the other curves' ink. Curves along x only |
+| `curves` | `near: [px, py]` (a pixel on this dataset's curve) or `"all"`, `step` (px of x, default 10) | Several curves of one color that cross or touch: the tracker follows them all and keeps the one through `near` (one dataset per curve, same color and box). `"near": "all"` makes a dataset per curve, `<name> 1`, `<name> 2`, ... top to bottom, and prints a `near` for each, to name them in the spec. Without `near` and with several curves, the run stops and lists them (start and end pixels). Points where curves cross are estimated (`interpolated`, hollow in WPD); `extraction.crossings` gives their x ranges, and a warning names the long ones (curves running together), where the curve may leave on the wrong branch. The check leaves out the other curves' ink. Curves along x only |
 | `trace` | `via: [[px, py], ...]` (two or more pixels along the curve, in order), `step` (px along the path, default 10) | The cheapest path through the via points over the color's ink (in the mask), on the stroke's middle: loops, vertical parts, spirals, a curve through crossings (put a via point on each side of a crossing) and gaps. Points every `step` px along the path, in path order (use `sort` for x order); they are kept as placed by hand when the project is run again in WPD. Warns about via points not on the ink and stretches of the path off the ink (`extraction.gaps`) |
 | `marker-finder` | `markerSize` (px, default `auto`) | Markers with no shape or size given: the template is learned from the chart's own isolated markers (or measured on the line when every marker is on one). Overlapping markers and markers on a line of their color are found too. `extraction.params.foundSize` is the marker width it used. Try it first for markers; `markers` (a drawn shape) when it misses some |
 | `bars` | see [bar.md](bar.md) | One point at the top of each bar |

@@ -125,7 +125,10 @@ is, how thick, which line is above at a crossing), and `pixels --box B [--color 
 small box as characters (marker size and shape, a line end, a tick). `snap --at x,y` turns
 an approximate pixel into the exact marker center, line, crossing, bar top or corner.
 
-Every extraction area should:
+Leave `box` out to search the plot area with text and the legend left out, and use
+`"algorithm": "auto"` unless the table above says otherwise; the run prints what it chose.
+`"ignoreGrid": true` removes the grid lines for black or gray series on a grid. A box you
+give yourself should:
 
 - stay inside the plot frame, inset by more than the tick length (`lines` gives it); ticks
   pointing into the plot are picked up otherwise
