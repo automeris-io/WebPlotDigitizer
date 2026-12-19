@@ -717,6 +717,76 @@ wpd.labelReader = (function() {
         return r;
     }
 
+    // Numbers printed beside data (bar values, point labels), each matched to
+    // the point it labels. points: [{x, y}] image px (all the series on the
+    // image, so a label goes to its own series' point); opts: box (the plot
+    // area, [x0, y0, x1, y1): text outside it, tick labels, is left out),
+    // minConfidence (0.6). Text lines of wpd.textDetection (lone glyphs too)
+    // that read as numbers, each to the nearest point (distance from the
+    // point to the label's box) within 2.5 label heights + 4 px, not over the
+    // point itself (a hollow marker read as 0), one label per point (the nearest).
+    // Returns [{point (index), value, text, decimals, confidence, box}].
+    function dataLabels(imageData, points, opts) {
+        opts = opts || {};
+        const W = imageData.width,
+            H = imageData.height;
+        const box = opts.box || [0, 0, W, H];
+        const minConf = opts.minConfidence != null ? opts.minConfidence : 0.6;
+        if (!points.length) {
+            return [];
+        }
+        const text = wpd.textDetection.find(imageData, {
+            box: [Math.max(0, Math.floor(box[0])), Math.max(0, Math.floor(box[1])), Math.min(W, Math.ceil(box[2])), Math.min(H, Math.ceil(box[3]))],
+            loneGlyphs: true
+        });
+        const found = [];
+        for (const l of text.lines) {
+            const lb = [l.x0, l.y0, l.x1 + 1, l.y1 + 1];
+            if (lb[0] <= box[0] + 1 || lb[1] <= box[1] + 1 || lb[2] >= box[2] - 1 || lb[3] >= box[3] - 1) {
+                continue;
+            }
+            const r = read(imageData, lb, {
+                up: 0.3,
+                right: 0.3
+            });
+            if (r.value == null || r.confidence < minConf) {
+                continue;
+            }
+            const h = lb[3] - lb[1];
+            let best = -1,
+                bestD = Infinity;
+            points.forEach((p, k) => {
+                const dx = Math.max(lb[0] - p.x, 0, p.x - lb[2]),
+                    dy = Math.max(lb[1] - p.y, 0, p.y - lb[3]);
+                const d = Math.hypot(dx, dy);
+                if (d < bestD) {
+                    bestD = d;
+                    best = k;
+                }
+            });
+            // not the marker itself, not far
+            if (best < 0 || bestD <= 0 || bestD > 2.5 * h + 4) {
+                continue;
+            }
+            found.push({
+                point: best,
+                d: bestD,
+                value: r.value,
+                text: r.text,
+                decimals: r.decimals,
+                confidence: r.confidence,
+                box: lb
+            });
+        }
+        // one label per point: the nearest
+        found.sort((a, b) => a.d - b.d);
+        const taken = new Set();
+        return found.filter((f) => !taken.has(f.point) && taken.add(f.point)).map((f) => {
+            delete f.d;
+            return f;
+        });
+    }
+
     // A label's text as a number: {value, decimals (digits after the
     // decimal separator), ambiguous (a comma that may be a thousands
     // separator or a decimal comma)}, or null. Text as read() gives it
@@ -988,6 +1058,7 @@ wpd.labelReader = (function() {
     return {
         read: read,
         near: near,
+        dataLabels: dataLabels,
         readAxis: readAxis,
         checkAxis: checkAxis,
         parse: parse,

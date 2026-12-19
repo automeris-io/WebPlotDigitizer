@@ -1222,13 +1222,20 @@ function foundText(f) {
         (f.hole > 0 ? `, donut hole ${f.hole}` : '') + `, start ${f.start.join(',')}`;
 }
 
+// the data labels compared with a dataset's values
+function dataLabelText(entry) {
+    const l = entry.dataLabels;
+    return `data labels ${l.agree} of ${l.checked} agree` + (l.agree < l.checked ? ' (see warnings)' : '');
+}
+
 function summarize(entry) {
     const rows = entry.rows || [];
     const head = rows.length <= 8 ? rows : [...rows.slice(0, 4), '...', ...rows.slice(-3)];
     const fmt = (r) => r === '...' ? '    ...' : '    ' + r.map((v) => typeof v === 'number' ? +v.toPrecision(5) : v).join(', ');
     return [`  ${entry.name} [axes ${entry.axes}]: ${entry.count} points (${(entry.fields || []).join(', ')})${extractionText(entry)}`,
         ...head.map(fmt),
-        ...(entry.check ? [`    check: ${entry.check.text}`] : [])
+        ...(entry.check ? [`    check: ${entry.check.text}`] : []),
+        ...(entry.dataLabels ? [`    ${dataLabelText(entry)}`] : [])
     ].join('\n');
 }
 
@@ -1332,7 +1339,8 @@ async function cmdRun(args) {
             (bad.length ? ` <- CHECK: ${bad.map((c) => `${c.axis}=${c.expected} read as ${c.got}`).join('; ')}` : ''));
     }
     for (const d of r.datasets) {
-        console.log(args.quiet ? `  ${d.name} [axes ${d.axes}]: ${d.count} points${extractionText(d)}` + (d.check ? `; check ${d.check.ok ? d.check.text : 'FAILED (see warnings)'}` : '') :
+        console.log(args.quiet ? `  ${d.name} [axes ${d.axes}]: ${d.count} points${extractionText(d)}` + (d.check ? `; check ${d.check.ok ? d.check.text : 'FAILED (see warnings)'}` : '') +
+            (d.dataLabels ? `; ${dataLabelText(d)}` : '') :
             summarize(d));
     }
     (r.notes || []).forEach((n) => console.log('note: ' + n));

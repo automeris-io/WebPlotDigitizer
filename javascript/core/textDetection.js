@@ -36,7 +36,9 @@ wpd.textDetection = (function() {
 
     // imageData: {data, width, height}; opts: box ([x0, y0, x1, y1)),
     // background ([r, g, b]), frame (wpd.plotFrame.detect result: lone
-    // glyphs outside it are labels), inkDistance (60). Returns {background,
+    // glyphs outside it are labels), loneGlyphs (a lone glyph, or up to 4
+    // identical ones, not strongly colored is text anywhere: data labels),
+    // inkDistance (60). Returns {background,
     // labels (Int32Array of components), components, lines: [{x0, y0, x1,
     // y1 (inclusive), height, color, members: [component]}]}.
     function find(imageData, opts) {
@@ -205,12 +207,15 @@ wpd.textDetection = (function() {
             if (members.length >= 2) {
                 // identical shapes in a row are markers, not letters (but
                 // outside the plot area, all of it is text: "00")
-                text = members.every(outside) || members.some(a => members.some(b => !same(a, b)));
+                // (with loneGlyphs, a few neutral ones are text too: "55")
+                const neutral = members.every((m) => Math.max(...m.color) - Math.min(...m.color) < 60);
+                text = members.every(outside) || members.some(a => members.some(b => !same(a, b))) ||
+                    (opts.loneGlyphs && neutral && members.length <= 4);
             } else {
                 // a lone colored mark outside is a legend marker, not a label
                 const c = members[0].color;
                 const chroma = Math.max(...c) - Math.min(...c);
-                text = (outside(members[0]) && chroma < 60) || wordLike(members[0]);
+                text = ((outside(members[0]) || opts.loneGlyphs) && chroma < 60) || wordLike(members[0]);
             }
             if (!text) {
                 continue;

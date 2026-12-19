@@ -4094,6 +4094,61 @@ window.wpdAgent = (function() {
     // the overlays of the last run, for the issue views
     let overlayCanvases = [];
 
+    // Numbers printed beside the data (bar values, point labels) against the
+    // extracted values: per image, the labels in the plot area
+    // (wpd.labelReader.dataLabels) go to the nearest point of any dataset;
+    // a label agrees when the point's value (y on XY axes, the bar value on
+    // bar axes) rounds to it: within half its last digit plus 1.5 px of the
+    // axis. Sets entry.dataLabels {checked, agree}; returns warnings.
+    function dataLabelChecks(decoded, datasets) {
+        const warnings = [];
+        decoded.forEach((im, imageIndex) => {
+            const here = datasets.filter((d) => d.image === imageIndex && d.ds.getCount() > 0 &&
+                (d.axes instanceof wpd.XYAxes || d.axes instanceof wpd.BarAxes));
+            if (!here.length) {
+                return;
+            }
+            const points = [];
+            here.forEach((d) => {
+                for (let i = 0; i < d.ds.getCount(); i++) {
+                    const p = d.ds.getPixel(i);
+                    points.push({
+                        x: p.x,
+                        y: p.y,
+                        d: d,
+                        i: i
+                    });
+                }
+            });
+            const frame = wpd.plotFrame.detect(im.imageData);
+            const box = frame ? [frame.box.x0, frame.box.y0, frame.box.x1, frame.box.y1] : null;
+            const labels = wpd.labelReader.dataLabels(im.imageData, points, {
+                box: box
+            });
+            for (const l of labels) {
+                const p = points[l.point];
+                const axes = p.d.axes;
+                const k = axes instanceof wpd.XYAxes ? 1 : 0;
+                const value = axes.pixelToData(p.x, p.y)[k];
+                const perPx = Math.max(Math.abs(axes.pixelToData(p.x, p.y + 1)[k] - value), Math.abs(axes.pixelToData(p.x + 1, p.y)[k] - value));
+                const tol = 0.5 * Math.pow(10, -(l.decimals || 0)) + 1.5 * perPx;
+                const e = p.d.entry;
+                e.dataLabels = e.dataLabels || {
+                    checked: 0,
+                    agree: 0
+                };
+                e.dataLabels.checked++;
+                if (Math.abs(value - l.value) <= tol) {
+                    e.dataLabels.agree++;
+                } else {
+                    warnings.push(`dataset "${p.d.ds.name}": data label "${l.text}" at [${l.box.join(',')}] reads ${l.value}, ` +
+                        `point ${p.i + 1} [${p.x.toFixed(1)}, ${p.y.toFixed(1)}] is ${+value.toPrecision(4)} (beyond rounding ±${+tol.toPrecision(2)})`);
+                }
+            }
+        });
+        return warnings;
+    }
+
     // Render-and-compare check of an extracted dataset (wpd.inkCheck): its
     // points drawn back over the ink of its color inside its mask
     // (markerSize: the markers' width when known, e.g. one marker shape's)
@@ -4570,7 +4625,9 @@ window.wpdAgent = (function() {
             report.datasets.push(entry);
             datasets.push({
                 ds,
-                image: imageIndex
+                image: imageIndex,
+                axes: axes,
+                entry: entry
             });
             // box plots: the outliers in their own dataset, as the Box Plot tool
             const outliers = entry.extraction && entry.extraction.outliers;
@@ -4611,6 +4668,7 @@ window.wpdAgent = (function() {
                 });
             }
         }
+        dataLabelChecks(decoded, datasets).forEach((w) => report.warnings.push(w));
 
         const overlays = [];
         for (let i = 0; i < decoded.length; i++) {

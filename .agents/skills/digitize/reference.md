@@ -196,7 +196,9 @@ treat `[...]` specially, and names can have spaces.
 any warnings; with `--quiet`, one line per axes and dataset and the warnings. The last line is a verdict:
 `OK, nothing to look at`; what to look at (warnings, a calibration check over 0.3%); or, with
 every check OK, one look at the overlay for series the check can't tell apart (several datasets
-of one color, black/gray). It writes:
+of one color, black/gray). Numbers printed in the plot area beside the data (bar values, point labels) are
+read and compared with the nearest point's value (y on XY axes, the bar value): `data labels
+4 of 5 agree`, a warning for each beyond its rounding. It writes:
 
 - `results.json`, with for each dataset:
   - `fields` (column names), and `rows` (the data, as WPD exports it; dates as text)

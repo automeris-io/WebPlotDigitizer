@@ -465,6 +465,97 @@ test('stacked bars: a dataset per color keeps base and segment with its labels',
     });
 });
 
+test('run checks the data labels printed on bars and beside points against the values', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-data-labels');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // bars 0..100 over py 500..100 with their values above them; the last
+    // label is wrong (printed 70, the bar is 55); points with labels to
+    // their upper right on a second chart
+    const BARS = [42, 17.5, 88, 55];
+    const bars = await makeChart(page, `(ctx) => {
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ${JSON.stringify(BARS)}.forEach((v, c) => {
+            ctx.fillStyle = '#4c72b0';
+            ctx.fillRect(150 + c * 140, 500 - 4 * v, 80, 4 * v);
+            ctx.fillStyle = '#333';
+            ctx.fillText(c === 3 ? '70' : String(v), 190 + c * 140, 500 - 4 * v - 6);
+        });
+    }`);
+    fs.writeFileSync(path.join(dir, 'bars.png'), bars);
+    const PTS = [
+        [2, 30],
+        [4, 55],
+        [6, 42],
+        [8, 75]
+    ];
+    const points = await makeChart(page, `(ctx) => {
+        ctx.font = '12px sans-serif';
+        for (const [x, y] of ${JSON.stringify(PTS)}) {
+            const px = 100 + 60 * x,
+                py = 500 - 4 * y;
+            ctx.fillStyle = '#d62728';
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.fillStyle = '#222';
+            ctx.fillText(String(y), px + 8, py - 8);
+        }
+    }`);
+    fs.writeFileSync(path.join(dir, 'points.png'), points);
+    const spec = {
+        name: 'labels',
+        images: ['bars.png', 'points.png'],
+        axes: [{
+            name: 'Bars',
+            type: 'bar',
+            calibration: {
+                p1: [100, 500, 0],
+                p2: [100, 100, 100]
+            }
+        }, {
+            name: 'XY',
+            image: 1,
+            calibration: {
+                x1: [100, 500, 0],
+                x2: [700, 500, 10],
+                y1: [100, 500, 0],
+                y2: [100, 100, 100]
+            }
+        }],
+        datasets: [{
+            name: 'Bars',
+            axes: 'Bars',
+            extract: {
+                algorithm: 'bars',
+                color: '#4c72b0'
+            }
+        }, {
+            name: 'Points',
+            axes: 'XY',
+            extract: {
+                algorithm: 'markers',
+                color: '#d62728',
+                params: {
+                    shape: 'circle',
+                    size: 10
+                }
+            }
+        }]
+    };
+    fs.writeFileSync(path.join(dir, 'spec.json'), JSON.stringify(spec));
+    const out = cli('run', path.join(dir, 'spec.json'), '--quiet');
+    expect(out).toMatch(/^  Bars \[axes Bars\]: 4 points.*; data labels 3 of 4 agree \(see warnings\)$/m);
+    expect(out).toMatch(/dataset "Bars": data label "70" at \[.*\] reads 70, point 4 .* is 55(\.\d+)? \(beyond rounding/);
+    expect(out).toMatch(/^  Points \[axes XY\]: 4 points.*; data labels 4 of 4 agree$/m);
+});
+
 test('series: frame, legend, and what each color draws', async ({
     page
 }) => {
