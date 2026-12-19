@@ -60,12 +60,14 @@
 //       --labels with one value per major tick (x left to right, y bottom to
 //       top; _ skips a tick) prints an axes spec fragment: the end ticks
 //       calibrate, the others are checks.
-//   draft <image> [--labels "x:... y:..." --names "L1:A,L2:B" --out <spec.json>] [--name N] [--json]
+//   draft <image> [--panel n [--append]] [--labels "x:... y:..." --names "L1:A,L2:B" --out <spec.json>] [--name N] [--json]
 //       Start here. Without --labels: the axes, the grid, the data colors and
 //       one montage of the tick labels and the legend labels (tags x1.., y1..,
 //       L1..). With them: writes a spec (axes from the ticks, a dataset per
 //       data color over the plot area, algorithm auto, curves near "all"
 //       for several curves of a color, ignoreGrid for colors of the grid's).
+//       --panel n: panel n of a multi-panel figure (the panels command), its
+//       axes named "Panel n"; --append adds it to the spec at --out.
 //   profile <image> --color C (--x 101,215 | --y 300) [--distance D] [--box B] [--json]
 //       Runs of a color down columns (--x) or along rows (--y): where a line
 //       crosses, how thick it is, which of two crossing lines is where. One
@@ -551,11 +553,17 @@ async function cmdImageOp(args, op) {
             console.log(`next: axes ${file} --labels "x:${Array(count(res.x)).fill('?').join(',')} y:${Array(count(res.y)).fill('?').join(',')}"`);
         } else if (op === 'draft') {
             const labels = args.labels ? parseLabels(args.labels) : null;
+            const panel = args.panel != null ? +args.panel : null;
             const res = await call('draft', img.b64, {
                 labels: labels,
                 names: args.names ? parseNames(args.names) : null,
-                minLength: args.minLength ? +args.minLength : 0.25
+                minLength: args.minLength ? +args.minLength : 0.25,
+                panel: panel
             });
+            if (res.errors && !res.spec && !res.frame) {
+                fail(res.errors.join('; '));
+            }
+            const panelArgs = panel != null ? ` --panel ${panel}` + (panel > 1 ? ' --append' : '') : '';
             if (labels) {
                 if (res.errors) {
                     fail(res.errors.join('; '));
@@ -565,33 +573,72 @@ async function cmdImageOp(args, op) {
                 }
                 const spec = res.spec;
                 const outDir = path.dirname(path.resolve(args.out));
-                spec.name = args.name || safeBase(path.basename(file, path.extname(file)));
-                spec.images = [path.relative(outDir, path.resolve(file)).split(path.sep).join('/')];
-                spec.axes.forEach((a) => (a.image = 0));
+                const imagePath = path.relative(outDir, path.resolve(file)).split(path.sep).join('/');
+                if (panel != null) {
+                    // the panel's axes, and its datasets read against them
+                    for (const a of spec.axes) {
+                        a.name = `Panel ${panel}`;
+                    }
+                    spec.datasets.forEach((d) => (d.axes = `Panel ${panel}`));
+                }
                 // name first, then images, axes and datasets
-                const ordered = {
-                    name: spec.name,
-                    images: spec.images,
-                    axes: spec.axes,
-                    datasets: spec.datasets
+                let ordered = {
+                    name: args.name || safeBase(path.basename(file, path.extname(file))),
+                    images: [imagePath],
+                    axes: [],
+                    datasets: []
                 };
+                if (args.append) {
+                    if (!fs.existsSync(args.out)) {
+                        fail(`--append: ${args.out} does not exist yet (draft the first panel without --append)`);
+                    }
+                    ordered = JSON.parse(fs.readFileSync(args.out, 'utf8'));
+                    if (args.name) {
+                        ordered.name = args.name;
+                    }
+                }
+                let imageIndex = ordered.images.indexOf(imagePath);
+                if (imageIndex < 0) {
+                    ordered.images.push(imagePath);
+                    imageIndex = ordered.images.length - 1;
+                }
+                const taken = new Set(ordered.axes.map((a) => a.name));
+                for (const a of spec.axes) {
+                    if (taken.has(a.name)) {
+                        fail(`--append: the spec already has axes "${a.name}"`);
+                    }
+                    a.image = imageIndex;
+                    ordered.axes.push(a);
+                }
+                const names = new Set(ordered.datasets.map((d) => d.name));
+                for (const d of spec.datasets) {
+                    if (names.has(d.name)) {
+                        d.name += ` (${d.axes})`;
+                    }
+                    names.add(d.name);
+                    ordered.datasets.push(d);
+                }
                 fs.mkdirSync(outDir, {
                     recursive: true
                 });
                 fs.writeFileSync(args.out, JSON.stringify(ordered, null, 2) + '\n');
+                const added = {
+                    axes: spec.axes,
+                    datasets: spec.datasets
+                };
                 const r = res.residual;
                 if (r) {
                     console.log(`fit residual: x ${r.x} px, y ${r.y} px` + (Math.max(r.x || 0, r.y || 0) > 1.5 ? '  CHECK the values (a skipped or shifted label?)' : ''));
                 }
-                console.log(`wrote ${args.out}: ${spec.axes[0].type} axes, ${spec.datasets.length} dataset(s): ` +
-                    spec.datasets.map((d) => `${d.name} (${d.extract.color}, ${d.extract.algorithm}` +
+                console.log(`${args.append ? 'added to' : 'wrote'} ${args.out}: ${added.axes[0].type} axes ${added.axes[0].name}, ${added.datasets.length} dataset(s): ` +
+                    added.datasets.map((d) => `${d.name} (${d.extract.color}, ${d.extract.algorithm}` +
                         (d.extract.params && d.extract.params.near === 'all' ? ' near all' : '') + (d.extract.ignoreGrid ? ', grid ignored' : '') + ')').join('; '));
                 console.log(`next: run ${args.out} --quiet --issue-views`);
                 return;
             }
             let montageOut = null;
             if (res.montage) {
-                montageOut = file.replace(/\.[^./]+$/, '') + '-labels.png';
+                montageOut = file.replace(/\.[^./]+$/, '') + (panel != null ? `-panel${panel}` : '') + '-labels.png';
                 writeB64(montageOut, res.montage.png);
             }
             if (args.json) {
@@ -599,7 +646,8 @@ async function cmdImageOp(args, op) {
                 console.log(JSON.stringify(res));
                 return;
             }
-            console.log(res.frame ? `frame ${res.frame.kind} ${JSON.stringify(res.frame.box)}` : 'frame: none found');
+            console.log((panel != null ? `panel ${panel} (offset ${res.offset.join(',')}): ` : '') +
+                (res.frame ? `frame ${res.frame.kind} ${JSON.stringify(res.frame.box)}` : 'frame: none found'));
             if (res.x) {
                 for (const [name, a] of [
                         ['x', res.x],
@@ -623,7 +671,7 @@ async function cmdImageOp(args, op) {
             }
             const q = (n) => Array(n).fill('?').join(',');
             const tags = res.legend ? res.legend.entries.map((e, k) => `L${k + 1}:?`).join(',') : '';
-            console.log(`next: draft ${file} --labels "x:${q(res.x.anchors.length)} y:${q(res.y.anchors.length)}"` +
+            console.log(`next: draft ${file}${panelArgs} --labels "x:${q(res.x.anchors.length)} y:${q(res.y.anchors.length)}"` +
                 (tags ? ` --names "${tags}"` : '') + ' --out <work folder>/spec.json');
         } else if (op === 'panels') {
             const res = await call('panels', img.b64);
