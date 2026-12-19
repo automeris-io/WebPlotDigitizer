@@ -120,6 +120,7 @@
     <div id="heatmap-controls" class="algo-controls">
         <p class="heatmap-colorbar-row">
             <button id="heatmap-colorbar-btn" onclick="wpd.heatmapControls.pickColorBar();" class="has-tooltip" data-tooltip="{{ _("Click two labeled ticks on the color bar") }}"><i class="bi bi-palette"></i> {{ _("Color Bar") }}</button>
+            <button id="heatmap-colorbar-find" onclick="wpd.heatmapControls.findColorBar();" class="has-tooltip" data-tooltip="{{ _("Find the color bar and its outermost labeled ticks") }}"><i class="bi bi-search"></i> {{ _("Find") }}</button>
             <canvas id="heatmap-colorbar-preview" class="heatmap-colorbar-preview" width="90" height="12" hidden></canvas>
         </p>
         <p id="heatmap-colorbar-values" class="heatmap-colorbar-values" hidden>

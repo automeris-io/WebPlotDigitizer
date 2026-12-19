@@ -150,3 +150,55 @@ test('heatmap: color bar from two ticks, a value per cell, matrix export, save a
     expect(again.heatmap).toBe(true);
     expect([again.bar.v1, again.bar.v2]).toEqual([0, 2]);
 });
+
+test('heatmap: Find places the color bar ticks, only the values are typed', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await makeChart(page, draw));
+    await calibrateXY(page);
+    await page.selectOption('#auto-extract-algo-name', 'heatmap');
+    await page.locator('#heatmap-colorbar-find').click();
+    // the outermost labeled ticks: -1 (bottom) and 3 (top)
+    const bar = await page.evaluate(() => wpd.algoManager.getAutoDetectionData().algorithm.getColorBar());
+    expect(Math.abs(bar.p1.y - 500)).toBeLessThan(0.6);
+    expect(Math.abs(bar.p2.y - 100)).toBeLessThan(0.6);
+    expect(Math.abs(bar.p1.x - 740)).toBeLessThan(1);
+    await expect(page.locator('#heatmap-v1')).toBeFocused();
+    await expect(page.locator('#heatmap-status')).toHaveText('Type the values at the two ticks');
+    await page.fill('#heatmap-v1', '-1');
+    await page.fill('#heatmap-v2', '3');
+    await page.locator('#heatmap-v2').press('Tab');
+    await expect(page.locator('#heatmap-status')).toHaveText(/^Color bar: \S+ to \S+$/);
+    const [lo, hi] = (await page.locator('#heatmap-status').textContent()).match(/-?[\d.]+/g).map(Number);
+    expect(Math.abs(lo + 1)).toBeLessThan(0.03);
+    expect(Math.abs(hi - 3)).toBeLessThan(0.03);
+    await page.locator('#algo-run-btn').click();
+    await expect(page.locator('#heatmap-status')).toHaveText('Cells: 20 (4 × 5)');
+    const cells = await page.evaluate(() => {
+        const ds = wpd.tree.getActiveDataset();
+        const out = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            out.push(ds.getPixel(i).metadata);
+        }
+        return out;
+    });
+    for (const c of cells) {
+        expect(Math.abs(c.value - VALUES[c.row][c.col]), `cell ${c.row},${c.col}: ${c.value}`).toBeLessThan(0.04);
+    }
+});
+
+test('heatmap: Find with no color bar says so', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await makeChart(page, `(ctx) => {
+        ctx.fillStyle = '#4c72b0';
+        ctx.fillRect(200, 200, 300, 150);
+    }`));
+    await calibrateXY(page);
+    await page.selectOption('#auto-extract-algo-name', 'heatmap');
+    await page.locator('#heatmap-colorbar-find').click();
+    await expect(page.locator('#heatmap-status')).toHaveText(/No color bar with ticks found/);
+    expect(await page.evaluate(() => wpd.algoManager.getAutoDetectionData().algorithm.getColorBar())).toBe(null);
+});

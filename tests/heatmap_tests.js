@@ -248,3 +248,53 @@ QUnit.test("Heatmap algorithm: points with value/row/col, save and load, matrix 
     assert.deepEqual(back.algorithm.getColorBar(), algo.getColorBar());
     assert.equal(back.algorithm.getParams().cell, 'auto');
 });
+
+QUnit.test("Color bar found by itself: vertical and horizontal, its ticks, labels; none in a plain chart", function(assert) {
+    const hm = this.heatmap(this.maps.viridis, 6, 8, -2, 6);
+    const f = wpd.heatmapFinder.findColorBar(hm.image);
+    assert.equal(f.orientation, 'vertical', 'vertical');
+    assert.equal(f.side, 'right', 'ticks on the right');
+    assert.equal(f.width, 20, 'width');
+    assert.equal(f.ticks.length, hm.ticks.length, 'every tick');
+    f.ticks.forEach((t, k) => assert.ok(Math.abs(t.y - hm.ticks[k][1].y) < 0.6, 'tick ' + k + ' at ' + t.y));
+    assert.ok(Math.abs(f.p1.y - 430) < 0.6 && Math.abs(f.p2.y - 50) < 0.6, 'p1 at the bottom, p2 at the top');
+    assert.ok(Math.abs(f.p1.x - 590) < 0.6, 'on the middle line');
+    assert.ok(Math.abs(f.ends[0].y - 430) < 1 && Math.abs(f.ends[1].y - 50) < 1, 'ends');
+
+    // horizontal, no outline, labels under some ticks: the outermost labeled
+    const h = this.heatmap(this.maps.rdbu, 4, 6, 0, 8, {
+        horizontal: true
+    });
+    const c = document.createElement('canvas');
+    c.width = 700;
+    c.height = 540;
+    const ctx = c.getContext('2d');
+    ctx.putImageData(h.image, 0, 0);
+    ctx.fillStyle = '#000';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (const v of [1, 4, 7]) {
+        ctx.fillText(String(v), 100 + v * 50, 500);
+    }
+    const g = wpd.heatmapFinder.findColorBar(ctx.getImageData(0, 0, 700, 540));
+    assert.equal(g.orientation, 'horizontal', 'horizontal');
+    assert.equal(g.side, 'bottom', 'ticks below');
+    assert.equal(g.ticks.filter(t => t.label).length, 3, 'three labeled ticks');
+    assert.ok(Math.abs(g.p1.x - 150) < 0.6 && Math.abs(g.p2.x - 450) < 0.6, 'the ticks of 1 and 7: ' + g.p1.x + ', ' + g.p2.x);
+    assert.ok(Math.abs(g.p1.y - 480) < 0.6, 'on the middle line');
+
+    // a line chart: no bar
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 700, 540);
+    ctx.strokeStyle = '#000';
+    ctx.strokeRect(60.5, 40.5, 500, 400);
+    ctx.strokeStyle = '#1f77b4';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x = 60; x <= 560; x += 5) {
+        ctx.lineTo(x, 240 + 150 * Math.sin(x / 50));
+    }
+    ctx.stroke();
+    assert.equal(wpd.heatmapFinder.findColorBar(ctx.getImageData(0, 0, 700, 540)), null, 'no bar in a line chart');
+});

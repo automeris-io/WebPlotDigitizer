@@ -570,10 +570,347 @@ wpd.heatmapFinder = (function() {
         };
     }
 
+    // The color bar found by itself: a long thin strip of colors changing
+    // along it and alike across it (a non-paper piece at least 2.5 times as
+    // long as wide; the pieces of a bar cut by a paper-colored middle are
+    // joined), followed to its ends by colorBar, then its tick marks (short
+    // lines across the side of the bar, outside an outline) and their labels
+    // (wpd.textDetection beside the ticks; with no tick marks, the labels'
+    // middles). opts: paper. Returns {orientation ('vertical'|'horizontal'),
+    // ends: [{x, y}] x2 (bottom/left first), width, side ('left', 'right',
+    // 'top', 'bottom' or null), ticks: [{x, y, label: {x0, y0, x1, y1}
+    // (inclusive) or null}] from the bottom/left, p1, p2 (the outermost
+    // labeled ticks, or the outermost ticks; on the bar's middle line; null
+    // with fewer than two)} or null.
+    function findColorBar(imageData, opts) {
+        opts = opts || {};
+        const W = imageData.width,
+            H = imageData.height;
+        const d = imageData.data;
+        const paperRgb = opts.paper || paperOf(imageData);
+        const paper = oklab(...paperRgb);
+        // the pixels' colors as palette entries
+        const idx = new Int32Array(W * H);
+        const palette = [];
+        const keys = new Map();
+        const ink = new wpd.Mask(W, H);
+        for (let i = 0; i < W * H; i++) {
+            const c = wpd.colorUtils.rgbAt(d, 4 * i, 'clear-white');
+            const key = (c[0] << 16) | (c[1] << 8) | c[2];
+            let k = keys.get(key);
+            if (k === undefined) {
+                k = palette.length;
+                const l = oklab(c[0], c[1], c[2]);
+                palette.push({
+                    lab: l,
+                    paper: dist(l, paper)
+                });
+                keys.set(key, k);
+            }
+            idx[i] = k;
+            if (palette[k].paper > 6) {
+                ink.add(i);
+            }
+        }
+        const labAt = (x, y) => palette[idx[y * W + x]].lab;
+        const minLen = Math.max(30, 0.1 * Math.min(W, H));
+        const cc = wpd.vision.connectedComponents(ink);
+        // strips: per piece, the longest run of columns (rows) alike across
+        // (median change < 3) that are mostly ink along the piece, with
+        // colors changing along it
+        const strips = [];
+        for (const comp of cc.components) {
+            const b = comp.bbox;
+            const bw = b.x1 - b.x0 + 1,
+                bh = b.y1 - b.y0 + 1;
+            const vertical = bh >= bw;
+            const L = vertical ? bh : bw,
+                S = vertical ? bw : bh;
+            if (L < minLen || L < 2.5 * S || S < 2) {
+                continue;
+            }
+            // (across a, along t) → pixel
+            const at = vertical ? (a, t) => labAt(a, t) : (a, t) => labAt(t, a);
+            const inkAt = vertical ? (a, t) => ink.has(t * W + a) : (a, t) => ink.has(a * W + t);
+            const a0 = vertical ? b.x0 : b.y0,
+                a1 = vertical ? b.x1 : b.y1;
+            const t0 = vertical ? b.y0 : b.x0,
+                t1 = vertical ? b.y1 : b.x1;
+            const full = [];
+            for (let a = a0; a <= a1; a++) {
+                let n = 0;
+                for (let t = t0; t <= t1; t++) {
+                    n += inkAt(a, t) ? 1 : 0;
+                }
+                full.push(n >= 0.7 * L);
+            }
+            const alike = (a) => {
+                const ch = [];
+                for (let t = t0; t <= t1; t++) {
+                    ch.push(dist(at(a, t), at(a + 1, t)));
+                }
+                return median(ch) < 3;
+            };
+            let best = null,
+                start = null;
+            for (let a = a0; a <= a1; a++) {
+                const on = full[a - a0] && (start == null || alike(a - 1));
+                if (on && start == null) {
+                    start = a;
+                } else if (!on && start != null) {
+                    start = full[a - a0] ? a : null;
+                }
+                if (start != null && (best == null || a - start > best[1] - best[0])) {
+                    best = [start, a];
+                }
+            }
+            if (best == null) {
+                continue;
+            }
+            const am = Math.floor((best[0] + best[1]) / 2);
+            // the colors along the middle: their spread (the farthest from
+            // the median color, both ways)
+            const labs = [];
+            for (let t = t0; t <= t1; t++) {
+                if (inkAt(am, t)) {
+                    labs.push(at(am, t));
+                }
+            }
+            const m = medianLab(labs);
+            const far = labs.map(l => dist(l, m)).sort((p, q) => p - q);
+            const spread = far.length ? far[Math.floor(0.9 * (far.length - 1))] : 0;
+            if (spread < 8) {
+                continue;
+            }
+            strips.push({
+                vertical: vertical,
+                a: am,
+                width: best[1] - best[0] + 1,
+                t0: t0,
+                t1: t1,
+                score: L * spread
+            });
+        }
+        // the pieces of one bar (a paper-colored middle between them) as one
+        for (let i = 0; i < strips.length; i++) {
+            for (let j = strips.length - 1; j > i; j--) {
+                const p = strips[i],
+                    q = strips[j];
+                const gap = Math.max(p.t0, q.t0) - Math.min(p.t1, q.t1);
+                if (p.vertical === q.vertical && Math.abs(p.a - q.a) <= 2 && Math.abs(p.width - q.width) <= 2 &&
+                    gap > 0 && gap <= 0.5 * (p.t1 - p.t0 + q.t1 - q.t0)) {
+                    p.t0 = Math.min(p.t0, q.t0);
+                    p.t1 = Math.max(p.t1, q.t1);
+                    p.score += q.score;
+                    strips.splice(j, 1);
+                }
+            }
+        }
+        strips.sort((p, q) => q.score - p.score);
+        for (const s of strips) {
+            const pos = (t) => s.vertical ? {
+                x: s.a + 0.5,
+                y: t
+            } : {
+                x: t,
+                y: s.a + 0.5
+            };
+            const L = s.t1 - s.t0 + 1;
+            const bar = colorBar(imageData, pos(s.t0 + 0.3 * L), pos(s.t0 + 0.7 * L), 0, 1, {
+                paper: paperRgb
+            });
+            if (bar == null) {
+                continue;
+            }
+            const span = Math.hypot(bar.ends[1].x - bar.ends[0].x, bar.ends[1].y - bar.ends[0].y);
+            if (span < 0.5 * L) {
+                continue;
+            }
+            return Object.assign(barTicks(imageData, bar, s.vertical, palette, idx, paperRgb), {
+                width: bar.width
+            });
+        }
+        return null;
+    }
+
+    // the tick marks and labels of a bar found by findColorBar
+    function barTicks(imageData, bar, vertical, palette, idx, paperRgb) {
+        const W = imageData.width,
+            H = imageData.height;
+        // along t (y down a vertical bar, x along a horizontal one), across a
+        const ends = bar.ends.slice().sort((p, q) => vertical ? q.y - p.y : p.x - q.x);
+        const mid = vertical ? ends[0].x : ends[0].y;
+        const tLo = Math.min(...ends.map(e => vertical ? e.y : e.x)),
+            tHi = Math.max(...ends.map(e => vertical ? e.y : e.x));
+        const strength = (a, t) => {
+            const x = vertical ? a : t,
+                y = vertical ? t : a;
+            return x < 0 || y < 0 || x >= W || y >= H ? 0 : palette[idx[y * W + x]].paper;
+        };
+        const tickInk = 15;
+        const ta = Math.floor(tLo),
+            tb = Math.floor(tHi);
+        const sides = [];
+        for (const s of [-1, 1]) {
+            // pixel columns (rows) outside the bar, out from its edge
+            const first = Math.floor(mid + s * ((bar.width - 1) / 2 + 1));
+            const col = (k) => first + s * k;
+            const frac = (k) => {
+                let n = 0;
+                for (let t = ta; t <= tb; t++) {
+                    n += strength(col(k), t) > tickInk ? 1 : 0;
+                }
+                return n / (tb - ta + 1);
+            };
+            // an outline (most of the bar's length) is passed
+            let k0 = 0;
+            while (k0 < 4 && frac(k0) > 0.6) {
+                k0++;
+            }
+            // tick marks: thin runs across the side starting at one column
+            // (row) next to the bar or its outline (a gap of up to 3 px)
+            const ticksAt = (kk) => {
+                const found = [];
+                let run = null;
+                const close = () => {
+                    if (run && run.t1 - run.t0 <= 3 && run.len >= 2 && run.len <= 24) {
+                        found.push({
+                            t: run.sw / run.w,
+                            end: kk - k0 + run.len
+                        });
+                    }
+                    run = null;
+                };
+                for (let t = ta - 2; t <= tb + 2; t++) {
+                    const w = strength(col(kk), t);
+                    if (w > tickInk && strength(col(kk - 1), t) <= tickInk || w > tickInk && kk === k0) {
+                        let len = 1;
+                        while (len <= 25 && strength(col(kk + len), t) > tickInk) {
+                            len++;
+                        }
+                        if (run == null) {
+                            run = {
+                                t0: t,
+                                t1: t,
+                                sw: 0,
+                                w: 0,
+                                len: 0
+                            };
+                        }
+                        run.t1 = t;
+                        run.sw += w * (t + 0.5);
+                        run.w += w;
+                        run.len = Math.max(run.len, len);
+                    } else {
+                        close();
+                    }
+                }
+                close();
+                return found;
+            };
+            let ticks = [];
+            for (let kk = k0; kk <= k0 + 3 && frac(k0) <= 0.6; kk++) {
+                const found = ticksAt(kk);
+                if (found.length > ticks.length) {
+                    ticks = found;
+                }
+            }
+            // the text beside the ticks (or the bar)
+            const tickEnd = ticks.length ? Math.max(...ticks.map(k => k.end)) : 0;
+            const from = col(k0 + tickEnd),
+                to = col(k0 + tickEnd + 120);
+            const across = [Math.max(0, Math.min(from, to)), Math.min(vertical ? W : H, Math.max(from, to) + 1)];
+            const along = [Math.max(0, ta - 30), Math.min(vertical ? H : W, tb + 31)];
+            const box = vertical ? [across[0], along[0], across[1], along[1]] : [along[0], across[0], along[1], across[1]];
+            const lines = box[2] - box[0] > 2 && box[3] - box[1] > 2 ? wpd.textDetection.find(imageData, {
+                box: box,
+                background: paperRgb,
+                frame: {
+                    contains: () => false
+                }
+            }).lines : [];
+            // a label: the nearest text whose middle along the bar is at
+            // the tick, starting near it
+            const near = lines.filter(l => {
+                const start = vertical ? (s > 0 ? l.x0 - from : from - l.x1) : (s > 0 ? l.y0 - from : from - l.y1);
+                return start >= -1 && start <= 30;
+            });
+            const center = (l) => vertical ? (l.y0 + l.y1 + 1) / 2 : (l.x0 + l.x1 + 1) / 2;
+            const extent = (l) => vertical ? l.y1 - l.y0 + 1 : l.x1 - l.x0 + 1;
+            let marks = ticks.map(k => ({
+                t: k.t,
+                label: null
+            }));
+            if (marks.length === 0) {
+                marks = near.filter(l => center(l) >= tLo - 2 && center(l) <= tHi + 2).map(l => ({
+                    t: center(l),
+                    label: l
+                }));
+            } else {
+                for (const l of near) {
+                    let bestK = null;
+                    for (const k of marks) {
+                        const off = Math.abs(center(l) - k.t);
+                        if (off <= Math.max(4, 0.6 * extent(l)) && (bestK == null || off < Math.abs(center(l) - bestK.t))) {
+                            bestK = k;
+                        }
+                    }
+                    if (bestK && bestK.label == null) {
+                        bestK.label = l;
+                    }
+                }
+            }
+            sides.push({
+                side: vertical ? (s > 0 ? 'right' : 'left') : (s > 0 ? 'bottom' : 'top'),
+                marks: marks,
+                labeled: marks.filter(k => k.label).length
+            });
+        }
+        sides.sort((p, q) => q.labeled - p.labeled || q.marks.length - p.marks.length);
+        const side = sides[0].marks.length ? sides[0] : null;
+        const point = (t) => vertical ? {
+            x: mid,
+            y: t
+        } : {
+            x: t,
+            y: mid
+        };
+        // from the bottom (left) end
+        const marks = side ? side.marks.slice().sort((p, q) => vertical ? q.t - p.t : p.t - q.t) : [];
+        const ticks = marks.map(k => Object.assign(point(k.t), {
+            label: k.label ? {
+                x0: k.label.x0,
+                y0: k.label.y0,
+                x1: k.label.x1,
+                y1: k.label.y1
+            } : null
+        }));
+        const labeled = ticks.filter(k => k.label);
+        const use = labeled.length >= 2 ? labeled : ticks;
+        return {
+            orientation: vertical ? 'vertical' : 'horizontal',
+            ends: ends.map(e => ({
+                x: e.x,
+                y: e.y
+            })),
+            side: side ? side.side : null,
+            ticks: ticks,
+            p1: use.length >= 2 ? {
+                x: use[0].x,
+                y: use[0].y
+            } : null,
+            p2: use.length >= 2 ? {
+                x: use[use.length - 1].x,
+                y: use[use.length - 1].y
+            } : null
+        };
+    }
+
     return {
         oklab: oklab,
         paperOf: paperOf,
         colorBar: colorBar,
+        findColorBar: findColorBar,
         valueOf: valueOf,
         region: region,
         barBox: barBox,

@@ -1965,7 +1965,10 @@ window.wpdAgent = (function() {
         let include = ex.box && ex.box !== 'plot' ? [ex.box] : ex.include;
         let allowed = null,
             area = null;
-        if (!include || include.length === 0) {
+        if ((!include || include.length === 0) && ex.algorithm === 'heatmap') {
+            // the cells' region is found by the algorithm (the bar's colors)
+            include = [];
+        } else if (!include || include.length === 0) {
             area = autoArea(im, axesSpec, ex.keepText);
             if (area == null) {
                 throw new Error(`dataset "${ds.name}": no plot frame found; give extract a "box" (or "include" boxes) around the data`);
@@ -2025,6 +2028,10 @@ window.wpdAgent = (function() {
             [k]: v[2]
         })), ex.params || {});
         algo.setParams(params);
+        let barFound = null;
+        if (algo instanceof wpd.HeatmapAlgo) {
+            barFound = findHeatmapBar(ds, im, algo, params.colorBar);
+        }
         if (ex.algorithm === 'custom-x') {
             if (ex.xvals == null) {
                 throw new Error(`dataset "${ds.name}": custom-x needs "xvals", e.g. [1, 2, 5, 10]`);
@@ -2041,7 +2048,7 @@ window.wpdAgent = (function() {
             const r = algo.lastResult || {};
             if (r.error) {
                 throw new Error(`dataset "${ds.name}": ${{
-                    'no-bar': 'heatmap needs params.colorBar {p1: [px, py], p2: [px, py], v1, v2, log}',
+                    'no-bar': 'heatmap needs params.colorBar {v1, v2, log} (p1, p2: [px, py] when the bar is not found)',
                     'bar-not-found': 'no color bar at params.colorBar p1/p2 (put them on the bar or its tick marks, far apart)',
                     'no-cells': 'no cells in the color bar\'s colors inside the box'
                 }[r.error]}`);
@@ -2063,6 +2070,7 @@ window.wpdAgent = (function() {
             applyLabels(ds, before, ex.labels);
         }
         return finish({
+            colorBarFound: barFound,
             matchedPixels: ad.binaryData.size,
             maskPixels: ad.mask.size,
             params: algo.getParams ? Object.assign(algo.getParams(), params.foundSize ? {
@@ -2071,6 +2079,51 @@ window.wpdAgent = (function() {
             expectedPoints: expected,
             foundPoints: ds.getCount()
         });
+    }
+
+    // A heatmap's color bar with no p1/p2 given: found with its ticks
+    // (wpd.heatmapFinder.findColorBar), p1/p2 on the outermost labeled ticks
+    // (p1 bottom or left); the values v1/v2 at them still come from the
+    // spec. What was found, or null when p1/p2 were given.
+    function findHeatmapBar(ds, im, algo, given) {
+        given = given || {};
+        if (given.p1 != null && given.p2 != null) {
+            return null;
+        }
+        const f = wpd.heatmapFinder.findColorBar(im.imageData);
+        const r1 = (v) => Math.round(v * 10) / 10;
+        const pt = (p) => [r1(p.x), r1(p.y)];
+        if (f == null || f.p1 == null) {
+            throw new Error(`dataset "${ds.name}": no color bar with ticks found; give params.colorBar p1/p2 (two labeled ticks)`);
+        }
+        const out = {
+            orientation: f.orientation,
+            ends: f.ends.map(pt),
+            p1: pt(f.p1),
+            p2: pt(f.p2),
+            ticks: f.ticks.length,
+            labeled: f.ticks.filter(t => t.label).map(t => ({
+                at: pt(t),
+                label: [t.label.x0, t.label.y0, t.label.x1 + 1, t.label.y1 + 1]
+            }))
+        };
+        if (!Number.isFinite(parseFloat(given.v1)) || !Number.isFinite(parseFloat(given.v2))) {
+            const lab = (p) => {
+                const l = out.labeled.find(k => k.at[0] === p[0] && k.at[1] === p[1]);
+                return l ? ` (label box [${l.label.join(',')}])` : '';
+            };
+            throw new Error(`dataset "${ds.name}": color bar found (${f.orientation}); give params.colorBar {"v1", "v2"}: ` +
+                `the values at p1 [${out.p1.join(',')}]${lab(out.p1)} (${f.orientation === 'vertical' ? 'bottom' : 'left'}) and ` +
+                `p2 [${out.p2.join(',')}]${lab(out.p2)}`);
+        }
+        algo.setColorBar({
+            p1: f.p1,
+            p2: f.p2,
+            v1: given.v1,
+            v2: given.v2,
+            log: given.log
+        });
+        return out;
     }
 
     // y of a track at each column (linear between its points; NaN outside)
