@@ -37,6 +37,10 @@ see is often resized. Read other files only when a step sends you there.
 6. **Write.** `T run <work>/spec.json --quiet --project --export <formats from the brief>`
    (`--overwrite` only if the brief allows it).
 
+**Scans** (tilted, shaded paper): add `--clean` to both `draft` commands. It straightens and
+flattens the image as WPD's Image Editing does; the edits are saved in the spec and the
+project, and every position is on the edited image.
+
 **Several panels:** `T panels <image>` lists them; run the quick path once per panel with
 `--panel n` on both `draft` commands, and `--append` from the second panel on, so they go
 into one spec, each panel with its own axes (`Panel n`).

@@ -65,12 +65,14 @@
 //       --labels with one value per major tick (x left to right, y bottom to
 //       top; _ skips a tick) prints an axes spec fragment: the end ticks
 //       calibrate, the others are checks.
-//   draft <image> [--panel n [--append]] [--labels "x:... y:..." --names "L1:A,L2:B" --out <spec.json>] [--name N] [--json]
+//   draft <image> [--clean] [--panel n [--append]] [--labels "x:... y:..." --names "L1:A,L2:B" --out <spec.json>] [--name N] [--json]
 //       Start here. Without --labels: the axes, the grid, the data colors and
 //       one montage of the tick labels and the legend labels (tags x1.., y1..,
 //       L1..). With them: writes a spec (axes from the ticks, a dataset per
 //       data color over the plot area, algorithm auto, curves near "all"
 //       for several curves of a color, ignoreGrid for colors of the grid's).
+//       --clean: scans: the edits they need (straighten, flatten the paper,
+//       remove specks) applied first and saved in the spec ("imageEdits").
 //       --panel n: panel n of a multi-panel figure (the panels command), its
 //       axes named "Panel n"; --append adds it to the spec at --out.
 //   polar <image> [--out <png>] [--labels "r:0.2,0.4 a:0,45"] [--json]
@@ -566,6 +568,19 @@ async function cmdImageOp(args, op) {
         } else if (op === 'draft') {
             const labels = args.labels ? parseLabels(args.labels) : null;
             const panel = args.panel != null ? +args.panel : null;
+            // --clean: the edits a scan needs (straighten, flatten, denoise),
+            // drafted on the edited image and saved in the spec
+            let cleaned = null;
+            if (args.clean) {
+                cleaned = await call('clean', img.b64);
+                console.log(cleaned.ops.length ? `clean: ${cleaned.reasons.join(', ')} -> ${cleaned.ops.map((o) => o.type).join(', ')}` :
+                    'clean: nothing to do');
+                if (cleaned.ops.length) {
+                    img.b64 = cleaned.png;
+                } else {
+                    cleaned = null;
+                }
+            }
             const res = await call('draft', img.b64, {
                 labels: labels,
                 names: args.names ? parseNames(args.names) : null,
@@ -575,7 +590,7 @@ async function cmdImageOp(args, op) {
             if (res.errors && !res.spec && !res.frame) {
                 fail(res.errors.join('; '));
             }
-            const panelArgs = panel != null ? ` --panel ${panel}` + (panel > 1 ? ' --append' : '') : '';
+            const panelArgs = (panel != null ? ` --panel ${panel}` + (panel > 1 ? ' --append' : '') : '') + (args.clean ? ' --clean' : '');
             if (labels) {
                 if (res.errors) {
                     fail(res.errors.join('; '));
@@ -613,6 +628,13 @@ async function cmdImageOp(args, op) {
                 if (imageIndex < 0) {
                     ordered.images.push(imagePath);
                     imageIndex = ordered.images.length - 1;
+                }
+                if (cleaned) {
+                    ordered.imageEdits = ordered.imageEdits || [];
+                    ordered.imageEdits[imageIndex] = cleaned.ops;
+                    for (let k = 0; k < ordered.images.length; k++) {
+                        ordered.imageEdits[k] = ordered.imageEdits[k] || null;
+                    }
                 }
                 const taken = new Set(ordered.axes.map((a) => a.name));
                 for (const a of spec.axes) {
