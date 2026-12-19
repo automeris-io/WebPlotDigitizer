@@ -170,14 +170,24 @@ QUnit.test("hollow markers; specks and a long line alone are not markers", funct
 QUnit.test("MarkerFinderAlgo: auto or a size, saved and loaded", function(assert) {
     const algo = new wpd.MarkerFinderAlgo();
     assert.deepEqual(algo.getParams(), {
-        markerSize: 'auto'
-    }, "auto by default");
+        markerSize: 'auto',
+        shape: 'all'
+    }, "auto by default, every shape");
     algo.setParams({
         markerSize: '9'
     });
     assert.deepEqual(algo.getParams(), {
-        markerSize: 9
+        markerSize: 9,
+        shape: 'all'
     }, "a size");
+    algo.setParams({
+        shape: ' Hollow Circle '
+    });
+    assert.equal(algo.getParams().shape, 'hollow circle', "a shape");
+    algo.setParams({
+        shape: 'blob'
+    });
+    assert.equal(algo.getParams().shape, 'all', "not a shape: every shape");
     algo.setParams({
         markerSize: 'Auto'
     });

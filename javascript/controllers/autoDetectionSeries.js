@@ -20,8 +20,9 @@
 var wpd = wpd || {};
 
 // Several series from one color or one run in Automatic Extraction: All
-// Colors (bar charts: a dataset per color) and Separate Curves (curves of
-// one color that cross: a dataset per curve).
+// Colors (bar charts: a dataset per color), Separate Curves (curves of one
+// color that cross: a dataset per curve) and Separate by Shape (markers of
+// one color: a dataset per shape).
 wpd.extractionSeries = (function() {
     // a dataset name not taken yet ("Dataset 2", ...)
     function newDatasetName(plotData) {
@@ -155,18 +156,8 @@ wpd.extractionSeries = (function() {
         tracks.forEach((t, k) => {
             let ds = active;
             if (k > 0) {
-                ds = new wpd.Dataset();
-                ds.name = newDatasetName(plotData);
+                ds = seriesDataset(plotData, curveAxes, autoDetector, newDatasetName(plotData));
                 ds.colorRGB = new wpd.Color(...wpd.curveTracker.trackColor(k));
-                wpd.appData.addDataset(ds, curveAxes);
-                const ad = plotData.getAutoDetectionDataForDataset(ds);
-                ad.fgColor = autoDetector.fgColor.slice();
-                ad.colorDistance = autoDetector.colorDistance;
-                ad.ignoreGrid = autoDetector.ignoreGrid;
-                ad.colorDetectionMode = 'fg';
-                if (autoDetector.mask != null) {
-                    ad.setMask(wpd.AutoDetectionData.copyMask(autoDetector.mask));
-                }
             } else {
                 ds.clearAll();
             }
@@ -192,8 +183,121 @@ wpd.extractionSeries = (function() {
         wpd.dataPointCounter.setCount(active.getCount());
     }
 
+    // a dataset of the series' axes with the color settings of the active
+    // one (the mask, the grid), to run again alone
+    function seriesDataset(plotData, axes, autoDetector, name) {
+        const ds = new wpd.Dataset();
+        ds.name = name;
+        wpd.appData.addDataset(ds, axes);
+        const ad = plotData.getAutoDetectionDataForDataset(ds);
+        ad.fgColor = autoDetector.fgColor.slice();
+        ad.colorDistance = autoDetector.colorDistance;
+        ad.ignoreGrid = autoDetector.ignoreGrid;
+        ad.colorDetectionMode = 'fg';
+        if (autoDetector.mask != null) {
+            ad.setMask(wpd.AutoDetectionData.copyMask(autoDetector.mask));
+        }
+        return ds;
+    }
+
+    // a name not taken yet: name, else "name 2", ...
+    function freeName(plotData, name, except) {
+        const names = new Set(plotData.getDatasets().filter(d => d !== except).map(d => d.name));
+        let out = name,
+            k = 2;
+        while (names.has(out)) {
+            out = name + ' ' + k++;
+        }
+        return out;
+    }
+
+    // a shape group's name in the user's language ("hollow squares")
+    function shapeLabel(g) {
+        const name = wpd.gettext('shape-' + g.shape);
+        return g.hollow ? wpd.gettext('shape-hollow').replace('%s', name) : name;
+    }
+
+    // markers can be anywhere: not on bar, pie or radar axes
+    function canSeparateShapes() {
+        const a = wpd.appData.getPlotData().getAxesForDataset(wpd.tree.getActiveDataset());
+        return a != null && !(a instanceof wpd.BarAxes || a instanceof wpd.PieAxes || a instanceof wpd.RadarAxes);
+    }
+
+    // Markers of one color with different shapes (a black and white
+    // figure, wpd.markerShapes): one dataset per shape, named after it, in
+    // the legend's order when the legend's swatches are the markers; the
+    // active dataset takes the first. Each dataset keeps the Marker Finder
+    // with its shape, to run again alone.
+    function separateShapes() {
+        const plotData = wpd.appData.getPlotData();
+        const active = wpd.tree.getActiveDataset();
+        const axes = plotData.getAxesForDataset(active);
+        const autoDetector = wpd.algoManager.getAutoDetectionData();
+        if (!canSeparateShapes() || autoDetector.fgColor == null) {
+            return;
+        }
+        const params = {};
+        for (const $field of document.getElementsByClassName('algo-params')) {
+            params[$field.id.replace('algo-param-', '')] = $field.value;
+        }
+        wpd.graphicsWidget.removeTool();
+        const imageData = autoDetector.imageFor(wpd.graphicsWidget.getImageData());
+        const W = imageData.width,
+            H = imageData.height;
+        const where = wpd.extractionAdvice.checkArea(imageData, autoDetector);
+        const ink = wpd.inkCheck.inkMask(imageData, autoDetector.fgColor, autoDetector.colorDistance, where.area, where.exclude);
+        const res = wpd.markerShapes.find(ink, W, H);
+        if (res.groups.length === 0) {
+            wpd.messagePopup.show(wpd.gettext('separate-shapes'), wpd.gettext('separate-shapes-none'));
+            return;
+        }
+        wpd.markerShapes.matchLegend(res, imageData, wpd.legendDetection.find(imageData).entries,
+            autoDetector.fgColor, autoDetector.colorDistance);
+        // legend order first, then the most markers
+        const groups = res.groups.slice().sort((a, b) => (a.legend != null ? a.legend : 1e9) - (b.legend != null ? b.legend : 1e9));
+        const base = active.name;
+        const manual = wpd.algoManager.keepManualPoints(active);
+        wpd.pointUndo.begin();
+        groups.forEach((g, k) => {
+            const name = freeName(plotData, base + ' ' + shapeLabel(g), active);
+            let ds = active;
+            if (k > 0) {
+                ds = seriesDataset(plotData, axes, autoDetector, name);
+                ds.colorRGB = new wpd.Color(...wpd.curveTracker.trackColor(k));
+            } else {
+                ds.clearAll();
+                ds.name = name;
+            }
+            for (const m of g.markers) {
+                ds.addPixel(m.x, m.y);
+            }
+            const algo = new wpd.MarkerFinderAlgo();
+            algo.setParams(Object.assign({}, params, {
+                shape: g.name
+            }));
+            algo._wasRun = true;
+            plotData.getAutoDetectionDataForDataset(ds).algorithm = algo;
+        });
+        if (manual) {
+            wpd.algoManager.restoreManualPoints(active, manual);
+        }
+        wpd.pointUndo.end();
+        // the active dataset's Marker Finder now has its shape
+        wpd.algoManager.renderParameters(autoDetector.algorithm);
+        wpd.extractionAdvice.hideQualityNote();
+        wpd.extractionAdvice.hideSuggestion();
+        wpd.tree.refresh();
+        wpd.tree.selectDataset(active.name, true);
+        wpd.colorPicker.init();
+        wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(axes, active));
+        wpd.graphicsWidget.forceHandlerRepaint();
+        wpd.dataPointCounter.setCount(active.getCount());
+    }
+
     return {
         runAllColors: runAllColors,
+        canSeparateShapes: canSeparateShapes,
+        separateShapes: separateShapes,
         canSeparateCurves: canSeparateCurves,
         separateCurves: separateCurves
     };

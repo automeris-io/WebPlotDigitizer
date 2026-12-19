@@ -698,5 +698,53 @@
  "grid: thick, markers on it": {
   "left": 0.007,
   "damage": 0.012
+ },
+ "shapes: four series, no lines": {
+  "points": 35,
+  "f1": 0.957,
+  "error": 0.391,
+  "found": 4,
+  "missed": 0,
+  "extra": 0
+ },
+ "shapes: three series on lines": {
+  "points": 27,
+  "f1": 0.963,
+  "error": 0.509,
+  "found": 3,
+  "missed": 0,
+  "extra": 0
+ },
+ "shapes: diamond, plus, cross": {
+  "points": 27,
+  "f1": 1,
+  "error": 0.295,
+  "found": 3,
+  "missed": 0,
+  "extra": 0
+ },
+ "shapes: hollow markers on lines": {
+  "points": 17,
+  "f1": 0.97,
+  "error": 0.349,
+  "found": 2,
+  "missed": 0,
+  "extra": 0
+ },
+ "shapes: overlapping series": {
+  "points": 18,
+  "f1": 1,
+  "error": 0.457,
+  "found": 2,
+  "missed": 0,
+  "extra": 0
+ },
+ "shapes: one series on a line": {
+  "points": 9,
+  "f1": 1,
+  "error": 0.27,
+  "found": 1,
+  "missed": 0,
+  "extra": 0
  }
 }

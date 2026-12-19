@@ -1196,6 +1196,133 @@ test('draft: one montage of tick and legend labels, then a spec that runs clean'
     expect(res.datasets.find((d) => d.name === 'Samples').count).toBe(10);
 });
 
+test('black series told apart by their markers: series lists the shapes, draft a dataset per shape, shape each and near', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-shapes');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    const png = await makeChart(page, `(ctx) => {
+        const P = ${CHART.toPixel.toString()};
+        ctx.fillStyle = '#000';
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1;
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        for (let v = 0; v <= 10; v += 2) {
+            const x = 100 + 60 * v + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(x, 501);
+            ctx.lineTo(x, 508);
+            ctx.stroke();
+            ctx.fillText(String(v), x, 526);
+        }
+        ctx.textAlign = 'right';
+        for (let v = 0; v <= 100; v += 20) {
+            const y = 500 - 4 * v + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(99, y);
+            ctx.lineTo(92, y);
+            ctx.stroke();
+            ctx.fillText(String(v), 86, y + 5);
+        }
+        const shape = (kind, x, y) => {
+            ctx.fillStyle = '#000';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            if (kind === 'square') {
+                ctx.rect(x - 6, y - 6, 12, 12);
+                ctx.fillStyle = '#fff';
+                ctx.fill();
+                ctx.stroke();
+            } else if (kind === 'triangle') {
+                ctx.moveTo(x, y - 6);
+                ctx.lineTo(x + 6, y + 6);
+                ctx.lineTo(x - 6, y + 6);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                ctx.arc(x, y, 6, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+        };
+        const series = [['circle', (x) => 10 + 6 * x], ['square', (x) => 75 - 5 * x], ['triangle', (x) => 25 + 20 * Math.sin(x)]];
+        for (const [kind, f] of series) {
+            const pts = [];
+            for (let x = 0.5; x < 7.6; x += 1) {
+                pts.push(P(x, f(x)));
+            }
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            pts.forEach((p, k) => k ? ctx.lineTo(...p) : ctx.moveTo(...p));
+            ctx.stroke();
+            pts.forEach((p) => shape(kind, ...p));
+        }
+        ctx.font = '16px sans-serif';
+        ctx.textAlign = 'left';
+        ['triangle', 'circle', 'square'].forEach((kind, k) => {
+            shape(kind, 580, 130 + 26 * k);
+            ctx.fillStyle = '#000';
+            ctx.fillText(['Gamma', 'Alpha', 'Beta'][k], 596, 136 + 26 * k);
+        });
+    }`);
+    const image = path.join(dir, 'chart.png');
+    fs.writeFileSync(image, png);
+    const series = cli('series', image);
+    for (const sh of ['hollow square 8 \\(\\d+ px, legend 3\\)', '[:;] circle 8 \\(\\d+ px, legend 2\\)', 'triangle-up 8 \\(\\d+ px, legend 1\\)']) {
+        expect(series).toMatch(new RegExp('^  shapes: .*' + sh, 'm'));
+    }
+
+    const specFile = path.join(dir, 'work', 'spec.json');
+    const made = cli('draft', image, '--labels', 'x:0,2,4,6,8,10 y:0,20,40,60,80,100', '--names', 'L1:Gamma,L2:Alpha,L3:Beta',
+        '--out', specFile);
+    expect(made).toMatch(/^wrote .*spec\.json: xy axes Plot, 3 dataset\(s\)/m);
+    const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
+    const shapes = Object.fromEntries(spec.datasets.map((d) => [d.name, d.extract.params.shape]));
+    expect(shapes).toEqual({
+        Gamma: 'triangle-up',
+        Alpha: 'circle',
+        Beta: 'hollow square'
+    });
+    // a dataset per shape ("each", in the legend's order) and one by a
+    // marker near a pixel
+    spec.datasets = [{
+        name: 'S',
+        axes: 'Plot',
+        extract: {
+            algorithm: 'marker-finder',
+            color: '#000000',
+            distance: spec.datasets[0].extract.distance,
+            params: {
+                shape: 'each'
+            }
+        }
+    }, {
+        name: 'Near',
+        axes: 'Plot',
+        extract: {
+            algorithm: 'marker-finder',
+            color: '#000000',
+            distance: spec.datasets[0].extract.distance,
+            params: {
+                near: CHART.toPixel(3.5, 10 + 6 * 3.5)
+            }
+        }
+    }];
+    fs.writeFileSync(specFile, JSON.stringify(spec));
+    const run = cli('run', specFile, '--quiet');
+    for (const name of ['S triangle-up', 'S circle', 'S hollow square', 'Near']) {
+        expect(run).toMatch(new RegExp(`^  ${name} \\[axes Plot\\]: 8 points.*check OK`, 'm'));
+    }
+    expect(run).toMatch(/note: dataset "S": 3 marker shapes of the color/);
+    const res = JSON.parse(fs.readFileSync(path.join(dir, 'work', 'results.json'), 'utf8'));
+    const near = res.datasets.find((d) => d.name === 'Near');
+    expect(near.rows.filter(([x, y]) => Math.abs(y - (10 + 6 * x)) > 0.6)).toEqual([]);
+});
+
 test('draft --panel: each panel of a figure drafted on its own, appended to one spec', async ({
     page
 }) => {

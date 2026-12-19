@@ -815,6 +815,106 @@ test('Marker Finder: markers on their own line and overlapping pairs, no size gi
     await expect(page.locator('#algo-quality-note p.quality-ok')).toHaveText('Every mark of this color has a point');
 });
 
+test('Separate by Shape: one dataset per marker shape of one color, in the legend\'s order', async ({
+    page
+}) => {
+    await openApp(page);
+    // three black series told apart by their markers, joined by black
+    // lines, and a legend with the markers in the top right of the plot
+    await loadImage(page, await makeChart(page, (ctx) => {
+        const P = (x, y) => [100 + 60 * x, 500 - 4 * y];
+        const shape = (kind, x, y) => {
+            ctx.fillStyle = '#000';
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            if (kind === 'square') {
+                ctx.rect(x - 6, y - 6, 12, 12);
+                ctx.fillStyle = '#fff';
+                ctx.fill();
+                ctx.stroke();
+            } else if (kind === 'triangle') {
+                ctx.moveTo(x, y - 6);
+                ctx.lineTo(x + 6, y + 6);
+                ctx.lineTo(x - 6, y + 6);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                ctx.arc(x, y, 6, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+        };
+        const series = [
+            ['circle', (x) => 10 + 6 * x],
+            ['square', (x) => 75 - 5 * x],
+            ['triangle', (x) => 25 + 20 * Math.sin(x)]
+        ];
+        for (const [kind, f] of series) {
+            const pts = [];
+            for (let x = 0.5; x < 7.6; x += 1) {
+                pts.push(P(x, f(x)));
+            }
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            pts.forEach((p, k) => k ? ctx.lineTo(...p) : ctx.moveTo(...p));
+            ctx.stroke();
+            pts.forEach((p) => shape(kind, ...p));
+        }
+        ctx.font = '16px sans-serif';
+        ['triangle', 'circle', 'square'].forEach((kind, k) => {
+            shape(kind, 580, 130 + 26 * k);
+            ctx.fillStyle = '#000';
+            ctx.fillText(['Gamma', 'Alpha', 'Beta'][k], 596, 136 + 26 * k);
+        });
+    }));
+    await calibrateXY(page);
+    await page.locator('#color-button').click();
+    await page.locator('#color-picker-dominant-colors .color-option-box[style*="rgb(0, 0, 0)"]').click();
+    await page.locator('#color-picker-widget button', {
+        hasText: 'X'
+    }).click();
+    // (the legend's markers left out of the mask, for the run below)
+    await page.locator('#legend-text-mask').click();
+    await page.locator('#auto-extract-algo-name').selectOption('markerFinder');
+    await expect(page.locator('#separate-shapes-btn')).toBeVisible();
+    await expect(page.locator('#separate-curves-btn')).toBeHidden();
+    await page.locator('#separate-shapes-btn').click();
+    await expect.poll(() => page.evaluate(() => wpd.appData.getPlotData().getDatasets().length)).toBe(3);
+    const result = await page.evaluate(() => wpd.appData.getPlotData().getDatasets().map((ds) => {
+        const axes = wpd.appData.getPlotData().getAxesForDataset(ds);
+        const pts = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            const p = ds.getPixel(i);
+            pts.push(axes.pixelToData(p.x, p.y));
+        }
+        const algo = wpd.appData.getPlotData().getAutoDetectionDataForDataset(ds).algorithm;
+        return {
+            name: ds.name,
+            pts: pts,
+            shape: algo.getParams().shape
+        };
+    }));
+    // in the legend's order, named after the shapes, each with its 8 markers
+    expect(result.map(r => r.name)).toEqual(['Default Dataset triangles', 'Default Dataset circles',
+        'Default Dataset hollow squares'
+    ]);
+    expect(result.map(r => r.shape)).toEqual(['triangle-up', 'circle', 'hollow square']);
+    const fs = [(x) => 25 + 20 * Math.sin(x), (x) => 10 + 6 * x, (x) => 75 - 5 * x];
+    result.forEach((r, k) => {
+        expect(r.pts.length, r.name).toBe(8);
+        for (const [x, y] of r.pts) {
+            expect(Math.abs(y - fs[k](x)), `${r.name}: (${x}, ${y})`).toBeLessThan(1);
+        }
+    });
+    // saved with the project: the Marker Finder of each with its shape
+    const saved = await page.evaluate(() => JSON.stringify(wpd.appData.getPlotData().serialize()));
+    expect(saved).toContain('"shape":"hollow square"');
+    // running a shape's dataset again finds only its markers
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBe(8);
+});
+
 test('template matching finds both markers of touching pairs', async ({
     page
 }) => {

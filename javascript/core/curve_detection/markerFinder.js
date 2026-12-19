@@ -488,7 +488,9 @@ wpd.markerFinder = (function() {
 
 // "Marker Finder" in the algorithm list: markers of the picked color, the
 // template learned from the chart (wpd.markerFinder); Marker Size is "auto"
-// or a width in px
+// or a width in px. Shape ("all", or a shape name of wpd.markerShapes, e.g.
+// "hollow circle": set by Separate by Shape) keeps only the markers of that
+// shape (the group of that name with the most markers).
 wpd.MarkerFinderAlgo = class extends wpd.ExtractionAlgo {
     static get algoType() {
         return 'MarkerFinderAlgo';
@@ -503,6 +505,13 @@ wpd.MarkerFinderAlgo = class extends wpd.ExtractionAlgo {
             // px > 0, else (blank, "auto", 0, not a number) 'auto'
             parse: wpd.ExtractionAlgo.parse.positiveOrAuto,
             load: (v) => v == null ? 'auto' : v
+        }, {
+            key: 'shape',
+            label: 'Shape',
+            unit: '',
+            value: 'all',
+            parse: (v) => wpd.markerShapes.isName(v) ? String(v).trim().toLowerCase() : 'all',
+            load: (v) => v == null ? 'all' : v
         }];
     }
 
@@ -522,6 +531,14 @@ wpd.MarkerFinderAlgo = class extends wpd.ExtractionAlgo {
             H = autoDetector.imageHeight;
         dataSeries.clearAll();
         if (!(W > 0 && H > 0) || autoDetector.binaryData == null || autoDetector.binaryData.size === 0) {
+            return;
+        }
+        if (this._shape !== 'all') {
+            const group = wpd.markerShapes.find(autoDetector.binaryData, W, H).groups.find(g => g.name === this._shape);
+            this._found = group ? group.size : null;
+            for (const m of group ? group.markers : []) {
+                dataSeries.addPixel(m.x, m.y);
+            }
             return;
         }
         const res = wpd.markerFinder.find(autoDetector.binaryData, W, H, {
