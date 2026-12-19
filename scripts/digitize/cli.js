@@ -877,6 +877,42 @@ function patchSpec(spec, sets) {
     return done;
 }
 
+// One line on whether anything needs looking at: warnings (issues.png and
+// review.md), a calibration check over 0.3% of the axis, or series the
+// check can't tell apart (one color for several datasets, black/gray) that
+// deserve one look at the overlay.
+function verdictText(r, issues) {
+    const look = [];
+    if (r.warnings.length) {
+        look.push(`${r.warnings.length} warning(s)` + (issues ? ' (issues.png)' : ''));
+    }
+    const worst = Math.max(0, ...r.axes.map((a) => a.worstCheckErrorPercent || 0));
+    if (worst > 0.3) {
+        look.push(`a calibration check off by ${worst}% of the axis`);
+    }
+    const colorOf = (d) => d.extraction && d.extraction.color ? d.extraction.color.join(',') : null;
+    const byColor = new Map();
+    for (const d of r.datasets) {
+        const c = colorOf(d);
+        if (c) {
+            byColor.set(c, (byColor.get(c) || 0) + 1);
+        }
+    }
+    const shared = [...byColor].filter(([, n]) => n > 1).map(([c]) => c);
+    const gray = [...byColor.keys()].filter((c) => {
+        const [R, G, B] = c.split(',').map(Number);
+        return Math.max(R, G, B) - Math.min(R, G, B) < 24;
+    });
+    const same = [...new Set(shared.concat(gray))];
+    if (look.length) {
+        return `verdict: look at ${look.join(', ')}`;
+    }
+    if (same.length) {
+        return `verdict: checks OK; look at the overlay once: ${same.length} color(s) the check can't tell series apart in (same color for several datasets, or black/gray)`;
+    }
+    return 'verdict: OK, nothing to look at';
+}
+
 // what the run chose for an extraction: the algorithm "auto" picked, the
 // plot area used for an extraction with no box, grid lines ignored
 function extractionText(entry) {
@@ -1000,9 +1036,8 @@ async function cmdRun(args) {
     if (r.warnings.length) {
         console.log('warnings:');
         r.warnings.forEach((w) => console.log('  - ' + w));
-    } else if (args.quiet) {
-        console.log('no warnings');
     }
+    console.log(verdictText(r, result.issues));
     if (args.issueViews) {
         console.log(result.issues ? `issues.png: ${result.issues.count} flagged spot(s), the overlay cropped around each` :
             'no flagged spots (no issues.png)');

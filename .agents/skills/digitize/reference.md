@@ -166,7 +166,10 @@ treat `[...]` specially, and names can have spaces.
 ## Output
 
 `run` prints the check errors, a summary of each dataset (with its first and last rows) and
-any warnings; with `--quiet`, one line per axes and dataset and the warnings. It writes:
+any warnings; with `--quiet`, one line per axes and dataset and the warnings. The last line is a verdict:
+`OK, nothing to look at`; what to look at (warnings, a calibration check over 0.3%); or, with
+every check OK, one look at the overlay for series the check can't tell apart (several datasets
+of one color, black/gray). It writes:
 
 - `results.json`, with for each dataset:
   - `fields` (column names), and `rows` (the data, as WPD exports it; dates as text)

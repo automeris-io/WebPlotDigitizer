@@ -182,7 +182,7 @@ test('the digitize tool calibrates, extracts and writes a project the app opens'
     expect(quiet).toContain('set datasets[Markers].extract.params.maxDia: 3 -> 30');
     expect(quiet).toMatch(/^  Markers \[axes Chart\]: 5 points; check OK, 100% of the ink explained$/m);
     expect(quiet).toMatch(/^  Line \[axes Chart\]: \d+ points; check OK, \d+% of the ink explained$/m);
-    expect(quiet).toContain('no warnings');
+    expect(quiet).toContain('verdict: OK, nothing to look at');
     expect(quiet.split('\n').length).toBeLessThan(10);
     expect(JSON.parse(fs.readFileSync(path.join(dir, 'spec.json'), 'utf8'))).toEqual(spec);
 
@@ -1183,6 +1183,8 @@ test('draft: one montage of tick and legend labels, then a spec that runs clean'
 
     const run = cli('run', specFile, '--quiet');
     expect(run).toMatch(/worst error 0(\.\d+)?% of axis/);
+    // two curves of one color: one look at the overlay
+    expect(run).toMatch(/^verdict: checks OK; look at the overlay once: 1 color/m);
     for (const name of ['Linear', 'Samples', 'Series 1 1', 'Series 1 2']) {
         expect(run).toMatch(new RegExp(`^  ${name} \\[axes Plot\\]: \\d+ points.*check OK`, 'm'));
     }
@@ -1255,6 +1257,7 @@ test('draft --panel: each panel of a figure drafted on its own, appended to one 
     expect(spec.axes[1].calibration.x1[0]).toBeCloseTo(520.5, 0);
     expect(spec.datasets.map((d) => d.name)).toEqual(['Series 1', 'Series 1 (Panel 2)']);
     const run = cli('run', specFile, '--quiet');
+    expect(run).toMatch(/^verdict: OK, nothing to look at$/m);
     expect(run).toMatch(/axes Panel 1 .*worst error 0(\.\d+)?% of axis/);
     expect(run).toMatch(/axes Panel 2 .*worst error 0(\.\d+)?% of axis/);
     const res = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
