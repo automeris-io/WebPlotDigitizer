@@ -43,8 +43,8 @@ ticks it found, or with `--min-length 0.15` for small plots.
   1..N, and say in your reply what the numbers stand for.
 - **Dates** are strings (`"2024/01/15"`), in the calibration and in `xvals`. Use them only when
   the labels are dates and the spacing is uniform in time.
-- **Broken axis** (a gap with another scale beyond it): `"breaks"` on the axes, see
-  [reference.md](reference.md).
+- **Broken axis** (a gap with another scale beyond it): `draft --labels` adds the break when
+  the tick values need two scales (three labeled ticks or more on each side); by hand, `"breaks"` on the axes, see [reference.md](reference.md).
 - **Second Y axis** on the right (when `draft` finds none): another XY axes with the same `x1`/`x2` and the right axis's
   `y1`/`y2`; the datasets read against it name it.
 - Bar and polar charts: [bar.md](bar.md), [polar.md](polar.md).

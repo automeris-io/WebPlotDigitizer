@@ -59,7 +59,8 @@ for tilted scans; the X points then need to lie on the X axis and the Y points o
 
 A broken axis (a gap with a different scale beyond it): add `"breaks": {"y": [{"p1": [px, py,
 value], "p2": [px, py, value]}]}` (or `"x"`) with two labeled ticks of each other part. The
-parts meet halfway between their nearest ticks; each part reads with its own scale.
+parts meet halfway between their nearest ticks; each part reads with its own scale. `draft --labels` and `axes --labels` add
+the break themselves when the tick values need two scales (`broken y axis: ...`).
 
 A second Y scale (a right-hand axis): add another XY axes with the same `x1`/`x2` and the
 right axis's `y1`/`y2` (their `px` on the right axis), and give the datasets read against it

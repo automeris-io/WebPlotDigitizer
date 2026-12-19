@@ -2190,3 +2190,82 @@ test('draft: series named from labels written beside the curves', async ({
     const run = cli('run', specFile, '--quiet');
     expect(run).toMatch(/^verdict: OK, nothing to look at$/m);
 });
+
+test('draft: a y axis broken in two scales gets an axis break', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-axis-break');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // y ticks every 80 px: 0, 10, 20 below the break (8 px per unit), 100,
+    // 150, 200 above it (1.6 px per unit), break marks across the axis between;
+    // a blue line in the lower part, a red one in the upper
+    const png = await makeChart(page, `(ctx) => {
+        const lowY = (v) => 500 - 8 * v,
+            highY = (v) => 260 - 1.6 * (v - 100);
+        const X = (x) => 100 + 60 * x;
+        ctx.fillStyle = '#000';
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1;
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        for (let v = 0; v <= 10; v += 2) {
+            const x = X(v) + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(x, 501);
+            ctx.lineTo(x, 508);
+            ctx.stroke();
+            ctx.fillText(String(v), x, 526);
+        }
+        ctx.textAlign = 'right';
+        const tick = (y, v) => {
+            ctx.beginPath();
+            ctx.moveTo(99, y + 0.5);
+            ctx.lineTo(92, y + 0.5);
+            ctx.stroke();
+            ctx.fillText(String(v), 86, y + 5);
+        };
+        [0, 10, 20].forEach((v) => tick(lowY(v), v));
+        [100, 150, 200].forEach((v) => tick(highY(v), v));
+        ctx.beginPath();
+        ctx.moveTo(93, 296);
+        ctx.lineTo(107, 290);
+        ctx.moveTo(93, 310);
+        ctx.lineTo(107, 304);
+        ctx.stroke();
+        const curve = (f, toY, color) => {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 0.2; x <= 9.8; x += 0.05) {
+                x === 0.2 ? ctx.moveTo(X(x), toY(f(x))) : ctx.lineTo(X(x), toY(f(x)));
+            }
+            ctx.stroke();
+        };
+        curve((x) => 2 + 1.5 * x, lowY, '#1f77b4');
+        curve((x) => 110 + 8 * x, highY, '#d62728');
+    }`);
+    const image = path.join(dir, 'chart.png');
+    fs.writeFileSync(image, png);
+    const out = cli('draft', image);
+    expect(out).toMatch(/^y axis .*: 6 major ticks/m);
+    const specFile = path.join(dir, 'spec.json');
+    const made = cli('draft', image, '--labels', 'x:0,2,4,6,8,10 y:0,10,20,100,150,200', '--names', '#1f77b4:Low,#d62728:High', '--out', specFile);
+    expect(made).toMatch(/^broken y axis: the ticks need two scales; a break added with the part 100\.\.200/m);
+    expect(made).toMatch(/fit residual: x 0 px, y 0(\.\d+)? px$/m);
+    const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
+    expect(spec.axes[0].calibration.y1[2]).toBe(0);
+    expect(spec.axes[0].calibration.y2[2]).toBe(20);
+    expect(spec.axes[0].breaks.y).toHaveLength(1);
+    const run = cli('run', specFile, '--quiet');
+    expect(run).toMatch(/^verdict: OK, nothing to look at$/m);
+    const res = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+    const rows = (n) => res.datasets.find((d) => d.name === n).rows;
+    expect(rows('Low').length).toBeGreaterThan(20);
+    expect(rows('Low').filter(([x, y]) => Math.abs(y - (2 + 1.5 * x)) > 0.2)).toEqual([]);
+    expect(rows('High').length).toBeGreaterThan(20);
+    expect(rows('High').filter(([x, y]) => Math.abs(y - (110 + 8 * x)) > 1)).toEqual([]);
+});
