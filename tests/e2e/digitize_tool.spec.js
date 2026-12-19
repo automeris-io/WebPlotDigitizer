@@ -2103,3 +2103,90 @@ test('draft --clean: a tilted, uneven, specked scan straightened and cleaned, th
     const tar = require('node:zlib').gunzipSync(fs.readFileSync(path.join(dir, 'cleaned.tar.gz'))).toString('latin1');
     expect(tar).toContain('"imageEdits":{"0":{"1":{"ops":[{"type":"flatten"');
 });
+
+test('draft: series named from labels written beside the curves', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-inline-labels');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // three curves with no legend: a label at the right end of two (one
+    // black text, one in the curve's color) and one above the middle of the
+    // third; and a title in the plot
+    const png = await makeChart(page, `(ctx) => {
+        const P = ${CHART.toPixel.toString()};
+        ctx.fillStyle = '#000';
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1;
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        for (let v = 0; v <= 10; v += 2) {
+            const x = 100 + 60 * v + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(x, 501);
+            ctx.lineTo(x, 508);
+            ctx.stroke();
+            ctx.fillText(String(v), x, 526);
+        }
+        ctx.textAlign = 'right';
+        for (let v = 0; v <= 100; v += 20) {
+            const y = 500 - 4 * v + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(99, y);
+            ctx.lineTo(92, y);
+            ctx.stroke();
+            ctx.fillText(String(v), 86, y + 5);
+        }
+        const curve = (f, color, x1) => {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 0.2; x <= x1; x += 0.05) {
+                x === 0.2 ? ctx.moveTo(...P(x, f(x))) : ctx.lineTo(...P(x, f(x)));
+            }
+            ctx.stroke();
+        };
+        curve((x) => 15 + 2 * x, '#1f77b4', 8.5);
+        curve((x) => 40 + 3 * x, '#d62728', 8.5);
+        curve((x) => 80 - 3 * x, '#2ca02c', 9.8);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#000';
+        ctx.fillText('Low', ...P(8.65, 15 + 2 * 8.5 - 1));
+        ctx.fillStyle = '#d62728';
+        ctx.fillText('High', ...P(8.65, 40 + 3 * 8.5 - 1));
+        ctx.fillStyle = '#000';
+        ctx.fillText('Falling', ...P(4.6, 80 - 3 * 4.5 + 3));
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText('Three runs', 360, 130);
+    }`);
+    const image = path.join(dir, 'chart.png');
+    fs.writeFileSync(image, png);
+    const out = cli('draft', image);
+    expect(out).toMatch(/#1f77b4 line label L\d/);
+    expect(out).toMatch(/#d62728 line label L\d/);
+    expect(out).toMatch(/#2ca02c line label L\d/);
+    expect(out).toMatch(/--names "L1:\?,L2:\?,L3:\?"/);
+    const json = JSON.parse(cli('draft', image, '--json'));
+    const tagOf = Object.fromEntries(json.series.map((c) => [c.hex, c.legend]));
+    // the labels' boxes are where they were written
+    const box = (hex) => json.labels.find((l) => l.tag === tagOf[hex]).box;
+    expect(box('#1f77b4')[0]).toBeGreaterThan(610);
+    expect(box('#1f77b4')[3]).toBeGreaterThan(360);
+    expect(box('#d62728')[3]).toBeLessThan(300);
+    expect(box('#2ca02c')[0]).toBeLessThan(400);
+    const specFile = path.join(dir, 'spec.json');
+    const names = `${tagOf['#1f77b4']}:Low,${tagOf['#d62728']}:High,${tagOf['#2ca02c']}:Falling`;
+    cli('draft', image, '--labels', 'x:0,2,4,6,8,10 y:0,20,40,60,80,100', '--names', names, '--out', specFile);
+    const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
+    expect(Object.fromEntries(spec.datasets.map((d) => [d.extract.color, d.name]))).toEqual({
+        '#1f77b4': 'Low',
+        '#d62728': 'High',
+        '#2ca02c': 'Falling'
+    });
+    // the labels are left out of the extraction
+    const run = cli('run', specFile, '--quiet');
+    expect(run).toMatch(/^verdict: OK, nothing to look at$/m);
+});
