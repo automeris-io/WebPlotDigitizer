@@ -35,11 +35,15 @@ see is often resized. Read other files only when a step sends you there.
 6. **Write.** `T run <work>/spec.json --quiet --project --export <formats from the brief>`
    (`--overwrite` only if the brief allows it).
 
+**Several panels:** `T panels <image>` lists them; run the quick path once per panel with
+`--panel n` on both `draft` commands, and `--append` from the second panel on, so they go
+into one spec, each panel with its own axes (`Panel n`).
+
 Read instead, when:
 
 | The figure | Read |
 | --- | --- |
-| `draft` finds no axes, a residual stays over 1.5 px, several panels, a tilted scan, date or category axes, a broken or second Y axis | [calibrate.md](calibrate.md) |
+| `draft` finds no axes, a residual stays over 1.5 px, a tilted scan, date or category axes, a broken or second Y axis | [calibrate.md](calibrate.md) |
 | Bars | [bar.md](bar.md) (`draft` makes bar axes when most data colors draw bars) |
 | Polar charts | [polar.md](polar.md) |
 | Series sampled at known X (dates, categories), markers missed, error bars, loops, values to place by hand | the method table in [reference.md](reference.md) |

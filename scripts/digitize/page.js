@@ -1018,8 +1018,28 @@ window.wpdAgent = (function() {
     async function draft(b64, {
         labels = null,
         names = null,
-        minLength = 0.25
+        minLength = 0.25,
+        panel = null
     } = {}) {
+        if (panel != null) {
+            // one panel of a multi-panel figure: drafted on its crop, the
+            // positions moved back into the whole image
+            const ps = await panels(b64);
+            if (!(panel >= 1 && panel <= ps.length)) {
+                return {
+                    errors: [`panel ${panel}: the image has ${ps.length} panel(s) (see the panels command)`]
+                };
+            }
+            const cut = await crop(b64, {
+                box: ps[panel - 1].crop
+            });
+            const inner = await draft(cut.png, {
+                labels: labels,
+                names: names,
+                minLength: minLength
+            });
+            return shiftDraft(inner, cut.box[0], cut.box[1], panel);
+        }
         const im = await decode(b64);
         const W = im.width,
             H = im.height;
@@ -1227,6 +1247,45 @@ window.wpdAgent = (function() {
         });
         out.spec = spec;
         return out;
+    }
+
+    // a panel's draft (positions in its crop) moved by dx, dy into the image
+    function shiftDraft(d, dx, dy, panel) {
+        const r2 = (v) => +v.toFixed(2);
+        const pt = (p) => p && [r2(p[0] + dx), r2(p[1] + dy)].concat(p.slice(2));
+        const box = (b) => b && [r2(b[0] + dx), r2(b[1] + dy), r2(b[2] + dx), r2(b[3] + dy)];
+        if (d.frame) {
+            d.frame.box = box(d.frame.box);
+        }
+        for (const [a, along] of [
+                [d.x, dy],
+                [d.y, dx]
+            ]) {
+            if (!a) {
+                continue;
+            }
+            a.line = r2(a.line + along);
+            (a.anchors || []).forEach((t) => {
+                t.px = pt(t.px);
+                t.label = box(t.label);
+            });
+            (a.ticks || []).forEach((t) => (t.px = pt(t.px)));
+        }
+        if (d.legend) {
+            d.legend.box = box(d.legend.box);
+            d.legend.entries.forEach((e) => (e.label = box(e.label)));
+        }
+        if (d.spec) {
+            for (const a of d.spec.axes) {
+                for (const k of Object.keys(a.calibration || {})) {
+                    a.calibration[k] = pt(a.calibration[k]);
+                }
+                (a.checks || []).forEach((c) => (c.px = pt(c.px)));
+            }
+        }
+        d.panel = panel;
+        d.offset = [dx, dy];
+        return d;
     }
 
     // pixels of `color` (within `distance`; default: the distance of the
@@ -1694,8 +1753,11 @@ window.wpdAgent = (function() {
         }
         const W = im.width,
             H = im.height;
+        // with hints (the calibration points pick the panel), the shorter
+        // lines of small panels count too
         const frame = wpd.plotFrame.detect(im.imageData, {
-            hints: hints
+            hints: hints,
+            minLength: hints.length ? 0.1 : 0.25
         });
         let out = null;
         if (frame != null) {

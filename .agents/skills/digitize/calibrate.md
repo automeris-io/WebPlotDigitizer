@@ -1,16 +1,16 @@
 # Calibrating by hand
 
 Read this when `draft` finds no axes or its residual stays high, and for several panels,
-tilted scans, date, category, broken or secondary axes. `T` is `node scripts/digitize/cli.js`.
+tilted scans, date, category, broken or secondary axes, and panels `draft --panel` misses. `T` is `node scripts/digitize/cli.js`.
 Write the axes into the spec yourself ([reference.md](reference.md) has the format); `draft`
 can still write the datasets (`--labels` with the values it found, then replace the axes).
 
 ## Several panels
 
 `T panels <image>` lists the plots in reading order, each frame and a crop box with room for
-its tick labels. Either `T crop` each panel into its own image and run the quick path on it,
-or keep one image and give each panel its own axes, with every dataset's area (`box`) inside
-its panel. Panels of one figure go in one project.
+its tick labels; `draft --panel n` uses that crop. When a panel is not found, `T crop` it
+into its own image and run the quick path on that, or calibrate it by hand below, with every
+dataset's area (`box`) inside its panel. Panels of one figure go in one project.
 
 ## From the lines
 

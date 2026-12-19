@@ -1191,3 +1191,76 @@ test('draft: one montage of tick and legend labels, then a spec that runs clean'
     expect(lin.rows.filter(([x, y]) => Math.abs(y - (20 + 6 * x)) > 0.6)).toEqual([]);
     expect(res.datasets.find((d) => d.name === 'Samples').count).toBe(10);
 });
+
+test('draft --panel: each panel of a figure drafted on its own, appended to one spec', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-draft-panels');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // two boxed panels, x 0..10 and y 0..100 each: a blue line in the
+    // first (y = 10 + 8x), a red one in the second (y = 90 - 7x)
+    const png = await makePng(page, 900, 440, `(ctx) => {
+        ctx.font = '13px sans-serif';
+        [[80, '#1f77b4', (x) => 10 + 8 * x], [520, '#d62728', (x) => 90 - 7 * x]].forEach(([x0, color, f]) => {
+            const P = (x, y) => [x0 + 30 * x, 360 - 3 * y];
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x0 + 0.5, 60.5, 300, 300);
+            ctx.fillStyle = '#000';
+            ctx.textAlign = 'center';
+            for (let v = 0; v <= 10; v += 2) {
+                const x = x0 + 30 * v + 0.5;
+                ctx.beginPath();
+                ctx.moveTo(x, 361);
+                ctx.lineTo(x, 367);
+                ctx.stroke();
+                ctx.fillText(String(v), x, 382);
+            }
+            ctx.textAlign = 'right';
+            for (let v = 0; v <= 100; v += 25) {
+                const y = 360 - 3 * v + 0.5;
+                ctx.beginPath();
+                ctx.moveTo(x0, y);
+                ctx.lineTo(x0 - 6, y);
+                ctx.stroke();
+                ctx.fillText(String(v), x0 - 9, y + 4);
+            }
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 0.3; x <= 9.7; x += 0.1) {
+                x === 0.3 ? ctx.moveTo(...P(x, f(x))) : ctx.lineTo(...P(x, f(x)));
+            }
+            ctx.stroke();
+        });
+    }`);
+    const image = path.join(dir, 'figure.png');
+    fs.writeFileSync(image, png);
+    const out = cli('draft', image, '--panel', '2');
+    expect(out).toMatch(/^panel 2 \(offset \d+,\d+\): frame box \[5\d\d/m);
+    expect(out).toMatch(/^series: #d62728 line/m);
+    expect(out).toMatch(/^next: draft .* --panel 2 --append --labels "x:\?,\?,\?,\?,\?,\? y:\?,\?,\?,\?,\?"/m);
+    expect(fs.existsSync(path.join(dir, 'figure-panel2-labels.png'))).toBe(true);
+    const specFile = path.join(dir, 'spec.json');
+    const labels = ['--labels', 'x:0,2,4,6,8,10 y:0,25,50,75,100'];
+    expect(cli('draft', image, '--panel', '1', ...labels, '--out', specFile)).toMatch(/^wrote .*: xy axes Panel 1, 1 dataset/m);
+    expect(cli('draft', image, '--panel', '2', '--append', ...labels, '--out', specFile)).toMatch(/^added to .*: xy axes Panel 2, 1 dataset/m);
+    const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
+    expect(spec.images).toEqual(['figure.png']);
+    expect(spec.axes.map((a) => a.name)).toEqual(['Panel 1', 'Panel 2']);
+    expect(spec.axes[1].calibration.x1[0]).toBeCloseTo(520.5, 0);
+    expect(spec.datasets.map((d) => d.name)).toEqual(['Series 1', 'Series 1 (Panel 2)']);
+    const run = cli('run', specFile, '--quiet');
+    expect(run).toMatch(/axes Panel 1 .*worst error 0(\.\d+)?% of axis/);
+    expect(run).toMatch(/axes Panel 2 .*worst error 0(\.\d+)?% of axis/);
+    const res = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+    const [a, b] = res.datasets;
+    expect(a.extraction.area[2]).toBeLessThan(390);
+    expect(b.extraction.area[0]).toBeGreaterThan(515);
+    expect(a.rows.filter(([x, y]) => Math.abs(y - (10 + 8 * x)) > 1)).toEqual([]);
+    expect(b.rows.filter(([x, y]) => Math.abs(y - (90 - 7 * x)) > 1)).toEqual([]);
+});
