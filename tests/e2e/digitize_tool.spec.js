@@ -930,3 +930,161 @@ test('curves picks one of several same-color curves; trace follows a loop throug
     fs.writeFileSync(specFile, JSON.stringify(spec));
     expect(() => cli('run', specFile, '--quiet')).toThrow(/the color draws 2 curves; give params\.near \[px, py\].*curve 1: \[/);
 });
+
+test('run with no box: the plot area without text and legend, the algorithm chosen, grid lines ignored, every curve of a color', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-auto');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    const png = await makeChart(page, `(ctx) => {
+        const P = ${CHART.toPixel.toString()};
+        // a dark gray grid and tick marks pointing into the plot (between
+        // the grid lines)
+        ctx.strokeStyle = '#555555';
+        ctx.lineWidth = 1;
+        for (let x = 1; x < 10; x++) {
+            ctx.beginPath();
+            ctx.moveTo(100 + 60 * x + 0.5, 101);
+            ctx.lineTo(100 + 60 * x + 0.5, 499);
+            ctx.stroke();
+        }
+        for (let y = 20; y < 100; y += 20) {
+            ctx.beginPath();
+            ctx.moveTo(101, 500 - 4 * y + 0.5);
+            ctx.lineTo(699, 500 - 4 * y + 0.5);
+            ctx.stroke();
+        }
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2;
+        for (let x = 0.5; x < 10; x++) {
+            ctx.beginPath();
+            ctx.moveTo(100 + 60 * x, 499);
+            ctx.lineTo(100 + 60 * x, 492);
+            ctx.stroke();
+        }
+        const curve = (f, color, x0, x1) => {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = x0; x <= x1; x += 0.05) {
+                x === x0 ? ctx.moveTo(...P(x, f(x))) : ctx.lineTo(...P(x, f(x)));
+            }
+            ctx.stroke();
+        };
+        curve((x) => 30 + 3 * x, '#1f77b4', 0.2, 9.8);
+        ctx.fillStyle = '#2ca02c';
+        for (let x = 0.5; x < 10; x += 1) {
+            ctx.beginPath();
+            ctx.arc(...P(x, 70 + 8 * Math.sin(x)), 5, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+        curve((x) => 12 + 0.4 * x * x, '#000000', 0.2, 9.8);
+        curve((x) => 50 + 25 * Math.sin(x), '#d62728', 0.2, 9.8);
+        curve((x) => 50 - 25 * Math.sin(x), '#d62728', 0.2, 9.8);
+        // a legend inside the plot, with a blue swatch, and a black label
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(560, 101, 139, 59);
+        ctx.strokeStyle = '#1f77b4';
+        ctx.beginPath();
+        ctx.moveTo(570, 125);
+        ctx.lineTo(600, 125);
+        ctx.stroke();
+        ctx.fillStyle = '#2ca02c';
+        ctx.beginPath();
+        ctx.arc(585, 147, 5, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.font = '14px sans-serif';
+        ctx.fillStyle = '#000000';
+        ctx.fillText('Linear', 608, 130);
+        ctx.fillText('Samples', 608, 152);
+        ctx.fillText('Quadratic growth', 150, 150);
+    }`);
+    fs.writeFileSync(path.join(dir, 'chart.png'), png);
+    const spec = {
+        name: 'auto',
+        images: ['chart.png'],
+        axes: [{
+            name: 'Chart',
+            calibration: {
+                x1: [100, 500, 0],
+                x2: [700, 500, 10],
+                y1: [100, 500, 0],
+                y2: [100, 100, 100]
+            }
+        }],
+        datasets: [{
+            name: 'Linear',
+            axes: 'Chart',
+            extract: {
+                algorithm: 'auto',
+                color: '#1f77b4'
+            }
+        }, {
+            name: 'Samples',
+            axes: 'Chart',
+            extract: {
+                algorithm: 'auto',
+                color: '#2ca02c'
+            }
+        }, {
+            name: 'Quadratic',
+            axes: 'Chart',
+            extract: {
+                algorithm: 'averaging-window',
+                color: '#000000',
+                distance: 160,
+                ignoreGrid: true,
+                params: {
+                    xStep: 5,
+                    yStep: 5
+                }
+            }
+        }, {
+            name: 'Red',
+            axes: 'Chart',
+            extract: {
+                algorithm: 'curves',
+                color: '#d62728',
+                params: {
+                    near: 'all',
+                    step: 6
+                }
+            }
+        }]
+    };
+    const specFile = path.join(dir, 'spec.json');
+    fs.writeFileSync(specFile, JSON.stringify(spec));
+    const out = cli('run', specFile, '--quiet');
+    expect(out).toMatch(/^  Linear \[axes Chart\]: \d+ points \{auto: averaging-window for line \(xStep \d+\); plot area \[\d+,\d+,\d+,\d+\], text\/legend left out\}; check OK/m);
+    expect(out).toMatch(/^  Samples \[axes Chart\]: 10 points \{auto: marker-finder for markers; plot area/m);
+    expect(out).toMatch(/^  Quadratic \[axes Chart\]: \d+ points \{plot area .*; grid ignored\}; check OK/m);
+    expect(out).toMatch(/^  Red 1 \[axes Chart\]: \d+ points/m);
+    expect(out).toMatch(/^  Red 2 \[axes Chart\]: \d+ points/m);
+    expect(out).toMatch(/^note: dataset "Red": 2 curves of the color/m);
+    const res = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+    const byName = Object.fromEntries(res.datasets.map(d => [d.name, d]));
+    // the area is inside the frame, clear of the tick marks pointing in
+    const area = byName.Linear.extraction.area;
+    expect(area[0]).toBeGreaterThanOrEqual(101);
+    expect(area[1]).toBeLessThanOrEqual(103);
+    expect(area[3]).toBeLessThanOrEqual(492);
+    expect(area[3]).toBeGreaterThanOrEqual(485);
+    const off = (rows, f, tol) => rows.filter(([x, y]) => Math.abs(y - f(x)) > tol);
+    // no points on the legend's swatch, the label or the grid lines
+    expect(off(byName.Linear.rows, (x) => 30 + 3 * x, 1.5)).toEqual([]);
+    expect(off(byName.Samples.rows, (x) => 70 + 8 * Math.sin(x), 1)).toEqual([]);
+    expect(off(byName.Quadratic.rows, (x) => 12 + 0.4 * x * x, 1.5)).toEqual([]);
+    expect(byName.Quadratic.rows.length).toBeGreaterThan(50);
+    // Red 1 is the upper curve at x = 1.5
+    for (const [name, s] of [
+            ['Red 1', 1],
+            ['Red 2', -1]
+        ]) {
+        const rows = byName[name].rows.filter(([x]) => Math.abs(x - 1.5) < 0.3);
+        expect(off(rows, (x) => 50 + s * 25 * Math.sin(x), 1.5), name).toEqual([]);
+    }
+});

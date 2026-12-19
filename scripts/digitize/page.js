@@ -1391,7 +1391,8 @@ window.wpdAgent = (function() {
         };
     }
 
-    function buildMask(width, height, include, exclude, circles) {
+    // allowed (optional): a Uint8Array per pixel, 1 where the area may be
+    function buildMask(width, height, include, exclude, circles, allowed) {
         const excluded = new Uint8Array(width * height);
         for (const area of exclude || []) {
             const sh = shapeOf(area, width, height);
@@ -1410,7 +1411,7 @@ window.wpdAgent = (function() {
             for (let y = sh.bbox[1]; y < sh.bbox[3]; y++) {
                 for (let x = sh.bbox[0]; x < sh.bbox[2]; x++) {
                     const i = y * width + x;
-                    if (excluded[i] || !sh.has(x, y)) {
+                    if (excluded[i] || !sh.has(x, y) || (allowed && !allowed[i])) {
                         continue;
                     }
                     if (inCircles.length && !inCircles.some(([cx, cy, rad]) => (x - cx) ** 2 + (y - cy) ** 2 <= rad * rad)) {
@@ -1435,25 +1436,291 @@ window.wpdAgent = (function() {
         return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
     }
 
-    function extract(plotData, ds, axes, im, ex) {
-        const make = ALGORITHMS[ex.algorithm];
-        if (make === undefined) {
-            throw new Error(`dataset "${ds.name}": unknown algorithm "${ex.algorithm}" (${Object.keys(ALGORITHMS).join(', ')})`);
+    // The plot area of an extraction with no box (or box "plot"): the plot
+    // frame holding the axes' calibration points (wpd.plotFrame), inset by
+    // the tick marks pointing into it, with text and the legend left out
+    // (wpd.legendDetection.exclusionMask) unless keepText: what the mask
+    // row's Plot Area and Legend/Text buttons give in WPD. Cached per image.
+    // Returns {box, allowed (Uint8Array), textPixels} or null (no frame).
+    const autoAreas = new WeakMap();
+
+    function autoArea(im, axesSpec, keepText) {
+        const hints = [];
+        for (const v of Object.values((axesSpec && axesSpec.calibration) || {})) {
+            if (Array.isArray(v) && typeof v[0] === 'number' && typeof v[1] === 'number') {
+                hints.push([v[0], v[1]]);
+            }
         }
-        const include = ex.box ? [ex.box] : ex.include;
-        if (!include || include.length === 0) {
-            throw new Error(`dataset "${ds.name}": extract needs a "box" (or "include" boxes) around the data`);
+        const key = JSON.stringify([hints, !!keepText]);
+        let cache = autoAreas.get(im.imageData);
+        if (cache == null) {
+            autoAreas.set(im.imageData, cache = new Map());
+        }
+        if (cache.has(key)) {
+            return cache.get(key);
+        }
+        const W = im.width,
+            H = im.height;
+        const frame = wpd.plotFrame.detect(im.imageData, {
+            hints: hints
+        });
+        let out = null;
+        if (frame != null) {
+            // ticks pointing in: the median length of a side's (label glyphs
+            // and data touching the line are fewer, or longer); grid lines
+            // meeting the frame are not ticks
+            const lines = wpd.lineDetection.detect(im.imageData, {
+                minLength: 0.25
+            });
+            const gridX = lines.vertical.map((l) => l.x),
+                gridY = lines.horizontal.map((l) => l.y);
+            const inset = (line, side) => {
+                const along = side === 'ticksAbove' || side === 'ticksBelow';
+                const grid = along ? gridX : gridY;
+                const ticks = (line ? line[side] || [] : []).filter((t) => !grid.some((g) => Math.abs(g - t[along ? 0 : 1]) < 2.5));
+                if (ticks.length < 2) {
+                    return 0;
+                }
+                return Math.min(15, Math.ceil(wpd.stats.median(ticks.map((t) => t[2])))) + 1;
+            };
+            const b = frame.box;
+            const tilted = Math.abs(frame.angle) > 0.5;
+            const box = tilted ? [b.x0, b.y0, b.x1, b.y1] : [b.x0 + inset(frame.left, 'ticksRight'), b.y0 + inset(frame.top, 'ticksBelow'),
+                b.x1 - inset(frame.right, 'ticksLeft'), b.y1 - inset(frame.bottom, 'ticksAbove')
+            ];
+            const area = tilted ? wpd.plotFrame.areaMask(frame, W, H) : null;
+            const allowed = new Uint8Array(W * H);
+            const [x0, y0, x1, y1] = [Math.max(0, Math.ceil(box[0])), Math.max(0, Math.ceil(box[1])),
+                Math.min(W, Math.floor(box[2])), Math.min(H, Math.floor(box[3]))
+            ];
+            for (let y = y0; y < y1; y++) {
+                for (let x = x0; x < x1; x++) {
+                    const i = y * W + x;
+                    allowed[i] = area == null || area.has(i) ? 1 : 0;
+                }
+            }
+            let textPixels = 0;
+            if (!keepText) {
+                const text = wpd.textDetection.find(im.imageData, {
+                    frame: frame
+                });
+                const legend = wpd.legendDetection.find(im.imageData, {
+                    text: text,
+                    frame: frame
+                });
+                for (const i of wpd.legendDetection.exclusionMask(text, legend, W, H)) {
+                    if (allowed[i]) {
+                        allowed[i] = 0;
+                        textPixels++;
+                    }
+                }
+            }
+            out = {
+                box: [x0, y0, x1, y1],
+                allowed: allowed,
+                textPixels: textPixels
+            };
+        }
+        cache.set(key, out);
+        return out;
+    }
+
+    // "algorithm": "auto": what the color draws in the area
+    // (wpd.strokeClass) picks the algorithm and step, as the suggestion
+    // under WPD's Algorithm menu does
+    const AUTO_KEYS = {
+        'averaging-window': 'averagingWindow',
+        'marker-finder': 'markerFinder',
+        'bars': 'barExtraction',
+        'area': 'areaFill'
+    };
+
+    function autoAlgorithm(ad, im, axes) {
+        const W = im.width,
+            H = im.height;
+        let x0 = W,
+            y0 = H,
+            x1 = 0,
+            y1 = 0;
+        for (const i of ad.mask) {
+            const x = i % W,
+                y = (i - x) / W;
+            x0 = Math.min(x0, x);
+            y0 = Math.min(y0, y);
+            x1 = Math.max(x1, x + 1);
+            y1 = Math.max(y1, y + 1);
+        }
+        const cls = wpd.strokeClass.classify(ad.binaryData, W, H, {
+            box: {
+                x0: x0,
+                y0: y0,
+                x1: x1,
+                y1: y1
+            }
+        });
+        const step = Math.max(3, Math.min(20, Math.round(2.5 * (cls.strokeWidth || 2))));
+        let algorithm = 'averaging-window',
+            params = {
+                xStep: step,
+                yStep: step
+            };
+        if (cls.kind === 'dotted') {
+            params = {
+                xStep: 10,
+                yStep: 10
+            };
+        } else if (cls.kind === 'area') {
+            algorithm = 'area';
+            params = {};
+        } else if (cls.kind === 'markers' || cls.kind === 'line+markers') {
+            algorithm = 'marker-finder';
+            params = {};
+        } else if (cls.kind === 'bars') {
+            algorithm = 'bars';
+            params = {};
+        }
+        const offered = wpd.extractionAlgorithms.forAxes(axes).map((e) => e.key);
+        if (!offered.includes(AUTO_KEYS[algorithm])) {
+            algorithm = offered.includes('averagingWindow') ? 'averaging-window' : null;
+            params = {};
+        }
+        return {
+            algorithm: algorithm,
+            params: params,
+            kind: cls.kind
+        };
+    }
+
+    // "curves" with "near": "all": one dataset per curve of the color,
+    // named "<name> 1", "<name> 2", ... top to bottom, each with "near" on
+    // its curve. Returns the datasets to run and notes on the expansions.
+    function expandCurves(list, decoded, axesImage, axesSpecByName) {
+        const out = [],
+            notes = [];
+        for (const d of list) {
+            const ex = d.extract,
+                p = ex && ex.params;
+            const im = decoded[axesImage.get(d.axes)];
+            if (!ex || ex.algorithm !== 'curves' || !p || p.near !== 'all' || im == null) {
+                out.push(d);
+                continue;
+            }
+            const ad = new wpd.AutoDetectionData();
+            ad.ignoreGrid = !!ex.ignoreGrid;
+            const read = Object.assign({}, im, {
+                imageData: ad.imageFor(im.imageData)
+            });
+            let include = ex.box && ex.box !== 'plot' ? [ex.box] : ex.include,
+                allowed = null;
+            if (!include || include.length === 0) {
+                const a = autoArea(read, axesSpecByName.get(d.axes), ex.keepText);
+                if (a == null) {
+                    out.push(d);
+                    continue;
+                }
+                include = [a.box];
+                allowed = a.allowed;
+            }
+            ad.fgColor = hexToRgb(ex.color);
+            ad.colorDistance = ex.distance != null ? ex.distance : 60;
+            ad.setMask(buildMask(im.width, im.height, include, ex.exclude, ex.circles, allowed));
+            ad.generateBinaryData(read.imageData);
+            const tracks = wpd.curveTracker.track(ad.binaryData, im.width, im.height, {
+                xStep: Math.max(1, +(p.step || 10))
+            }).filter((t) => t.points.length >= 5);
+            // a point of each curve near its middle, not at a crossing
+            const anchors = tracks.map((t) => {
+                const own = t.points.filter((q) => !q[2]);
+                const q = (own.length ? own : t.points)[Math.floor((own.length || t.points.length) / 2)];
+                return [+q[0].toFixed(1), +q[1].toFixed(1), t.points.reduce((sum, r) => sum + r[1], 0) / t.points.length];
+            }).sort((a, b) => a[2] - b[2]);
+            if (anchors.length === 0) {
+                out.push(d);
+                continue;
+            }
+            anchors.forEach((a, k) => {
+                const copy = JSON.parse(JSON.stringify(d));
+                copy.name = `${d.name} ${k + 1}`;
+                copy.extract.params.near = [a[0], a[1]];
+                out.push(copy);
+            });
+            notes.push(`dataset "${d.name}": ${anchors.length} curve${anchors.length > 1 ? 's' : ''} of the color, as "${d.name} 1".."${d.name} ${anchors.length}" top to bottom; to name them, give one dataset per curve with "near" (${anchors.map((a) => `[${a[0]}, ${a[1]}]`).join(', ')})`);
+        }
+        return {
+            list: out,
+            notes: notes
+        };
+    }
+
+    // ex: the dataset's "extract"; returns its report with `resolved`, the
+    // extract as run (the algorithm "auto" chose, the area used)
+    function extract(plotData, ds, axes, im, ex, axesSpec) {
+        if (ex.algorithm !== 'auto' && ALGORITHMS[ex.algorithm] === undefined) {
+            throw new Error(`dataset "${ds.name}": unknown algorithm "${ex.algorithm}" (auto, ${Object.keys(ALGORITHMS).join(', ')})`);
         }
         const ad = plotData.getAutoDetectionDataForDataset(ds);
+        // Ignore grid lines: extraction reads the image without them
+        // (wpd.gridRemoval), as the option in WPD (saved with the dataset)
+        ad.ignoreGrid = !!ex.ignoreGrid;
+        if (ad.ignoreGrid) {
+            im = Object.assign({}, im, {
+                imageData: ad.imageFor(im.imageData)
+            });
+        }
+        let include = ex.box && ex.box !== 'plot' ? [ex.box] : ex.include;
+        let allowed = null,
+            area = null;
+        if (!include || include.length === 0) {
+            area = autoArea(im, axesSpec, ex.keepText);
+            if (area == null) {
+                throw new Error(`dataset "${ds.name}": no plot frame found; give extract a "box" (or "include" boxes) around the data`);
+            }
+            include = [area.box];
+            allowed = area.allowed;
+        }
+        ex = Object.assign({}, ex, {
+            include: include
+        });
+        delete ex.box;
         ad.fgColor = ex.color == null && ex.algorithm === 'heatmap' ? [0, 0, 0] : hexToRgb(ex.color);
         ad.colorDistance = ex.distance != null ? ex.distance : 60;
-        ad.setMask(buildMask(im.width, im.height, include, ex.exclude, ex.circles));
+        ad.setMask(buildMask(im.width, im.height, include, ex.exclude, ex.circles, allowed));
+        let autoKind = null;
+        if (ex.algorithm === 'auto') {
+            ad.imageWidth = im.width;
+            ad.imageHeight = im.height;
+            ad.generateBinaryData(im.imageData);
+            const pick = autoAlgorithm(ad, im, axes);
+            if (pick.algorithm == null) {
+                throw new Error(`dataset "${ds.name}": no automatic algorithm for these axes; name one`);
+            }
+            autoKind = pick.kind;
+            ex.algorithm = pick.algorithm;
+            ex.params = Object.assign(pick.params, ex.params || {});
+        }
+        const finish = (out) => {
+            out.algorithm = ex.algorithm;
+            if (autoKind) {
+                out.chosenFor = autoKind;
+            }
+            if (area) {
+                out.area = area.box;
+                out.textPixelsLeftOut = area.textPixels;
+            }
+            if (ad.ignoreGrid) {
+                out.ignoreGrid = true;
+            }
+            out.resolved = ex;
+            out.image = im;
+            return out;
+        };
         if (ex.algorithm === 'markers') {
-            return extractMarkers(ds, im, ad, ex);
+            return finish(extractMarkers(ds, im, ad, ex));
         }
         if (ex.algorithm === 'trace' || ex.algorithm === 'curves') {
-            return extractCurve(ds, im, ad, ex);
+            return finish(extractCurve(ds, im, ad, ex));
         }
+        const make = ALGORITHMS[ex.algorithm];
         const algo = make();
         const params = Object.assign({}, ...Object.entries(algo.getParamList(axes)).map(([k, v]) => ({
             [k]: v[2]
@@ -1496,7 +1763,7 @@ window.wpdAgent = (function() {
         if (Array.isArray(ex.labels)) {
             applyLabels(ds, before, ex.labels);
         }
-        return {
+        return finish({
             matchedPixels: ad.binaryData.size,
             maskPixels: ad.mask.size,
             params: algo.getParams ? Object.assign(algo.getParams(), params.foundSize ? {
@@ -1504,7 +1771,7 @@ window.wpdAgent = (function() {
             } : {}) : params,
             expectedPoints: expected,
             foundPoints: ds.getCount()
-        };
+        });
     }
 
     // y of a track at each column (linear between its points; NaN outside)
@@ -2155,7 +2422,9 @@ window.wpdAgent = (function() {
         // per dataset: the ink of the color drawn by other curves ("curves")
         const otherInkOf = new Map();
         const names = new Set();
-        for (const d of spec.datasets || []) {
+        const expanded = expandCurves(spec.datasets || [], decoded, axesImage, axesSpecByName);
+        report.notes = expanded.notes;
+        for (const d of expanded.list) {
             if (!d.name) {
                 throw new Error('every dataset needs a "name"');
             }
@@ -2180,13 +2449,20 @@ window.wpdAgent = (function() {
                 axes: d.axes,
                 image: imageIndex
             };
+            // the extract as run and the image it read
+            let resolved = null,
+                readImage = null;
             if (d.extract) {
                 // one automatic extraction per dataset, as in WPD (each run
                 // replaces the dataset's points); several areas go in "include"
                 if (Array.isArray(d.extract)) {
                     throw new Error(`dataset "${d.name}": "extract" is one object; put several areas in its "include" list`);
                 }
-                entry.extraction = extract(plotData, ds, axes, decoded[imageIndex], d.extract);
+                entry.extraction = extract(plotData, ds, axes, decoded[imageIndex], d.extract, axesSpecByName.get(d.axes));
+                resolved = entry.extraction.resolved;
+                readImage = entry.extraction.image;
+                delete entry.extraction.resolved;
+                delete entry.extraction.image;
                 (entry.extraction.warnings || []).forEach((w) => report.warnings.push(`dataset "${d.name}": ${w}`));
                 delete entry.extraction.warnings;
                 otherInkOf.set(ds, entry.extraction.otherInk || null);
@@ -2195,8 +2471,8 @@ window.wpdAgent = (function() {
                     report.warnings.push(`dataset "${d.name}": custom-x found ${entry.extraction.foundPoints} of ${entry.extraction.expectedPoints} xvals (no matching pixels at the others, e.g. at the ends of the line); add those as points`);
                 }
                 (extractsByImage[imageIndex] = extractsByImage[imageIndex] || []).push({
-                    include: d.extract.box ? [d.extract.box] : d.extract.include,
-                    exclude: d.extract.exclude
+                    include: resolved.include,
+                    exclude: resolved.exclude
                 });
             }
             if (d.points) {
@@ -2218,7 +2494,7 @@ window.wpdAgent = (function() {
             const warnings = datasetWarnings(ds, axes, axesSpecByName.get(d.axes), table);
             warnings.forEach((w) => report.warnings.push(`dataset "${d.name}": ${w}`));
             if (d.extract) {
-                entry.check = inkCheckOf(ds, decoded[imageIndex], plotData.getAutoDetectionDataForDataset(ds), d.extract,
+                entry.check = inkCheckOf(ds, readImage, plotData.getAutoDetectionDataForDataset(ds), resolved,
                     otherInkOf.get(ds));
                 if (entry.check && !entry.check.ok) {
                     report.warnings.push(`dataset "${d.name}": check: ${entry.check.text}`);

@@ -733,11 +733,32 @@ function patchSpec(spec, sets) {
     return done;
 }
 
+// what the run chose for an extraction: the algorithm "auto" picked, the
+// plot area used for an extraction with no box, grid lines ignored
+function extractionText(entry) {
+    const e = entry.extraction;
+    if (!e) {
+        return '';
+    }
+    const parts = [];
+    if (e.chosenFor) {
+        const p = e.params || {};
+        parts.push(`auto: ${e.algorithm} for ${e.chosenFor}` + (p.xStep ? ` (xStep ${p.xStep})` : ''));
+    }
+    if (e.area) {
+        parts.push(`plot area [${e.area.join(',')}]` + (e.textPixelsLeftOut ? ', text/legend left out' : ''));
+    }
+    if (e.ignoreGrid) {
+        parts.push('grid ignored');
+    }
+    return parts.length ? ` {${parts.join('; ')}}` : '';
+}
+
 function summarize(entry) {
     const rows = entry.rows || [];
     const head = rows.length <= 8 ? rows : [...rows.slice(0, 4), '...', ...rows.slice(-3)];
     const fmt = (r) => r === '...' ? '    ...' : '    ' + r.map((v) => typeof v === 'number' ? +v.toPrecision(5) : v).join(', ');
-    return [`  ${entry.name} [axes ${entry.axes}]: ${entry.count} points (${(entry.fields || []).join(', ')})`,
+    return [`  ${entry.name} [axes ${entry.axes}]: ${entry.count} points (${(entry.fields || []).join(', ')})${extractionText(entry)}`,
         ...head.map(fmt),
         ...(entry.check ? [`    check: ${entry.check.text}`] : [])
     ].join('\n');
@@ -828,9 +849,10 @@ async function cmdRun(args) {
             (bad.length ? ` <- CHECK: ${bad.map((c) => `${c.axis}=${c.expected} read as ${c.got}`).join('; ')}` : ''));
     }
     for (const d of r.datasets) {
-        console.log(args.quiet ? `  ${d.name} [axes ${d.axes}]: ${d.count} points` + (d.check ? `; check ${d.check.ok ? d.check.text : 'FAILED (see warnings)'}` : '') :
+        console.log(args.quiet ? `  ${d.name} [axes ${d.axes}]: ${d.count} points${extractionText(d)}` + (d.check ? `; check ${d.check.ok ? d.check.text : 'FAILED (see warnings)'}` : '') :
             summarize(d));
     }
+    (r.notes || []).forEach((n) => console.log('note: ' + n));
     if (r.warnings.length) {
         console.log('warnings:');
         r.warnings.forEach((w) => console.log('  - ' + w));
