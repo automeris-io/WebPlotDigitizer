@@ -3,43 +3,18 @@
 ## The tool
 
 `node scripts/digitize/cli.js <command>` runs WPD's own source code in headless Chromium. It needs
-`npm install`, but not `npm run build`. Every box is `x0,y0,x1,y1` in image pixels.
+`npm install`, but not `npm run build`. Every box is `x0,y0,x1,y1` in image pixels; `(x + 0.5,
+y + 0.5)` is the center of pixel `(x, y)`, as in WPD.
 
 | Command | What it does |
 | --- | --- |
 | `prepare <paths...> --out <dir> [--scale 3] [--pages 1,3-5]` | Images/PDFs/folders → PNGs in `<dir>/images`, listed in `<dir>/manifest.json` |
-| `crop <image> --box B --out <png> [--scale 1]` | Cut a figure out of a page |
-| `grid <image> --out <png> [--box B] [--step px] [--zoom z]` | The image or a zoomed part with a labelled pixel grid; unsmoothed pixels when zoomed |
-| `lines <image> [--box B] [--min-length 0.2] [--raw]` | Straight lines within ±3° of horizontal/vertical, one per output line, as below |
-| `axes <image> [--out <png>] [--labels "x:v,... y:v,..."] [--min-length 0.25] [--json]` | XY calibration: the plot frame, the major ticks on its bottom and left lines (`x1 101.5  x2 ...`, positions along the axis; grid lines when there are no ticks; a major tick hidden in a frame corner; for categories, the middles between ticks), their spacing and rms, minor ticks per interval or `log (minor ticks at 2..9)`, and one image of all tick labels tagged `x1..`, `y1..` (default `<image>-labels.png`). With `--labels` (values in tag order, x left to right, y bottom to top, `_` skips): the fit residual and an axes spec fragment (end ticks calibrate, the rest are checks, log from the values) |
-| `panels <image> [--json]` | The plots of a multi-panel figure in reading order: `1 box frame [x0,y0,x1,y1] crop x0,y0,x1,y1`, the frame (box or x/y axes) and a crop box with room for the tick labels (check it holds them), to `crop` or pass as `--box` |
-| `series <image> [--box B] [--top 12] [--json]` | Start here: the plot frame, the legend (entries: swatch color, kind `stroke`/`block`/`marker`, label box) and one line per color: what it draws inside the plot area with text and legend left out (`line`, `dashed`, `dotted`, `markers`, `line+markers`, `bars`, `area`, `mixed`, `not in the plot area`), stroke width, marker size and shape (`circle`, `square`, `triangle/diamond`, `hollow`) and count, `x N%` of the plot's width covered, the suggested `distance`, `gray`, and the legend entry of the same color with its label box |
-| `colors <image> [--box B] [--top 12] [--json]` | Colors in the box (background left out; series colors first, then black/gray), one per line: hex, rgb, % of the box, `(+N% edges)` for anti-aliased edge pixels folded in, a suggested `distance`, `gray` for black/gray |
-| `profile <image> --color C (--x 101,215 \| --y 300) [--distance D] [--box B] [--json]` | Runs of a color down columns or along rows, one line per column: `x 400: 298..301 (300, 4)` = first..last pixel (center, length). Where a line crosses, how thick it is, which of two lines is where, marker extents. The distance defaults to the palette's |
-| `pixels <image> --box B [--color C] [--distance D]` | A small box (at most 160×100 px) as characters, one per pixel, with an x ruler and y per row. With `--color`: `#` the color, `+` its anti-aliased edges, `.` other. Without: `.` background, a letter per palette color (legend printed), `:` blends. Read shapes and exact positions without an image |
-| `snap <image> --at x,y[;x,y...] [--radius 8] [--color C] [--distance D] [--json]` | The exact position of what is near each approximate pixel, to a fraction of a pixel: a marker's center (also on its line), the foot on a line's middle (solid or dashed), a crossing (two lines, a tick on an axis, a frame or grid corner), a filled area's edge at half coverage (bar top) or its corner. `-> 100,500  crossing, moved 3.6 px`, or `nothing within 8 px`. With `--color` only ink of that color |
+| `draft <image> [--labels "x:v,... y:v,..." --names "L1:name,..." --out <spec.json>] [--name N] [--json]` | Without `--labels`: the axes (major ticks, spacing, log), the grid, the colors that draw data (kind, several curves, on the grid, legend tag) and `<image>-labels.png`, every tick and legend label tagged `x1..`, `y1..`, `L1..`. With them: writes the spec (the axes fragment of `axes`, a dataset per data color with no box, `"algorithm": "auto"`, `curves` near `"all"`, `ignoreGrid`; bar axes on the y ticks when most colors draw bars, the x labels naming the bars). Names by legend tag or `#rrggbb` |
+| `axes <image> [--out <png>] [--labels "x:v,... y:v,..."] [--min-length 0.25] [--json]` | The XY calibration `draft` uses: the plot frame, the major ticks on its bottom and left lines (grid lines when there are no ticks; a tick hidden in a frame corner; for categories, the middles between ticks), their spacing and rms, minor ticks or `log`, and the tagged tick labels. With `--labels`: the fit residual and the axes spec fragment |
 | `run <spec.json> [--project] [--projects-dir D] [--export csv,xlsx,mat,python,json] [--overwrite] [--out D] [--hide-masks] [--quiet] [--issue-views] [--set path=value ...]` | Calibrate and extract per the spec; writes `results.json`, `overlay-<image>.png`, and optionally the project and exports. Checks each extracted dataset by drawing its points back over its color's ink (`check OK, 98% of the ink explained`, or the issues as a warning; `check` in results.json); `--issue-views` writes `issues.png`, crops of the overlay around only the flagged spots |
 
-What `lines` prints for each line, e.g.
-
-```
-  y 500  x 99..701  2 px dark
-      ticks below (length 6 px) at x: 100 160 220 280
-  y 544.6 (558 at x 597 to 531.2 at x 1091, -3.11°)  x 597..1091  6 px dark
-```
-
-- its centre (`y` for horizontal lines, `x` for vertical ones) and its extent
-- for a tilted line, its positions at both ends and its angle in degrees
-- thickness and style: `dark` for axes and frames, `faint` for grid lines
-- for dark lines, the tick marks on each side with their length; their positions along the
-  line, or `[x,y]` points on a tilted line. These can include label glyphs and data lines
-  touching the line; keep the evenly spaced ones.
-
-Lines at another angle than the longest line (usually straight pieces of data) are left out
-and counted. `--raw` prints every line as JSON (ticks as `[x, y, length]`). `min-length` is a
-fraction of the box size. Lower it, or give a `--box`, for small panels.
-
-Pixel coordinates follow WPD: `(x + 0.5, y + 0.5)` is the centre of pixel `(x, y)`.
+The probes (`series`, `colors`, `lines`, `panels`, `grid`, `crop`, `profile`, `pixels`, `snap`)
+answer position, size and color questions without viewing images: [tools.md](tools.md).
 
 ## Spec
 
@@ -134,6 +109,25 @@ plain pixel coordinates and needs no calibration.
   - `label`: the point's label (bar charts).
 - `sort`: reorders the points by `"x"`, `"y"` (data), `"theta"` (polar), `"px"` or `"py"`
   (pixel). Use it when you mix extracted and manual points, or for polar curves.
+
+### Which method
+
+`"algorithm": "auto"` (what `draft` writes) covers lines, markers, bars and areas. Choose
+yourself for these:
+
+| What is in the chart | Method |
+| --- | --- |
+| A series sampled at known X (dates, categories, one marker per sample) | `custom-x` with those `xvals`: the answer is those samples, not a dense trace |
+| A curve wanted at regular X steps | `x-step-interp` |
+| Markers `marker-finder` misses | `markers` with the shape and size (measure with `pixels`) |
+| Hollow markers | `markers` with `hollow: true` and the outline's `stroke` |
+| Several curves of one color | `curves`, near `"all"` or one dataset per curve with `near`; a curve that takes the wrong branch at a crossing: `trace` with via points on both sides of it |
+| A loop, a curve turning back, a curve hidden in clutter | `trace` with via points along it |
+| Heatmaps (cells colored by value, with a color bar) | `heatmap` with the bar's two tick pixels and values |
+| Filled areas, stacked or translucent | `area`, one dataset per layer with its color where it shows alone |
+| A dashed line with markers on it | `averaging-window` with an `exclude` box around each marker |
+| What the algorithms can't separate (markers on the frame, error bars, line ends hidden by an axis) | `points` with `px`, `"snap": true` to make an approximate `px` exact |
+| Values printed on the chart | `points` with `data` (XY axes; dates allowed) |
 
 ### Algorithms and params
 

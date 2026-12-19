@@ -17,7 +17,7 @@ value axis not exactly vertical or horizontal).
 
 | algorithm | params | notes |
 | --- | --- | --- |
-| `bars` | `delVal` (px, default 1.5), `minWidth` (px, default 2), plus `"labels": [...]` in `extract` | One point per bar at its end, labelled in order along the axis. WPD labels them Bar0, Bar1... without `labels`. |
+| `bars` | `delVal` (px, default 1.5), `minWidth` (px, default 2), plus `"labels": [...]` in `extract` | One point per bar at its end, labeled in order along the axis. WPD labels them Bar0, Bar1... without `labels`. |
 
 How it works: in every pixel column (row, for horizontal bars) it takes the run of the bar
 color that touches the baseline (value 0), so error bars, value labels and the legend above

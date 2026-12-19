@@ -20,8 +20,10 @@ The files of this skill:
 | File | Read it |
 | --- | --- |
 | SKILL.md (this file) | to run a batch: inputs, figures, one agent per figure, serving, report |
-| [figure.md](figure.md) | to digitize one figure (what each figure's agent follows) |
-| [reference.md](reference.md) | the tool's commands and the spec format, before writing a spec |
+| [figure.md](figure.md) | to digitize one figure (what each figure's agent follows): the quick path |
+| [reference.md](reference.md) | the spec format, methods and algorithms, to change a spec beyond `--set` |
+| [calibrate.md](calibrate.md) | only when the axes need calibrating by hand (no axes found, panels, tilted, dates, categories) |
+| [tools.md](tools.md) | only to measure positions, sizes or colors with the probes |
 | [bar.md](bar.md), [polar.md](polar.md) | only for bar or polar charts |
 | [review.md](review.md) | only for the warnings or problems a run shows |
 
