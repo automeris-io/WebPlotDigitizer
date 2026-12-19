@@ -38,7 +38,8 @@ go to step 3. No series (a raster figure): the quick path.
    `T run <work>/spec.json --quiet --set "datasets[Series L1].extract.distance=90"`.
    Rename datasets with `--set "datasets[1].name=Control"`. For the spec format and the
    algorithms, see [reference.md](reference.md).
-5. **Validate.** Compare with every value you know: numbers printed on the chart, in the
+5. **Validate.** `run` already compares the data labels it can read (`data labels n of m
+   agree`). Compare with every other value you know: numbers printed on the chart, in the
    caption or the brief. When the verdict says so (black/gray series, several series of one
    color: the check can't tell a wrong curve of the same color from the right one), look at
    the overlay `overlay-<image>.png` once, at a small size.

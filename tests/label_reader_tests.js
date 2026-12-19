@@ -301,3 +301,52 @@ QUnit.test("read: a faint minus sign left out of the label's box", function(asse
     const r = wpd.labelReader.read(imageData, [x0, y0, x1 + 1, y1 + 1]);
     assert.equal(r.value, -40, r.text);
 });
+
+QUnit.test("dataLabels: values above bars and beside points, each to its point", function(assert) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 400;
+    canvas.height = 300;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 400, 300);
+    ctx.strokeStyle = '#000';
+    ctx.strokeRect(40.5, 20.5, 340, 240);
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    const tops = [];
+    [120, 55, 180].forEach((h, k) => {
+        const x = 70 + 90 * k;
+        ctx.fillStyle = '#4c72b0';
+        ctx.fillRect(x, 260 - h, 50, h);
+        ctx.fillStyle = '#222';
+        ctx.fillText(['12', '5.5', '18'][k], x + 25, 260 - h - 5);
+        tops.push({
+            x: x + 25,
+            y: 260 - h
+        });
+    });
+    // a hollow black marker (reads like 0) on its own point, and a point
+    // with no label
+    ctx.strokeStyle = '#000';
+    ctx.beginPath();
+    ctx.arc(330.5, 60.5, 5, 0, 2 * Math.PI);
+    ctx.stroke();
+    const points = tops.concat([{
+        x: 330.5,
+        y: 60.5
+    }, {
+        x: 350,
+        y: 200
+    }]);
+    const imageData = ctx.getImageData(0, 0, 400, 300);
+    const found = wpd.labelReader.dataLabels(imageData, points, {
+        box: [41, 21, 380, 260]
+    });
+    found.sort((a, b) => a.point - b.point);
+    assert.deepEqual(found.map((f) => [f.point, f.value]), [
+        [0, 12],
+        [1, 5.5],
+        [2, 18]
+    ]);
+    assert.equal(found[1].decimals, 1);
+});
