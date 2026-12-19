@@ -797,6 +797,9 @@ window.wpdAgent = (function() {
         };
         const x = axis(true),
             y = axis(false);
+        // the labels read (wpd.labelReader) and checked against the ticks
+        readTicks(im.imageData, x, true);
+        readTicks(im.imageData, y, false);
         const out = {
             frame: {
                 kind: frame.kind,
@@ -806,7 +809,7 @@ window.wpdAgent = (function() {
             x: x,
             y: y
         };
-        if (montage) {
+        if (montage === 'always' || (montage && !(x.read && x.read.sure && y.read && y.read.sure))) {
             out.montage = await labelMontage(im, [
                 ['x', x],
                 ['y', y]
@@ -814,6 +817,12 @@ window.wpdAgent = (function() {
         }
         if (labels) {
             out.spec = axesSpec(x, y, labels);
+        } else if (x.read && x.read.sure && y.read && y.read.sure) {
+            out.spec = axesSpec(x, y, {
+                x: x.read.values,
+                y: y.read.values
+            });
+            out.spec.proposed = true;
         }
         return out;
     }
@@ -1159,6 +1168,32 @@ window.wpdAgent = (function() {
 
     function boxOf(b) {
         return [b.x0, b.y0, b.x1, b.y1].map((v) => +v.toFixed(1));
+    }
+
+    // The tick labels of axis a (from axis()) read by wpd.labelReader and
+    // checked against the ticks: a.read (values, confidences, sure...).
+    function readTicks(imageData, a, horizontal) {
+        if (!a || !a.anchors || !a.anchors.length || a.between || !a.anchors.some((t) => t.label)) {
+            return;
+        }
+        const r = wpd.labelReader.readAxis(imageData, a.anchors.map((t) => ({
+            pos: horizontal ? t.px[0] : t.px[1],
+            box: t.label
+        })), {
+            log: a.log
+        });
+        a.read = {
+            values: r.values,
+            texts: r.texts,
+            confidences: r.confidences.map((c) => +c.toFixed(2)),
+            fixed: r.fixed,
+            flagged: r.flagged,
+            scale: r.scale,
+            consistent: r.consistent,
+            sure: r.sure,
+            confidence: +r.confidence.toFixed(2),
+            residual: r.residual
+        };
     }
 
     // The tick labels side by side, each scaled to about 30 px high and
@@ -1722,7 +1757,8 @@ window.wpdAgent = (function() {
     // ticks and the x labels as categories. Names from `names` ({L1: ...}
     // by legend entry, or {"#rrggbb": ...}), else the legend entry's tag.
     // Without labels: what was found and a montage of the tick labels and
-    // the legend labels to read them from.
+    // the legend labels to read them from. labels 'read': the tick labels
+    // as read (wpd.labelReader) when both axes are sure, else as without.
     async function draft(b64, {
         labels = null,
         names = null,
@@ -1751,13 +1787,16 @@ window.wpdAgent = (function() {
         const im = await decode(b64);
         const W = im.width,
             H = im.height;
+        // labels 'read': the values read from the tick labels when sure
+        const readLabels = labels === 'read';
         const ax = await axes(b64, {
-            labels: labels,
+            labels: readLabels ? null : labels,
             montage: false,
             minLength: minLength
         });
         const se = await series(b64, {});
         const right = ax.x ? await rightAxis(b64, minLength) : null;
+        readTicks(im.imageData, right, false);
         const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
         const frame = se.frame ? se.frame.box : [0, 0, W, H];
         const plotArea = Math.max(1, (frame[2] - frame[0]) * (frame[3] - frame[1]));
@@ -1863,6 +1902,16 @@ window.wpdAgent = (function() {
             p.curves = tracks.length;
         }
         const bars = picked.length > 0 && picked.filter((p) => p.c.kind === 'bars').length * 2 > picked.length;
+        if (readLabels) {
+            const sure = (a) => a && a.read && a.read.sure;
+            labels = !bars && sure(ax.x) && sure(ax.y) && (!right || sure(right)) ? {
+                x: ax.x.read.values,
+                y: ax.y.read.values
+            } : null;
+            if (labels && right) {
+                labels.r = right.read.values;
+            }
+        }
         const legendTags = [];
         if (se.legend) {
             se.legend.entries.forEach((e, k) => legendTags.push({
@@ -1968,12 +2017,21 @@ window.wpdAgent = (function() {
             }))
         };
         if (!labels) {
-            out.montage = await labelMontage(im, ax.x ? [
-                ['x', ax.x],
-                ['y', ax.y]
-            ].concat(right ? [
-                ['r', right]
-            ] : []) : [], legendTags);
+            // tick labels read for sure are left out (bar categories are text)
+            const sure = (a) => a && a.read && a.read.sure;
+            const tagged = [];
+            if (ax.x) {
+                if (bars || !sure(ax.x)) {
+                    tagged.push(['x', ax.x]);
+                }
+                if (!sure(ax.y)) {
+                    tagged.push(['y', ax.y]);
+                }
+                if (right && !sure(right)) {
+                    tagged.push(['r', right]);
+                }
+            }
+            out.montage = await labelMontage(im, tagged, legendTags);
             return out;
         }
         // the spec

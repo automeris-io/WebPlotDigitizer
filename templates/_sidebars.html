@@ -588,11 +588,11 @@
         </tr>
         <tr>
             <td style="text-align: right;">X1</td>
-            <td style="padding-left: 10px;"><input type="text" value="0" style="width:120px;" id="xy-axes-x1" /></td>
+            <td style="padding-left: 10px;"><input type="text" value="0" style="width:120px;" id="xy-axes-x1" /> <i class="bi bi-magic label-read-icon" id="xy-axes-x1-read" title="{{ _("Read from the tick label: check it") }}" hidden></i></td>
         </tr>
         <tr>
             <td style="text-align: right;">X2</td>
-            <td style="padding-left: 10px;"><input type="text" value="1" style="width:120px;" id="xy-axes-x2" /></td>
+            <td style="padding-left: 10px;"><input type="text" value="1" style="width:120px;" id="xy-axes-x2" /> <i class="bi bi-magic label-read-icon" id="xy-axes-x2-read" title="{{ _("Read from the tick label: check it") }}" hidden></i></td>
         </tr>
         <tr>
             <td>&nbsp;</td>
@@ -610,15 +610,16 @@
         </tr>
         <tr>
             <td style="text-align: right;">Y1</td>
-            <td style="padding-left: 10px;"><input type="text" value="0" style="width:120px;" id="xy-axes-y1" /></td>
+            <td style="padding-left: 10px;"><input type="text" value="0" style="width:120px;" id="xy-axes-y1" /> <i class="bi bi-magic label-read-icon" id="xy-axes-y1-read" title="{{ _("Read from the tick label: check it") }}" hidden></i></td>
         </tr>
         <tr>
             <td style="text-align: right;">Y2</td>
-            <td style="padding-left: 10px;"><input type="text" value="1" style="width:120px;" id="xy-axes-y2" /></td>
+            <td style="padding-left: 10px;"><input type="text" value="1" style="width:120px;" id="xy-axes-y2" /> <i class="bi bi-magic label-read-icon" id="xy-axes-y2-read" title="{{ _("Read from the tick label: check it") }}" hidden></i></td>
         </tr>
         <tr>
             <td colspan="2">
                 <p><label><input type="checkbox" id="xy-axes-skip-rotation"> {{ _("Skip rotation correction") }}</label></p>
+                <p><label title="{{ _("Fill X1, X2, Y1 and Y2 from the tick labels next to the points (when read clearly)") }}"><input type="checkbox" class="read-tick-labels" id="xy-axes-read-labels" checked onchange="wpd.tickLabelFill.toggled('xy-axes-read-labels');"> <i class="bi bi-magic"></i> {{ _("Read values from tick labels") }}</label></p>
             </td>
         </tr>
     </table>

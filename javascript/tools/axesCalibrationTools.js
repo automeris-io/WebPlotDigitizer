@@ -75,6 +75,9 @@ wpd.AxesCornersTool = class extends wpd.Tool {
     }
 
     onMouseUp(ev, pos, imagePos) {
+        if (this._isGrabbing) {
+            wpd.alignAxes.pointPlaced(this._grabPtIndex);
+        }
         this._isGrabbing = false;
     }
 
@@ -86,6 +89,7 @@ wpd.AxesCornersTool = class extends wpd.Tool {
             this._calibration.unselectAll();
             this._calibration.selectPoint(this.pointCount - 1);
             wpd.graphicsWidget.forceHandlerRepaint();
+            wpd.alignAxes.pointPlaced(this.pointCount - 1);
 
             if (this.pointCount === this._calibration.maxPointCount) {
                 this.isCapturingCorners = false;
@@ -117,6 +121,7 @@ wpd.AxesCornersTool = class extends wpd.Tool {
             y
         } = moved;
         this._calibration.changePointPx(this._calibration.getSelectedPoints()[0], x, y);
+        wpd.alignAxes.pointPlaced(this._calibration.getSelectedPoints()[0]);
         wpd.graphicsWidget.forceHandlerRepaint();
         wpd.graphicsWidget.updateZoomToImagePosn(x, y);
         ev.preventDefault();

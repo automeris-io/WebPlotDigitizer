@@ -239,6 +239,13 @@ wpd.alignAxes = (function() {
         calibrator.pickCorners();
     }
 
+    // calibration point k placed or moved (its value may be read)
+    function pointPlaced(k) {
+        if (calibrator != null) {
+            calibrator.pointPlaced?.(k);
+        }
+    }
+
     // "Detect Pie" in the pie calibration sidebar
     function detectPie() {
         if (calibrator != null && typeof calibrator.detect === "function") {
@@ -537,6 +544,7 @@ wpd.alignAxes = (function() {
         zoomCalPoint: zoomCalPoint,
         getCornerValues: getCornerValues,
         pickCorners: pickCorners,
+        pointPlaced: pointPlaced,
         detectPie: detectPie,
         detectPolar: detectPolar,
         detectSpokes: detectSpokes,

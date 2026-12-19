@@ -49,6 +49,9 @@ wpd.AxesCalibrator = class {
 
     onShow(axes) {}
 
+    // calibration point k was placed or moved
+    pointPlaced(k) {}
+
     pickCorners() {
         wpd.graphicsWidget.setTool(new wpd.AxesCornersTool(this._calibration, this._isEditing));
         wpd.sidebar.show(this.sidebarId);
@@ -169,6 +172,19 @@ wpd.XYAxesCalibrator = class extends wpd.AxesCalibrator {
         if (axes != null) {
             this._calibration.breakAxes = axes;
         }
+        wpd.tickLabelFill.start(this.fieldPrefix, ['x1', 'x2', 'y1', 'y2'], this._isEditing);
+    }
+
+    // the value of X1, X2 (label below) or Y1, Y2 (label left) read from its
+    // tick label, unless the scale is dates
+    pointPlaced(k) {
+        const field = ['x1', 'x2', 'y1', 'y2'][k];
+        const scale = wpd.dom.readFields(this.fieldPrefix, [k < 2 ? 'xscale' : 'yscale']);
+        if (field == null || Object.values(scale)[0] === 'date') {
+            return;
+        }
+        const p = this._calibration.getPoint(k);
+        wpd.tickLabelFill.fill(this.fieldPrefix, field, p.px, p.py, k < 2 ? 'below' : 'left');
     }
 
     align() {

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 12:57-0800\n"
+"POT-Creation-Date: 2026-12-19 13:41-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: ru\n"
@@ -634,11 +634,11 @@ msgstr "Добавить набор данных"
 
 #: templates/_popups.html:393 templates/_popups.html:405
 #: templates/_popups.html:416 templates/_popups.html:439
-#: templates/_sidebars.html:625 templates/_sidebars.html:689
-#: templates/_sidebars.html:729 templates/_sidebars.html:760
-#: templates/_sidebars.html:787 templates/_sidebars.html:834
-#: templates/_sidebars.html:905 templates/_sidebars.html:937
-#: templates/_sidebars.html:998
+#: templates/_sidebars.html:626 templates/_sidebars.html:690
+#: templates/_sidebars.html:730 templates/_sidebars.html:761
+#: templates/_sidebars.html:788 templates/_sidebars.html:835
+#: templates/_sidebars.html:906 templates/_sidebars.html:938
+#: templates/_sidebars.html:999
 msgid "Name"
 msgstr "Имя"
 
@@ -970,11 +970,11 @@ msgstr ""
 "Следующие две точки в любое время (T1, T2), но в том же радиальном "
 "положении, что и R2."
 
-#: templates/_popups.html:645 templates/_sidebars.html:627
-#: templates/_sidebars.html:691 templates/_sidebars.html:731
-#: templates/_sidebars.html:762 templates/_sidebars.html:789
-#: templates/_sidebars.html:836 templates/_sidebars.html:907
-#: templates/_sidebars.html:939 templates/_sidebars.html:1000
+#: templates/_popups.html:645 templates/_sidebars.html:628
+#: templates/_sidebars.html:692 templates/_sidebars.html:732
+#: templates/_sidebars.html:763 templates/_sidebars.html:790
+#: templates/_sidebars.html:837 templates/_sidebars.html:908
+#: templates/_sidebars.html:940 templates/_sidebars.html:1001
 msgid "Calibrate"
 msgstr "Калибровать"
 
@@ -1096,7 +1096,7 @@ msgid "Click inside a box to find its quartiles, median, whiskers and outliers"
 msgstr "Щёлкните внутри ящика, чтобы найти его квартили, медиану, усы и выбросы"
 
 #: templates/_sidebars.html:54 templates/_sidebars.html:63
-#: templates/_sidebars.html:774 templates/_sidebars.html:809
+#: templates/_sidebars.html:775 templates/_sidebars.html:810
 msgid "Direction"
 msgstr "Направление"
 
@@ -1261,7 +1261,7 @@ msgstr "Деление 2"
 msgid "Log color scale"
 msgstr "Логарифмическая цветовая шкала"
 
-#: templates/_sidebars.html:130 templates/_sidebars.html:859
+#: templates/_sidebars.html:130 templates/_sidebars.html:860
 msgid "Log"
 msgstr "Лог"
 
@@ -1357,8 +1357,8 @@ msgstr "Площадь и периметр"
 msgid "Delete: click a measurement (D)"
 msgstr "Удалить: щёлкните по измерению (D)"
 
-#: templates/_sidebars.html:202 templates/_sidebars.html:756
-#: templates/_sidebars.html:757
+#: templates/_sidebars.html:202 templates/_sidebars.html:757
+#: templates/_sidebars.html:758
 msgid "Units"
 msgstr "Единицы"
 
@@ -1527,7 +1527,7 @@ msgstr "Наконечники стрелок"
 msgid "None"
 msgstr "Нет"
 
-#: templates/_sidebars.html:309 templates/_sidebars.html:822
+#: templates/_sidebars.html:309 templates/_sidebars.html:823
 msgid "End"
 msgstr "Конец"
 
@@ -1683,9 +1683,9 @@ msgstr ""
 "Перетащите четыре красных угла на углы области графика. Нажмите Enter, "
 "чтобы выпрямить, Esc — для отмены."
 
-#: templates/_sidebars.html:421 templates/_sidebars.html:702
-#: templates/_sidebars.html:752 templates/_sidebars.html:855
-#: templates/_sidebars.html:916
+#: templates/_sidebars.html:421 templates/_sidebars.html:703
+#: templates/_sidebars.html:753 templates/_sidebars.html:856
+#: templates/_sidebars.html:917
 msgid "Scale"
 msgstr "Шкала"
 
@@ -1857,28 +1857,33 @@ msgstr "Калибровка осей XY"
 msgid "Specify four points: X1, X2 on X-axis and Y1, Y2 on Y-axis"
 msgstr "Укажите четыре точки: X1, X2 на оси X и Y1, Y2 на оси Y"
 
-#: templates/_sidebars.html:580 templates/_sidebars.html:643
+#: templates/_sidebars.html:580 templates/_sidebars.html:644
 msgid "X-Axis"
 msgstr "Ось X"
 
 #: templates/_sidebars.html:583 templates/_sidebars.html:605
-#: templates/_sidebars.html:674 templates/_sidebars.html:705
-#: templates/_sidebars.html:858
+#: templates/_sidebars.html:675 templates/_sidebars.html:706
+#: templates/_sidebars.html:859
 msgid "Linear"
 msgstr "Линейная"
 
 #: templates/_sidebars.html:584 templates/_sidebars.html:606
-#: templates/_sidebars.html:675 templates/_sidebars.html:706
+#: templates/_sidebars.html:676 templates/_sidebars.html:707
 msgid "Log (any base)"
 msgstr "Логарифмическая (любое основание)"
 
 #: templates/_sidebars.html:585 templates/_sidebars.html:607
-#: templates/_sidebars.html:676 templates/_sidebars.html:707
+#: templates/_sidebars.html:677 templates/_sidebars.html:708
 msgid "Date/Time"
 msgstr "Дата/время"
 
-#: templates/_sidebars.html:602 templates/_sidebars.html:642
-#: templates/_sidebars.html:671
+#: templates/_sidebars.html:591 templates/_sidebars.html:595
+#: templates/_sidebars.html:613 templates/_sidebars.html:617
+msgid "Read from the tick label: check it"
+msgstr "Прочитано с подписи деления: проверьте"
+
+#: templates/_sidebars.html:602 templates/_sidebars.html:643
+#: templates/_sidebars.html:672
 msgid "Y-Axis"
 msgstr "Ось Y"
 
@@ -1886,8 +1891,18 @@ msgstr "Ось Y"
 msgid "Skip rotation correction"
 msgstr "Пропустить коррекцию поворота"
 
-#: templates/_sidebars.html:631 templates/_sidebars.html:735
-#: templates/_sidebars.html:1004
+#: templates/_sidebars.html:622
+msgid ""
+"Fill X1, X2, Y1 and Y2 from the tick labels next to the points (when read"
+" clearly)"
+msgstr "Заполнять X1, X2, Y1 и Y2 по подписям делений рядом с точками (если они прочитаны чётко)"
+
+#: templates/_sidebars.html:622
+msgid "Read values from tick labels"
+msgstr "Читать значения с подписей делений"
+
+#: templates/_sidebars.html:632 templates/_sidebars.html:736
+#: templates/_sidebars.html:1005
 msgid ""
 "Refer to the expected <a href=\"/docs/digitize/#input-format-for-"
 "calibration-values\" target=\"_blank\">input format for calibration "
@@ -1897,11 +1912,11 @@ msgstr ""
 "values\" target=\"_blank\">формат ввода значений калибровки</a>, особенно"
 " для дат и экспоненциальных значений."
 
-#: templates/_sidebars.html:635
+#: templates/_sidebars.html:636
 msgid "Axis Break"
 msgstr "Разрыв оси"
 
-#: templates/_sidebars.html:636
+#: templates/_sidebars.html:637
 msgid ""
 "Click two labeled ticks on the other part of the broken axis, then type "
 "their values."
@@ -1909,19 +1924,19 @@ msgstr ""
 "Щёлкните два подписанных деления на другой части разорванной оси и "
 "введите их значения."
 
-#: templates/_sidebars.html:639
+#: templates/_sidebars.html:640
 msgid "Axis"
 msgstr "Ось"
 
-#: templates/_sidebars.html:657
+#: templates/_sidebars.html:658
 msgid "Add Break"
 msgstr "Добавить разрыв"
 
-#: templates/_sidebars.html:660
+#: templates/_sidebars.html:661
 msgid "Remove Breaks"
 msgstr "Удалить разрывы"
 
-#: templates/_sidebars.html:662
+#: templates/_sidebars.html:663
 msgid ""
 "The parts meet halfway between their nearest ticks (dashed line); each "
 "part reads with its own scale. The axes' log setting applies to all "
@@ -1931,19 +1946,19 @@ msgstr ""
 " часть читается по своей шкале. Логарифмическая настройка осей действует "
 "на все части."
 
-#: templates/_sidebars.html:666
+#: templates/_sidebars.html:667
 msgid "Secondary Y Axis"
 msgstr "Вторая ось Y"
 
-#: templates/_sidebars.html:667
+#: templates/_sidebars.html:668
 msgid "Click two points on the second Y axis: Y1 and Y2."
 msgstr "Щёлкните две точки на второй оси Y: Y1 и Y2."
 
-#: templates/_sidebars.html:668
+#: templates/_sidebars.html:669
 msgid "X axis shared with"
 msgstr "Ось X общая с"
 
-#: templates/_sidebars.html:693
+#: templates/_sidebars.html:694
 msgid ""
 "Then choose this axes for the datasets read off the second Y scale "
 "(Dataset → Axes)."
@@ -1951,56 +1966,56 @@ msgstr ""
 "Затем выберите эти оси для наборов данных, считываемых по второй шкале Y "
 "(Набор данных → Оси)."
 
-#: templates/_sidebars.html:697
+#: templates/_sidebars.html:698
 msgid "Bar Chart Calibration"
 msgstr "Калибровка столбчатой диаграммы"
 
-#: templates/_sidebars.html:699
+#: templates/_sidebars.html:700
 msgid "Specify two points on the axes along the bars (P1, P2)"
 msgstr "Укажите две точки на осях вдоль столбцов (P1, P2)"
 
-#: templates/_sidebars.html:721
+#: templates/_sidebars.html:722
 msgid "Rotated axes (not exactly vertical or horizontal)"
 msgstr "Повёрнутые оси (не строго вертикальные или горизонтальные)"
 
-#: templates/_sidebars.html:725
+#: templates/_sidebars.html:726
 msgid "Categories"
 msgstr "Категории"
 
-#: templates/_sidebars.html:726 templates/_sidebars.html:784
-#: templates/_sidebars.html:827
+#: templates/_sidebars.html:727 templates/_sidebars.html:785
+#: templates/_sidebars.html:828
 msgid "optional: A, B, C"
 msgstr "необязательно: A, B, C"
 
-#: templates/_sidebars.html:726
+#: templates/_sidebars.html:727
 msgid "Bar labels in order, separated by commas"
 msgstr "Подписи столбцов по порядку, через запятую"
 
-#: templates/_sidebars.html:739
+#: templates/_sidebars.html:740
 msgid "Map Calibration"
 msgstr "Калибровка карты"
 
-#: templates/_sidebars.html:740
+#: templates/_sidebars.html:741
 msgid "Specify two points on the scale bar/reference dimension (P1, P2)"
 msgstr "Укажите две точки на масштабной линейке/опорном размере (P1, P2)"
 
-#: templates/_sidebars.html:743
+#: templates/_sidebars.html:744
 msgid "Origin"
 msgstr "Начало координат"
 
-#: templates/_sidebars.html:746
+#: templates/_sidebars.html:747
 msgid "Bottom Left"
 msgstr "Снизу слева"
 
-#: templates/_sidebars.html:747
+#: templates/_sidebars.html:748
 msgid "Top Left"
 msgstr "Сверху слева"
 
-#: templates/_sidebars.html:767
+#: templates/_sidebars.html:768
 msgid "Pie / Donut Calibration"
 msgstr "Калибровка круговой / кольцевой диаграммы"
 
-#: templates/_sidebars.html:768
+#: templates/_sidebars.html:769
 msgid ""
 "Click the center, then a point on the rim where the angles start (e.g. at"
 " 12 o'clock)."
@@ -2008,33 +2023,33 @@ msgstr ""
 "Щёлкните центр, затем точку на краю, где начинаются углы (например, на 12"
 " часов)."
 
-#: templates/_sidebars.html:770
+#: templates/_sidebars.html:771
 msgid "Find the pie's center, rim and tilt (and a donut's hole)"
 msgstr "Найти центр, край и наклон диаграммы (и отверстие кольца)"
 
-#: templates/_sidebars.html:770
+#: templates/_sidebars.html:771
 msgid "Detect Pie"
 msgstr "Найти диаграмму"
 
-#: templates/_sidebars.html:777 templates/_sidebars.html:812
-#: templates/_sidebars.html:892 templates/_sidebars.html:974
+#: templates/_sidebars.html:778 templates/_sidebars.html:813
+#: templates/_sidebars.html:893 templates/_sidebars.html:975
 msgid "Clockwise"
 msgstr "По часовой стрелке"
 
-#: templates/_sidebars.html:778 templates/_sidebars.html:813
-#: templates/_sidebars.html:891 templates/_sidebars.html:973
+#: templates/_sidebars.html:779 templates/_sidebars.html:814
+#: templates/_sidebars.html:892 templates/_sidebars.html:974
 msgid "Anti-Clockwise"
 msgstr "Против часовой стрелки"
 
-#: templates/_sidebars.html:783
+#: templates/_sidebars.html:784
 msgid "Wedges"
 msgstr "Секторы"
 
-#: templates/_sidebars.html:784
+#: templates/_sidebars.html:785
 msgid "Wedge names in order from the start, separated by commas"
 msgstr "Названия секторов по порядку от начала, через запятую"
 
-#: templates/_sidebars.html:793
+#: templates/_sidebars.html:794
 msgid ""
 "Each data point marks where a wedge starts; the wedge runs to the next "
 "point in the direction, so the wedges add up to 100%. Pie Wedges in "
@@ -2044,55 +2059,55 @@ msgstr ""
 "точки по направлению, поэтому сумма секторов равна 100%. «Секторы "
 "диаграммы» в автоматическом извлечении находят их все."
 
-#: templates/_sidebars.html:797
+#: templates/_sidebars.html:798
 msgid "Radar Chart Calibration"
 msgstr "Калибровка лепестковой диаграммы"
 
-#: templates/_sidebars.html:798
+#: templates/_sidebars.html:799
 msgid "Click the center, then the outer end of the first spoke."
 msgstr "Щёлкните центр, затем внешний конец первого луча."
 
-#: templates/_sidebars.html:800
+#: templates/_sidebars.html:801
 msgid "Count the spokes and put the end on the first spoke's line"
 msgstr "Посчитать лучи и поставить конец на линию первого луча"
 
-#: templates/_sidebars.html:800
+#: templates/_sidebars.html:801
 msgid "Detect Spokes"
 msgstr "Найти лучи"
 
-#: templates/_sidebars.html:805
+#: templates/_sidebars.html:806
 msgid "Spokes"
 msgstr "Лучи"
 
-#: templates/_sidebars.html:818
+#: templates/_sidebars.html:819
 msgid "Center"
 msgstr "Центр"
 
-#: templates/_sidebars.html:819
+#: templates/_sidebars.html:820
 msgid "The value at the center"
 msgstr "Значение в центре"
 
-#: templates/_sidebars.html:823
+#: templates/_sidebars.html:824
 msgid "The value at the end of the spokes"
 msgstr "Значение на конце лучей"
 
-#: templates/_sidebars.html:826
+#: templates/_sidebars.html:827
 msgid "Names"
 msgstr "Названия"
 
-#: templates/_sidebars.html:827
+#: templates/_sidebars.html:828
 msgid "Spoke names in order from the first spoke, separated by commas"
 msgstr "Названия лучей по порядку от первого, через запятую"
 
-#: templates/_sidebars.html:830
+#: templates/_sidebars.html:831
 msgid "Ranges"
 msgstr "Диапазоны"
 
-#: templates/_sidebars.html:831
+#: templates/_sidebars.html:832
 msgid "optional: 0:100, 0:5"
 msgstr "необязательно: 0:100, 0:5"
 
-#: templates/_sidebars.html:831
+#: templates/_sidebars.html:832
 msgid ""
 "Spokes with their own scale: center:end values in order from the first "
 "spoke (leave one empty for the common scale)"
@@ -2100,7 +2115,7 @@ msgstr ""
 "Лучи со своей шкалой: значения центр:конец по порядку от первого луча "
 "(пусто — общая шкала)"
 
-#: templates/_sidebars.html:840
+#: templates/_sidebars.html:841
 msgid ""
 "A data point belongs to the nearest spoke; its value is how far out along"
 " the spoke it is. Radar Vertices in Automatic Extraction finds a series "
@@ -2110,75 +2125,75 @@ msgstr ""
 "вдоль луча. «Вершины радара» в автоматическом извлечении находят ряд на "
 "каждом луче."
 
-#: templates/_sidebars.html:844
+#: templates/_sidebars.html:845
 msgid "Polar Diagram Calibration"
 msgstr "Калибровка полярной диаграммы"
 
-#: templates/_sidebars.html:845
+#: templates/_sidebars.html:846
 msgid "Specify origin and two known points (P1, P2)"
 msgstr "Укажите начало координат и две известные точки (P1, P2)"
 
-#: templates/_sidebars.html:847
+#: templates/_sidebars.html:848
 msgid "Put the origin at the center of the grid circles"
 msgstr "Поместить начало координат в центр окружностей сетки"
 
-#: templates/_sidebars.html:847
+#: templates/_sidebars.html:848
 msgid "Detect Origin"
 msgstr "Найти начало"
 
-#: templates/_sidebars.html:851
+#: templates/_sidebars.html:852
 msgid "Radial"
 msgstr "Радиальная"
 
-#: templates/_sidebars.html:875
+#: templates/_sidebars.html:876
 msgid "Angular"
 msgstr "Угловой"
 
-#: templates/_sidebars.html:879
+#: templates/_sidebars.html:880
 msgid "Unit"
 msgstr "Единица"
 
-#: templates/_sidebars.html:882
+#: templates/_sidebars.html:883
 msgid "Degrees"
 msgstr "Градусы"
 
-#: templates/_sidebars.html:883
+#: templates/_sidebars.html:884
 msgid "Radians"
 msgstr "Радианы"
 
-#: templates/_sidebars.html:888
+#: templates/_sidebars.html:889
 msgid "Orientation"
 msgstr "Ориентация"
 
-#: templates/_sidebars.html:912
+#: templates/_sidebars.html:913
 msgid "Ternary Diagram Calibration"
 msgstr "Калибровка тройной диаграммы"
 
-#: templates/_sidebars.html:913
+#: templates/_sidebars.html:914
 msgid "Specify three points on corners of the ternary diagram (A, B, C)"
 msgstr "Укажите три точки в вершинах тройной диаграммы (A, B, C)"
 
-#: templates/_sidebars.html:919
+#: templates/_sidebars.html:920
 msgid "0 to 1"
 msgstr "От 0 до 1"
 
-#: templates/_sidebars.html:920
+#: templates/_sidebars.html:921
 msgid "0 to 100"
 msgstr "От 0 до 100"
 
-#: templates/_sidebars.html:925
+#: templates/_sidebars.html:926
 msgid "Normal"
 msgstr "Обычная"
 
-#: templates/_sidebars.html:931
+#: templates/_sidebars.html:932
 msgid "Reverse"
 msgstr "Обратная"
 
-#: templates/_sidebars.html:944
+#: templates/_sidebars.html:945
 msgid "Circular Chart Calibration"
 msgstr "Калибровка круговой диаграммы"
 
-#: templates/_sidebars.html:945
+#: templates/_sidebars.html:946
 msgid ""
 "Specify 5 points: 3 at different values, but same time. 2 at different "
 "times, but same value as R2"
@@ -2186,39 +2201,39 @@ msgstr ""
 "Укажите 5 точек: 3 при разных значениях, но в одно и то же время. 2 в "
 "разное время, но с тем же значением, что и R2"
 
-#: templates/_sidebars.html:948
+#: templates/_sidebars.html:949
 msgid "Time"
 msgstr "Время"
 
-#: templates/_sidebars.html:952
+#: templates/_sidebars.html:953
 msgid "Chart Start Time (T_Start)"
 msgstr "Время начала диаграммы (T_Start)"
 
-#: templates/_sidebars.html:956
+#: templates/_sidebars.html:957
 msgid "Time (T_0)"
 msgstr "Время (T_0)"
 
-#: templates/_sidebars.html:960
+#: templates/_sidebars.html:961
 msgid "Rotation Time"
 msgstr "Время оборота"
 
-#: templates/_sidebars.html:963
+#: templates/_sidebars.html:964
 msgid "1 Week (7 days)"
 msgstr "1 неделя (7 дней)"
 
-#: templates/_sidebars.html:964
+#: templates/_sidebars.html:965
 msgid "1 Day (24 hours)"
 msgstr "1 день (24 часа)"
 
-#: templates/_sidebars.html:965
+#: templates/_sidebars.html:966
 msgid "1 Month"
 msgstr "1 месяц"
 
-#: templates/_sidebars.html:970
+#: templates/_sidebars.html:971
 msgid "Rotation Direction"
 msgstr "Направление вращения"
 
-#: templates/_sidebars.html:982
+#: templates/_sidebars.html:983
 msgid "Value Range"
 msgstr "Диапазон значений"
 

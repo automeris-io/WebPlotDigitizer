@@ -644,7 +644,13 @@ test('axes: ticks, log spacing, label montage and a spec fragment', async ({
     expect(out).toMatch(/^x axis \(y \d+(\.\d+)?\): 6 major ticks every 120(\.\d+)? px .*minor 1 per interval/m);
     expect(out).toMatch(/^y axis \(x \d+(\.\d+)?\): 5 major ticks every 100(\.\d+)? px .*log \(minor ticks at 2\.\.9\)/m);
     expect(out).not.toMatch(/no label/);
-    expect(out).toMatch(/next: axes .* --labels "x:\?,\?,\?,\?,\?,\? y:\?,\?,\?,\?,\?"/);
+    // the labels read, sure: the spec right away, no montage
+    expect(out).toMatch(/^proposed: x:0,2,4,6,8,10 y:0\.1,1,10,100,1000 \(x linear, confidence [\d.]+; y log, confidence [\d.]+\)$/m);
+    const proposed = JSON.parse(out.trim().split('\n').pop());
+    expect(proposed.yLog).toBe(true);
+    expect(proposed.calibration.y2[2]).toBe(1000);
+    expect(fs.existsSync(path.join(dir, 'chart-labels.png'))).toBe(false);
+    expect(cli('axes', image, '--montage')).toMatch(/^labels: .*chart-labels\.png/m);
     // whole labels: "10" wider than "8", "100" wider than "10"
     const res = JSON.parse(cli('axes', image, '--json'));
     const labelWidth = (a, n) => {
@@ -674,6 +680,50 @@ test('axes: ticks, log spacing, label montage and a spec fragment', async ({
     // the wrong number of values, and a shifted label
     expect(() => cli('axes', image, '--labels', 'x:0,2,4,6,8 y:0.1,1,10,100,1000')).toThrow(/5 x values for 6 major ticks/);
     expect(cli('axes', image, '--labels', 'x:0,2,4,6,8,12 y:0.1,1,10,100,1000')).toMatch(/CHECK the values/);
+});
+
+test('axes: labels read with decimal commas and minus signs, one fixed by the spacing', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-axes-read');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // x: 0,0 .. 2,5 every 0,5 (the 1,5 label smudged); y: −40 .. 40 every 20
+    const png = await makeChart(page, `(ctx) => {
+        ctx.fillStyle = '#000';
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1;
+        ctx.font = '13px serif';
+        ctx.textAlign = 'center';
+        ['0,0', '0,5', '1,0', '1,5', '2,0', '2,5'].forEach((t, k) => {
+            const x = 100 + 120 * k + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(x, 501);
+            ctx.lineTo(x, 508);
+            ctx.stroke();
+            ctx.fillText(t, x, 524);
+        });
+        ctx.fillRect(452, 513, 14, 6);
+        ctx.textAlign = 'right';
+        ['\u221240', '\u221220', '0', '20', '40'].forEach((t, k) => {
+            const y = 500 - 100 * k + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(99, y);
+            ctx.lineTo(92, y);
+            ctx.stroke();
+            ctx.fillText(t, 88, y + 4);
+        });
+    }`);
+    const image = path.join(dir, 'chart.png');
+    fs.writeFileSync(image, png);
+    const out = cli('axes', image);
+    expect(out).toMatch(/^proposed: x:0,0\.5,1,1\.5,2,2\.5 y:-40,-20,0,20,40 \(.*x4 read ".*", fixed by the spacing/m);
+    const axes = JSON.parse(out.trim().split('\n').pop());
+    expect(axes.calibration.x2[2]).toBe(2.5);
+    expect(axes.calibration.y1[2]).toBe(-40);
 });
 
 test('axes: labels between the ticks, an image border, the rotated axis title', async ({
@@ -1167,7 +1217,9 @@ test('draft: one montage of tick and legend labels, then a spec that runs clean'
     expect(out).toMatch(/#1f77b4 (line|mixed) legend L1/);
     expect(out).toMatch(/#2ca02c markers legend L2/);
     expect(out).toMatch(/^labels: .*chart-labels\.png/m);
-    expect(out).toMatch(/^next: draft .* --labels "x:\?,\?,\?,\?,\?,\? y:\?,\?,\?,\?,\?,\?" --names "L1:\?,L2:\?" --out /m);
+    // the tick labels read for sure: in the next command, not in the montage
+    expect(out).toMatch(/^proposed: x:0,2,4,6,8,10 y:0,20,40,60,80,100 /m);
+    expect(out).toMatch(/^next: draft .* --labels "x:0,2,4,6,8,10 y:0,20,40,60,80,100" --names "L1:\?,L2:\?" --out /m);
     expect(fs.existsSync(path.join(dir, 'chart-labels.png'))).toBe(true);
 
     const specFile = path.join(dir, 'work', 'spec.json');
@@ -1489,11 +1541,15 @@ test('draft --panel: each panel of a figure drafted on its own, appended to one 
     const out = cli('draft', image, '--panel', '2');
     expect(out).toMatch(/^panel 2 \(offset \d+,\d+\): frame box \[5\d\d/m);
     expect(out).toMatch(/^series: #d62728 line/m);
-    expect(out).toMatch(/^next: draft .* --panel 2 --append --labels "x:\?,\?,\?,\?,\?,\? y:\?,\?,\?,\?,\?"/m);
-    expect(fs.existsSync(path.join(dir, 'figure-panel2-labels.png'))).toBe(true);
+    expect(out).toMatch(/^next: draft .* --panel 2 --append --labels "x:0,2,4,6,8,10 y:0,25,50,75,100"/m);
+    // all labels read, no legend: no montage
+    expect(fs.existsSync(path.join(dir, 'figure-panel2-labels.png'))).toBe(false);
     const specFile = path.join(dir, 'spec.json');
     const labels = ['--labels', 'x:0,2,4,6,8,10 y:0,25,50,75,100'];
-    expect(cli('draft', image, '--panel', '1', ...labels, '--out', specFile)).toMatch(/^wrote .*: xy axes Panel 1, 1 dataset/m);
+    // --out alone: the tick labels as read
+    const first = cli('draft', image, '--panel', '1', '--out', specFile);
+    expect(first).toMatch(/^tick labels read: x:0,2,4,6,8,10 y:0,25,50,75,100 /m);
+    expect(first).toMatch(/^wrote .*: xy axes Panel 1, 1 dataset/m);
     expect(cli('draft', image, '--panel', '2', '--append', ...labels, '--out', specFile)).toMatch(/^added to .*: xy axes Panel 2, 1 dataset/m);
     const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
     expect(spec.images).toEqual(['figure.png']);
@@ -2118,8 +2174,10 @@ test('draft: a right-hand y axis becomes a second axes on the same x', async ({
     fs.writeFileSync(image, png);
     const out = cli('draft', image);
     expect(out).toMatch(/^right y axis \(x 70\d(\.\d+)?\): 6 major ticks/m);
-    expect(out).toMatch(/r1\.\. right axis/);
-    expect(out).toMatch(/--labels "x:\?,\?,\?,\?,\?,\? y:\?,\?,\?,\?,\?,\? r:\?,\?,\?,\?,\?,\?"/);
+    // the right axis' labels read too
+    expect(out).toMatch(/^proposed: x:0,2,4,6,8,10 y:0,20,40,60,80,100 r:0,0\.2,0\.4,0\.6,0\.8,1 \(/m);
+    expect(out).toMatch(/--labels "x:0,2,4,6,8,10 y:0,20,40,60,80,100 r:0,0\.2,0\.4,0\.6,0\.8,1"/);
+    expect(out).not.toMatch(/r1\.\. right axis/);
     const specFile = path.join(dir, 'spec.json');
     const made = cli('draft', image, '--labels', 'x:0,2,4,6,8,10 y:0,20,40,60,80,100 r:0,0.2,0.4,0.6,0.8,1', '--out', specFile);
     expect(made).toMatch(/fit residual: x 0 px, y 0 px, right 0 px/);
