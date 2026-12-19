@@ -539,8 +539,8 @@
   "error": 0.227
  },
  "grid: light gray": {
-  "left": 0.012,
-  "damage": 0.007,
+  "left": 0.011,
+  "damage": 0.005,
   "points": 86,
   "median": 0.046,
   "p95": 0.119,
@@ -548,8 +548,8 @@
   "outliers": 0
  },
  "grid: anti-aliased gray": {
-  "left": 0.012,
-  "damage": 0.016,
+  "left": 0.011,
+  "damage": 0.011,
   "points": 86,
   "median": 0.049,
   "p95": 0.119,
@@ -584,7 +584,7 @@
   "outliers": 0
  },
  "grid: tilted 1.5 degrees": {
-  "left": 0.016,
+  "left": 0.018,
   "damage": 0.019,
   "points": 87,
   "median": 0.04,
@@ -602,8 +602,8 @@
   "outliers": 0
  },
  "grid: log minor lines": {
-  "left": 0.071,
-  "damage": 0.016,
+  "left": 0.072,
+  "damage": 0.011,
   "points": 83,
   "median": 0.015,
   "p95": 0.275,
@@ -629,8 +629,8 @@
   "outliers": 0
  },
  "grid: scanned paper": {
-  "left": 0.017,
-  "damage": 0.007,
+  "left": 0.016,
+  "damage": 0.005,
   "points": 85,
   "median": 0.046,
   "p95": 0.141,
@@ -642,8 +642,8 @@
   "damage": 0.001
  },
  "grid: noisy scan": {
-  "left": 0.093,
-  "damage": 0.055,
+  "left": 0.092,
+  "damage": 0.048,
   "points": 85,
   "median": 0.055,
   "p95": 0.184,
@@ -659,8 +659,16 @@
   "coverage": 1,
   "outliers": 0
  },
+ "grid: thin dark lines, black curves": {
+  "left": 0.02,
+  "damage": 0.056
+ },
+ "grid: log grid hidden by bars": {
+  "left": 0.137,
+  "damage": 0.01
+ },
  "grid: thick, markers on it": {
   "left": 0.007,
-  "damage": 0.018
+  "damage": 0.012
  }
 }

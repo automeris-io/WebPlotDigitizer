@@ -154,6 +154,57 @@ QUnit.test("remove: paper back, curves kept and joined", function(assert) {
     }
 });
 
+QUnit.test("thin dark lines at every phase; a straight curve beside them is kept", function(assert) {
+    // 1 px black lines between pixel rows (anti-aliased over two of them,
+    // each line at another phase: they look lighter or darker), a black
+    // 2 px curve running flat across the plot off the grid's spacing, and a
+    // black curve lying on a vertical line for a stretch
+    const g = gridImage({
+        grid: null
+    });
+    const W = g.image.width;
+    const shade = (x, y, a) => {
+        const k = (y * W + x) * 4;
+        for (let ch = 0; ch < 3; ch++) {
+            g.image.data[k + ch] = Math.min(g.image.data[k + ch], Math.round(255 * (1 - a)));
+        }
+    };
+    const phases = [0, 0.25, 0.5, 0.75, 0.4, 0.6, 0.15];
+    g.gridYs.forEach((y, i) => {
+        for (let x = 21; x < 219; x++) {
+            shade(x, y, 1 - phases[i]);
+            shade(x, y + 1, phases[i]);
+        }
+    });
+    g.gridXs.forEach((x, i) => {
+        for (let y = 21; y < 159; y++) {
+            shade(x, y, 1 - phases[i]);
+            shade(x + 1, y, phases[i]);
+        }
+    });
+    for (let x = 30; x < 215; x++) {
+        shade(x, 152, 1);
+        shade(x, 153, 1);
+    }
+    // along the line x = 120 from y = 50 to 70, a pixel to its left
+    for (let y = 50; y <= 70; y++) {
+        shade(119, y, 1);
+    }
+    const found = wpd.gridRemoval.detect(g.image);
+    // (a line's middle: half a pixel past its first row, and its phase)
+    const matches = (horizontal, at) => {
+        const cs = found.lines.filter((l) => l.horizontal === horizontal).map((l) => l.c).sort((a, b) => a - b);
+        return cs.length === at.length && cs.every((c, i) => Math.abs(c - (at[i] + 0.5 + phases[i])) <= 0.5);
+    };
+    assert.ok(matches(true, g.gridYs), "every horizontal line, not the flat curve");
+    assert.ok(matches(false, g.gridXs), "every vertical line");
+    assert.equal(found.colors.length, 1, "one grid color");
+    const out = wpd.gridRemoval.remove(g.image).image;
+    assert.ok(g.get(out, 100, 152)[0] < 60, "the flat curve is kept");
+    assert.ok(g.get(out, 119, 60)[0] < 60, "the curve along the line is kept");
+    assert.ok(g.get(out, 120, 100)[0] > 230 && g.get(out, 121, 100)[0] > 230, "the line is gone where nothing lies on it");
+});
+
 QUnit.test("dashed lines; a colored panel; nothing on a plot without a grid", function(assert) {
     let g = gridImage({
         dash: 3

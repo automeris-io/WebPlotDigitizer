@@ -1487,6 +1487,77 @@ var wpdRegression = (function() {
             },
             curve: [sinePts, '#1f77b4', 2]
         }),
+        // a datasheet figure: thin dark lines between pixel rows at every
+        // phase, black curves (steep ones along the vertical lines, a flat
+        // one beside the frame), labels on white boxes over the lines
+        gridCase('grid: thin dark lines, black curves', {
+            grid: {
+                color: '#111111',
+                xs: [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5],
+                ys: [12.5, 25, 37.5, 50, 62.5, 75, 87.5],
+                offset: 0.3
+            },
+            content: (ctx) => {
+                const black = '#000000';
+                for (const k of [6, 9, 13]) {
+                    stroke(ctx, [
+                        [px(0), py(0)],
+                        [px(100 / k), py(100)]
+                    ], black, 1.5);
+                }
+                for (const [top, knee] of [
+                        [80, 1.2],
+                        [45, 1.5],
+                        [18, 0.8]
+                    ]) {
+                    const pts = [];
+                    for (let x = 0; x <= 10 + 1e-9; x += 0.05) {
+                        pts.push([px(x), py(top * (1 - Math.exp(-x / knee)) + 1.2 * x)]);
+                    }
+                    stroke(ctx, pts, black, 1.5);
+                }
+                stroke(ctx, [
+                    [px(0), py(0)],
+                    [px(0.3), py(3)],
+                    [px(10), py(4)]
+                ], black, 1.5);
+                ctx.font = '11px sans-serif';
+                for (const [x, y, t] of [
+                        [4, 50, 'VGS = -3.0V'],
+                        [6.5, 75, 'VGS = -4.5V'],
+                        [5, 12.5, 'VGS = -2.5V']
+                    ]) {
+                    const w = ctx.measureText(t).width;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(px(x) - 2, py(y) - 8, w + 4, 12);
+                    ctx.fillStyle = black;
+                    ctx.fillText(t, px(x), py(y) + 2);
+                }
+            }
+        }),
+        gridCase('grid: log grid hidden by bars', {
+            grid: {
+                color: '#bbbbbb',
+                ys: logY.slice(1, 4).concat(logMinor),
+                offset: 0.5
+            },
+            content: (ctx) => {
+                ctx.fillStyle = '#2ca02c';
+                for (let k = 0; k < 9; k++) {
+                    const x = px(0.6 + k * 1.05);
+                    const y = py(20 + 50 * Math.abs(Math.cos(k)));
+                    ctx.fillRect(x, y, 16, F.y1 - y);
+                }
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 1;
+                ctx.fillRect(px(3.5), py(98), 150, 70);
+                ctx.strokeRect(px(3.5) + 0.5, py(98) + 0.5, 150, 70);
+                ctx.fillStyle = '#000000';
+                ctx.font = '13px sans-serif';
+                ctx.fillText('Counts per bin', px(4), py(88));
+            }
+        }),
         gridCase('grid: thick, markers on it', {
             grid: {
                 color: '#999999',
