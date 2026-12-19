@@ -153,6 +153,119 @@ window.wpdAgent = (function() {
         return [bx0, by0, bx1, by1];
     }
 
+    // an image record (as decode gives) for pixels in an ImageData-like
+    function fromImageData(img) {
+        const canvas = makeCanvas(img.width, img.height);
+        const ctx = canvas.getContext('2d', {
+            willReadFrequently: true
+        });
+        const data = ctx.createImageData(img.width, img.height);
+        data.data.set(img.data);
+        ctx.putImageData(data, 0, 0);
+        return {
+            canvas,
+            ctx,
+            width: img.width,
+            height: img.height,
+            imageData: data
+        };
+    }
+
+    // The image edits a scan needs, as WPD's Image Editing would make them
+    // (wpd.imagePipeline ops, saved with the project): flatten an uneven
+    // paper (the paper's brightness varying across the image), remove noise
+    // (dark specks on the paper), then straighten a tilt (estimateSkew on
+    // the cleaned image, as the Straighten button). Returns {ops,
+    // reasons, png (the edited image), width, height}.
+    async function clean(b64) {
+        const im = await decode(b64);
+        const ops = [],
+            reasons = [];
+        const W = im.width,
+            H = im.height,
+            d = im.imageData.data;
+        const lum = (i) => 0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2];
+        // the paper: the brightest tenth of each block of an 8x8 grid
+        const papers = [];
+        for (let by = 0; by < 8; by++) {
+            for (let bx = 0; bx < 8; bx++) {
+                const vals = [];
+                for (let y = Math.floor(by * H / 8); y < Math.floor((by + 1) * H / 8); y += 2) {
+                    for (let x = Math.floor(bx * W / 8); x < Math.floor((bx + 1) * W / 8); x += 2) {
+                        vals.push(lum(y * W + x));
+                    }
+                }
+                if (vals.length) {
+                    vals.sort((a, b) => a - b);
+                    papers.push(vals[Math.floor(0.9 * (vals.length - 1))]);
+                }
+            }
+        }
+        papers.sort((a, b) => a - b);
+        const spread = papers[papers.length - 2] - papers[1];
+        if (spread > 25) {
+            ops.push({
+                type: 'flatten',
+                radius: Math.max(20, Math.round(Math.min(W, H) / 25)),
+                background: 'light'
+            });
+            reasons.push(`uneven paper (brightness ${Math.round(papers[1])}..${Math.round(papers[papers.length - 2])})`);
+        }
+        // specks: on the paper, pixels much darker than most of their 3x3
+        let specks = 0,
+            paperPixels = 0;
+        const paper = papers[Math.floor(papers.length / 2)];
+        for (let y = 1; y < H - 1; y += 2) {
+            for (let x = 1; x < W - 1; x += 2) {
+                const v = lum(y * W + x);
+                let light = 0;
+                for (const [dx, dy] of [
+                        [-1, 0],
+                        [1, 0],
+                        [0, -1],
+                        [0, 1]
+                    ]) {
+                    if (lum((y + dy) * W + x + dx) > paper - 30) {
+                        light++;
+                    }
+                }
+                if (light === 4) {
+                    paperPixels++;
+                    if (v < paper - 60) {
+                        specks++;
+                    }
+                }
+            }
+        }
+        if (paperPixels > 0 && specks / paperPixels > 0.02) {
+            ops.push({
+                type: 'median',
+                radius: 1
+            });
+            reasons.push(`noisy (${(100 * specks / paperPixels).toFixed(2)}% specks)`);
+        }
+        // the tilt, measured on the cleaned paper (specks and shading blur
+        // the profiles)
+        const flat = ops.length ? wpd.imagePipeline.renderOps(im.imageData, ops) : im.imageData;
+        const est = wpd.imagePipeline.estimateSkew(flat);
+        if (est.confidence >= 1.5 && Math.abs(est.degrees) >= 0.2) {
+            ops.push({
+                type: 'rotate',
+                degrees: +(-est.degrees).toFixed(2),
+                auto: true
+            });
+            reasons.unshift(`tilted ${Math.abs(est.degrees).toFixed(2)}°`);
+        }
+        const out = ops.length ? fromImageData(wpd.imagePipeline.renderOps(im.imageData, ops)) : im;
+        return {
+            ops,
+            reasons,
+            png: await canvasToB64(out.canvas),
+            width: out.width,
+            height: out.height
+        };
+    }
+
     async function crop(b64, {
         box,
         scale = 1
@@ -1532,9 +1645,39 @@ window.wpdAgent = (function() {
         const gridColors = grid.lines.length >= 3 ? grid.colors : [];
         let gridless = null;
         const DATA = ['line', 'dashed', 'dotted', 'markers', 'line+markers', 'bars', 'area', 'mixed'];
+        // a scan's specks: a gray in pieces of a few pixels, as many high
+        // as low in every stretch of x (a dotted or dashed curve keeps to
+        // a band; markers are larger)
+        const isSpeckle = (c) => {
+            if (!c.gray || !['dotted', 'dashed', 'markers'].includes(c.kind) || c.pieces < 30 || c.plotPixels / c.pieces > 6 ||
+                (c.markerSize || c.strokeWidth || 1) > 2) {
+                return false;
+            }
+            const ad = new wpd.AutoDetectionData();
+            ad.fgColor = c.rgb;
+            ad.colorDistance = c.distance;
+            ad.generateBinaryData(im.imageData);
+            const bins = new Map();
+            for (const i of ad.binaryData) {
+                const x = i % W,
+                    y = (i - x) / W;
+                if (x >= frame[0] && x < frame[2] && y >= frame[1] && y < frame[3]) {
+                    const b = Math.floor((x - frame[0]) / 40);
+                    (bins.get(b) || bins.set(b, []).get(b)).push(y);
+                }
+            }
+            const spreads = [...bins.values()].filter((ys) => ys.length >= 4).map((ys) => {
+                ys.sort((a, b) => a - b);
+                return (wpd.stats.quantile(ys, 0.9) - wpd.stats.quantile(ys, 0.1)) / (frame[3] - frame[1]);
+            });
+            return spreads.length >= 3 && wpd.stats.median(spreads) > 0.4;
+        };
         const picked = [];
         for (const c of se.series) {
             if (!DATA.includes(c.kind) || c.plotPixels < Math.max(40, 0.001 * plotArea)) {
+                continue;
+            }
+            if (isSpeckle(c)) {
                 continue;
             }
             // black or gray series over a grid of a similar gray (hatching
@@ -3624,8 +3767,12 @@ window.wpdAgent = (function() {
         wpd.appData.reset();
         const plotData = wpd.appData.getPlotData();
         const decoded = [];
-        for (const img of images) {
-            decoded.push(await decode(img.png));
+        const edits = Array.isArray(spec.imageEdits) ? spec.imageEdits : [];
+        for (let i = 0; i < images.length; i++) {
+            const im = await decode(images[i].png);
+            // the image edits (WPD's Image Editing ops), replayed on the
+            // original as WPD does; positions are on the edited image
+            decoded.push(Array.isArray(edits[i]) && edits[i].length ? fromImageData(wpd.imagePipeline.renderOps(im.imageData, edits[i])) : im);
         }
 
         const axesByName = new Map();
@@ -3852,6 +3999,23 @@ window.wpdAgent = (function() {
                     }
                 };
             }
+            const saved = {};
+            edits.forEach((ops, i) => {
+                if (Array.isArray(ops) && ops.length && i < images.length) {
+                    saved[String(i)] = {
+                        '1': {
+                            ops: ops,
+                            grid: null,
+                            adjust: null
+                        }
+                    };
+                }
+            });
+            if (Object.keys(saved).length) {
+                metadata.misc = {
+                    imageEdits: saved
+                };
+            }
             const json = JSON.stringify(plotData.serialize(metadata));
             const projectName = spec.name;
             const tarWriter = new tarball.TarWriter();
@@ -3905,6 +4069,7 @@ window.wpdAgent = (function() {
         toPNG,
         renderPdf,
         crop,
+        clean,
         grid,
         colors,
         panels,

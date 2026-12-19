@@ -1893,3 +1893,86 @@ test('draft: a right-hand y axis becomes a second axes on the same x', async ({
     const rows = res.datasets[red].rows;
     expect(rows.filter(([x, y]) => Math.abs(y - (0.9 - 0.06 * x)) > 0.006)).toEqual([]);
 });
+
+test('draft --clean: a tilted, uneven, specked scan straightened and cleaned, the edits saved in the project', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-clean');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // the chart of the draft test, turned 1.5° on a paper darkening to the
+    // right, with a few dark specks
+    const png = await makePng(page, 800, 600, `(ctx) => {
+        const g = ctx.createLinearGradient(0, 0, 800, 0);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(1, '#b8b8b0');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 800, 600);
+        ctx.translate(400, 300);
+        ctx.rotate(1.5 * Math.PI / 180);
+        ctx.translate(-400, -300);
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(100, 100, 600, 400);
+        ctx.fillStyle = '#000';
+        ctx.lineWidth = 1;
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        for (let v = 0; v <= 10; v += 2) {
+            const x = 100 + 60 * v;
+            ctx.beginPath();
+            ctx.moveTo(x, 501);
+            ctx.lineTo(x, 508);
+            ctx.stroke();
+            ctx.fillText(String(v), x, 526);
+        }
+        ctx.textAlign = 'right';
+        for (let v = 0; v <= 100; v += 20) {
+            const y = 500 - 4 * v;
+            ctx.beginPath();
+            ctx.moveTo(99, y);
+            ctx.lineTo(92, y);
+            ctx.stroke();
+            ctx.fillText(String(v), 86, y + 5);
+        }
+        ctx.strokeStyle = '#1f77b4';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(100 + 60 * 0.3, 500 - 4 * (20 + 6 * 0.3));
+        ctx.lineTo(100 + 60 * 9.7, 500 - 4 * (20 + 6 * 9.7));
+        ctx.stroke();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        let seed = 7;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        ctx.fillStyle = '#303030';
+        for (let k = 0; k < 2500; k++) {
+            ctx.fillRect(Math.floor(rnd() * 800), Math.floor(rnd() * 600), 1, 1);
+        }
+    }`);
+    const image = path.join(dir, 'scan.png');
+    fs.writeFileSync(image, png);
+    const out = cli('draft', image, '--clean');
+    expect(out).toMatch(/^clean: tilted 1\.[45]\d*°, uneven paper .* -> flatten, rotate$/m);
+    // light specks are left: a median filter would wear thin ticks away
+    expect(out).toMatch(/--clean --labels/);
+    const specFile = path.join(dir, 'spec.json');
+    cli('draft', image, '--clean', '--labels', 'x:0,2,4,6,8,10 y:0,20,40,60,80,100', '--out', specFile, '--name', 'cleaned');
+    const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
+    expect(spec.imageEdits[0].map((o) => o.type)).toEqual(['flatten', 'rotate']);
+    expect(spec.imageEdits[0][1].degrees).toBeCloseTo(-1.5, 0);
+    // the line is the one series: the specks left are not a dotted series
+    expect(spec.datasets.length).toBe(1);
+    const blue = spec.datasets[0];
+    const run = cli('run', specFile, '--quiet', '--project', '--projects-dir', dir);
+    expect(run).toMatch(/worst error 0(\.[0-2]\d*)?% of axis/);
+    const res = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+    const rows = res.datasets.find((d) => d.name === blue.name).rows;
+    expect(rows.length).toBeGreaterThan(50);
+    expect(rows.filter(([x, y]) => Math.abs(y - (20 + 6 * x)) > 1)).toEqual([]);
+    // the project keeps the original image and the edits
+    const tar = require('node:zlib').gunzipSync(fs.readFileSync(path.join(dir, 'cleaned.tar.gz'))).toString('latin1');
+    expect(tar).toContain('"imageEdits":{"0":{"1":{"ops":[{"type":"flatten"');
+});
