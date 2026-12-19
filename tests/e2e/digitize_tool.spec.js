@@ -1821,3 +1821,75 @@ test('figures: the figures of a document page, without the body text and caption
     expect(cols[0].box[2]).toBeLessThan(640);
     expect(cols[1].box[0]).toBeGreaterThan(560);
 });
+
+test('draft: a right-hand y axis becomes a second axes on the same x', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-right-axis');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // left y 0..100, right y 0..1: the red line is read against the right
+    // axis, y = 0.9 - 0.06 x
+    const png = await makeChart(page, `(ctx) => {
+        ctx.fillStyle = '#000';
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1;
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        for (let v = 0; v <= 10; v += 2) {
+            const x = 100 + 60 * v + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(x, 501);
+            ctx.lineTo(x, 508);
+            ctx.stroke();
+            ctx.fillText(String(v), x, 526);
+        }
+        for (let v = 0; v <= 100; v += 20) {
+            const y = 500 - 4 * v + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(99, y);
+            ctx.lineTo(92, y);
+            ctx.moveTo(701, y);
+            ctx.lineTo(708, y);
+            ctx.stroke();
+            ctx.textAlign = 'right';
+            ctx.fillText(String(v), 86, y + 5);
+            ctx.textAlign = 'left';
+            ctx.fillText((v / 100).toFixed(1), 714, y + 5);
+        }
+        ctx.strokeStyle = '#1f77b4';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(100 + 60 * 0.3, 500 - 4 * (20 + 6 * 0.3));
+        ctx.lineTo(100 + 60 * 9.7, 500 - 4 * (20 + 6 * 9.7));
+        ctx.stroke();
+        ctx.strokeStyle = '#d62728';
+        ctx.beginPath();
+        ctx.moveTo(100 + 60 * 0.3, 500 - 400 * (0.9 - 0.06 * 0.3));
+        ctx.lineTo(100 + 60 * 9.7, 500 - 400 * (0.9 - 0.06 * 9.7));
+        ctx.stroke();
+    }`);
+    const image = path.join(dir, 'chart.png');
+    fs.writeFileSync(image, png);
+    const out = cli('draft', image);
+    expect(out).toMatch(/^right y axis \(x 70\d(\.\d+)?\): 6 major ticks/m);
+    expect(out).toMatch(/r1\.\. right axis/);
+    expect(out).toMatch(/--labels "x:\?,\?,\?,\?,\?,\? y:\?,\?,\?,\?,\?,\? r:\?,\?,\?,\?,\?,\?"/);
+    const specFile = path.join(dir, 'spec.json');
+    const made = cli('draft', image, '--labels', 'x:0,2,4,6,8,10 y:0,20,40,60,80,100 r:0,0.2,0.4,0.6,0.8,1', '--out', specFile);
+    expect(made).toMatch(/fit residual: x 0 px, y 0 px, right 0 px/);
+    expect(made).toMatch(/the right axis is "Plot \(right\)"/);
+    const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
+    expect(spec.axes.map((a) => a.name)).toEqual(['Plot', 'Plot (right)']);
+    expect(spec.axes[1].calibration.x2).toEqual(spec.axes[0].calibration.x2);
+    expect(spec.axes[1].calibration.y2[0]).toBeCloseTo(700.5, 0);
+    expect(spec.axes[1].calibration.y2[2]).toBe(1);
+    const red = spec.datasets.findIndex((d) => d.extract.color === '#d62728');
+    cli('run', specFile, '--quiet', '--set', `datasets[${red}].axes=Plot (right)`);
+    const res = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+    const rows = res.datasets[red].rows;
+    expect(rows.filter(([x, y]) => Math.abs(y - (0.9 - 0.06 * x)) > 0.006)).toEqual([]);
+});
