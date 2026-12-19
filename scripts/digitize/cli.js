@@ -709,17 +709,18 @@ async function cmdImageOp(args, op) {
             console.log(`series${res.bars ? ' (bars: bar axes on the y ticks, x labels name the bars)' : ''}: ` +
                 (res.series.length ? res.series.map((c) => `${c.hex} ${c.kind}` + (c.curves > 1 ? ` (${c.curves} curves)` : '') +
                     (c.shapes ? ` (markers: ${c.shapes.join(', ')})` : '') +
-                    (c.ignoreGrid ? ' on the grid' : '') + (c.legend ? ` legend ${c.legend}` : '')).join('; ') : 'none found'));
+                    (c.ignoreGrid ? ' on the grid' : '') + (c.legend ? (c.inlineLabel ? ` label ${c.legend}` : ` legend ${c.legend}`) : '')).join('; ') : 'none found'));
             if (montageOut) {
                 console.log(`labels: ${montageOut} (tags x1.. left to right, y1.. bottom to top,` + (res.r ? ' r1.. right axis bottom to top,' : '') +
-                    ' L1.. legend entries)');
+                    ' L1.. legend entries and labels beside the curves)');
             }
             if (!res.x || !(res.x.anchors || []).length || !(res.y.anchors || []).length) {
                 console.log('next: the axes were not found; calibrate by hand (calibrate.md)');
                 return;
             }
             const q = (n) => Array(n).fill('?').join(',');
-            const tags = res.legend ? res.legend.entries.map((e, k) => `L${k + 1}:?`).join(',') : '';
+            const tags = [...new Set(res.series.map((c) => c.legend).filter(Boolean).concat(res.legend ? res.legend.entries.map((e, k) => `L${k + 1}`) : []))]
+                .sort((a, b) => +a.slice(1) - +b.slice(1)).map((t) => `${t}:?`).join(',');
             console.log(`next: draft ${file}${panelArgs} --labels "x:${q(res.x.anchors.length)} y:${q(res.y.anchors.length)}` +
                 (res.r ? ` r:${q(res.r.anchors.length)}` : '') + '"' +
                 (tags ? ` --names "${tags}"` : '') + ' --out <work folder>/spec.json');

@@ -11,7 +11,8 @@ see is often resized. Read other files only when a step sends you there.
 
 1. **Draft.** `T draft <image>` finds the axes, the grid and the colors that draw data, and
    writes one image of all the labels to read, tagged: `x1..` (x tick labels, left to
-   right), `y1..` (bottom to top), `L1..` (legend entries). Look at that image (not the
+   right), `y1..` (bottom to top), `L1..` (legend entries, or labels written beside the
+   curves when there is no legend). Look at that image (not the
    chart), and at the chart once to see what it is.
 2. **Spec.** Run the `next:` line it printed with the values in tag order (`_` for an
    unlabeled tick or one you can't read) and the series names:

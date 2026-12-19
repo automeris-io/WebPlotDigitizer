@@ -1767,6 +1767,73 @@ window.wpdAgent = (function() {
                 box: e.label
             }));
         }
+        picked.forEach((p) => (p.tag = p.c.legend ? 'L' + (p.c.legend.index + 1) : null));
+        // labels written beside the curves (no legend entry): a text line in
+        // the plot or just right of it, nearest to the series' ink (its own
+        // color first), tagged after the legend's
+        const unlabeled = picked.filter((p) => !p.tag && p.curves <= 1);
+        if (unlabeled.length && se.frame) {
+            const [fx0, fy0, fx1, fy1] = se.frame.box;
+            const lb = se.legend ? se.legend.box : null;
+            const text = wpd.textDetection.find(im.imageData);
+            const lines = text.lines.filter((l) => {
+                const cx = (l.x0 + l.x1) / 2,
+                    cy = (l.y0 + l.y1) / 2;
+                const inside = cx > fx0 && cx < fx1 && cy > fy0 && cy < fy1;
+                const atEnd = cx >= fx1 && cx < fx1 + 0.2 * (fx1 - fx0) && cy > fy0 && cy < fy1;
+                const inLegend = lb && cx >= lb[0] && cx <= lb[2] && cy >= lb[1] && cy <= lb[3];
+                // a word: two glyphs or more, or touching letters as wide
+                return (inside || atEnd) && !inLegend && (l.members.length >= 2 || l.x1 - l.x0 >= 1.5 * (l.y1 - l.y0));
+            });
+            const inkOf = (p) => {
+                const ad = new wpd.AutoDetectionData();
+                ad.fgColor = p.c.rgb;
+                ad.colorDistance = p.c.distance;
+                ad.generateBinaryData(p.ignoreGrid ? gridless : im.imageData);
+                return ad.binaryData;
+            };
+            const pairs = [];
+            for (const p of unlabeled) {
+                const ink = inkOf(p);
+                for (const l of lines) {
+                    const r = 2 * l.height;
+                    let near = Infinity;
+                    for (let y = Math.max(0, Math.floor(l.y0 - r)); y <= Math.min(H - 1, l.y1 + r); y++) {
+                        for (let x = Math.max(0, Math.floor(l.x0 - r)); x <= Math.min(W - 1, l.x1 + r); x++) {
+                            if (ink.has(y * W + x)) {
+                                const dx = Math.max(0, l.x0 - x, x - l.x1),
+                                    dy = Math.max(0, l.y0 - y, y - l.y1);
+                                near = Math.min(near, Math.hypot(dx, dy));
+                            }
+                        }
+                    }
+                    // the label's own glyphs in the series' color count as on it
+                    const own = dist(l.color, p.c.rgb) <= p.c.distance;
+                    if (near <= r || own) {
+                        pairs.push({
+                            p: p,
+                            l: l,
+                            cost: (own ? 0 : 1000) + (near === Infinity ? 999 : near)
+                        });
+                    }
+                }
+            }
+            pairs.sort((a, b) => a.cost - b.cost);
+            let n = legendTags.length;
+            const usedLines = new Set();
+            for (const q of pairs) {
+                if (q.p.tag || usedLines.has(q.l)) {
+                    continue;
+                }
+                usedLines.add(q.l);
+                q.p.tag = 'L' + (++n);
+                q.p.inline = true;
+                legendTags.push({
+                    tag: q.p.tag,
+                    box: [q.l.x0, q.l.y0, q.l.x1 + 1, q.l.y1 + 1]
+                });
+            }
+        }
         const out = {
             frame: se.frame,
             // a pie/donut or box plots (series' guess)
@@ -1781,10 +1848,16 @@ window.wpdAgent = (function() {
                 lines: grid.lines.length,
                 colors: gridColors.map((g) => g.map(Math.round))
             } : null,
+            // the labels to read: legend entries and labels beside curves
+            labels: legendTags.map((t) => ({
+                tag: t.tag,
+                box: t.box
+            })),
             series: picked.map((p) => ({
                 hex: p.c.hex,
                 kind: p.c.kind,
-                legend: p.c.legend ? 'L' + (p.c.legend.index + 1) : null,
+                legend: p.tag,
+                inlineLabel: !!p.inline,
                 ignoreGrid: p.ignoreGrid,
                 curves: p.curves || 1,
                 shapes: p.c.shapes ? p.c.shapes.map((sh) => sh.shape + (sh.legend != null ? ' L' + (sh.legend + 1) : '')) : undefined
@@ -1805,7 +1878,7 @@ window.wpdAgent = (function() {
             datasets: []
         };
         const nameOf = (p, k) => {
-            const tag = p.c.legend ? 'L' + (p.c.legend.index + 1) : null;
+            const tag = p.tag;
             if (names && tag && names[tag] != null) {
                 return String(names[tag]);
             }
