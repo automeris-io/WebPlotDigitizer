@@ -32,6 +32,8 @@ const {
     makeChart,
     makePng,
     CHART,
+    makePolar,
+    POLAR,
 } = require('./helpers');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -1346,5 +1348,58 @@ test('heatmap with no color bar ticks given: the bar and its labeled ticks are f
     for (const row of cells.rows) {
         const v = values[row[at('Row')]][row[at('Col')]];
         expect(Math.abs(row[at('Value')] - v)).toBeLessThan(0.04);
+    }
+});
+
+test('polar: the grid center, rings and spokes, a label montage and a spec fragment', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-polar');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // a compass: 0° up, angles growing clockwise
+    fs.writeFileSync(path.join(dir, 'polar.png'), await makePolar(page, true));
+    const img = path.join(dir, 'polar.png');
+    const out = cli('polar', img);
+    const center = out.match(/^center ([\d.]+),([\d.]+)$/m).slice(1).map(Number);
+    expect(Math.abs(center[0] - POLAR.cx)).toBeLessThan(0.1);
+    expect(Math.abs(center[1] - POLAR.cy)).toBeLessThan(0.1);
+    const list = (name) => out.match(new RegExp('^' + name + ' \\(.*\\): (.*)$', 'm'))[1].split('  ').map(t => +t.split(' ')[1]);
+    const rings = list('rings'),
+        spokes = list('spokes');
+    expect(rings.map((r, k) => Math.abs(r - 50 * (k + 1)) < 0.3), String(rings)).toEqual([true, true, true, true, true]);
+    expect(spokes.map((a, k) => Math.abs(a - 45 * k) < 0.15), String(spokes)).toEqual(Array(8).fill(true));
+    // every ring and spoke has its label in the montage
+    expect(out).not.toMatch(/no label/);
+    expect(fs.existsSync(path.join(dir, 'polar-labels.png'))).toBe(true);
+    expect(out).toMatch(/next: polar .* --labels "r:\?,\?,\?,\?,\? a:\?,\?,\?,\?,\?,\?,\?,\?"/);
+    // the compass labels from east counterclockwise: 90, 45, 0, 315, ...
+    const fragment = cli('polar', img, '--labels', 'r:0.2,0.4,0.6,0.8,1.0 a:90,45,0,315,270,225,180,135');
+    expect(fragment).toMatch(/^fit residual: r 0(\.\d+)? px .*theta 0(\.\d+)?°/m);
+    const axes = JSON.parse(fragment.trim().split('\n').pop());
+    expect(axes.type).toBe('polar');
+    expect(axes.degrees).toBe(true);
+    expect(axes.clockwise).toBe(true);
+    expect(axes.rLog).toBe(false);
+    expect(axes.checks.length).toBe(9);
+    // the fragment in a spec: its checks pass
+    const spec = {
+        name: 'polar',
+        images: ['polar.png'],
+        axes: [Object.assign({
+            name: 'Compass'
+        }, axes)],
+        datasets: []
+    };
+    fs.writeFileSync(path.join(dir, 'spec.json'), JSON.stringify(spec));
+    cli('run', path.join(dir, 'spec.json'), '--quiet');
+    const res = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+    const checks = res.axes[0].checks;
+    expect(checks.length).toBe(18);
+    for (const c of checks) {
+        expect(c.errorPercentOfAxis, JSON.stringify(c)).toBeLessThan(0.2);
     }
 });

@@ -34,6 +34,8 @@ const {
     clickImage,
     selectTree,
     CHART,
+    makePolar,
+    POLAR,
 } = require('./helpers');
 
 async function startCalibration(page, type) {
@@ -67,6 +69,51 @@ const dataAt = (page, pixels) => page.evaluate((pixels) => {
 // tol: one for all, or one per column (clicks land to a screen pixel)
 const near = (actual, expected, tol) => actual.every((row, i) =>
     row.every((v, j) => Math.abs(v - expected[i][j]) <= (Array.isArray(tol) ? tol[j] : tol)));
+
+test('polar axes: Detect Origin puts the origin at the grid center; none on a plain chart', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await makePolar(page));
+    await page.evaluate(() => wpd.clickSnap.setOn(false));
+    await startCalibration(page, 'polar');
+    await expect(page.locator('#polar-axes-detect')).toBeVisible();
+    await page.locator('#polar-axes-detect').click();
+    await expect(page.locator('#polar-axes-calibrate')).toBeDisabled();
+    // then P1 (r 0.4 at 0°) and P2 (r 1 at 90°) are clicked
+    await clickAll(page, [
+        [POLAR.cx + 100, POLAR.cy],
+        [POLAR.cx, POLAR.cy - 250]
+    ]);
+    await expect(page.locator('#polar-axes-calibrate')).toBeEnabled();
+    // Detect again keeps them
+    await page.locator('#polar-axes-detect').click();
+    await page.fill('#polar-axes-r1', '0.4');
+    await page.fill('#polar-axes-theta1', '0');
+    await page.fill('#polar-axes-r2', '1');
+    await page.fill('#polar-axes-theta2', '90');
+    await page.locator('#polar-axes-calibrate').click();
+    await expect(page.locator('#acquire-data-sidebar')).toBeVisible();
+    const o = await page.evaluate(() => {
+        const p = wpd.appData.getPlotData().getAxesColl().slice(-1)[0].calibration.getPoint(0);
+        return [p.px, p.py];
+    });
+    expect(Math.abs(o[0] - POLAR.cx), String(o)).toBeLessThan(0.1);
+    expect(Math.abs(o[1] - POLAR.cy), String(o)).toBeLessThan(0.1);
+    const d = await dataAt(page, [
+        [POLAR.cx - 150 * Math.SQRT1_2, POLAR.cy - 150 * Math.SQRT1_2]
+    ]);
+    expect(near(d, [
+        [0.6, 135]
+    ], [0.01, 0.5]), JSON.stringify(d)).toBe(true);
+
+    // a chart with no polar grid
+    await loadImage(page, await makeChart(page));
+    await startCalibration(page, 'polar');
+    await page.locator('#polar-axes-detect').click();
+    await expectPopupVisible(page, 'message-popup');
+    await expect(page.locator('#message-popup')).toContainText('No circles of a polar grid were found');
+});
 
 test('polar axes: origin and two points, degrees and radians', async ({
     page

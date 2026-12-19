@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 11:59-0800\n"
+"POT-Creation-Date: 2026-12-19 12:21-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: ru\n"
@@ -208,7 +208,7 @@ msgstr "Загрузить"
 #: templates/_popups.html:418 templates/_popups.html:430
 #: templates/_popups.html:480 templates/_popups.html:512
 #: templates/_popups.html:562 templates/_popups.html:648
-#: templates/_popups.html:674 templates/_strings.html:212
+#: templates/_popups.html:674 templates/_strings.html:214
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -303,7 +303,7 @@ msgstr "Снимок"
 
 #: templates/_popups.html:123 templates/_popups.html:320
 #: templates/_popups.html:333 templates/_popups.html:492
-#: templates/_popups.html:659 templates/_strings.html:211
+#: templates/_popups.html:659 templates/_strings.html:213
 msgid "OK"
 msgstr "ОК"
 
@@ -637,8 +637,8 @@ msgstr "Добавить набор данных"
 #: templates/_sidebars.html:619 templates/_sidebars.html:683
 #: templates/_sidebars.html:723 templates/_sidebars.html:754
 #: templates/_sidebars.html:781 templates/_sidebars.html:828
-#: templates/_sidebars.html:896 templates/_sidebars.html:928
-#: templates/_sidebars.html:989
+#: templates/_sidebars.html:899 templates/_sidebars.html:931
+#: templates/_sidebars.html:992
 msgid "Name"
 msgstr "Имя"
 
@@ -678,8 +678,8 @@ msgid "Axes"
 msgstr "Оси"
 
 #: templates/_popups.html:424 templates/_sidebars.html:268
-#: templates/_strings.html:179 templates/_strings.html:194
-#: templates/_strings.html:198
+#: templates/_strings.html:181 templates/_strings.html:196
+#: templates/_strings.html:200
 msgid "Scale bar"
 msgstr "Масштабная линейка"
 
@@ -842,11 +842,11 @@ msgstr ""
 "записывается значение медианы, затем стандартная ошибка +1 и, наконец, "
 "стандартная ошибка -1. Процесс повторяется для следующего набора точек."
 
-#: templates/_popups.html:547 templates/_strings.html:219
+#: templates/_popups.html:547 templates/_strings.html:221
 msgid "Group"
 msgstr "Группа"
 
-#: templates/_popups.html:550 templates/_strings.html:221
+#: templates/_popups.html:550 templates/_strings.html:223
 msgid "Primary Group"
 msgstr "Основная группа"
 
@@ -891,7 +891,7 @@ msgid "Map (Scale Bar)"
 msgstr "Карта (масштабная линейка)"
 
 #: templates/_popups.html:578 templates/_strings.html:138
-#: templates/_strings.html:175 templates/_strings.html:195
+#: templates/_strings.html:177 templates/_strings.html:197
 #: templates/_tree.html:27
 msgid "Image"
 msgstr "Изображение"
@@ -973,8 +973,8 @@ msgstr ""
 #: templates/_popups.html:645 templates/_sidebars.html:621
 #: templates/_sidebars.html:685 templates/_sidebars.html:725
 #: templates/_sidebars.html:756 templates/_sidebars.html:783
-#: templates/_sidebars.html:830 templates/_sidebars.html:898
-#: templates/_sidebars.html:930 templates/_sidebars.html:991
+#: templates/_sidebars.html:830 templates/_sidebars.html:901
+#: templates/_sidebars.html:933 templates/_sidebars.html:994
 msgid "Calibrate"
 msgstr "Калибровать"
 
@@ -1173,7 +1173,7 @@ msgstr "Легенда/текст"
 msgid "Width"
 msgstr "Ширина"
 
-#: templates/_sidebars.html:77 templates/_strings.html:209
+#: templates/_sidebars.html:77 templates/_strings.html:211
 msgid "Erase All"
 msgstr "Стереть всё"
 
@@ -1261,7 +1261,7 @@ msgstr "Деление 2"
 msgid "Log color scale"
 msgstr "Логарифмическая цветовая шкала"
 
-#: templates/_sidebars.html:130 templates/_sidebars.html:850
+#: templates/_sidebars.html:130 templates/_sidebars.html:853
 msgid "Log"
 msgstr "Лог"
 
@@ -1426,7 +1426,7 @@ msgstr "Удалять только линии этого цвета. «Авто
 msgid "Load Image"
 msgstr "Загрузить изображение"
 
-#: templates/_sidebars.html:254 templates/_strings.html:176
+#: templates/_sidebars.html:254 templates/_strings.html:178
 msgid "Annotations"
 msgstr "Аннотации"
 
@@ -1434,23 +1434,23 @@ msgstr "Аннотации"
 msgid "Select, move and resize"
 msgstr "Выбрать, переместить и изменить размер"
 
-#: templates/_sidebars.html:257 templates/_strings.html:189
+#: templates/_sidebars.html:257 templates/_strings.html:191
 msgid "Arrow"
 msgstr "Стрелка"
 
-#: templates/_sidebars.html:258 templates/_strings.html:188
+#: templates/_sidebars.html:258 templates/_strings.html:190
 msgid "Line"
 msgstr "Линия"
 
-#: templates/_sidebars.html:259 templates/_strings.html:190
+#: templates/_sidebars.html:259 templates/_strings.html:192
 msgid "Rectangle"
 msgstr "Прямоугольник"
 
-#: templates/_sidebars.html:260 templates/_strings.html:191
+#: templates/_sidebars.html:260 templates/_strings.html:193
 msgid "Ellipse"
 msgstr "Эллипс"
 
-#: templates/_sidebars.html:261 templates/_strings.html:192
+#: templates/_sidebars.html:261 templates/_strings.html:194
 msgid "Polygon"
 msgstr "Многоугольник"
 
@@ -1482,8 +1482,8 @@ msgstr "Импортировать SVG как редактируемые фиг�
 msgid "Show or hide annotations"
 msgstr "Показать или скрыть аннотации"
 
-#: templates/_sidebars.html:280 templates/_strings.html:177
-#: templates/_strings.html:193
+#: templates/_sidebars.html:280 templates/_strings.html:179
+#: templates/_strings.html:195
 msgid "Text"
 msgstr "Текст"
 
@@ -1660,8 +1660,8 @@ msgstr ""
 "чтобы выпрямить, Esc — для отмены."
 
 #: templates/_sidebars.html:415 templates/_sidebars.html:696
-#: templates/_sidebars.html:746 templates/_sidebars.html:846
-#: templates/_sidebars.html:907
+#: templates/_sidebars.html:746 templates/_sidebars.html:849
+#: templates/_sidebars.html:910
 msgid "Scale"
 msgstr "Шкала"
 
@@ -1839,7 +1839,7 @@ msgstr "Ось X"
 
 #: templates/_sidebars.html:577 templates/_sidebars.html:599
 #: templates/_sidebars.html:668 templates/_sidebars.html:699
-#: templates/_sidebars.html:849
+#: templates/_sidebars.html:852
 msgid "Linear"
 msgstr "Линейная"
 
@@ -1863,7 +1863,7 @@ msgid "Skip rotation correction"
 msgstr "Пропустить коррекцию поворота"
 
 #: templates/_sidebars.html:625 templates/_sidebars.html:729
-#: templates/_sidebars.html:995
+#: templates/_sidebars.html:998
 msgid ""
 "Refer to the expected <a href=\"/docs/digitize/#input-format-for-"
 "calibration-values\" target=\"_blank\">input format for calibration "
@@ -1993,12 +1993,12 @@ msgid "Detect Pie"
 msgstr "Найти диаграмму"
 
 #: templates/_sidebars.html:771 templates/_sidebars.html:806
-#: templates/_sidebars.html:883 templates/_sidebars.html:965
+#: templates/_sidebars.html:886 templates/_sidebars.html:968
 msgid "Clockwise"
 msgstr "По часовой стрелке"
 
 #: templates/_sidebars.html:772 templates/_sidebars.html:807
-#: templates/_sidebars.html:882 templates/_sidebars.html:964
+#: templates/_sidebars.html:885 templates/_sidebars.html:967
 msgid "Anti-Clockwise"
 msgstr "Против часовой стрелки"
 
@@ -2094,59 +2094,67 @@ msgstr "Калибровка полярной диаграммы"
 msgid "Specify origin and two known points (P1, P2)"
 msgstr "Укажите начало координат и две известные точки (P1, P2)"
 
-#: templates/_sidebars.html:842
+#: templates/_sidebars.html:841
+msgid "Put the origin at the center of the grid circles"
+msgstr "Поместить начало координат в центр окружностей сетки"
+
+#: templates/_sidebars.html:841
+msgid "Detect Origin"
+msgstr "Найти начало"
+
+#: templates/_sidebars.html:845
 msgid "Radial"
 msgstr "Радиальная"
 
-#: templates/_sidebars.html:866
+#: templates/_sidebars.html:869
 msgid "Angular"
 msgstr "Угловой"
 
-#: templates/_sidebars.html:870
+#: templates/_sidebars.html:873
 msgid "Unit"
 msgstr "Единица"
 
-#: templates/_sidebars.html:873
+#: templates/_sidebars.html:876
 msgid "Degrees"
 msgstr "Градусы"
 
-#: templates/_sidebars.html:874
+#: templates/_sidebars.html:877
 msgid "Radians"
 msgstr "Радианы"
 
-#: templates/_sidebars.html:879
+#: templates/_sidebars.html:882
 msgid "Orientation"
 msgstr "Ориентация"
 
-#: templates/_sidebars.html:903
+#: templates/_sidebars.html:906
 msgid "Ternary Diagram Calibration"
 msgstr "Калибровка тройной диаграммы"
 
-#: templates/_sidebars.html:904
+#: templates/_sidebars.html:907
 msgid "Specify three points on corners of the ternary diagram (A, B, C)"
 msgstr "Укажите три точки в вершинах тройной диаграммы (A, B, C)"
 
-#: templates/_sidebars.html:910
+#: templates/_sidebars.html:913
 msgid "0 to 1"
 msgstr "От 0 до 1"
 
-#: templates/_sidebars.html:911
+#: templates/_sidebars.html:914
 msgid "0 to 100"
 msgstr "От 0 до 100"
 
-#: templates/_sidebars.html:916
+#: templates/_sidebars.html:919
 msgid "Normal"
 msgstr "Обычная"
 
-#: templates/_sidebars.html:922
+#: templates/_sidebars.html:925
 msgid "Reverse"
 msgstr "Обратная"
 
-#: templates/_sidebars.html:935
+#: templates/_sidebars.html:938
 msgid "Circular Chart Calibration"
 msgstr "Калибровка круговой диаграммы"
 
-#: templates/_sidebars.html:936
+#: templates/_sidebars.html:939
 msgid ""
 "Specify 5 points: 3 at different values, but same time. 2 at different "
 "times, but same value as R2"
@@ -2154,39 +2162,39 @@ msgstr ""
 "Укажите 5 точек: 3 при разных значениях, но в одно и то же время. 2 в "
 "разное время, но с тем же значением, что и R2"
 
-#: templates/_sidebars.html:939
+#: templates/_sidebars.html:942
 msgid "Time"
 msgstr "Время"
 
-#: templates/_sidebars.html:943
+#: templates/_sidebars.html:946
 msgid "Chart Start Time (T_Start)"
 msgstr "Время начала диаграммы (T_Start)"
 
-#: templates/_sidebars.html:947
+#: templates/_sidebars.html:950
 msgid "Time (T_0)"
 msgstr "Время (T_0)"
 
-#: templates/_sidebars.html:951
+#: templates/_sidebars.html:954
 msgid "Rotation Time"
 msgstr "Время оборота"
 
-#: templates/_sidebars.html:954
+#: templates/_sidebars.html:957
 msgid "1 Week (7 days)"
 msgstr "1 неделя (7 дней)"
 
-#: templates/_sidebars.html:955
+#: templates/_sidebars.html:958
 msgid "1 Day (24 hours)"
 msgstr "1 день (24 часа)"
 
-#: templates/_sidebars.html:956
+#: templates/_sidebars.html:959
 msgid "1 Month"
 msgstr "1 месяц"
 
-#: templates/_sidebars.html:961
+#: templates/_sidebars.html:964
 msgid "Rotation Direction"
 msgstr "Направление вращения"
 
-#: templates/_sidebars.html:973
+#: templates/_sidebars.html:976
 msgid "Value Range"
 msgstr "Диапазон значений"
 
@@ -2738,6 +2746,14 @@ msgid "No Pie Found"
 msgstr "Диаграмма не найдена"
 
 #: templates/_strings.html:149
+msgid "No Polar Grid Found"
+msgstr "Полярная сетка не найдена"
+
+#: templates/_strings.html:150
+msgid "No circles of a polar grid were found. Click the origin instead."
+msgstr "Окружности полярной сетки не найдены. Щёлкните начало координат вручную."
+
+#: templates/_strings.html:151
 msgid ""
 "No pie or donut was found. Click its center and a point on its rim "
 "instead."
@@ -2745,91 +2761,91 @@ msgstr ""
 "Круговая или кольцевая диаграмма не найдена. Щёлкните её центр и точку на"
 " краю."
 
-#: templates/_strings.html:150
+#: templates/_strings.html:152
 msgid "Polar"
 msgstr "Полярная"
 
-#: templates/_strings.html:151
+#: templates/_strings.html:153
 msgid "Ternary"
 msgstr "Тройная"
 
-#: templates/_strings.html:152
+#: templates/_strings.html:154
 msgid "Map"
 msgstr "Карта"
 
-#: templates/_strings.html:153
+#: templates/_strings.html:155
 msgid "Circular Chart"
 msgstr "Круговая диаграмма"
 
-#: templates/_strings.html:154
+#: templates/_strings.html:156
 msgid "Project"
 msgstr "Проект"
 
-#: templates/_strings.html:155
+#: templates/_strings.html:157
 msgid "Distance Measurements"
 msgstr "Измерения расстояний"
 
-#: templates/_strings.html:156
+#: templates/_strings.html:158
 msgid "Angle Measurements"
 msgstr "Измерения углов"
 
-#: templates/_strings.html:157
+#: templates/_strings.html:159
 msgid "Area Measurements"
 msgstr "Измерения площади"
 
-#: templates/_strings.html:158
+#: templates/_strings.html:160
 msgid "Uncalibrated Dataset!"
 msgstr "Некалиброванный набор данных!"
 
-#: templates/_strings.html:159
+#: templates/_strings.html:161
 msgid "Assign an axes calibration to this dataset!"
 msgstr "Назначьте этому набору данных калибровку осей!"
 
-#: templates/_strings.html:160
+#: templates/_strings.html:162
 msgid "Invalid Project!"
 msgstr "Недопустимый проект!"
 
-#: templates/_strings.html:161
+#: templates/_strings.html:163
 msgid "Not a valid project file format!"
 msgstr "Недопустимый формат файла проекта!"
 
-#: templates/_strings.html:162
+#: templates/_strings.html:164
 msgid "The project's data could not be read."
 msgstr "Не удалось прочитать данные проекта."
 
-#: templates/_strings.html:163
+#: templates/_strings.html:165
 msgid "The project was loaded, but these parts of it could not be read:"
 msgstr "Проект загружен, но эти его части прочитать не удалось:"
 
-#: templates/_strings.html:164
+#: templates/_strings.html:166
 msgid "Image edits"
 msgstr "Правки изображения"
 
-#: templates/_strings.html:165
+#: templates/_strings.html:167
 msgid "Canvases"
 msgstr "Холсты"
 
-#: templates/_strings.html:166
+#: templates/_strings.html:168
 msgid "Could not load this project from the server:"
 msgstr "Не удалось загрузить этот проект с сервера:"
 
-#: templates/_strings.html:167
+#: templates/_strings.html:169
 msgid "not found"
 msgstr "не найден"
 
-#: templates/_strings.html:168
+#: templates/_strings.html:170
 msgid "Project Saved"
 msgstr "Проект сохранён"
 
-#: templates/_strings.html:169
+#: templates/_strings.html:171
 msgid "The project was saved on the server:"
 msgstr "Проект сохранён на сервере:"
 
-#: templates/_strings.html:170
+#: templates/_strings.html:172
 msgid "Project Not Saved"
 msgstr "Проект не сохранён"
 
-#: templates/_strings.html:171
+#: templates/_strings.html:173
 msgid ""
 "The project could not be saved on the server. You can still download it "
 "with 'Download Project File'."
@@ -2837,37 +2853,37 @@ msgstr ""
 "Не удалось сохранить проект на сервере. Его по-прежнему можно скачать с "
 "помощью «Скачать файл проекта»."
 
-#: templates/_strings.html:172
+#: templates/_strings.html:174
 msgid "Project Exists"
 msgstr "Проект уже существует"
 
-#: templates/_strings.html:173
+#: templates/_strings.html:175
 msgid "A project with this name is already on the server. Replace it?"
 msgstr "Проект с таким именем уже есть на сервере. Заменить его?"
 
-#: templates/_strings.html:174
+#: templates/_strings.html:176
 msgid "Replace"
 msgstr "Заменить"
 
-#: templates/_strings.html:178
+#: templates/_strings.html:180
 msgid "Canvas"
 msgstr "Холст"
 
-#: templates/_strings.html:180
+#: templates/_strings.html:182
 msgid "No scale bar found. Draw a line along it and use Set Scale instead."
 msgstr ""
 "Масштабная линейка не найдена. Проведите линию вдоль неё и используйте "
 "«Задать масштаб»."
 
-#: templates/_strings.html:181
+#: templates/_strings.html:183
 msgid "Below 300 dpi: may look blurry in print."
 msgstr "Меньше 300 dpi: при печати может выглядеть размыто."
 
-#: templates/_strings.html:182
+#: templates/_strings.html:184
 msgid "Path"
 msgstr "Контур"
 
-#: templates/_strings.html:183
+#: templates/_strings.html:185
 msgid ""
 "Click for corners, drag for curves. Click the first node to close, "
 "double-click or Enter to finish. Shift: 45° steps, Alt: no snapping."
@@ -2876,7 +2892,7 @@ msgstr ""
 "замкнуть; двойной щелчок или Enter — завершить. Shift: шаг 45°, Alt: без "
 "привязки."
 
-#: templates/_strings.html:184
+#: templates/_strings.html:186
 msgid ""
 "Draw freehand; the stroke is smoothed into curves. End at the start to "
 "close it."
@@ -2884,27 +2900,27 @@ msgstr ""
 "Рисуйте от руки; линия сглаживается в кривые. Закончите в начальной "
 "точке, чтобы замкнуть."
 
-#: templates/_strings.html:185
+#: templates/_strings.html:187
 msgid "Import SVG"
 msgstr "Импорт SVG"
 
-#: templates/_strings.html:186
+#: templates/_strings.html:188
 msgid "This is not an SVG file."
 msgstr "Это не файл SVG."
 
-#: templates/_strings.html:187
+#: templates/_strings.html:189
 msgid "Nothing in this SVG could be imported."
 msgstr "Из этого SVG ничего не удалось импортировать."
 
-#: templates/_strings.html:196
+#: templates/_strings.html:198
 msgid "Show or hide"
 msgstr "Показать или скрыть"
 
-#: templates/_strings.html:197
+#: templates/_strings.html:199
 msgid "Lock or unlock"
 msgstr "Заблокировать или разблокировать"
 
-#: templates/_strings.html:199
+#: templates/_strings.html:201
 msgid ""
 "Set the image scale first: click Set Scale, then click the two ends of a "
 "known length."
@@ -2912,7 +2928,7 @@ msgstr ""
 "Сначала задайте масштаб изображения: нажмите «Задать масштаб», затем "
 "щёлкните по двум концам отрезка известной длины."
 
-#: templates/_strings.html:200
+#: templates/_strings.html:202
 msgid ""
 "Click to select; Shift+click or drag a box to select several. Drag to "
 "move (it snaps to the page and other objects; Alt: no snapping), drag the"
@@ -2924,29 +2940,29 @@ msgstr ""
 "Alt: без привязки), перетащите маркеры, чтобы изменить размер. Двойной "
 "щелчок по контуру добавляет узел. Стрелки сдвигают, Del удаляет."
 
-#: templates/_strings.html:201
+#: templates/_strings.html:203
 msgid "Drag from the tail to the tip. Hold Shift for 45° steps."
 msgstr "Тяните от хвоста к острию. Удерживайте Shift для шага 45°."
 
-#: templates/_strings.html:202
+#: templates/_strings.html:204
 msgid "Drag from one end to the other. Hold Shift for 45° steps."
 msgstr "Тяните от одного конца к другому. Удерживайте Shift для шага 45°."
 
-#: templates/_strings.html:203
+#: templates/_strings.html:205
 msgid "Drag from corner to corner. Hold Shift for a square."
 msgstr "Тяните от угла к углу. Удерживайте Shift для квадрата."
 
-#: templates/_strings.html:204
+#: templates/_strings.html:206
 msgid "Drag from corner to corner. Hold Shift for a circle."
 msgstr "Тяните от угла к углу. Удерживайте Shift для круга."
 
-#: templates/_strings.html:205
+#: templates/_strings.html:207
 msgid "Click the corners. Double-click or press Enter to finish, Esc to cancel."
 msgstr ""
 "Щёлкайте по вершинам. Двойной щелчок или Enter — завершить, Esc — "
 "отменить."
 
-#: templates/_strings.html:206
+#: templates/_strings.html:208
 msgid ""
 "Click to place a label, or drag from a feature to the label position to "
 "add a leader arrow."
@@ -2954,11 +2970,11 @@ msgstr ""
 "Щёлкните, чтобы разместить подпись, или тяните от объекта к месту "
 "подписи, чтобы добавить выносную стрелку."
 
-#: templates/_strings.html:207
+#: templates/_strings.html:209
 msgid "Click to place the next panel label."
 msgstr "Щёлкните, чтобы разместить следующую метку панели."
 
-#: templates/_strings.html:208
+#: templates/_strings.html:210
 msgid ""
 "Click to place a scale bar. Its length and units come from the image "
 "scale."
@@ -2966,52 +2982,52 @@ msgstr ""
 "Щёлкните, чтобы разместить масштабную линейку. Её длина и единицы берутся"
 " из масштаба изображения."
 
-#: templates/_strings.html:210
+#: templates/_strings.html:212
 msgid "Erase the whole mask? This can't be undone."
 msgstr "Стереть всю маску? Это действие нельзя отменить."
 
-#: templates/_strings.html:213
+#: templates/_strings.html:215
 msgid "Yes"
 msgstr "Да"
 
-#: templates/_strings.html:214
+#: templates/_strings.html:216
 msgid "No"
 msgstr "Нет"
 
-#: templates/_strings.html:215
+#: templates/_strings.html:217
 msgid "Delete Point Tuple"
 msgstr "Удалить кортеж точек"
 
-#: templates/_strings.html:216
+#: templates/_strings.html:218
 msgid "Delete all points in the tuple?"
 msgstr "Удалить все точки в этом кортеже?"
 
-#: templates/_strings.html:217 templates/_strings.html:220
+#: templates/_strings.html:219 templates/_strings.html:222
 msgid "Delete Group"
 msgstr "Удалить группу"
 
-#: templates/_strings.html:218
+#: templates/_strings.html:220
 msgid "Delete all points in deleted groups?"
 msgstr "Удалить все точки в удалённых группах?"
 
-#: templates/_strings.html:222
+#: templates/_strings.html:224
 msgid "new tuple"
 msgstr "новый кортеж"
 
-#: templates/_strings.html:223
+#: templates/_strings.html:225
 msgid "Template Matching"
 msgstr "Сопоставление с шаблоном"
 
-#: templates/_strings.html:224
+#: templates/_strings.html:226
 msgid "No clear tilt found."
 msgstr "Явного наклона не найдено."
 
-#: templates/_strings.html:225
+#: templates/_strings.html:227
 #, python-format
 msgid "Tilted by %s°: the angle above straightens it."
 msgstr "Наклон %s°: угол выше его выпрямит."
 
-#: templates/_strings.html:226
+#: templates/_strings.html:228
 msgid ""
 "Drag a point to move it; arrow keys nudge the selected point, Del deletes"
 " its measurement."
@@ -3019,19 +3035,19 @@ msgstr ""
 "Перетащите точку, чтобы переместить её; стрелки сдвигают выбранную точку,"
 " Del удаляет её измерение."
 
-#: templates/_strings.html:227
+#: templates/_strings.html:229
 msgid "Click the two ends of each distance. The tool stays on for the next one."
 msgstr ""
 "Щёлкните по обоим концам каждого расстояния. Инструмент остаётся "
 "включённым для следующего."
 
-#: templates/_strings.html:228
+#: templates/_strings.html:230
 msgid "Click a point on one side, the vertex, then a point on the other side."
 msgstr ""
 "Щёлкните по точке на одной стороне, по вершине, затем по точке на другой "
 "стороне."
 
-#: templates/_strings.html:229
+#: templates/_strings.html:231
 msgid ""
 "Click the corners; Enter, a double-click or a click on the first corner "
 "closes it. Backspace takes back a corner."
@@ -3039,66 +3055,66 @@ msgstr ""
 "Щёлкайте по углам; Enter, двойной щелчок или щелчок по первому углу "
 "замыкает многоугольник. Backspace убирает угол."
 
-#: templates/_strings.html:230
+#: templates/_strings.html:232
 msgid "Click a measurement to delete it."
 msgstr "Щёлкните по измерению, чтобы удалить его."
 
-#: templates/_strings.html:231
+#: templates/_strings.html:233
 msgid "Pixels"
 msgstr "Пиксели"
 
-#: templates/_strings.html:232
+#: templates/_strings.html:234
 msgid "Distances"
 msgstr "Расстояния"
 
-#: templates/_strings.html:233
+#: templates/_strings.html:235
 msgid "Angles"
 msgstr "Углы"
 
-#: templates/_strings.html:234
+#: templates/_strings.html:236
 msgid "Areas and perimeters"
 msgstr "Площади и периметры"
 
-#: templates/_strings.html:235 templates/_tree.html:78 templates/_tree.html:89
+#: templates/_strings.html:237 templates/_tree.html:78 templates/_tree.html:89
 #: templates/_tree.html:97 templates/_tree.html:106
 msgid "View Data"
 msgstr "Просмотреть данные"
 
-#: templates/_strings.html:236 templates/_tree.html:47
+#: templates/_strings.html:238 templates/_tree.html:47
 msgid "Delete"
 msgstr "Удалить"
 
-#: templates/_strings.html:237
+#: templates/_strings.html:239
 msgid "{n} lines to remove."
 msgstr "Линий к удалению: {n}."
 
-#: templates/_strings.html:238
+#: templates/_strings.html:240
 msgid "Major"
 msgstr "Основные"
 
-#: templates/_strings.html:239
+#: templates/_strings.html:241
 msgid "Minor"
 msgstr "Вспомогательные"
 
-#: templates/_strings.html:240
+#: templates/_strings.html:242
 msgid "Kept"
 msgstr "Оставлены"
 
-#: templates/_strings.html:241
+#: templates/_strings.html:243
 msgid "No grid lines found. Try a box or a line color under Advanced."
 msgstr ""
 "Линии сетки не найдены. Попробуйте задать область или цвет линий в "
 "разделе «Дополнительно»."
 
-#: templates/_strings.html:242
+#: templates/_strings.html:244
 msgid "{n} grid lines removed."
 msgstr "Удалено линий сетки: {n}."
 
-#: templates/_strings.html:243
+#: templates/_strings.html:245
 msgid "No lines removed."
 msgstr "Линии не удалены."
 
-#: templates/_strings.html:244
+#: templates/_strings.html:246
 msgid ""
 "The grid is removed from this image. Detect to change it, or Reset to put"
 " it back."

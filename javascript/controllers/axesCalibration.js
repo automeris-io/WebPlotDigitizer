@@ -247,6 +247,14 @@ wpd.alignAxes = (function() {
         return false;
     }
 
+    // the polar sidebar: Detect Origin
+    function detectPolar() {
+        if (calibrator != null && typeof calibrator.detect === "function") {
+            return calibrator.detect();
+        }
+        return false;
+    }
+
     // the radar sidebar: Detect Spokes, and its fields redrawing the spokes
     function detectSpokes() {
         if (calibrator != null && typeof calibrator.detectSpokes === "function") {
@@ -530,6 +538,7 @@ wpd.alignAxes = (function() {
         getCornerValues: getCornerValues,
         pickCorners: pickCorners,
         detectPie: detectPie,
+        detectPolar: detectPolar,
         detectSpokes: detectSpokes,
         radarOptionsChanged: radarOptionsChanged,
         align: align,
