@@ -136,6 +136,11 @@
             <button id="separate-curves-btn" onclick="wpd.extractionSeries.separateCurves();" class="has-tooltip" data-tooltip="{{ _("One dataset per curve, for curves of this color that cross or touch") }}"><i class="bi bi-bezier2"></i> {{ _("Separate Curves") }}</button>
         </p>
     </div>
+    <div id="marker-finder-controls" class="algo-controls">
+        <p>
+            <button id="separate-shapes-btn" onclick="wpd.extractionSeries.separateShapes();" class="has-tooltip" data-tooltip="{{ _("One dataset per marker shape, for series of this color told apart by their markers") }}"><i class="bi bi-circle-square"></i> {{ _("Separate by Shape") }}</button>
+        </p>
+    </div>
     <div id="custom-indeps-controls" class="algo-controls">
         <p>
             <button onclick="wpd.algoManager.getCustomXValues();">{{ _("Set Custom X Values") }}</button>

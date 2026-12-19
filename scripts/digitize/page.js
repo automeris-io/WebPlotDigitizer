@@ -1554,6 +1554,21 @@ window.wpdAgent = (function() {
             if (entry) {
                 delete entry.d;
             }
+            // markers of several shapes (series told apart by their
+            // markers): the shapes, matched to legend entries
+            let shapes = null;
+            if (['markers', 'line+markers', 'mixed'].includes(cls.kind)) {
+                const res = wpd.markerShapes.find(m, W, H);
+                if (res.groups.length >= 2) {
+                    wpd.markerShapes.matchLegend(res, im.imageData, legend.entries, rgb, c.distance);
+                    shapes = res.groups.map((g) => ({
+                        shape: g.name,
+                        count: g.markers.length,
+                        size: g.size,
+                        legend: g.legend != null ? g.legend : null
+                    }));
+                }
+            }
             out.push({
                 hex: hex(rgb),
                 rgb: rgb,
@@ -1568,7 +1583,8 @@ window.wpdAgent = (function() {
                 markerSize: cls.markerSize,
                 markerShape: cls.markerShape,
                 dashes: cls.dashes,
-                legend: entry
+                legend: entry,
+                shapes: shapes
             });
         }
         const r1 = (v) => +v.toFixed(1);
@@ -1597,7 +1613,8 @@ window.wpdAgent = (function() {
     // values of the tick labels), and a dataset per color that draws data
     // in the plot area (`series`): the plot area with text and legend left
     // out, "algorithm": "auto" ("curves" with near "all" when the color
-    // draws several long curves), "ignoreGrid" when the color is close to
+    // draws several long curves; a "marker-finder" dataset per shape when
+    // its markers have several shapes), "ignoreGrid" when the color is close to
     // the grid's; bars (most data colors draw bars) get bar axes on the y
     // ticks and the x labels as categories. Names from `names` ({L1: ...}
     // by legend entry, or {"#rrggbb": ...}), else the legend entry's tag.
@@ -1769,7 +1786,8 @@ window.wpdAgent = (function() {
                 kind: p.c.kind,
                 legend: p.c.legend ? 'L' + (p.c.legend.index + 1) : null,
                 ignoreGrid: p.ignoreGrid,
-                curves: p.curves || 1
+                curves: p.curves || 1,
+                shapes: p.c.shapes ? p.c.shapes.map((sh) => sh.shape + (sh.legend != null ? ' L' + (sh.legend + 1) : '')) : undefined
             }))
         };
         if (!labels) {
@@ -1859,6 +1877,36 @@ window.wpdAgent = (function() {
         const categories = bars && labels.x ? labels.x.filter((v) => v != null).map(String) : null;
         const used = new Set();
         picked.forEach((p, k) => {
+            if (p.c.shapes && !(categories && p.c.kind === 'bars')) {
+                // series of the color told apart by their markers: one
+                // dataset per shape, named by its legend entry
+                for (const sh of p.c.shapes) {
+                    const tag = sh.legend != null ? 'L' + (sh.legend + 1) : null;
+                    let name = tag && names && names[tag] != null ? String(names[tag]) : tag ? `Series ${tag}` :
+                        `${nameOf(p, k)} ${sh.shape}`;
+                    while (used.has(name)) {
+                        name += ' ' + sh.shape;
+                    }
+                    used.add(name);
+                    const ex = {
+                        algorithm: 'marker-finder',
+                        color: p.c.hex,
+                        distance: p.c.distance,
+                        params: {
+                            shape: sh.shape
+                        }
+                    };
+                    if (p.ignoreGrid) {
+                        ex.ignoreGrid = true;
+                    }
+                    spec.datasets.push({
+                        name: name,
+                        axes: axesName,
+                        extract: ex
+                    });
+                }
+                return;
+            }
             let name = nameOf(p, k);
             while (used.has(name)) {
                 name += ' ' + p.c.hex;
@@ -2698,7 +2746,10 @@ window.wpdAgent = (function() {
 
     // "curves" with "near": "all": one dataset per curve of the color,
     // named "<name> 1", "<name> 2", ... top to bottom, each with "near" on
-    // its curve. Returns the datasets to run and notes on the expansions.
+    // its curve; "marker-finder" with "shape": "each": one dataset per
+    // marker shape of the color (wpd.markerShapes), named "<name> <shape>"
+    // in the legend's order, each with its "shape". Returns the datasets to
+    // run and notes on the expansions.
     function expandCurves(list, decoded, axesImage, axesSpecByName) {
         const out = [],
             notes = [];
@@ -2706,7 +2757,9 @@ window.wpdAgent = (function() {
             const ex = d.extract,
                 p = ex && ex.params;
             const im = decoded[axesImage.get(d.axes)];
-            if (!ex || ex.algorithm !== 'curves' || !p || p.near !== 'all' || im == null) {
+            const curves = ex && ex.algorithm === 'curves' && p && p.near === 'all';
+            const shapes = ex && ex.algorithm === 'marker-finder' && p && p.shape === 'each';
+            if (!(curves || shapes) || im == null) {
                 out.push(d);
                 continue;
             }
@@ -2730,6 +2783,29 @@ window.wpdAgent = (function() {
             ad.colorDistance = ex.distance != null ? ex.distance : 60;
             ad.setMask(buildMask(im.width, im.height, include, ex.exclude, ex.circles, allowed));
             ad.generateBinaryData(read.imageData);
+            if (shapes) {
+                const res = wpd.markerShapes.find(ad.binaryData, im.width, im.height);
+                wpd.markerShapes.matchLegend(res, im.imageData, wpd.legendDetection.find(im.imageData).entries,
+                    ad.fgColor, ad.colorDistance);
+                const groups = res.groups.slice().sort((a, b) => (a.legend != null ? a.legend : 1e9) - (b.legend != null ? b.legend : 1e9));
+                if (groups.length === 0) {
+                    out.push(d);
+                    continue;
+                }
+                const seen = new Set();
+                for (const g of groups) {
+                    if (seen.has(g.name)) {
+                        continue;
+                    }
+                    seen.add(g.name);
+                    const copy = JSON.parse(JSON.stringify(d));
+                    copy.name = `${d.name} ${g.name}`;
+                    copy.extract.params.shape = g.name;
+                    out.push(copy);
+                }
+                notes.push(`dataset "${d.name}": ${seen.size} marker shape${seen.size > 1 ? 's' : ''} of the color, as ${groups.filter((g, k) => groups.findIndex((h) => h.name === g.name) === k).map((g) => `"${d.name} ${g.name}" (${g.markers.length}${g.legend != null ? ', legend ' + (g.legend + 1) : ''})`).join(', ')}; to name them, give one dataset per shape with "shape"`);
+                continue;
+            }
             const tracks = wpd.curveTracker.track(ad.binaryData, im.width, im.height, {
                 xStep: Math.max(1, +(p.step || 10))
             }).filter((t) => t.points.length >= 5);
@@ -2853,6 +2929,32 @@ window.wpdAgent = (function() {
         if (ex.algorithm === 'trace' || ex.algorithm === 'curves') {
             return finish(extractCurve(ds, im, ad, ex));
         }
+        if (ex.algorithm === 'marker-finder' && ex.params && Array.isArray(ex.params.near)) {
+            // the marker shape with a marker nearest params.near
+            ad.imageWidth = im.width;
+            ad.imageHeight = im.height;
+            ad.generateBinaryData(im.imageData);
+            const groups = wpd.markerShapes.find(ad.binaryData, im.width, im.height).groups;
+            let best = null;
+            for (const g of groups) {
+                for (const m of g.markers) {
+                    const dd = Math.hypot(m.x - ex.params.near[0], m.y - ex.params.near[1]);
+                    if (best == null || dd < best.d) {
+                        best = {
+                            d: dd,
+                            g: g
+                        };
+                    }
+                }
+            }
+            if (best == null) {
+                throw new Error(`dataset "${ds.name}": no marker shapes of the color found for params.near`);
+            }
+            ex.params = Object.assign({}, ex.params, {
+                shape: best.g.name
+            });
+            delete ex.params.near;
+        }
         const make = ALGORITHMS[ex.algorithm];
         const algo = make();
         const params = Object.assign({}, ...Object.entries(algo.getParamList(axes)).map(([k, v]) => ({
@@ -2908,6 +3010,27 @@ window.wpdAgent = (function() {
             // the marker finder: the marker width it used
             params.foundSize = algo.getFoundSize();
         }
+        // one marker shape: the other shapes' markers are not this
+        // dataset's to explain (the check leaves them out)
+        let otherInk = null;
+        if (algo instanceof wpd.MarkerFinderAlgo && algo.getParams().shape !== 'all') {
+            otherInk = new wpd.Mask(im.width, im.height);
+            for (const g of wpd.markerShapes.find(ad.binaryData, im.width, im.height).groups) {
+                if (g.name === algo.getParams().shape) {
+                    continue;
+                }
+                const r = g.size / 2 + 1.5;
+                for (const m of g.markers) {
+                    for (let y = Math.max(0, Math.floor(m.y - r)); y <= Math.min(im.height - 1, Math.ceil(m.y + r)); y++) {
+                        for (let x = Math.max(0, Math.floor(m.x - r)); x <= Math.min(im.width - 1, Math.ceil(m.x + r)); x++) {
+                            if (ad.binaryData.has(y * im.width + x)) {
+                                otherInk.add(y * im.width + x);
+                            }
+                        }
+                    }
+                }
+            }
+        }
         let expected = null;
         if (ex.algorithm === 'custom-x' && Array.isArray(ex.xvals)) {
             expected = ex.xvals.length;
@@ -2925,7 +3048,8 @@ window.wpdAgent = (function() {
             expectedPoints: expected,
             foundPoints: ds.getCount(),
             found: found || undefined,
-            warnings: warnings
+            warnings: warnings,
+            otherInk: otherInk
         });
     }
 
@@ -3478,7 +3602,8 @@ window.wpdAgent = (function() {
 
     // Render-and-compare check of an extracted dataset (wpd.inkCheck): its
     // points drawn back over the ink of its color inside its mask
-    function inkCheckOf(ds, im, ad, ex, exclude) {
+    // (markerSize: the markers' width when known, e.g. one marker shape's)
+    function inkCheckOf(ds, im, ad, ex, exclude, markerSize) {
         if (!ex || ['bars', 'area', 'heatmap', 'pie-wedges', 'radar', 'box-plot'].includes(ex.algorithm) || ds.getCount() === 0) {
             return null;
         }
@@ -3495,7 +3620,7 @@ window.wpdAgent = (function() {
             distance: ex.distance != null ? ex.distance : 60,
             area: ad.mask,
             kind: markers ? 'markers' : 'line',
-            markerSize: markers && ex.params && ex.params.size > 0 ? +ex.params.size : undefined,
+            markerSize: markers && ex.params && ex.params.size > 0 ? +ex.params.size : markers && markerSize > 0 ? markerSize : undefined,
             // a traced path: its points in order (loops, vertical parts)
             ordered: ex.algorithm === 'trace'
         }], {
@@ -3916,7 +4041,8 @@ window.wpdAgent = (function() {
             warnings.forEach((w) => report.warnings.push(`dataset "${d.name}": ${w}`));
             if (d.extract) {
                 entry.check = inkCheckOf(ds, readImage, plotData.getAutoDetectionDataForDataset(ds), resolved,
-                    otherInkOf.get(ds));
+                    otherInkOf.get(ds), entry.extraction.params && entry.extraction.params.shape &&
+                    entry.extraction.params.shape !== 'all' ? entry.extraction.params.foundSize : null);
                 if (entry.check && !entry.check.ok) {
                     report.warnings.push(`dataset "${d.name}": check: ${entry.check.text}`);
                 }

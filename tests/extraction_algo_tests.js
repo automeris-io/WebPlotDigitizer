@@ -129,7 +129,7 @@ QUnit.test("the algorithms' saved forms", function(assert) {
         [wpd.BlobDetectorAlgo, '{"algoType":"BlobDetectorAlgo","minDia":0,"maxDia":5000}'],
         [wpd.CustomIndependents, '{"algoType":"CustomIndependents","xvals":[],"ymin":0,"ymax":0,"curveWidth":5}'],
         [wpd.HeatmapAlgo, '{"algoType":"HeatmapAlgo","cell":"auto","colorBar":null}'],
-        [wpd.MarkerFinderAlgo, '{"algoType":"MarkerFinderAlgo","markerSize":"auto"}'],
+        [wpd.MarkerFinderAlgo, '{"algoType":"MarkerFinderAlgo","markerSize":"auto","shape":"all"}'],
         [wpd.PieWedgesAlgo, '{"algoType":"PieWedgesAlgo","minWedge":0.4}'],
         [wpd.RadarAlgo, '{"algoType":"RadarAlgo"}'],
         [wpd.TemplateMatcherAlgo, '{"algoType":"TemplateMatcherAlgo","matchThreshold":0.5,"lastTemplate":null}']

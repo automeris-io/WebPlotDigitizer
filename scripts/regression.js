@@ -25,6 +25,7 @@
 //   node scripts/regression.js --update   write them as the new baseline
 //                                         (tests/files/regression_baseline.json)
 //   node scripts/regression.js --json     the metrics as JSON
+//   node scripts/regression.js --only bars   only the cases named so
 //
 // Run it before and after an algorithm change and put the table in the PR.
 
@@ -66,7 +67,10 @@ async function main() {
         if (errors.length) {
             throw new Error('loading WPD failed: ' + errors.join('; '));
         }
-        results = await page.evaluate(() => wpdRegression.runAll());
+        // --only <text>: the cases whose name contains it
+        const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
+        results = await page.evaluate((only) => only == null ? wpdRegression.runAll() :
+            wpdRegression.CASES.filter(c => c.name.includes(only)).map(wpdRegression.runCase), only);
     } finally {
         await browser.close();
         server.close();
@@ -91,7 +95,8 @@ async function main() {
     }
     console.log('(* = differs from the baseline)');
     if (args.includes('--update')) {
-        const out = {};
+        // (with --only, the other cases' baselines are kept)
+        const out = args.includes('--only') ? Object.assign({}, baseline) : {};
         for (const r of results) {
             const o = Object.assign({}, r);
             delete o.name;

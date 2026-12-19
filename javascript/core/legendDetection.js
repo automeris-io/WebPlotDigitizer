@@ -23,7 +23,8 @@ var wpd = wpd || {};
 
 // Legend entries of a chart image (DOM-free): a swatch just left of a text
 // line (wpd.textDetection), level with it: a block (filled patch), a stroke
-// (a short line, with or without a marker on it) or a marker. The entries
+// (a short line, with or without a marker on it) or a marker (also one in
+// the text's color, taken into its line). The entries
 // that line up (a column or a row) make the legend; a frame drawn around
 // them is part of it. Each entry gives the series color and its label's box.
 // Boxes (swatch, label, box) are inclusive pixel ranges, as the components'
@@ -101,6 +102,34 @@ wpd.legendDetection = (function() {
                     };
                 }
             }
+            // a marker of the text's color taken into its line (black and
+            // white figures): the first member, set apart by a wide gap
+            let label = l;
+            if (!best && l.members.length >= 2) {
+                const ms = l.members.slice().sort((a, b) => a.bbox.x0 - b.bbox.x0);
+                const gaps = [];
+                for (let k = 1; k < ms.length; k++) {
+                    gaps.push(ms[k].bbox.x0 - ms[k - 1].bbox.x1 - 1);
+                }
+                const rest = wpd.stats.median(gaps.slice(1), {
+                    empty: 0
+                });
+                const kind = swatchKind(ms[0], th, W, H, text.labels);
+                if (kind === 'marker' && gaps[0] >= Math.max(4, 0.4 * th) && gaps[0] > 2 * Math.max(1, rest)) {
+                    best = {
+                        c: ms[0],
+                        kind: kind,
+                        gap: gaps[0]
+                    };
+                    const others = ms.slice(1);
+                    label = {
+                        x0: Math.min(...others.map(c => c.bbox.x0)),
+                        y0: Math.min(...others.map(c => c.bbox.y0)),
+                        x1: Math.max(...others.map(c => c.bbox.x1)),
+                        y1: Math.max(...others.map(c => c.bbox.y1))
+                    };
+                }
+            }
             if (best) {
                 const b = best.c.bbox;
                 found.push({
@@ -113,10 +142,10 @@ wpd.legendDetection = (function() {
                         y1: b.y1
                     },
                     label: {
-                        x0: l.x0,
-                        y0: l.y0,
-                        x1: l.x1,
-                        y1: l.y1
+                        x0: label.x0,
+                        y0: label.y0,
+                        x1: label.x1,
+                        y1: label.y1
                     },
                     line: l,
                     component: best.c

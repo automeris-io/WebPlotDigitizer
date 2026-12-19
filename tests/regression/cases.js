@@ -25,6 +25,8 @@
 //            coverage (share of the curve with a point within 6 px),
 //            outliers (share of points more than 3 px off)
 //   markers: F1 (match within half a marker diameter), mean position error
+//   shapes:  per truth series the marker group assigned to it, scored as
+//            markers (F1, error averaged); groups found / missed / extra
 //   bars:    found / missed / extra bars, worst relative value error
 //   heatmap: cells found / missed / extra, worst value error / value range
 //   pie:     wedges found / missed / extra, worst percent error (points)
@@ -127,6 +129,33 @@ var wpdRegression = (function() {
             ctx.lineTo(x + r, y + r * 0.8);
             ctx.lineTo(x - r, y + r * 0.8);
             ctx.closePath();
+        } else if (shape === 'triangle-down') {
+            ctx.moveTo(x, y + r);
+            ctx.lineTo(x + r, y - r);
+            ctx.lineTo(x - r, y - r);
+            ctx.closePath();
+        } else if (shape === 'diamond') {
+            ctx.moveTo(x, y - r);
+            ctx.lineTo(x + r, y);
+            ctx.lineTo(x, y + r);
+            ctx.lineTo(x - r, y);
+            ctx.closePath();
+        } else if (shape === 'plus' || shape === 'cross') {
+            // strokes only
+            const d = shape === 'plus' ? [
+                [-r, 0, r, 0],
+                [0, -r, 0, r]
+            ] : [
+                [-r, -r, r, r],
+                [-r, r, r, -r]
+            ];
+            for (const [ax, ay, bx, by] of d) {
+                ctx.moveTo(x + ax, y + ay);
+                ctx.lineTo(x + bx, y + by);
+            }
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            return;
         } else {
             ctx.arc(x, y, r, 0, 2 * Math.PI);
         }
@@ -483,6 +512,144 @@ var wpdRegression = (function() {
             };
             return c;
         })()
+    );
+
+    // several series of one color told apart by their marker shapes
+    // (wpd.markerShapes): series [{shape, hollow, size, f (data y of x),
+    // line (joined by a line of the color)}], 9 markers each
+    function shapesCase(name, series, opts) {
+        const o = opts || {};
+        const truth = series.map((s, k) => {
+            const pts = [];
+            for (let j = 0; j < 9; j++) {
+                const x = 0.7 + j * 1.05 + (o.spread != null ? o.spread : 0.22) * k;
+                pts.push([px(x), py(s.f(x))]);
+            }
+            return pts;
+        });
+        return {
+            kind: 'shapes',
+            name: name,
+            color: '#000000',
+            distance: 120,
+            size: Math.max(...series.map(s => s.size)),
+            series: series,
+            truth: truth,
+            draw: (ctx) => {
+                frame(ctx);
+                series.forEach((s, k) => {
+                    if (s.line) {
+                        stroke(ctx, truth[k], '#000000', 1.5);
+                    }
+                });
+                series.forEach((s, k) => {
+                    if (s.line && s.hollow) {
+                        // hollow markers on a line: filled with paper
+                        truth[k].forEach(([x, y]) => marker(ctx, s.shape, x, y, s.size, '#ffffff'));
+                    }
+                    truth[k].forEach(([x, y]) => marker(ctx, s.shape, x, y, s.size, '#000000', s.hollow));
+                });
+            }
+        };
+    }
+    const rise = (x) => 15 + 6.5 * x,
+        fall = (x) => 85 - 6 * x,
+        wave = (x) => 50 + 25 * Math.sin(0.8 * x),
+        bowl = (x) => 20 + 0.6 * (x - 5) ** 2;
+    CASES.push(
+        shapesCase('shapes: four series, no lines', [{
+                shape: 'circle',
+                size: 9,
+                f: rise
+            },
+            {
+                shape: 'circle',
+                size: 10,
+                hollow: true,
+                f: fall
+            },
+            {
+                shape: 'square',
+                size: 8,
+                f: wave
+            },
+            {
+                shape: 'triangle',
+                size: 10,
+                f: bowl
+            }
+        ]),
+        shapesCase('shapes: three series on lines', [{
+                shape: 'circle',
+                size: 9,
+                f: rise,
+                line: true
+            },
+            {
+                shape: 'square',
+                size: 8,
+                f: fall,
+                line: true
+            },
+            {
+                shape: 'triangle-down',
+                size: 10,
+                f: wave,
+                line: true
+            }
+        ]),
+        shapesCase('shapes: diamond, plus, cross', [{
+                shape: 'diamond',
+                size: 11,
+                f: rise
+            },
+            {
+                shape: 'plus',
+                size: 10,
+                f: fall
+            },
+            {
+                shape: 'cross',
+                size: 9,
+                f: wave
+            }
+        ]),
+        shapesCase('shapes: hollow markers on lines', [{
+                shape: 'circle',
+                size: 10,
+                hollow: true,
+                f: rise,
+                line: true
+            },
+            {
+                shape: 'square',
+                size: 9,
+                hollow: true,
+                f: wave,
+                line: true
+            }
+        ]),
+        // markers of the two series overlap
+        shapesCase('shapes: overlapping series', [{
+                shape: 'circle',
+                size: 9,
+                f: wave
+            },
+            {
+                shape: 'square',
+                size: 9,
+                hollow: true,
+                f: (x) => wave(x) + 2.5
+            }
+        ], {
+            spread: 0.08
+        }),
+        shapesCase('shapes: one series on a line', [{
+            shape: 'circle',
+            size: 8,
+            f: wave,
+            line: true
+        }])
     );
 
     // bars: [x, value] with width w (data units on y)
@@ -1896,6 +2063,63 @@ var wpdRegression = (function() {
         };
     }
 
+    // the marker groups of the color (wpd.markerShapes), as point lists
+    function extractShapes(c, imageData) {
+        const ad = autoDetection(c, imageData);
+        return wpd.markerShapes.find(ad.binaryData, W, H).groups.map(g => g.markers.map(m => [m.x, m.y]));
+    }
+
+    // each truth series gets the group with the most markers on it (the
+    // best assignment overall) and is scored as markers against it: F1 and
+    // error averaged over the series; found/missed/extra groups
+    function scoreShapes(c, groups) {
+        const on = c.truth.map(t => groups.map(g => scoreMarkers({
+            size: c.size,
+            truth: t
+        }, g)));
+        let best = null;
+        (function assign(k, taken, total, pick) {
+            if (k === c.truth.length) {
+                if (best == null || total > best.total) {
+                    best = {
+                        total: total,
+                        pick: pick.slice()
+                    };
+                }
+                return;
+            }
+            assign(k + 1, taken, total, pick.concat([-1]));
+            groups.forEach((g, j) => {
+                if (!taken.has(j) && on[k][j].f1 > 0) {
+                    taken.add(j);
+                    assign(k + 1, taken, total + on[k][j].f1, pick.concat([j]));
+                    taken.delete(j);
+                }
+            });
+        })(0, new Set(), 0, []);
+        let f1 = 0,
+            err = 0,
+            ne = 0;
+        best.pick.forEach((j, k) => {
+            if (j >= 0) {
+                f1 += on[k][j].f1;
+                if (isFinite(on[k][j].error)) {
+                    err += on[k][j].error;
+                    ne++;
+                }
+            }
+        });
+        const found = best.pick.filter(j => j >= 0).length;
+        return {
+            points: groups.reduce((n, g) => n + g.length, 0),
+            f1: r3(f1 / c.truth.length),
+            error: r3(ne ? err / ne : NaN),
+            found: found,
+            missed: c.truth.length - found,
+            extra: groups.length - found
+        };
+    }
+
     function scoreBars(c, pts) {
         let found = 0,
             worst = 0;
@@ -2288,6 +2512,7 @@ var wpdRegression = (function() {
     const KINDS = {
         curve: [extract, scoreCurve],
         markers: [extract, scoreMarkers],
+        shapes: [extractShapes, scoreShapes],
         bars: [extract, scoreBars],
         multibars: [extract, scoreMultiBars],
         heatmap: [extractHeatmap, scoreHeatmap],

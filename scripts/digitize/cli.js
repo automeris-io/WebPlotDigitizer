@@ -708,6 +708,7 @@ async function cmdImageOp(args, op) {
             }
             console.log(`series${res.bars ? ' (bars: bar axes on the y ticks, x labels name the bars)' : ''}: ` +
                 (res.series.length ? res.series.map((c) => `${c.hex} ${c.kind}` + (c.curves > 1 ? ` (${c.curves} curves)` : '') +
+                    (c.shapes ? ` (markers: ${c.shapes.join(', ')})` : '') +
                     (c.ignoreGrid ? ' on the grid' : '') + (c.legend ? ` legend ${c.legend}` : '')).join('; ') : 'none found'));
             if (montageOut) {
                 console.log(`labels: ${montageOut} (tags x1.. left to right, y1.. bottom to top,` + (res.r ? ' r1.. right axis bottom to top,' : '') +
@@ -954,7 +955,9 @@ function seriesText(c) {
         `x ${c.xCoverage}%`
     ].filter(Boolean).join(', ');
     const legend = c.legend ? `  legend ${c.legend.index + 1} (${c.legend.kind}) label ${JSON.stringify(c.legend.label)}` : '';
-    return `${c.hex}  ${what}  distance ${c.distance}${c.gray ? '  gray' : ''}${legend}`;
+    // marker shapes: series of the color told apart by their markers
+    const shapes = c.shapes ? `\n  shapes: ${c.shapes.map((sh) => `${sh.shape} ${sh.count} (${sh.size} px${sh.legend != null ? ', legend ' + (sh.legend + 1) : ''})`).join('; ')}` : '';
+    return `${c.hex}  ${what}  distance ${c.distance}${c.gray ? '  gray' : ''}${legend}${shapes}`;
 }
 
 // Apply `--set path=value` patches to a spec; returns descriptions.

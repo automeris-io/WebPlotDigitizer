@@ -33,7 +33,7 @@ wpd.autoExtraction = (function() {
 
 // Automatic Extraction: the algorithm menu and its parameters, Run (points
 // placed by hand kept). The heatmap controls, the suggestion and quality
-// note, All Colors / Separate Curves and the data mask are in
+// note, All Colors / Separate Curves / Separate by Shape and the data mask are in
 // autoDetectionHeatmap.js, autoDetectionAdvice.js, autoDetectionSeries.js
 // and dataMask.js.
 wpd.algoManager = (function() {
@@ -85,7 +85,9 @@ wpd.algoManager = (function() {
         for (let pi = 0; pi < algoParamKeys.length; pi++) {
             let algoParam = algoParams[algoParamKeys[pi]];
             tableString += '<tr><td>' + algoParam[0] +
-                '</td><td><input type="text" size=3 id="algo-param-' + algoParamKeys[pi] +
+                // (wide enough for a word such as a marker shape)
+                '</td><td><input type="text" size=' + Math.min(14, Math.max(3, String(algoParam[2]).length)) +
+                ' id="algo-param-' + algoParamKeys[pi] +
                 '" class="algo-params" value="' + wpd.utils.escapeHTML(algoParam[2]) + '"/></td><td>' +
                 algoParam[1] + '</td></tr>';
         }
@@ -115,6 +117,8 @@ wpd.algoManager = (function() {
             $ctrls.style.display = "inline-block";
         } else if (algo instanceof wpd.AveragingWindowAlgo && wpd.extractionSeries.canSeparateCurves()) {
             document.getElementById('averaging-window-controls').style.display = "inline-block";
+        } else if (algo instanceof wpd.MarkerFinderAlgo && wpd.extractionSeries.canSeparateShapes()) {
+            document.getElementById('marker-finder-controls').style.display = "inline-block";
         } else if (algo instanceof wpd.HeatmapAlgo) {
             document.getElementById('heatmap-controls').style.display = "inline-block";
             wpd.heatmapControls.showColorBar(algo);
