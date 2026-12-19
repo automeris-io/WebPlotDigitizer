@@ -24,7 +24,7 @@ The files of this skill:
 | [reference.md](reference.md) | the spec format, methods and algorithms, to change a spec beyond `--set` |
 | [calibrate.md](calibrate.md) | only when the axes need calibrating by hand (no axes found, panels, tilted, dates, categories) |
 | [tools.md](tools.md) | only to measure positions, sizes or colors with the probes |
-| [bar.md](bar.md), [polar.md](polar.md) | only for bar or polar charts |
+| [bar.md](bar.md), [polar.md](polar.md), [pie_radar.md](pie_radar.md) | only for bar, polar, or pie/donut/radar charts |
 | [review.md](review.md) | only for the warnings or problems a run shows |
 
 ## 1. Inputs and outputs
