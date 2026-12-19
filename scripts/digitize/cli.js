@@ -51,7 +51,7 @@
 //       and one line per color: what it draws in the plot area with text and
 //       legend left out (line, dashed, dotted, markers, line+markers, bars,
 //       area, mixed), stroke width or marker size and shape, x coverage, the
-//       suggested color distance and its legend entry. Start here.
+//       suggested color distance and its legend entry.
 //   axes <image> [--out <png>] [--labels "x:0,2,4 y:0.1,1,10"] [--min-length 0.25] [--json]
 //       The XY calibration: the plot frame, the major/minor tick marks on its
 //       bottom and left lines (grid lines when there are none), their even
@@ -60,6 +60,12 @@
 //       --labels with one value per major tick (x left to right, y bottom to
 //       top; _ skips a tick) prints an axes spec fragment: the end ticks
 //       calibrate, the others are checks.
+//   draft <image> [--labels "x:... y:..." --names "L1:A,L2:B" --out <spec.json>] [--name N] [--json]
+//       Start here. Without --labels: the axes, the grid, the data colors and
+//       one montage of the tick labels and the legend labels (tags x1.., y1..,
+//       L1..). With them: writes a spec (axes from the ticks, a dataset per
+//       data color over the plot area, algorithm auto, curves near "all"
+//       for several curves of a color, ignoreGrid for colors of the grid's).
 //   profile <image> --color C (--x 101,215 | --y 300) [--distance D] [--box B] [--json]
 //       Runs of a color down columns (--x) or along rows (--y): where a line
 //       crosses, how thick it is, which of two crossing lines is where. One
@@ -543,6 +549,82 @@ async function cmdImageOp(args, op) {
                 return;
             }
             console.log(`next: axes ${file} --labels "x:${Array(count(res.x)).fill('?').join(',')} y:${Array(count(res.y)).fill('?').join(',')}"`);
+        } else if (op === 'draft') {
+            const labels = args.labels ? parseLabels(args.labels) : null;
+            const res = await call('draft', img.b64, {
+                labels: labels,
+                names: args.names ? parseNames(args.names) : null,
+                minLength: args.minLength ? +args.minLength : 0.25
+            });
+            if (labels) {
+                if (res.errors) {
+                    fail(res.errors.join('; '));
+                }
+                if (!args.out) {
+                    fail('draft --labels needs --out <work folder>/spec.json');
+                }
+                const spec = res.spec;
+                const outDir = path.dirname(path.resolve(args.out));
+                spec.name = args.name || safeBase(path.basename(file, path.extname(file)));
+                spec.images = [path.relative(outDir, path.resolve(file)).split(path.sep).join('/')];
+                spec.axes.forEach((a) => (a.image = 0));
+                // name first, then images, axes and datasets
+                const ordered = {
+                    name: spec.name,
+                    images: spec.images,
+                    axes: spec.axes,
+                    datasets: spec.datasets
+                };
+                fs.mkdirSync(outDir, {
+                    recursive: true
+                });
+                fs.writeFileSync(args.out, JSON.stringify(ordered, null, 2) + '\n');
+                const r = res.residual;
+                if (r) {
+                    console.log(`fit residual: x ${r.x} px, y ${r.y} px` + (Math.max(r.x || 0, r.y || 0) > 1.5 ? '  CHECK the values (a skipped or shifted label?)' : ''));
+                }
+                console.log(`wrote ${args.out}: ${spec.axes[0].type} axes, ${spec.datasets.length} dataset(s): ` +
+                    spec.datasets.map((d) => `${d.name} (${d.extract.color}, ${d.extract.algorithm}` +
+                        (d.extract.params && d.extract.params.near === 'all' ? ' near all' : '') + (d.extract.ignoreGrid ? ', grid ignored' : '') + ')').join('; '));
+                console.log(`next: run ${args.out} --quiet --issue-views`);
+                return;
+            }
+            let montageOut = null;
+            if (res.montage) {
+                montageOut = file.replace(/\.[^./]+$/, '') + '-labels.png';
+                writeB64(montageOut, res.montage.png);
+            }
+            if (args.json) {
+                delete res.montage;
+                console.log(JSON.stringify(res));
+                return;
+            }
+            console.log(res.frame ? `frame ${res.frame.kind} ${JSON.stringify(res.frame.box)}` : 'frame: none found');
+            if (res.x) {
+                for (const [name, a] of [
+                        ['x', res.x],
+                        ['y', res.y]
+                    ]) {
+                    console.log(axisText(name, a));
+                }
+            }
+            if (res.grid) {
+                console.log(`grid: ${res.grid.lines} lines, color ${res.grid.colors.map((c) => 'rgb(' + c.join(',') + ')').join(' ')}`);
+            }
+            console.log(`series${res.bars ? ' (bars: bar axes on the y ticks, x labels name the bars)' : ''}: ` +
+                (res.series.length ? res.series.map((c) => `${c.hex} ${c.kind}` + (c.curves > 1 ? ` (${c.curves} curves)` : '') +
+                    (c.ignoreGrid ? ' on the grid' : '') + (c.legend ? ` legend ${c.legend}` : '')).join('; ') : 'none found'));
+            if (montageOut) {
+                console.log(`labels: ${montageOut} (tags x1.. left to right, y1.. bottom to top, L1.. legend entries)`);
+            }
+            if (!res.x || !(res.x.anchors || []).length || !(res.y.anchors || []).length) {
+                console.log('next: the axes were not found; calibrate by hand (calibrate.md)');
+                return;
+            }
+            const q = (n) => Array(n).fill('?').join(',');
+            const tags = res.legend ? res.legend.entries.map((e, k) => `L${k + 1}:?`).join(',') : '';
+            console.log(`next: draft ${file} --labels "x:${q(res.x.anchors.length)} y:${q(res.y.anchors.length)}"` +
+                (tags ? ` --names "${tags}"` : '') + ' --out <work folder>/spec.json');
         } else if (op === 'panels') {
             const res = await call('panels', img.b64);
             if (args.json) {
@@ -644,6 +726,20 @@ function parseLabels(text) {
             fail(`--labels: expected x:v1,v2,... y:v1,v2,... (got ${part})`);
         }
         out[m[1]] = m[2].split(',').map((v) => v === '_' || v === '' ? null : Number.isFinite(+v) ? +v : v);
+    }
+    return out;
+}
+
+// --names "L1:Revenue,L2:Cost" (or "#1f77b4:Revenue"): series names by
+// legend tag or color
+function parseNames(text) {
+    const out = {};
+    for (const part of String(text).split(/,(?=\s*(?:L\d+|#[0-9a-fA-F]{6})\s*:)/)) {
+        const k = part.indexOf(':');
+        if (k < 0) {
+            fail(`--names: expected L1:name,L2:name (got ${part})`);
+        }
+        out[part.slice(0, k).trim()] = part.slice(k + 1).trim();
     }
     return out;
 }
@@ -877,7 +973,7 @@ async function main() {
     const args = parseArgs(rest);
     if (cmd === 'prepare') {
         await cmdPrepare(args);
-    } else if (['crop', 'grid', 'lines', 'colors', 'panels', 'series', 'axes', 'profile', 'pixels', 'snap'].includes(cmd)) {
+    } else if (['crop', 'grid', 'lines', 'colors', 'panels', 'series', 'axes', 'draft', 'profile', 'pixels', 'snap'].includes(cmd)) {
         await cmdImageOp(args, cmd);
     } else if (cmd === 'run') {
         await cmdRun(args);

@@ -11,9 +11,9 @@ when `degrees` is true; `clockwise` says which way angles grow; `rLog` for a log
  "checks": [{"px": [720, 430], "r": 1.0, "theta": 0}]}
 ```
 
-- Find the origin as the centre of the radial grid circles: read the leftmost and rightmost
+- Find the origin as the center of the radial grid circles: read the leftmost and rightmost
   (or top and bottom) points of one circle from a `grid` view and take the midpoint.
-- Put p1 and p2 on labelled rings, at labelled angles.
+- Put p1 and p2 on labeled rings, at labeled angles.
 
 ## Extraction
 

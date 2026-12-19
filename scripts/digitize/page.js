@@ -701,7 +701,9 @@ window.wpdAgent = (function() {
 
     // The tick labels side by side, each scaled to about 30 px high and
     // tagged x1, x2, ... and y1, y2, ...: one image to read them all.
-    async function labelMontage(im, axesList) {
+    // extra: more cells [{tag, box}] (legend labels, tagged L1..), a row
+    // of their own
+    async function labelMontage(im, axesList, extra) {
         const cells = [];
         for (const [name, a] of axesList) {
             (a.anchors || []).filter((t) => t.label).forEach((t) => cells.push({
@@ -709,6 +711,7 @@ window.wpdAgent = (function() {
                 box: t.label
             }));
         }
+        cells.push(...(extra || []));
         if (!cells.length) {
             return null;
         }
@@ -927,7 +930,13 @@ window.wpdAgent = (function() {
         const rgbDist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
         const hex = (rgb) => '#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
         const out = [];
-        for (const c of pal.slice(1, top + 1)) {
+        // colors with a real share first: sub-pixel text rendering and JPEG
+        // noise make many faint chromatic colors that would crowd out the
+        // black and gray series
+        const share = (c) => c.percentage + c.aaPercentage;
+        const rest = pal.slice(1);
+        const ordered = rest.filter((c) => share(c) >= 0.25).concat(rest.filter((c) => share(c) < 0.25));
+        for (const c of ordered.slice(0, top)) {
             const rgb = [c.r, c.g, c.b];
             const ad = new wpd.AutoDetectionData();
             ad.fgColor = rgb;
@@ -994,6 +1003,230 @@ window.wpdAgent = (function() {
             text: text.lines.length,
             series: out
         };
+    }
+
+    // A draft spec for a chart: the XY axes from `axes` (with `labels`, the
+    // values of the tick labels), and a dataset per color that draws data
+    // in the plot area (`series`): the plot area with text and legend left
+    // out, "algorithm": "auto" ("curves" with near "all" when the color
+    // draws several long curves), "ignoreGrid" when the color is close to
+    // the grid's; bars (most data colors draw bars) get bar axes on the y
+    // ticks and the x labels as categories. Names from `names` ({L1: ...}
+    // by legend entry, or {"#rrggbb": ...}), else the legend entry's tag.
+    // Without labels: what was found and a montage of the tick labels and
+    // the legend labels to read them from.
+    async function draft(b64, {
+        labels = null,
+        names = null,
+        minLength = 0.25
+    } = {}) {
+        const im = await decode(b64);
+        const W = im.width,
+            H = im.height;
+        const ax = await axes(b64, {
+            labels: labels,
+            montage: false,
+            minLength: minLength
+        });
+        const se = await series(b64, {});
+        const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+        const frame = se.frame ? se.frame.box : [0, 0, W, H];
+        const plotArea = Math.max(1, (frame[2] - frame[0]) * (frame[3] - frame[1]));
+        const grid = wpd.gridRemoval.detect(im.imageData);
+        const gridColors = grid.lines.length >= 3 ? grid.colors : [];
+        let gridless = null;
+        const DATA = ['line', 'dashed', 'dotted', 'markers', 'line+markers', 'bars', 'area', 'mixed'];
+        const picked = [];
+        for (const c of se.series) {
+            if (!DATA.includes(c.kind) || c.plotPixels < Math.max(40, 0.001 * plotArea)) {
+                continue;
+            }
+            // black or gray series over a grid of a similar gray (hatching
+            // and colored lines found as a grid are left alone)
+            const nearGrid = c.gray && c.kind !== 'bars' && gridColors.some((g) => dist(g, c.rgb) <= c.distance + 20);
+            let ignoreGrid = false;
+            if (nearGrid) {
+                // the grid itself, or a series drawn over a grid of its color
+                gridless = gridless || wpd.gridRemoval.removedFor(im.imageData);
+                const ad = new wpd.AutoDetectionData();
+                ad.fgColor = c.rgb;
+                ad.colorDistance = c.distance;
+                ad.generateBinaryData(gridless);
+                let left = 0;
+                for (const i of ad.binaryData) {
+                    const x = i % W,
+                        y = (i - x) / W;
+                    if (x >= frame[0] && x < frame[2] && y >= frame[1] && y < frame[3]) {
+                        left++;
+                    }
+                }
+                if (left < Math.max(40, 0.25 * c.plotPixels)) {
+                    continue;
+                }
+                ignoreGrid = true;
+            }
+            picked.push({
+                c: c,
+                ignoreGrid: ignoreGrid
+            });
+        }
+        // shades of one gray ink (anti-aliasing, thin lines between pixel
+        // rows) are one series: the gray drawing the most, and other grays
+        // only when they draw lines or markers of their own, far from it
+        const grays = picked.filter((p) => p.c.gray).sort((a, b) => b.c.plotPixels - a.c.plotPixels);
+        for (const p of grays.slice(1)) {
+            const main = grays[0].c;
+            const own = ['line', 'dashed', 'dotted', 'markers', 'line+markers'].includes(p.c.kind) && dist(p.c.rgb, main.rgb) > 100 &&
+                p.c.plotPixels >= 0.3 * main.plotPixels;
+            if (!own) {
+                picked.splice(picked.indexOf(p), 1);
+            }
+        }
+        // several long curves of one color: "curves" with near "all"
+        for (const p of picked) {
+            if (!['line', 'dashed'].includes(p.c.kind)) {
+                continue;
+            }
+            const ad = new wpd.AutoDetectionData();
+            ad.fgColor = p.c.rgb;
+            ad.colorDistance = p.c.distance;
+            const area = new Set();
+            for (let y = Math.ceil(frame[1]) + 2; y < Math.floor(frame[3]) - 2; y++) {
+                for (let x = Math.ceil(frame[0]) + 2; x < Math.floor(frame[2]) - 2; x++) {
+                    area.add(y * W + x);
+                }
+            }
+            ad.setMask(area);
+            ad.generateBinaryData(p.ignoreGrid ? gridless : im.imageData);
+            const tracks = wpd.curveTracker.track(ad.binaryData, W, H, {
+                xStep: 10
+            }).filter((t) => t.points.length >= 3 && t.points[t.points.length - 1][0] - t.points[0][0] >= 0.3 * (frame[2] - frame[0]));
+            p.curves = tracks.length;
+        }
+        const bars = picked.length > 0 && picked.filter((p) => p.c.kind === 'bars').length * 2 > picked.length;
+        const legendTags = [];
+        if (se.legend) {
+            se.legend.entries.forEach((e, k) => legendTags.push({
+                tag: 'L' + (k + 1),
+                box: e.label
+            }));
+        }
+        const out = {
+            frame: se.frame,
+            axesFound: !!ax.x,
+            x: ax.x || null,
+            y: ax.y || null,
+            legend: se.legend,
+            bars: bars,
+            grid: gridColors.length ? {
+                lines: grid.lines.length,
+                colors: gridColors.map((g) => g.map(Math.round))
+            } : null,
+            series: picked.map((p) => ({
+                hex: p.c.hex,
+                kind: p.c.kind,
+                legend: p.c.legend ? 'L' + (p.c.legend.index + 1) : null,
+                ignoreGrid: p.ignoreGrid,
+                curves: p.curves || 1
+            }))
+        };
+        if (!labels) {
+            out.montage = await labelMontage(im, ax.x ? [
+                ['x', ax.x],
+                ['y', ax.y]
+            ] : [], legendTags);
+            return out;
+        }
+        // the spec
+        const spec = {
+            axes: [],
+            datasets: []
+        };
+        const nameOf = (p, k) => {
+            const tag = p.c.legend ? 'L' + (p.c.legend.index + 1) : null;
+            if (names && tag && names[tag] != null) {
+                return String(names[tag]);
+            }
+            if (names && names[p.c.hex] != null) {
+                return String(names[p.c.hex]);
+            }
+            return tag ? `Series ${tag}` : `Series ${k + 1}`;
+        };
+        let axesName = 'Plot';
+        if (!ax.x) {
+            out.errors = ['no plot frame with bottom and left lines: calibrate by hand (calibrate.md)'];
+            return out;
+        }
+        const frag = ax.spec;
+        if (frag.errors) {
+            out.errors = frag.errors;
+            if (!bars) {
+                return out;
+            }
+        }
+        if (bars) {
+            // the value axis: the y ticks; the x labels name the bars
+            const ys = (ax.y.anchors || []).map((t, k) => ({
+                px: t.px,
+                value: labels.y ? labels.y[k] : null
+            })).filter((t) => typeof t.value === 'number');
+            if (ys.length < 2) {
+                out.errors = ['bars: give at least two y values'];
+                return out;
+            }
+            const a = ys[0],
+                b = ys[ys.length - 1];
+            spec.axes.push({
+                name: axesName,
+                type: 'bar',
+                calibration: {
+                    p1: [a.px[0], a.px[1], a.value],
+                    p2: [b.px[0], b.px[1], b.value]
+                },
+                checks: ys.slice(1, -1).map((t) => ({
+                    px: t.px,
+                    value: t.value
+                }))
+            });
+            delete out.errors;
+        } else {
+            spec.axes.push(Object.assign({
+                name: axesName
+            }, frag.axes));
+            out.residual = frag.residual;
+        }
+        const categories = bars && labels.x ? labels.x.filter((v) => v != null).map(String) : null;
+        const used = new Set();
+        picked.forEach((p, k) => {
+            let name = nameOf(p, k);
+            while (used.has(name)) {
+                name += ' ' + p.c.hex;
+            }
+            used.add(name);
+            const ex = {
+                algorithm: p.curves > 1 ? 'curves' : 'auto',
+                color: p.c.hex,
+                distance: p.c.distance
+            };
+            if (p.ignoreGrid) {
+                ex.ignoreGrid = true;
+            }
+            if (p.curves > 1) {
+                ex.params = {
+                    near: 'all'
+                };
+            }
+            if (categories && p.c.kind === 'bars') {
+                ex.labels = categories;
+            }
+            spec.datasets.push({
+                name: name,
+                axes: axesName,
+                extract: ex
+            });
+        });
+        out.spec = spec;
+        return out;
     }
 
     // pixels of `color` (within `distance`; default: the distance of the
@@ -2598,6 +2831,7 @@ window.wpdAgent = (function() {
         panels,
         series,
         axes,
+        draft,
         profile,
         pixels,
         snap,

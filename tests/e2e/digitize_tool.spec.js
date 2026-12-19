@@ -1088,3 +1088,106 @@ test('run with no box: the plot area without text and legend, the algorithm chos
         expect(off(rows, (x) => 50 + s * 25 * Math.sin(x), 1.5), name).toEqual([]);
     }
 });
+
+test('draft: one montage of tick and legend labels, then a spec that runs clean', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-draft');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    const png = await makeChart(page, `(ctx) => {
+        const P = ${CHART.toPixel.toString()};
+        ctx.fillStyle = '#000';
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1;
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        for (let v = 0; v <= 10; v += 2) {
+            const x = 100 + 60 * v + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(x, 501);
+            ctx.lineTo(x, 508);
+            ctx.stroke();
+            ctx.fillText(String(v), x, 526);
+        }
+        ctx.textAlign = 'right';
+        for (let v = 0; v <= 100; v += 20) {
+            const y = 500 - 4 * v + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(99, y);
+            ctx.lineTo(92, y);
+            ctx.stroke();
+            ctx.fillText(String(v), 86, y + 5);
+        }
+        const curve = (f, color) => {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 0.2; x <= 9.8; x += 0.05) {
+                x === 0.2 ? ctx.moveTo(...P(x, f(x))) : ctx.lineTo(...P(x, f(x)));
+            }
+            ctx.stroke();
+        };
+        curve((x) => 20 + 6 * x, '#1f77b4');
+        curve((x) => 50 + 25 * Math.sin(x), '#d62728');
+        curve((x) => 50 - 25 * Math.sin(x), '#d62728');
+        ctx.fillStyle = '#2ca02c';
+        for (let x = 0.5; x < 10; x += 1) {
+            ctx.beginPath();
+            ctx.arc(...P(x, 88 + 6 * Math.sin(x)), 4, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+        // the legend, right of the plot
+        ctx.textAlign = 'left';
+        ctx.strokeStyle = '#1f77b4';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(716, 130);
+        ctx.lineTo(740, 130);
+        ctx.stroke();
+        ctx.fillStyle = '#2ca02c';
+        ctx.beginPath();
+        ctx.arc(728, 154, 4, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.fillStyle = '#222';
+        ctx.fillText('Linear', 746, 135);
+        ctx.fillText('Samples', 746, 159);
+    }`);
+    const image = path.join(dir, 'chart.png');
+    fs.writeFileSync(image, png);
+    const out = cli('draft', image);
+    expect(out).toMatch(/^series: .*#d62728 line \(2 curves\)/m);
+    // the blue line is cut where the red curves cross it: line or mixed
+    expect(out).toMatch(/#1f77b4 (line|mixed) legend L1/);
+    expect(out).toMatch(/#2ca02c markers legend L2/);
+    expect(out).toMatch(/^labels: .*chart-labels\.png/m);
+    expect(out).toMatch(/^next: draft .* --labels "x:\?,\?,\?,\?,\?,\? y:\?,\?,\?,\?,\?,\?" --names "L1:\?,L2:\?" --out /m);
+    expect(fs.existsSync(path.join(dir, 'chart-labels.png'))).toBe(true);
+
+    const specFile = path.join(dir, 'work', 'spec.json');
+    const made = cli('draft', image, '--labels', 'x:0,2,4,6,8,10 y:0,20,40,60,80,100', '--names', 'L1:Linear,L2:Samples',
+        '--out', specFile, '--name', 'drafted');
+    expect(made).toMatch(/^wrote .*spec\.json: xy axes, 3 dataset\(s\)/m);
+    const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
+    expect(spec.name).toBe('drafted');
+    expect(spec.images).toEqual(['../chart.png']);
+    const byColor = Object.fromEntries(spec.datasets.map((d) => [d.extract.color, d]));
+    expect(byColor['#1f77b4'].name).toBe('Linear');
+    expect(byColor['#2ca02c'].name).toBe('Samples');
+    expect(byColor['#d62728'].extract.algorithm).toBe('curves');
+    expect(byColor['#d62728'].extract.params.near).toBe('all');
+    expect(spec.axes[0].calibration.x2[2]).toBe(10);
+
+    const run = cli('run', specFile, '--quiet');
+    expect(run).toMatch(/worst error 0(\.\d+)?% of axis/);
+    for (const name of ['Linear', 'Samples', 'Series 1 1', 'Series 1 2']) {
+        expect(run).toMatch(new RegExp(`^  ${name} \\[axes Plot\\]: \\d+ points.*check OK`, 'm'));
+    }
+    const res = JSON.parse(fs.readFileSync(path.join(dir, 'work', 'results.json'), 'utf8'));
+    const lin = res.datasets.find((d) => d.name === 'Linear');
+    expect(lin.rows.filter(([x, y]) => Math.abs(y - (20 + 6 * x)) > 0.6)).toEqual([]);
+    expect(res.datasets.find((d) => d.name === 'Samples').count).toBe(10);
+});
