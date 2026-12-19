@@ -1611,10 +1611,44 @@ window.wpdAgent = (function() {
             if (entry) {
                 delete entry.d;
             }
+            // lines of several dash patterns (series told apart by their
+            // line style): one line each, matched to legend swatches (and to
+            // the legend entry with the same label, when there is one)
+            let styles = null;
+            if (['line', 'dashed', 'dotted', 'mixed'].includes(cls.kind)) {
+                const res = wpd.lineStyles.find(m, W, H, {
+                    xStep: 4,
+                    imageData: im.imageData,
+                    color: rgb,
+                    distance: c.distance
+                });
+                wpd.lineStyles.matchLegend(res, im.imageData, rgb, c.distance);
+                if (res.groups.length >= 2) {
+                    const overlaps = (a, e) => a && e && a[0] <= e.x1 && e.x0 <= a[2] && a[1] <= e.y1 && e.y0 <= a[3];
+                    styles = [];
+                    for (const g of res.groups) {
+                        g.curves.forEach((cv) => {
+                            const k = g.legend ? legend.entries.findIndex((e) => overlaps(g.legend.label, e.label)) : -1;
+                            const q = cv.points[Math.floor(cv.points.length / 2)];
+                            styles.push({
+                                style: g.style,
+                                dash: g.dash,
+                                x: [Math.round(cv.x0), Math.round(cv.x1)],
+                                near: [+q[0].toFixed(1), +q[1].toFixed(1)],
+                                curves: g.curves.length,
+                                swatch: g.legend ? g.legend.index : null,
+                                label: g.legend ? g.legend.label : null,
+                                legend: k >= 0 ? k : null
+                            });
+                        });
+                    }
+                }
+            }
             // markers of several shapes (series told apart by their
             // markers): the shapes, matched to legend entries
             let shapes = null;
-            if (['markers', 'line+markers', 'mixed'].includes(cls.kind)) {
+            // (not the dots and dashes of lines told apart by style)
+            if (['markers', 'line+markers', 'mixed'].includes(cls.kind) && !styles) {
                 const res = wpd.markerShapes.find(m, W, H);
                 if (res.groups.length >= 2) {
                     wpd.markerShapes.matchLegend(res, im.imageData, legend.entries, rgb, c.distance);
@@ -1641,7 +1675,8 @@ window.wpdAgent = (function() {
                 markerShape: cls.markerShape,
                 dashes: cls.dashes,
                 legend: entry,
-                shapes: shapes
+                shapes: shapes,
+                styles: styles
             });
         }
         const r1 = (v) => +v.toFixed(1);
@@ -1671,7 +1706,8 @@ window.wpdAgent = (function() {
     // in the plot area (`series`): the plot area with text and legend left
     // out, "algorithm": "auto" ("curves" with near "all" when the color
     // draws several long curves; a "marker-finder" dataset per shape when
-    // its markers have several shapes), "ignoreGrid" when the color is close to
+    // its markers have several shapes; a "curves" dataset per line with its
+    // "style" when its lines have several dash patterns), "ignoreGrid" when the color is close to
     // the grid's; bars (most data colors draw bars) get bar axes on the y
     // ticks and the x labels as categories. Names from `names` ({L1: ...}
     // by legend entry, or {"#rrggbb": ...}), else the legend entry's tag.
@@ -1917,7 +1953,8 @@ window.wpdAgent = (function() {
                 inlineLabel: !!p.inline,
                 ignoreGrid: p.ignoreGrid,
                 curves: p.curves || 1,
-                shapes: p.c.shapes ? p.c.shapes.map((sh) => sh.shape + (sh.legend != null ? ' L' + (sh.legend + 1) : '')) : undefined
+                shapes: p.c.shapes ? p.c.shapes.map((sh) => sh.shape + (sh.legend != null ? ' L' + (sh.legend + 1) : '')) : undefined,
+                styles: p.c.styles ? p.c.styles.map((st) => st.style + (st.legend != null ? ' L' + (st.legend + 1) : '')) : undefined
             }))
         };
         if (!labels) {
@@ -2007,6 +2044,38 @@ window.wpdAgent = (function() {
         const categories = bars && labels.x ? labels.x.filter((v) => v != null).map(String) : null;
         const used = new Set();
         picked.forEach((p, k) => {
+            if (p.c.styles) {
+                // lines of the color told apart by their dash pattern: one
+                // dataset per line, named by its legend entry
+                for (const st of p.c.styles) {
+                    const tag = st.legend != null ? 'L' + (st.legend + 1) : null;
+                    let name = tag && names && names[tag] != null ? String(names[tag]) : tag ? `Series ${tag}` : st.style;
+                    while (used.has(name)) {
+                        name += ' ' + p.c.hex;
+                    }
+                    used.add(name);
+                    const ex = {
+                        algorithm: 'curves',
+                        color: p.c.hex,
+                        distance: p.c.distance,
+                        params: {
+                            style: st.style
+                        }
+                    };
+                    if (st.curves > 1) {
+                        ex.params.near = st.near;
+                    }
+                    if (p.ignoreGrid) {
+                        ex.ignoreGrid = true;
+                    }
+                    spec.datasets.push({
+                        name: name,
+                        axes: axesName,
+                        extract: ex
+                    });
+                }
+                return;
+            }
             if (p.c.shapes && !(categories && p.c.kind === 'bars')) {
                 // series of the color told apart by their markers: one
                 // dataset per shape, named by its legend entry
@@ -2878,8 +2947,10 @@ window.wpdAgent = (function() {
     // named "<name> 1", "<name> 2", ... top to bottom, each with "near" on
     // its curve; "marker-finder" with "shape": "each": one dataset per
     // marker shape of the color (wpd.markerShapes), named "<name> <shape>"
-    // in the legend's order, each with its "shape". Returns the datasets to
-    // run and notes on the expansions.
+    // in the legend's order, each with its "shape"; "curves" with "style":
+    // "each": one dataset per line of the color by dash pattern
+    // (wpd.lineStyles), named "<name> <style>" in the legend's order. Returns
+    // the datasets to run and notes on the expansions.
     function expandCurves(list, decoded, axesImage, axesSpecByName) {
         const out = [],
             notes = [];
@@ -2889,7 +2960,8 @@ window.wpdAgent = (function() {
             const im = decoded[axesImage.get(d.axes)];
             const curves = ex && ex.algorithm === 'curves' && p && p.near === 'all';
             const shapes = ex && ex.algorithm === 'marker-finder' && p && p.shape === 'each';
-            if (!(curves || shapes) || im == null) {
+            const styles = ex && ex.algorithm === 'curves' && p && p.style === 'each';
+            if (!(curves || shapes || styles) || im == null) {
                 out.push(d);
                 continue;
             }
@@ -2934,6 +3006,37 @@ window.wpdAgent = (function() {
                     out.push(copy);
                 }
                 notes.push(`dataset "${d.name}": ${seen.size} marker shape${seen.size > 1 ? 's' : ''} of the color, as ${groups.filter((g, k) => groups.findIndex((h) => h.name === g.name) === k).map((g) => `"${d.name} ${g.name}" (${g.markers.length}${g.legend != null ? ', legend ' + (g.legend + 1) : ''})`).join(', ')}; to name them, give one dataset per shape with "shape"`);
+                continue;
+            }
+            if (styles) {
+                const res = wpd.lineStyles.find(ad.binaryData, im.width, im.height, {
+                    xStep: Math.max(1, +(p.step || 10)),
+                    imageData: read.imageData,
+                    color: ad.fgColor,
+                    distance: ad.colorDistance
+                });
+                wpd.lineStyles.matchLegend(res, im.imageData, ad.fgColor, ad.colorDistance);
+                const groups = res.groups.slice().sort((a, b) => (a.legend ? a.legend.index : 1e9) - (b.legend ? b.legend.index : 1e9));
+                const made = [];
+                for (const g of groups) {
+                    g.curves.forEach((c, j) => {
+                        const copy = JSON.parse(JSON.stringify(d));
+                        copy.name = `${d.name} ${g.style}` + (g.curves.length > 1 ? ` ${j + 1}` : '');
+                        copy.extract.params.style = g.style;
+                        delete copy.extract.params.near;
+                        if (g.curves.length > 1) {
+                            const q = c.points[Math.floor(c.points.length / 2)];
+                            copy.extract.params.near = [+q[0].toFixed(1), +q[1].toFixed(1)];
+                        }
+                        out.push(copy);
+                        made.push(`"${copy.name}"` + (g.legend ? ` (legend swatch ${g.legend.index + 1})` : ''));
+                    });
+                }
+                if (made.length === 0) {
+                    out.push(d);
+                    continue;
+                }
+                notes.push(`dataset "${d.name}": ${made.length} line${made.length > 1 ? 's' : ''} of the color by dash pattern, as ${made.join(', ')}; to name them, give one dataset per line with "style"`);
                 continue;
             }
             const tracks = wpd.curveTracker.track(ad.binaryData, im.width, im.height, {
@@ -3465,24 +3568,54 @@ window.wpdAgent = (function() {
                 ds.setManual(ds.addPixel(x, y), true);
             }
         } else {
-            const tracks = wpd.curveTracker.track(ad.binaryData, W, H, {
-                xStep: Math.max(1, +p.step)
-            });
+            let tracks, pool, swatches = [];
+            if (p.style != null) {
+                // lines of the color by dash pattern (wpd.lineStyles): this
+                // dataset's are those of params.style
+                const style = wpd.lineStyles.styleOf(p.style);
+                if (style == null) {
+                    throw new Error(`dataset "${ds.name}": params.style "${p.style}" is not one of ${wpd.lineStyles.STYLES.join(', ')} (or "each")`);
+                }
+                const res = wpd.lineStyles.find(ad.binaryData, W, H, {
+                    xStep: Math.max(1, +p.step),
+                    imageData: im.imageData,
+                    color: ad.fgColor,
+                    distance: ad.colorDistance
+                });
+                // (legend swatches left out, also from the check)
+                swatches = wpd.lineStyles.matchLegend(res, im.imageData, ad.fgColor, ad.colorDistance).map((e) => e.swatch);
+                tracks = [];
+                res.groups.forEach((g) => g.curves.forEach((c) => tracks.push(Object.assign({
+                    style: g.style
+                }, c))));
+                pool = tracks.filter((t) => t.style === style);
+                out.styles = res.groups.map((g) => `${g.style} ${g.curves.length}`);
+                if (pool.length === 0) {
+                    warnings.push(`no ${style} line of the color in the mask (found: ${out.styles.join(', ') || 'none'})`);
+                    out.foundPoints = 0;
+                    return out;
+                }
+            } else {
+                tracks = wpd.curveTracker.track(ad.binaryData, W, H, {
+                    xStep: Math.max(1, +p.step)
+                });
+                pool = tracks;
+            }
             const describe = (t, k) => {
                 const a = t.points[0],
                     b = t.points[t.points.length - 1];
                 return `curve ${k + 1}: [${r1(a[0])}, ${r1(a[1])}] to [${r1(b[0])}, ${r1(b[1])}]`;
             };
-            out.tracks = tracks.map(describe);
-            if (tracks.length === 0) {
+            out.tracks = pool.map(describe);
+            if (pool.length === 0) {
                 warnings.push('no curve of the color in the mask');
                 out.foundPoints = 0;
                 return out;
             }
-            let chosen = tracks[0];
+            let chosen = pool[0];
             if (Array.isArray(p.near)) {
                 let best = Infinity;
-                for (const t of tracks) {
+                for (const t of pool) {
                     for (const q of t.points) {
                         const d = Math.hypot(q[0] - p.near[0], q[1] - p.near[1]);
                         if (d < best) {
@@ -3494,8 +3627,8 @@ window.wpdAgent = (function() {
                 if (best > 10) {
                     warnings.push(`params.near [${p.near}] is ${Math.round(best)} px from the nearest curve`);
                 }
-            } else if (tracks.length > 1) {
-                throw new Error(`dataset "${ds.name}": the color draws ${tracks.length} curves; give params.near [px, py], a pixel on the one for this dataset (${out.tracks.join('; ')})`);
+            } else if (pool.length > 1) {
+                throw new Error(`dataset "${ds.name}": the color draws ${pool.length} ${p.style != null ? p.style + ' lines' : 'curves'}; give params.near [px, py], a pixel on the one for this dataset (${out.tracks.join('; ')})`);
             }
             for (const [x, y, interp] of chosen.points) {
                 const i = ds.addPixel(x, y);
@@ -3519,6 +3652,10 @@ window.wpdAgent = (function() {
                 const x = i % W,
                     y = (i - x) / W;
                 const dOwn = isNaN(own[x]) ? Infinity : Math.abs(y + 0.5 - own[x]);
+                if (swatches.some((b) => x >= b[0] - 2 && x <= b[2] + 2 && y >= b[1] - 2 && y <= b[3] + 2)) {
+                    otherInk.add(i);
+                    continue;
+                }
                 for (const ys of others) {
                     if (!isNaN(ys[x]) && Math.abs(y + 0.5 - ys[x]) + 1 < dOwn) {
                         otherInk.add(i);

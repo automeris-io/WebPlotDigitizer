@@ -1323,6 +1323,120 @@ test('black series told apart by their markers: series lists the shapes, draft a
     expect(near.rows.filter(([x, y]) => Math.abs(y - (10 + 6 * x)) > 0.6)).toEqual([]);
 });
 
+test('black lines told apart by their dash pattern: series lists the styles, draft a dataset per line, style each', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-styles');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    const png = await makeChart(page, `(ctx) => {
+        const P = ${CHART.toPixel.toString()};
+        ctx.fillStyle = '#000';
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1;
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        for (let v = 0; v <= 10; v += 2) {
+            const x = 100 + 60 * v + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(x, 501);
+            ctx.lineTo(x, 508);
+            ctx.stroke();
+            ctx.fillText(String(v), x, 526);
+        }
+        ctx.textAlign = 'right';
+        for (let v = 0; v <= 100; v += 20) {
+            const y = 500 - 4 * v + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(99, y);
+            ctx.lineTo(92, y);
+            ctx.stroke();
+            ctx.fillText(String(v), 86, y + 5);
+        }
+        const DASH = {
+            solid: [],
+            dashed: [7.4, 3.2],
+            dotted: [2, 3.3]
+        };
+        const line = (style, pts) => {
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'butt';
+            ctx.setLineDash(DASH[style]);
+            ctx.beginPath();
+            pts.forEach((p, k) => k ? ctx.lineTo(...p) : ctx.moveTo(...p));
+            ctx.stroke();
+            ctx.setLineDash([]);
+        };
+        const series = [['solid', (x) => 20 + 6 * x], ['dashed', (x) => 50 + 30 * Math.sin(x)], ['dotted', (x) => 92 - 0.5 * (x - 4) ** 2]];
+        for (const [style, f] of series) {
+            const pts = [];
+            for (let x = 0.2; x <= 7.5; x += 0.02) {
+                pts.push(P(x, f(x)));
+            }
+            line(style, pts);
+        }
+        ctx.font = '16px sans-serif';
+        ctx.textAlign = 'left';
+        ['dotted', 'solid', 'dashed'].forEach((style, k) => {
+            line(style, [
+                [560, 130 + 26 * k],
+                [600, 130 + 26 * k]
+            ]);
+            ctx.fillStyle = '#000';
+            ctx.fillText(['Gamma', 'Alpha', 'Beta'][k], 608, 136 + 26 * k);
+        });
+    }`);
+    const image = path.join(dir, 'chart.png');
+    fs.writeFileSync(image, png);
+    const series = cli('series', image);
+    for (const st of ['solid x \\d+\\.\\.\\d+, legend 1', 'dashed x \\d+\\.\\.\\d+, legend 2', 'dotted x \\d+\\.\\.\\d+, swatch left of label']) {
+        expect(series).toMatch(new RegExp('^  styles: .*' + st, 'm'));
+    }
+
+    const specFile = path.join(dir, 'work', 'spec.json');
+    cli('draft', image, '--labels', 'x:0,2,4,6,8,10 y:0,20,40,60,80,100', '--out', specFile);
+    const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
+    expect(spec.datasets.map((d) => d.extract.algorithm)).toEqual(['curves', 'curves', 'curves']);
+    expect(spec.datasets.map((d) => d.extract.params.style).sort()).toEqual(['dashed', 'dotted', 'solid']);
+    const fs3 = {
+        solid: (x) => 20 + 6 * x,
+        dashed: (x) => 50 + 30 * Math.sin(x),
+        dotted: (x) => 92 - 0.5 * (x - 4) ** 2
+    };
+    let run = cli('run', specFile, '--quiet');
+    for (const d of spec.datasets) {
+        expect(run).toMatch(new RegExp(`^  ${d.name} \\[axes Plot\\]: \\d+ points.*check OK`, 'm'));
+    }
+    let res = JSON.parse(fs.readFileSync(path.join(dir, 'work', 'results.json'), 'utf8'));
+    for (const d of spec.datasets) {
+        const rows = res.datasets.find((r) => r.name === d.name).rows;
+        expect(rows.length, d.name).toBeGreaterThan(30);
+        expect(rows.filter(([x, y]) => Math.abs(y - fs3[d.extract.params.style](x)) > 1), d.name).toEqual([]);
+    }
+    // a dataset per line ("each", in the legend's order)
+    spec.datasets = [{
+        name: 'S',
+        axes: 'Plot',
+        extract: {
+            algorithm: 'curves',
+            color: '#000000',
+            distance: spec.datasets[0].extract.distance,
+            params: {
+                style: 'each'
+            }
+        }
+    }];
+    fs.writeFileSync(specFile, JSON.stringify(spec));
+    run = cli('run', specFile, '--quiet');
+    expect(run).toMatch(/note: dataset "S": 3 lines of the color by dash pattern, as "S dotted" \(legend swatch 1\), "S solid" \(legend swatch 2\), "S dashed" \(legend swatch 3\)/);
+    res = JSON.parse(fs.readFileSync(path.join(dir, 'work', 'results.json'), 'utf8'));
+    expect(res.datasets.map((d) => d.name)).toEqual(['S dotted', 'S solid', 'S dashed']);
+});
+
 test('draft --panel: each panel of a figure drafted on its own, appended to one spec', async ({
     page
 }) => {

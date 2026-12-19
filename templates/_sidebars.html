@@ -134,6 +134,7 @@
     <div id="averaging-window-controls" class="algo-controls">
         <p>
             <button id="separate-curves-btn" onclick="wpd.extractionSeries.separateCurves();" class="has-tooltip" data-tooltip="{{ _("One dataset per curve, for curves of this color that cross or touch") }}"><i class="bi bi-bezier2"></i> {{ _("Separate Curves") }}</button>
+            <button id="separate-styles-btn" onclick="wpd.extractionSeries.separateStyles();" class="has-tooltip" data-tooltip="{{ _("One dataset per line, for lines of this color told apart by their dash pattern") }}"><i class="bi bi-distribute-horizontal"></i> {{ _("Separate by Style") }}</button>
         </p>
     </div>
     <div id="marker-finder-controls" class="algo-controls">

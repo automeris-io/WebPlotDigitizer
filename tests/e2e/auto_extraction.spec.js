@@ -815,6 +815,93 @@ test('Marker Finder: markers on their own line and overlapping pairs, no size gi
     await expect(page.locator('#algo-quality-note p.quality-ok')).toHaveText('Every mark of this color has a point');
 });
 
+test('Separate by Style: one dataset per line of one color by its dash pattern, in the legend\'s order', async ({
+    page
+}) => {
+    await openApp(page);
+    // three black lines, solid, dashed and dotted, and a legend of their
+    // strokes in the top right of the plot
+    await loadImage(page, await makeChart(page, (ctx) => {
+        const DASH = {
+            solid: [],
+            dashed: [7.4, 3.2],
+            dotted: [2, 3.3]
+        };
+        const P = (x, y) => [100 + 60 * x, 500 - 4 * y];
+        const line = (style, pts) => {
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'butt';
+            ctx.setLineDash(DASH[style]);
+            ctx.beginPath();
+            pts.forEach((p, k) => k ? ctx.lineTo(...p) : ctx.moveTo(...p));
+            ctx.stroke();
+            ctx.setLineDash([]);
+        };
+        const series = [
+            ['solid', (x) => 20 + 6 * x],
+            ['dashed', (x) => 50 + 30 * Math.sin(x)],
+            ['dotted', (x) => 92 - 0.5 * (x - 4) ** 2]
+        ];
+        for (const [style, f] of series) {
+            const pts = [];
+            for (let x = 0.2; x <= 7.5; x += 0.02) {
+                pts.push(P(x, f(x)));
+            }
+            line(style, pts);
+        }
+        ctx.font = '16px sans-serif';
+        ['dotted', 'solid', 'dashed'].forEach((style, k) => {
+            line(style, [
+                [560, 130 + 26 * k],
+                [600, 130 + 26 * k]
+            ]);
+            ctx.fillStyle = '#000';
+            ctx.fillText(['Gamma', 'Alpha', 'Beta'][k], 608, 136 + 26 * k);
+        });
+    }));
+    await calibrateXY(page);
+    await page.locator('#color-button').click();
+    await page.locator('#color-picker-dominant-colors .color-option-box[style*="rgb(0, 0, 0)"]').click();
+    await page.locator('#color-picker-widget button', {
+        hasText: 'X'
+    }).click();
+    await page.locator('#legend-text-mask').click();
+    await page.locator('#auto-extract-algo-name').selectOption('averagingWindow');
+    await expect(page.locator('#separate-styles-btn')).toBeVisible();
+    await page.locator('#algo-param-xStep').fill('6');
+    await page.locator('#separate-styles-btn').click();
+    await expect.poll(() => page.evaluate(() => wpd.appData.getPlotData().getDatasets().length)).toBe(3);
+    const result = await page.evaluate(() => wpd.appData.getPlotData().getDatasets().map((ds) => {
+        const axes = wpd.appData.getPlotData().getAxesForDataset(ds);
+        const pts = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            const p = ds.getPixel(i);
+            pts.push(axes.pixelToData(p.x, p.y));
+        }
+        return {
+            name: ds.name,
+            pts: pts,
+            averaging: wpd.appData.getPlotData().getAutoDetectionDataForDataset(ds).algorithm instanceof wpd.AveragingWindowAlgo
+        };
+    }));
+    // in the legend's order, named after the patterns, each on its line
+    expect(result.map(r => r.name)).toEqual(['Default Dataset dotted', 'Default Dataset solid', 'Default Dataset dashed']);
+    const fs = [(x) => 92 - 0.5 * (x - 4) ** 2, (x) => 20 + 6 * x, (x) => 50 + 30 * Math.sin(x)];
+    result.forEach((r, k) => {
+        expect(r.pts.length, r.name).toBeGreaterThan(40);
+        const off = r.pts.filter(([x, y]) => Math.abs(y - fs[k](x)) > 1.5);
+        expect(off.length, `${r.name}: points off its line ${JSON.stringify(off.slice(0, 3))}`).toBe(0);
+        const xs = r.pts.map(p => p[0]);
+        expect(Math.min(...xs)).toBeLessThan(0.6);
+        expect(Math.max(...xs)).toBeGreaterThan(7.1);
+        expect(r.averaging, r.name + ': the averaging window, to run again').toBe(true);
+    });
+    // a run again of the averaging window on the first dataset still works
+    await page.locator('#algo-run-btn').click();
+    await expect.poll(async () => (await datasetValues(page)).length).toBeGreaterThan(20);
+});
+
 test('Separate by Shape: one dataset per marker shape of one color, in the legend\'s order', async ({
     page
 }) => {

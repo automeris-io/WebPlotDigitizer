@@ -294,8 +294,95 @@ wpd.extractionSeries = (function() {
         wpd.dataPointCounter.setCount(active.getCount());
     }
 
+    // Lines of one color drawn with different dash patterns (a black and
+    // white figure, wpd.lineStyles): one dataset per line, named after its
+    // pattern ("dashed", "dotted", ... with a number when several lines
+    // share one), in the legend's order when the legend shows the patterns;
+    // the active dataset takes the first. Points where a line is followed
+    // through a crossing are flagged interpolated, as Separate Curves does.
+    function separateStyles() {
+        const plotData = wpd.appData.getPlotData();
+        const active = wpd.tree.getActiveDataset();
+        const axes = plotData.getAxesForDataset(active);
+        const autoDetector = wpd.algoManager.getAutoDetectionData();
+        if (!canSeparateCurves() || autoDetector.fgColor == null) {
+            return;
+        }
+        const params = {};
+        for (const $field of document.getElementsByClassName('algo-params')) {
+            params[$field.id.replace('algo-param-', '')] = $field.value;
+        }
+        const algo = autoDetector.algorithm instanceof wpd.AveragingWindowAlgo ? autoDetector.algorithm :
+            new wpd.AveragingWindowAlgo();
+        algo.setParams(params);
+        wpd.graphicsWidget.removeTool();
+        const imageData = autoDetector.imageFor(wpd.graphicsWidget.getImageData());
+        const W = imageData.width,
+            H = imageData.height;
+        const where = wpd.extractionAdvice.checkArea(imageData, autoDetector);
+        const ink = wpd.inkCheck.inkMask(imageData, autoDetector.fgColor, autoDetector.colorDistance, where.area, where.exclude);
+        const res = wpd.lineStyles.find(ink, W, H, {
+            xStep: algo.getParams().xStep,
+            imageData: imageData,
+            color: autoDetector.fgColor,
+            distance: autoDetector.colorDistance
+        });
+        if (res.groups.length === 0) {
+            wpd.messagePopup.show(wpd.gettext('separate-styles'), wpd.gettext('separate-styles-none'));
+            return;
+        }
+        wpd.lineStyles.matchLegend(res, imageData, autoDetector.fgColor, autoDetector.colorDistance);
+        const groups = res.groups.slice().sort((a, b) => (a.legend ? a.legend.index : 1e9) - (b.legend ? b.legend.index : 1e9));
+        const lines = [];
+        for (const g of groups) {
+            g.curves.forEach((c, j) => lines.push({
+                name: wpd.gettext('style-' + g.style) + (g.curves.length > 1 ? ' ' + (j + 1) : ''),
+                points: c.points
+            }));
+        }
+        const base = active.name;
+        const manual = wpd.algoManager.keepManualPoints(active);
+        wpd.pointUndo.begin();
+        lines.forEach((line, k) => {
+            const name = freeName(plotData, base + ' ' + line.name, active);
+            let ds = active;
+            if (k > 0) {
+                ds = seriesDataset(plotData, axes, autoDetector, name);
+                ds.colorRGB = new wpd.Color(...wpd.curveTracker.trackColor(k));
+                const own = new wpd.AveragingWindowAlgo();
+                own.setParams(params);
+                own._wasRun = true;
+                plotData.getAutoDetectionDataForDataset(ds).algorithm = own;
+            } else {
+                ds.clearAll();
+                ds.name = name;
+            }
+            for (const [x, y, interp] of line.points) {
+                const idx = ds.addPixel(x, y);
+                if (interp) {
+                    ds.setInterpolated(idx, true);
+                }
+            }
+        });
+        if (manual) {
+            wpd.algoManager.restoreManualPoints(active, manual);
+        }
+        wpd.pointUndo.end();
+        algo._wasRun = true;
+        autoDetector.algorithm = algo;
+        wpd.extractionAdvice.hideQualityNote();
+        wpd.extractionAdvice.hideSuggestion();
+        wpd.tree.refresh();
+        wpd.tree.selectDataset(active.name, true);
+        wpd.colorPicker.init();
+        wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(axes, active));
+        wpd.graphicsWidget.forceHandlerRepaint();
+        wpd.dataPointCounter.setCount(active.getCount());
+    }
+
     return {
         runAllColors: runAllColors,
+        separateStyles: separateStyles,
         canSeparateShapes: canSeparateShapes,
         separateShapes: separateShapes,
         canSeparateCurves: canSeparateCurves,
