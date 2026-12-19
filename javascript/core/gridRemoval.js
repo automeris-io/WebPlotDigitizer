@@ -30,18 +30,25 @@ var wpd = wpd || {};
 // weights' projection sharpest, the projection's peaks as candidates, then
 // along each candidate where it has ink (presence). A grid line runs across
 // the plot area: present in nearly all of its stretches (dashed and dotted
-// lines too), however little of it is ink; a line partly hidden (by bars, a
-// legend) is kept when it falls on the even spacing of the others. Thick
-// bands (bar edges, filled areas) are not lines. Lines far darker than the
-// grid's color are axes (kept with keepFrame). Lines are major or minor by
-// their strength (contrast × width).
+// lines too), however little of it is ink, and straight (its middle does not
+// wander: a curve's flat stretch does). Lines of one grid hold the same ink
+// across (summed over the band) whatever their phase on the pixels, though a
+// thin line between two rows looks lighter than one on a row: they are
+// grouped by it, and the group's color is that of its line that shows it
+// best. A line partly hidden (by a legend) is kept when it falls on the
+// spacing of the others (even, or repeating with a period: log scales) and
+// has their ink. Thick bands (bar edges, filled areas) are not lines. Lines
+// far darker than the grid's color are axes (kept with keepFrame). Lines are
+// major or minor by their strength (contrast × width).
 //
 // repair: the grid's pixels replaced, one set of parallel lines at a time.
 // A pixel only grid color mixed with the paper is filled from the pixels
 // either side of the line (across it: the shorter way out of the mask), so
 // the paper's shade is kept and curves crossing the line join up, even in
 // the grid's own color; any other pixel (a curve of another color on the
-// line, a marker) is kept.
+// line, a marker) is kept. Where a curve or text lies along the line (not
+// crossing it), the pixel is seen through the line: divided by what the line
+// alone is there (the same place across it, further along).
 //
 // The masks and colors are saved as the image edit (wpd.imageEdits), the
 // repair is replayed by the pipeline's paint op.
@@ -599,7 +606,11 @@ wpd.gridRemoval = (function() {
             // the color: per position with ink, its strongest pixel; the
             // median of those (what the line is along most of it, not a
             // curve lying on it for a stretch)
-            const strongPx = [];
+            const strongPx = [],
+                inkSums = [];
+            const centers = Array.from({
+                length: STRETCHES
+            }, () => []);
             const dd = im.data,
                 W = im.width;
             for (let u = u0; u < u1; u += us) {
@@ -609,16 +620,37 @@ wpd.gridRemoval = (function() {
                 const vc = c + (u + 0.5 - uc) * slope;
                 let bestV = null,
                     bestW = -1;
+                const sum = [0, 0, 0];
+                let sw = 0,
+                    swo = 0;
                 for (let v = Math.floor(vc - reach - 0.5); v <= Math.ceil(vc + reach); v++) {
-                    if (Math.abs(v + 0.5 - vc) <= reach && wAt(u, v) > bestW) {
-                        bestW = wAt(u, v);
+                    if (Math.abs(v + 0.5 - vc) > reach || v < v0 || v >= v1) {
+                        continue;
+                    }
+                    const wv = wAt(u, v);
+                    if (wv > bestW) {
+                        bestW = wv;
                         bestV = v;
+                    }
+                    sw += wv;
+                    swo += wv * (v + 0.5 - vc);
+                    const x = horizontal ? u : v,
+                        y = horizontal ? v : u;
+                    const k = (y * W + x) * 4,
+                        i = 3 * ((y - y0) * bw + (x - x0));
+                    for (let ch = 0; ch < 3; ch++) {
+                        sum[ch] += dd[k + ch] - papers[i + ch];
                     }
                 }
                 const x = horizontal ? u : bestV,
                     y = horizontal ? bestV : u;
                 const k = (y * W + x) * 4;
                 strongPx.push([dd[k], dd[k + 1], dd[k + 2]]);
+                inkSums.push(sum);
+                const kk = Math.min(STRETCHES - 1, Math.floor((u - u0) * STRETCHES / len));
+                if (sw > 0) {
+                    centers[kk].push(swo / sw);
+                }
             }
             if (strongPx.length === 0) {
                 return null;
@@ -638,8 +670,16 @@ wpd.gridRemoval = (function() {
             shares.sort((a, b) => a - b);
             const full = shares.length ? Math.max(1, shares[Math.floor(0.9 * (shares.length - 1))]) : 1;
             const color = [0, 1, 2].map((ch) => Math.max(0, Math.min(255, Math.round(paper[ch] + full * (med[ch] - paper[ch])))));
+            // the ink across the line per unit of length (whatever its
+            // phase on the pixels: the same for every line of one grid), and
+            // how far its middle wanders along it (a curve's flat stretch)
+            const ink = [0, 1, 2].map((ch) => wpd.stats.median(inkSums.map((p) => p[ch])));
+            const offs = centers.filter((cs) => cs.length).map((cs) => Math.abs(wpd.stats.median(cs)));
+            const wobble = offs.length ? wpd.stats.median(offs) : 0;
             return {
                 c,
+                ink,
+                wobble,
                 slope,
                 angle: best,
                 half,
@@ -655,9 +695,44 @@ wpd.gridRemoval = (function() {
     // keep the lines that are the grid
     function choose(lines, area, paper, opts) {
         const [x0, y0, x1, y1] = area.box;
-        const thin = lines;
+        // straight lines only (a curve's flat stretch wanders across)
+        const thin = lines.filter((l) => l.wobble <= 0.6);
+        // lines of one grid hold the same ink across, whatever their phase
+        // on the pixels (a thin line between two rows shows a lighter
+        // color than one on a row); a grid's color is that of its line
+        // that shows it best (darkest), or of its ink when none of them
+        // does (all thinner than a pixel)
+        const inkLen = (l) => Math.sqrt(l.ink[0] ** 2 + l.ink[1] ** 2 + l.ink[2] ** 2);
+        const sameInk = (a, b, tol) => dist(a.ink, b.ink) <= tol * Math.max(inkLen(a), inkLen(b));
         const isSolid = (l) => l.spread >= 0.85 && l.coverage >= 0.2;
+        const groups = [];
+        for (const l of thin.filter(isSolid).sort((a, b) => b.coverage * b.spread - a.coverage * a.spread)) {
+            const g = groups.find((g) => sameInk(g[0], l, 0.12));
+            if (g) {
+                g.push(l);
+            } else {
+                groups.push([l]);
+            }
+        }
+        for (const g of groups) {
+            if (g.length < 2) {
+                continue;
+            }
+            const best = g.reduce((a, b) => (dist(b.color, paper) > dist(a.color, paper) ? b : a));
+            let color = best.color;
+            const thinner = g.every((l) => l.half <= 0.8);
+            if (thinner && dist(best.color, paper) < 0.7 * inkLen(best)) {
+                color = [0, 1, 2].map((ch) => Math.max(0, Math.min(255, Math.round(paper[ch] + best.ink[ch]))));
+            }
+            for (const l of g) {
+                l.seen = l.color;
+                l.color = color.slice();
+                l.grouped = true;
+            }
+        }
         const solid = thin.filter(isSolid);
+        // the grids: groups of two or more whole lines
+        const grids = groups.filter((g) => g.length >= 2);
         // the even spacing of the solid lines, per direction
         const fits = [true, false].map((h) => {
             const same = solid.filter((s) => s.horizontal === h).map((s) => s.c).sort((a, b) => a - b);
@@ -667,8 +742,47 @@ wpd.gridRemoval = (function() {
             }) : null;
             return fit != null && fit.inliers.length >= 3 ? fit : null;
         });
+        // uneven spacing (log scales): the period the whole lines repeat
+        // at (a decade), the shift that lands most of them on others
+        const periods = [true, false].map((h) => {
+            const same = solid.filter((s) => s.horizontal === h).map((s) => s.c).sort((a, b) => a - b);
+            const hits = (P) => same.filter((c) => same.some((o) => Math.abs(o - c - P) <= 1.5)).length;
+            let best = null,
+                bestHits = 2;
+            for (let i = 0; i < same.length; i++) {
+                for (let j = i + 1; j < same.length; j++) {
+                    const P = same[j] - same[i];
+                    const n = hits(P);
+                    // (the shortest of equally good ones: not twice it)
+                    if (P >= 8 && (n > bestHits || (n === bestHits && best != null && P < best.P))) {
+                        bestHits = n;
+                        best = {
+                            P,
+                            same
+                        };
+                    }
+                }
+            }
+            // a pattern: every line but the last period's lands on another
+            return best != null && bestHits >= 0.5 * same.length ? best : null;
+        });
+        const onPeriod = (l) => {
+            const p = periods[l.horizontal ? 0 : 1];
+            if (p == null) {
+                return false;
+            }
+            for (let k = -6; k <= 6; k++) {
+                if (k !== 0 && p.same.some((o) => Math.abs(o - (l.c + k * p.P)) <= 1.5)) {
+                    return true;
+                }
+            }
+            return false;
+        };
         const onSpacing = (l) => {
             const fit = fits[l.horizontal ? 0 : 1];
+            if (onPeriod(l)) {
+                return true;
+            }
             if (fit == null) {
                 return false;
             }
@@ -677,7 +791,23 @@ wpd.gridRemoval = (function() {
             const kh = Math.round(2 * (l.c - fit.offset) / fit.step);
             return Math.abs(fit.offset + k * fit.step - l.c) <= 2 || Math.abs(fit.offset + kh * fit.step / 2 - l.c) <= 2;
         };
-        let chosen = thin.filter((l) => isSolid(l) || (l.spread >= 0.3 && l.coverage >= 0.12 && onSpacing(l)));
+        // a line partly hidden: straight, on the spacing and with the ink
+        // of the whole lines
+        const wobbles = solid.map((l) => l.wobble);
+        const maxWobble = Math.max(0.3, 3 * wpd.stats.median(wobbles, {
+            empty: 0
+        }));
+        const partial = (l) => {
+            if (l.spread < 0.3 || l.coverage < 0.12 || l.wobble > maxWobble || !onSpacing(l)) {
+                return false;
+            }
+            const g = grids.find((g) => g.some((s) => sameInk(s, l, 0.2)));
+            if (g) {
+                l.color = g[0].color.slice();
+            }
+            return g != null;
+        };
+        let chosen = thin.filter((l) => isSolid(l) || partial(l));
         // the frame's own lines at the edges of the area
         if (area.frame && opts.keepFrame !== false) {
             chosen = chosen.filter((l) => {
@@ -713,7 +843,12 @@ wpd.gridRemoval = (function() {
         }
         // a lone line is no grid (a reference line, a curve's flat stretch),
         // unless lines of its color run the other way
-        const alike = (l, others) => others.filter((o) => dist(o.color, l.color) <= 40).length;
+        // (a line with the ink of no other is alike by color only on the
+        // grid's spacing: a curve straight across in the grid's color is
+        // thicker or thinner; and a thin line's color depends on its phase)
+        const near = (a, b) => dist(a, b) <= 40;
+        const alike = (l, others) => others.filter((o) => sameInk(o, l, 0.15) ||
+            ((l.grouped || onSpacing(l)) && (near(o.color, l.color) || near(o.seen || o.color, l.seen || l.color)))).length;
         const hs = chosen.filter((l) => l.horizontal),
             vs = chosen.filter((l) => !l.horizontal);
         chosen = chosen.filter((l) => {
@@ -746,7 +881,8 @@ wpd.gridRemoval = (function() {
     // horizontal/vertical (false: leave those out), keepFrame (true: leave
     // the frame and axes). Returns {box, paper, color, lines: [{horizontal,
     // c (the middle at the box's middle), slope, angle, half, width,
-    // coverage, spread, color, kind}]}.
+    // coverage, spread, color (its grid's), ink (summed across the line,
+    // per channel, less the paper), wobble (px), kind}]}.
     function detect(imageData, opts) {
         opts = opts || {};
         const area = plotArea(imageData, opts);
@@ -845,6 +981,7 @@ wpd.gridRemoval = (function() {
             [128, 128, 128]
         ];
         const CAP = 2 * MAX_HALF + 4;
+        const ALONG = 32;
         for (const set of sets) {
             const m = new Uint8Array(W * H);
             for (const i of set) {
@@ -863,6 +1000,62 @@ wpd.gridRemoval = (function() {
                         break;
                     }
                     n++;
+                }
+                return n;
+            };
+            // the line's own color at a pixel: the median of the pixels at
+            // the same place across it, along it; null unless most of them
+            // agree (a curve lying on the line for a long stretch, dashes,
+            // a gap at a label, a tilted line's changing phase)
+            const keys = new Float64Array(ALONG);
+            const lineAlone = (x, y, along) => {
+                // (sum of the channels and step, as one number: a typed
+                // array sorts fast)
+                // (every other step: odd ones)
+                let n = 0;
+                for (let t = 1 - ALONG; t < ALONG; t += 2) {
+                    const xx = x + t * along[0],
+                        yy = y + t * along[1];
+                    if (xx >= 0 && yy >= 0 && xx < W && yy < H && m[yy * W + xx]) {
+                        const e = (yy * W + xx) * 4;
+                        keys[n++] = (d[e] + d[e + 1] + d[e + 2]) * 128 + (t + ALONG);
+                    }
+                }
+                if (n < ALONG / 2) {
+                    return null;
+                }
+                const sorted = keys.subarray(0, n).sort();
+                const midKey = sorted[n >> 1];
+                const mid = Math.floor(midKey / 128);
+                let agree = 0;
+                for (let q = 0; q < n; q++) {
+                    if (Math.abs(Math.floor(sorted[q] / 128) - mid) <= 45) {
+                        agree++;
+                    }
+                }
+                if (agree < 0.7 * n) {
+                    return null;
+                }
+                const t = midKey % 128 - ALONG;
+                const e = ((y + t * along[1]) * W + x + t * along[0]) * 4;
+                return [d[e], d[e + 1], d[e + 2]];
+            };
+            // pixels like P in a row along the line through (x, y)
+            const darkRun = (x, y, along, P) => {
+                let n = 1;
+                for (const sgn of [-1, 1]) {
+                    for (let k = 1; k <= 8; k++) {
+                        const xx = x + sgn * k * along[0],
+                            yy = y + sgn * k * along[1];
+                        if (xx < 0 || yy < 0 || xx >= W || yy >= H) {
+                            break;
+                        }
+                        const e = (yy * W + xx) * 4;
+                        if (dist([d[e], d[e + 1], d[e + 2]], P) > 40) {
+                            break;
+                        }
+                        n++;
+                    }
                 }
                 return n;
             };
@@ -973,6 +1166,24 @@ wpd.gridRemoval = (function() {
                         }
                     }
                     if (!joined) {
+                        // a curve or text running along the line, over it:
+                        // what the line alone is here (the same place
+                        // across it, further along), and the pixel seen
+                        // through it
+                        const E = lineAlone(x, y, along);
+                        // (where the line is not, along it: a long mark
+                        // here is a curve beside it, a short one a dot of
+                        // a dotted line)
+                        if (E != null && (dist(E, local) >= 0.25 * contrast || darkRun(x, y, along, P) >= 8)) {
+                            const C = [0, 1, 2].map((ch) => Math.min(local[ch], local[ch] * P[ch] / Math.max(1, E[ch])));
+                            if (E.every((v) => v >= 25) && dist(C, local) > 40) {
+                                for (let ch = 0; ch < 3; ch++) {
+                                    out.data[k + ch] = Math.round(C[ch]);
+                                }
+                                out.data[k + 3] = 255;
+                                continue;
+                            }
+                        }
                         from = isInk(A) ? B : A;
                         to = isInk(B) ? A : B;
                     }
