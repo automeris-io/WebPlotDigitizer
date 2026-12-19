@@ -1260,11 +1260,11 @@ window.wpdAgent = (function() {
                     log = pos && same(ratios) && !same(diffs) ? true : same(diffs) ? false : log;
                 }
             }
-            // fit residual: values against pixel positions
-            let residual = null;
-            if (nums) {
-                const u = pts.map((p) => name === 'x' ? p.px[0] : p.px[1]);
-                const v = pts.map((p) => log ? Math.log10(p.value) : p.value);
+            // fit residual: values against pixel positions (px off a
+            // straight fit, the worst tick)
+            const fit = (list) => {
+                const u = list.map((p) => name === 'x' ? p.px[0] : p.px[1]);
+                const v = list.map((p) => log ? Math.log10(p.value) : p.value);
                 const n = u.length,
                     mu = u.reduce((s, q) => s + q, 0) / n,
                     mv = v.reduce((s, q) => s + q, 0) / n;
@@ -1275,11 +1275,55 @@ window.wpdAgent = (function() {
                     suu += (u[k] - mu) * (u[k] - mu);
                 }
                 const slope = suv / suu;
-                residual = n > 2 ? Math.max(...u.map((q, k) => Math.abs(q - (mu + (v[k] - mv) / slope)))) : 0;
+                return {
+                    residual: n > 2 ? Math.max(...u.map((q, k) => Math.abs(q - (mu + (v[k] - mv) / slope)))) : 0,
+                    slope: slope
+                };
+            };
+            let residual = null;
+            let main = pts,
+                breaks = [];
+            if (nums) {
+                residual = fit(pts).residual;
+                // a broken axis: no one scale fits, but the ticks split in
+                // two runs of three or more that each fit one, with scales
+                // that differ (two ticks would fit any value: a mistyped
+                // label at an end is not a break)
+                if (residual > 1.5 && pts.length >= 6) {
+                    let best = null;
+                    for (let k = 3; k <= pts.length - 3; k++) {
+                        const a = pts.slice(0, k),
+                            b = pts.slice(k);
+                        const fa = fit(a),
+                            fb = fit(b);
+                        const worst = Math.max(fa.residual, fb.residual);
+                        const differ = Math.abs(fa.slope - fb.slope) > 0.05 * Math.max(Math.abs(fa.slope), Math.abs(fb.slope)) ||
+                            Math.abs(fit([a[a.length - 1], b[0]]).slope - fa.slope) > 0.05 * Math.abs(fa.slope);
+                        if (worst <= 1 && differ && (best == null || worst < best.worst)) {
+                            best = {
+                                a: a,
+                                b: b,
+                                worst: worst
+                            };
+                        }
+                    }
+                    if (best) {
+                        // the part with more ticks calibrates, the other is the break
+                        const [m, o] = best.a.length >= best.b.length ? [best.a, best.b] : [best.b, best.a];
+                        main = m;
+                        breaks = [{
+                            p1: [o[0].px[0], o[0].px[1], o[0].value],
+                            p2: [o[o.length - 1].px[0], o[o.length - 1].px[1], o[o.length - 1].value]
+                        }];
+                        residual = best.worst;
+                    }
+                }
                 residual = +residual.toFixed(2);
             }
             return {
-                pts: pts,
+                pts: main,
+                all: pts,
+                breaks: breaks,
                 log: !!log,
                 residual: residual
             };
@@ -1293,15 +1337,25 @@ window.wpdAgent = (function() {
             };
         }
         const cal = (p) => [p.px[0], p.px[1], p.value];
+        // every valued tick but the calibration points is a check (also
+        // those of a break's part)
+        const used = new Set([fx.pts[0], fx.pts[fx.pts.length - 1], fy.pts[0], fy.pts[fy.pts.length - 1]]);
         const checks = [];
-        fx.pts.slice(1, -1).forEach((p) => checks.push({
+        fx.all.filter((p) => !used.has(p)).forEach((p) => checks.push({
             px: p.px,
             x: p.value
         }));
-        fy.pts.slice(1, -1).forEach((p) => checks.push({
+        fy.all.filter((p) => !used.has(p)).forEach((p) => checks.push({
             px: p.px,
             y: p.value
         }));
+        const breaks = {};
+        if (fx.breaks.length) {
+            breaks.x = fx.breaks;
+        }
+        if (fy.breaks.length) {
+            breaks.y = fy.breaks;
+        }
         return {
             residual: {
                 x: fx.residual,
@@ -1317,6 +1371,9 @@ window.wpdAgent = (function() {
                     y1: cal(fy.pts[0]),
                     y2: cal(fy.pts[fy.pts.length - 1])
                 },
+                ...(Object.keys(breaks).length ? {
+                    breaks: breaks
+                } : {}),
                 checks: checks
             }
         };

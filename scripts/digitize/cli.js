@@ -379,6 +379,18 @@ async function cmdPrepare(args) {
     console.log(JSON.stringify(manifest, null, 2));
 }
 
+// A line for each axis the tick values split in two scales (a break added)
+function breakLines(axes) {
+    const out = [];
+    for (const [axis, list] of Object.entries((axes && axes.breaks) || {})) {
+        for (const b of list) {
+            out.push(`broken ${axis} axis: the ticks need two scales; a break added with the part ${b.p1[2]}..${b.p2[2]} ` +
+                '(look that the axis is drawn broken there)');
+        }
+    }
+    return out;
+}
+
 async function cmdImageOp(args, op) {
     const file = args._[0];
     if (!file) {
@@ -545,6 +557,7 @@ async function cmdImageOp(args, op) {
                 const r = res.spec.residual;
                 console.log(`fit residual (labeled ticks against a straight fit of their values): x ${r.x} px, y ${r.y} px` +
                     (Math.max(r.x || 0, r.y || 0) > 1.5 ? '  CHECK the values (a skipped or shifted label?)' : ''));
+                breakLines(res.spec.axes).forEach((l) => console.log(l));
                 console.log(JSON.stringify(res.spec.axes));
                 return;
             }
@@ -665,6 +678,7 @@ async function cmdImageOp(args, op) {
                     console.log(`fit residual: x ${r.x} px, y ${r.y} px` + (r.r != null ? `, right ${r.r} px` : '') +
                         (Math.max(r.x || 0, r.y || 0, r.r || 0) > 1.5 ? '  CHECK the values (a skipped or shifted label?)' : ''));
                 }
+                breakLines(added.axes[0]).forEach((l) => console.log(l));
                 console.log(`${args.append ? 'added to' : 'wrote'} ${args.out}: ${added.axes[0].type} axes ${added.axes[0].name}, ${added.datasets.length} dataset(s): ` +
                     added.datasets.map((d) => `${d.name} (${d.extract.color}, ${d.extract.algorithm}` +
                         (d.extract.params && d.extract.params.near === 'all' ? ' near all' : '') + (d.extract.ignoreGrid ? ', grid ignored' : '') + ')').join('; '));
