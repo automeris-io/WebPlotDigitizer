@@ -42,6 +42,10 @@
 //       The colors in a region (series colors first, then gray/black), one
 //       line each, with the share of anti-aliased edge pixels and a
 //       suggested color distance.
+//   figures <page.png> [--crop <dir>] [--json]
+//       The figures on a document page (a rendered PDF page): each plot with
+//       its labels, legend and titles, not the body text or caption; panels
+//       of one figure together. --crop writes <dir>/<page>-fig<k>.png.
 //   panels <image> [--json]
 //       The plots of a multi-panel figure in reading order: each frame (box
 //       or x/y axes) and a crop box with room for its tick labels, to crop
@@ -727,6 +731,32 @@ async function cmdImageOp(args, op) {
             }
             console.log(`next: polar ${file} --labels "r:${res.rings.map(() => '?').join(',')} a:${res.spokes.map(() => '?').join(',')}"` +
                 ' (_ skips one)');
+        } else if (op === 'figures') {
+            const res = await call('figures', img.b64);
+            if (args.crop) {
+                fs.mkdirSync(args.crop, {
+                    recursive: true
+                });
+                const base = path.basename(file, path.extname(file));
+                for (let k = 0; k < res.length; k++) {
+                    const cut = await call('crop', img.b64, {
+                        box: res[k].box
+                    });
+                    res[k].out = path.join(args.crop, `${base}-fig${k + 1}.png`);
+                    writeB64(res[k].out, cut.png);
+                }
+            }
+            if (args.json) {
+                console.log(JSON.stringify(res));
+                return;
+            }
+            if (res.length === 0) {
+                console.log('figures: none found (no plot frames or axes); look at the page and crop by hand');
+                return;
+            }
+            console.log(`${res.length} figure${res.length > 1 ? 's' : ''} (reading order)`);
+            res.forEach((f, k) => console.log(`  ${k + 1} box ${f.box.join(',')}` + (f.panels > 1 ? ` (${f.panels} panels)` : '') +
+                (f.out ? ` -> ${f.out}` : '')));
         } else if (op === 'panels') {
             const res = await call('panels', img.b64);
             if (args.json) {
@@ -1151,7 +1181,7 @@ async function main() {
     const args = parseArgs(rest);
     if (cmd === 'prepare') {
         await cmdPrepare(args);
-    } else if (['crop', 'grid', 'lines', 'colors', 'panels', 'series', 'axes', 'draft', 'polar', 'profile', 'pixels', 'snap'].includes(cmd)) {
+    } else if (['crop', 'grid', 'lines', 'colors', 'panels', 'figures', 'series', 'axes', 'draft', 'polar', 'profile', 'pixels', 'snap'].includes(cmd)) {
         await cmdImageOp(args, cmd);
     } else if (cmd === 'run') {
         await cmdRun(args);

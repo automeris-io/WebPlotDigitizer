@@ -1712,3 +1712,112 @@ test('box plots and error bars: boxes with whiskers and outliers, error bars at 
         });
     }
 });
+
+test('figures: the figures of a document page, without the body text and captions', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-figures');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // a page: text, a figure with a legend at its right and its caption,
+    // more text, a figure of two panels and its caption
+    const png = await makePng(page, 1200, 1600, `(ctx) => {
+        ctx.fillStyle = '#111';
+        ctx.font = '18px serif';
+        const para = (y0, n) => {
+            for (let k = 0; k < n; k++) {
+                ctx.fillText('The measured response follows the model closely over the whole range of inputs we tried.', 100, y0 + 26 * k);
+            }
+        };
+        para(90, 6);
+        const plot = (x0, y0, w, h, color) => {
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x0, y0, w, h);
+            ctx.font = '14px sans-serif';
+            ctx.fillStyle = '#000';
+            for (let k = 0; k <= 4; k++) {
+                ctx.beginPath();
+                ctx.moveTo(x0 + k * w / 4, y0 + h);
+                ctx.lineTo(x0 + k * w / 4, y0 + h + 6);
+                ctx.stroke();
+                ctx.fillText(String(k * 5), x0 + k * w / 4 - 4, y0 + h + 22);
+                ctx.fillText(String(k * 25), x0 - 32, y0 + h - k * h / 4 + 5);
+            }
+            ctx.fillText('Time (s)', x0 + w / 2 - 25, y0 + h + 42);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x0, y0 + h - 10);
+            ctx.lineTo(x0 + w, y0 + 20);
+            ctx.stroke();
+        };
+        plot(220, 300, 560, 330, '#1f77b4');
+        // the legend, right of the plot
+        ctx.strokeStyle = '#1f77b4';
+        ctx.beginPath();
+        ctx.moveTo(800, 330);
+        ctx.lineTo(830, 330);
+        ctx.stroke();
+        ctx.fillStyle = '#000';
+        ctx.fillText('Measured', 838, 335);
+        ctx.font = '18px serif';
+        ctx.fillText('Figure 1. The response of the system to a step input, measured and modeled.', 100, 730);
+        para(800, 5);
+        plot(170, 1000, 360, 300, '#d62728');
+        plot(680, 1000, 360, 300, '#2ca02c');
+        ctx.font = '18px serif';
+        ctx.fillText('Figure 2. Left: the first run. Right: the second run, after the change.', 100, 1400);
+        para(1460, 4);
+    }`);
+    const image = path.join(dir, 'page.png');
+    fs.writeFileSync(image, png);
+    const out = cli('figures', image, '--crop', path.join(dir, 'figs'));
+    expect(out).toMatch(/^2 figures \(reading order\)/);
+    const res = JSON.parse(cli('figures', image, '--json'));
+    const [a, b] = res.map((f) => f.box);
+    // figure 1: the plot, its labels and the legend; not the text above or
+    // the caption below
+    expect(a[0]).toBeLessThan(180);
+    expect(a[2]).toBeGreaterThan(900);
+    expect(a[1]).toBeGreaterThan(232);
+    expect(a[3]).toBeLessThan(712);
+    expect(a[3]).toBeGreaterThan(680);
+    // figure 2: both panels
+    expect(res[1].panels).toBe(2);
+    expect(b[0]).toBeLessThan(140);
+    expect(b[2]).toBeGreaterThan(1040);
+    expect(b[1]).toBeGreaterThan(932);
+    expect(b[3]).toBeLessThan(1382);
+    expect(fs.existsSync(path.join(dir, 'figs', 'page-fig2.png'))).toBe(true);
+
+    // two columns, a figure in each with its own caption: two figures
+    const two = await makePng(page, 1200, 800, `(ctx) => {
+        ctx.font = '16px serif';
+        ctx.fillStyle = '#111';
+        for (const x0 of [60, 640]) {
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x0 + 60, 120, 400, 300);
+            ctx.font = '14px sans-serif';
+            for (let k = 0; k <= 4; k++) {
+                ctx.fillText(String(k * 5), x0 + 56 + k * 100, 442);
+                ctx.fillText(String(k * 25), x0 + 26, 425 - k * 75);
+            }
+            ctx.font = '16px serif';
+            ctx.fillText('Figure ' + (x0 < 600 ? 1 : 2) + '. The output of the second stage over time.', x0, 500);
+            for (let k = 0; k < 5; k++) {
+                ctx.fillText('Body text of the column runs on here, line after line.', x0, 560 + 24 * k);
+            }
+        }
+    }`);
+    const twoImage = path.join(dir, 'two.png');
+    fs.writeFileSync(twoImage, two);
+    const cols = JSON.parse(cli('figures', twoImage, '--json'));
+    expect(cols.length).toBe(2);
+    expect(cols[0].box[2]).toBeLessThan(640);
+    expect(cols[1].box[0]).toBeGreaterThan(560);
+});
