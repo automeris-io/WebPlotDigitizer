@@ -33,6 +33,8 @@
 //   radar:   vertices found / missed / extra, worst value error / range
 //   tracker: per truth curve the track assigned to it, scored as a curve
 //            against that curve only; tracks found / missed / extra
+//   styles:  as tracker, over the lines found by dash pattern, a curve
+//            taking only a line of its own pattern
 //   boxes:   boxes found / missed / extra, worst quartile/median/whisker
 //            error (px)
 //   errorbars: found / missed, worst end error (px)
@@ -1314,6 +1316,103 @@ var wpdRegression = (function() {
         trackerCase('tracker: shallow crossing', [(x) => 50 + 2 * (x - 5), (x) => 52 - 2.4 * (x - 5) + 0.3 * (x - 5) ** 2])
     );
 
+    // same-color lines told apart by their dash pattern (wpd.lineStyles):
+    // series [{style, f}] drawn black with butt caps (as most plotting
+    // libraries do), dashes in stroke widths as matplotlib's
+    const DASHES = {
+        solid: [],
+        dashed: [3.7, 1.6],
+        dotted: [1, 1.65],
+        'dash-dot': [6.4, 1.6, 1, 1.6],
+        'long-dash': [10, 4]
+    };
+
+    function stylesCase(name, series, opts) {
+        const o = opts || {};
+        const lw = o.width || 1.5;
+        const truth = series.map(s => sample(s.f, 0.2, 9.8));
+        return {
+            kind: 'styles',
+            name: name,
+            color: '#000000',
+            distance: o.distance || 160,
+            styles: series.map(s => s.style),
+            truth: truth,
+            draw: (ctx) => {
+                frame(ctx);
+                series.forEach((s, k) => {
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = lw;
+                    ctx.lineJoin = 'round';
+                    ctx.lineCap = 'butt';
+                    ctx.setLineDash(DASHES[s.style].map(v => v * lw));
+                    ctx.beginPath();
+                    truth[k].forEach((p, j) => (j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                });
+            }
+        };
+    }
+    CASES.push(
+        stylesCase('styles: solid, dashed, dotted, dash-dot', [{
+            style: 'solid',
+            f: sine
+        }, {
+            style: 'dashed',
+            f: (x) => 15 + 7 * x
+        }, {
+            style: 'dotted',
+            f: (x) => 85 - 0.5 * (x - 5) ** 2
+        }, {
+            style: 'dash-dot',
+            f: (x) => 30 + 20 * Math.cos(0.7 * x)
+        }]),
+        stylesCase('styles: dashed and long-dash crossing', [{
+            style: 'dashed',
+            f: cross1
+        }, {
+            style: 'long-dash',
+            f: cross2
+        }], {
+            width: 2
+        }),
+        stylesCase('styles: two solid and a dotted', [{
+            style: 'solid',
+            f: (x) => 20 + 6 * x
+        }, {
+            style: 'solid',
+            f: (x) => 80 - 6 * x
+        }, {
+            style: 'dotted',
+            f: (x) => 50 + 25 * Math.sin(0.8 * x)
+        }], {
+            width: 2
+        }),
+        stylesCase('styles: two dashed crossing and a solid', [{
+            style: 'dashed',
+            f: sine
+        }, {
+            style: 'dashed',
+            f: (x) => 100 - sine(x)
+        }, {
+            style: 'solid',
+            f: (x) => 10 + 4 * x
+        }]),
+        stylesCase('styles: thick lines', [{
+            style: 'dashed',
+            f: sigmoid
+        }, {
+            style: 'dotted',
+            f: decay
+        }, {
+            style: 'dash-dot',
+            f: (x) => 50 + 3 * x
+        }], {
+            width: 3
+        })
+    );
+
     // box plots (vertical, values in px): 4 boxes {c, half, med, q1, q3, lo,
     // hi, outl}; styles 'outline' (outlined, colored median, capped
     // whiskers, hollow outliers), 'filled' (filled, gray outline, no caps),
@@ -2350,8 +2449,8 @@ var wpdRegression = (function() {
     // best assignment overall); its points are scored against that curve
     // only (so a swap at a crossing shows): median/p95 distance, coverage,
     // outliers; found/missed/extra tracks
-    function scoreTracks(c, tracks) {
-        const on = c.truth.map(poly => tracks.map(t => t.filter(p => distTo(p, poly) <= 3).length));
+    function scoreTracks(c, tracks, allowed) {
+        const on = c.truth.map((poly, k) => tracks.map(t => allowed && !allowed(k, t) ? 0 : t.filter(p => distTo(p, poly) <= 3).length));
         let best = null;
         (function assign(k, taken, total, pick) {
             if (k === c.truth.length) {
@@ -2402,6 +2501,31 @@ var wpdRegression = (function() {
             missed: c.truth.length - found,
             extra: tracks.length - found
         };
+    }
+
+    // the lines of the color by dash pattern (wpd.lineStyles): one point
+    // list per line, with its pattern
+    function extractStyles(c, imageData) {
+        const ad = autoDetection(c, imageData);
+        const out = [];
+        for (const g of wpd.lineStyles.find(ad.binaryData, W, H, {
+                xStep: 2,
+                imageData: imageData,
+                color: hex(c.color),
+                distance: c.distance
+            }).groups) {
+            for (const cv of g.curves) {
+                const pts = cv.points.map(p => [p[0], p[1]]);
+                pts.style = g.style;
+                out.push(pts);
+            }
+        }
+        return out;
+    }
+
+    // as the tracker's, but a truth line only takes a line of its pattern
+    function scoreStyles(c, lines) {
+        return scoreTracks(c, lines, (k, t) => t.style === c.styles[k]);
     }
 
     function extractBoxes(c, imageData) {
@@ -2513,6 +2637,7 @@ var wpdRegression = (function() {
         curve: [extract, scoreCurve],
         markers: [extract, scoreMarkers],
         shapes: [extractShapes, scoreShapes],
+        styles: [extractStyles, scoreStyles],
         bars: [extract, scoreBars],
         multibars: [extract, scoreMultiBars],
         heatmap: [extractHeatmap, scoreHeatmap],

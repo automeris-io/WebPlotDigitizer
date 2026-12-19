@@ -746,5 +746,55 @@
   "found": 1,
   "missed": 0,
   "extra": 0
+ },
+ "styles: solid, dashed, dotted, dash-dot": {
+  "points": 589,
+  "median": 0.121,
+  "p95": 0.386,
+  "coverage": 0.978,
+  "outliers": 0,
+  "found": 4,
+  "missed": 0,
+  "extra": 0
+ },
+ "styles: dashed and long-dash crossing": {
+  "points": 311,
+  "median": 0.186,
+  "p95": 0.464,
+  "coverage": 0.997,
+  "outliers": 0,
+  "found": 2,
+  "missed": 0,
+  "extra": 0
+ },
+ "styles: two solid and a dotted": {
+  "points": 507,
+  "median": 0.186,
+  "p95": 0.511,
+  "coverage": 0.996,
+  "outliers": 0,
+  "found": 3,
+  "missed": 0,
+  "extra": 0
+ },
+ "styles: two dashed crossing and a solid": {
+  "points": 537,
+  "median": 0.13,
+  "p95": 0.416,
+  "coverage": 0.995,
+  "outliers": 0,
+  "found": 3,
+  "missed": 0,
+  "extra": 0
+ },
+ "styles: thick lines": {
+  "points": 419,
+  "median": 0.176,
+  "p95": 0.871,
+  "coverage": 0.987,
+  "outliers": 0,
+  "found": 3,
+  "missed": 0,
+  "extra": 0
  }
 }

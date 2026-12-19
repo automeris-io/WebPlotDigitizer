@@ -723,6 +723,7 @@ async function cmdImageOp(args, op) {
             console.log(`series${res.bars ? ' (bars: bar axes on the y ticks, x labels name the bars)' : ''}: ` +
                 (res.series.length ? res.series.map((c) => `${c.hex} ${c.kind}` + (c.curves > 1 ? ` (${c.curves} curves)` : '') +
                     (c.shapes ? ` (markers: ${c.shapes.join(', ')})` : '') +
+                    (c.styles ? ` (lines: ${c.styles.join(', ')})` : '') +
                     (c.ignoreGrid ? ' on the grid' : '') + (c.legend ? (c.inlineLabel ? ` label ${c.legend}` : ` legend ${c.legend}`) : '')).join('; ') : 'none found'));
             if (montageOut) {
                 console.log(`labels: ${montageOut} (tags x1.. left to right, y1.. bottom to top,` + (res.r ? ' r1.. right axis bottom to top,' : '') +
@@ -972,7 +973,11 @@ function seriesText(c) {
     const legend = c.legend ? `  legend ${c.legend.index + 1} (${c.legend.kind}) label ${JSON.stringify(c.legend.label)}` : '';
     // marker shapes: series of the color told apart by their markers
     const shapes = c.shapes ? `\n  shapes: ${c.shapes.map((sh) => `${sh.shape} ${sh.count} (${sh.size} px${sh.legend != null ? ', legend ' + (sh.legend + 1) : ''})`).join('; ')}` : '';
-    return `${c.hex}  ${what}  distance ${c.distance}${c.gray ? '  gray' : ''}${legend}${shapes}`;
+    // dash patterns: series of the color told apart by line style
+    const styles = c.styles ? `\n  styles: ${c.styles.map((st) => `${st.style} x ${st.x[0]}..${st.x[1]}` +
+        (st.curves > 1 ? ` near [${st.near.join(', ')}]` : '') +
+        (st.legend != null ? `, legend ${st.legend + 1}` : st.label ? `, swatch left of label [${st.label.join(',')}]` : '')).join('; ')}` : '';
+    return `${c.hex}  ${what}  distance ${c.distance}${c.gray ? '  gray' : ''}${legend}${shapes}${styles}`;
 }
 
 // Apply `--set path=value` patches to a spec; returns descriptions.
