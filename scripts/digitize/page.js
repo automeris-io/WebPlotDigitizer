@@ -99,15 +99,25 @@ window.wpdAgent = (function() {
         };
     }
 
-    async function renderPdf(b64, {
-        scale = 3,
-        pages = null
-    } = {}) {
+    async function openPdf(b64) {
         const pdfjsLib = await import('/node_modules/pdfjs-dist/build/pdf.min.mjs');
         pdfjsLib.GlobalWorkerOptions.workerSrc = '/node_modules/pdfjs-dist/build/pdf.worker.min.mjs';
         const pdf = await pdfjsLib.getDocument({
             data: b64ToBytes(b64)
         }).promise;
+        return {
+            pdfjsLib,
+            pdf
+        };
+    }
+
+    async function renderPdf(b64, {
+        scale = 3,
+        pages = null
+    } = {}) {
+        const {
+            pdf
+        } = await openPdf(b64);
         const out = [];
         for (let p = 1; p <= pdf.numPages; p++) {
             if (pages != null && !pages.includes(p)) {
@@ -2378,6 +2388,165 @@ window.wpdAgent = (function() {
     };
 
     // labels for the points from index `before` on, keeping the algorithm's
+    // ---------------------------------------------------------- PDF vectors
+
+    // A PDF page's vector figure (wpd.pdfVectors): series with exact points,
+    // the plot frames (wpd.plotFrame on the page rendered at `scale`, as
+    // prepare renders it) and the axes from ticks and their labels. With a
+    // box (page px), only what lies in it, in the box's own px (as `crop
+    // --box` cuts it). Cached per PDF, page, scale and box.
+    const vectorCache = new Map();
+
+    async function vectorPage(b64, {
+        page = 1,
+        scale = 3,
+        box = null
+    } = {}) {
+        const key = JSON.stringify([b64.length, b64.slice(0, 64), b64.slice(-64), page, scale, box]);
+        if (vectorCache.has(key)) {
+            return vectorCache.get(key);
+        }
+        const {
+            pdfjsLib,
+            pdf
+        } = await openPdf(b64);
+        if (!(page >= 1 && page <= pdf.numPages)) {
+            throw new Error(`page ${page} does not exist (the PDF has ${pdf.numPages})`);
+        }
+        const pg = await pdf.getPage(page);
+        const viewport = pg.getViewport({
+            scale
+        });
+        const W = Math.round(viewport.width),
+            H = Math.round(viewport.height);
+        const b = box ? clampBox(box, W, H) : [0, 0, W, H];
+        // page px -> box px
+        const transform = [1, 0, 0, 1, -b[0], -b[1]];
+        const t = viewport.transform;
+        const vt = [t[0], t[1], t[2], t[3], t[4] + transform[4], t[5] + transform[5]];
+        const canvas = makeCanvas(b[2] - b[0], b[3] - b[1]);
+        const ctx = canvas.getContext('2d', {
+            willReadFrequently: true
+        });
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await pg.render({
+            canvasContext: ctx,
+            viewport,
+            transform
+        }).promise;
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let frames = wpd.plotFrame.panels(imageData).map((p) => [p.rect.x0, p.rect.y0, p.rect.x1, p.rect.y1]);
+        if (frames.length === 0) {
+            const f = wpd.plotFrame.detect(imageData);
+            if (f) {
+                frames = [
+                    [f.box.x0, f.box.y0, f.box.x1, f.box.y1]
+                ];
+            }
+        }
+        const opList = await pg.getOperatorList();
+        const paths = wpd.pdfVectors.paths(opList, pdfjsLib.OPS, vt);
+        const texts = wpd.pdfVectors.texts(await pg.getTextContent(), vt);
+        const res = wpd.pdfVectors.analyze(paths, texts, {
+            frames,
+            scale,
+            box: [0, 0, canvas.width, canvas.height]
+        });
+        res.page = page;
+        res.pageCount = pdf.numPages;
+        res.width = canvas.width;
+        res.height = canvas.height;
+        res.box = box ? b : null;
+        res.paths = paths.length;
+        vectorCache.set(key, res);
+        return res;
+    }
+
+    // `vectors`: the series without their points (bars keep their count)
+    async function vectors(b64, opts) {
+        const res = await vectorPage(b64, opts);
+        return {
+            page: res.page,
+            pageCount: res.pageCount,
+            width: res.width,
+            height: res.height,
+            box: res.box,
+            paths: res.paths,
+            texts: res.texts.length,
+            rules: res.rules.length,
+            axes: res.axes,
+            series: res.series.map((s) => ({
+                index: s.index,
+                kind: s.kind,
+                stroke: s.stroke || null,
+                fill: s.fill || null,
+                shape: s.shape || null,
+                size: s.size || null,
+                count: s.points.length,
+                pieces: s.pieces ? s.pieces.length : null,
+                baseline: s.baseline != null ? s.baseline : null,
+                horizontal: s.horizontal || false,
+                labels: s.labels || null,
+                bbox: s.bbox,
+                frame: s.frame,
+                label: s.label
+            }))
+        };
+    }
+
+    // a spec dataset's "vector": the chosen series' points
+    async function vectorPoints(d, pdfs) {
+        const v = d.vector;
+        const b64 = pdfs[v.pdf];
+        if (b64 == null) {
+            throw new Error(`dataset "${d.name}": vector.pdf "${v.pdf}" was not read`);
+        }
+        const res = await vectorPage(b64, {
+            page: v.page || 1,
+            scale: v.scale || 3,
+            box: v.box || null
+        });
+        let s = null;
+        const list = (ss) => ss.map((q) => `${q.index} ${q.kind} ${q.stroke ? q.stroke.color : q.fill}`).join('; ');
+        if (v.series != null) {
+            s = res.series.find((q) => q.index === v.series);
+            if (s == null) {
+                throw new Error(`dataset "${d.name}": no vector series ${v.series} (${list(res.series)})`);
+            }
+        } else if (v.color) {
+            const want = hexToRgb(v.color);
+            const close = (c) => c && /^#[0-9a-f]{6}$/.test(c) && Math.hypot(...hexToRgb(c).map((u, k) => u - want[k])) <= 12;
+            let found = res.series.filter((q) => (close(q.stroke && q.stroke.color) || close(q.fill)) && (!v.kind || q.kind === v.kind));
+            if (found.length > 1) {
+                found = found.filter((q) => q.frame >= 0);
+            }
+            if (found.length !== 1) {
+                throw new Error(`dataset "${d.name}": ${found.length ? 'several' : 'no'} vector series of color ${v.color}${v.kind ? ' and kind ' + v.kind : ''}; give "series" (${list(res.series)})`);
+            }
+            s = found[0];
+        } else {
+            throw new Error(`dataset "${d.name}": vector needs "series" (a number from the vectors command) or "color"`);
+        }
+        let points = s.points;
+        if (s.pieces) {
+            let pieces = s.pieces;
+            if (v.piece != null) {
+                if (!pieces[v.piece - 1]) {
+                    throw new Error(`dataset "${d.name}": vector series ${s.index} has ${pieces.length} piece(s), no piece ${v.piece}`);
+                }
+                pieces = [pieces[v.piece - 1]];
+            }
+            points = [].concat(...pieces.map((pc) => wpd.pdfVectors.simplify(pc, v.simplify || 0)));
+        }
+        return {
+            series: s,
+            points,
+            width: res.width,
+            height: res.height
+        };
+    }
+
     // other columns (stacked bars: base, segment)
     function applyLabels(ds, before, labels) {
         if (!ds.getMetadataKeys().includes('label')) {
@@ -4153,7 +4322,8 @@ window.wpdAgent = (function() {
         project = false,
         exports = [],
         hideMasks = false,
-        issueViews: wantIssueViews = false
+        issueViews: wantIssueViews = false,
+        pdfs = {}
     } = {}) {
         overlayCanvases = [];
         wpd.appData.reset();
@@ -4273,6 +4443,31 @@ window.wpdAgent = (function() {
                     include: resolved.include,
                     exclude: resolved.exclude
                 });
+            }
+            if (d.vector) {
+                // exact points from the PDF's drawing, as placed by hand
+                const v = await vectorPoints(d, pdfs);
+                const before = ds.getCount();
+                for (const [x, y] of v.points) {
+                    ds.setManual(ds.addPixel(x, y), true);
+                }
+                // bars: the category names under them
+                const labels = d.vector.labels || v.series.labels;
+                if (labels) {
+                    applyLabels(ds, before, labels);
+                }
+                const s = v.series;
+                entry.vector = {
+                    series: s.index,
+                    kind: s.kind,
+                    color: s.stroke ? s.stroke.color : s.fill,
+                    points: v.points.length
+                };
+                const im = decoded[imageIndex];
+                if (im.width !== v.width || im.height !== v.height) {
+                    report.warnings.push(`dataset "${d.name}": the image is ${im.width}x${im.height} px but the vector page` +
+                        (d.vector.box ? ' box' : '') + ` is ${v.width}x${v.height} px; the points line up only with the page as prepare renders it at this scale (or its crop --box at scale 1)`);
+                }
             }
             if (d.points) {
                 addPoints(ds, axes, d.points, decoded[imageIndex].imageData)
@@ -4461,6 +4656,7 @@ window.wpdAgent = (function() {
     return {
         toPNG,
         renderPdf,
+        vectors,
         crop,
         clean,
         grid,

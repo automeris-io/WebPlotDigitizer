@@ -95,6 +95,14 @@
 //       center, a point on a line's middle, a crossing (tick on an axis,
 //       grid corner), a bar's edge at half coverage or its corner. With
 //       --color only ink of that color. Points of a spec take "snap": true.
+//   vectors <pdf> [--page 1] [--scale 3] [--box x0,y0,x1,y1] [--json]
+//       A vector figure in a PDF page, read from its drawing: one line per
+//       series (line, markers, bars, area) with its style, point count, bbox
+//       and plot frame, and per frame the axes from the tick marks and their
+//       numeric labels (an axes spec fragment). Coordinates are those of the
+//       page rendered by prepare at --scale; with --box (page px), those of
+//       `crop --box` at scale 1. Datasets take the exact points with
+//       "vector": {"pdf": ..., "page": ..., "series": k}.
 //   run <spec.json> [--out <dir>] [--project] [--projects-dir <dir>]
 //                   [--export csv,xlsx,mat,python,json] [--overwrite] [--hide-masks]
 //                   [--quiet] [--issue-views] [--set path=value ...]
@@ -240,6 +248,7 @@ function wpdScripts() {
             entry: false,
             worker: true
         }),
+        'scripts/digitize/vectors.js',
         'scripts/digitize/page.js',
     ];
 }
@@ -389,6 +398,56 @@ function breakLines(axes) {
         }
     }
     return out;
+}
+
+async function cmdVectors(args) {
+    const file = args._[0];
+    if (!file || path.extname(file).toLowerCase() !== '.pdf') {
+        fail('usage: vectors <pdf> [--page 1] [--scale 3] [--box x0,y0,x1,y1] [--json]');
+    }
+    const res = await withAgent((call) => call('vectors', fs.readFileSync(file).toString('base64'), {
+        page: args.page ? +args.page : 1,
+        scale: args.scale ? +args.scale : 3,
+        box: parseBox(args.box)
+    }));
+    if (args.json) {
+        console.log(JSON.stringify(res));
+        return;
+    }
+    console.log(`page ${res.page} of ${res.pageCount}, ${res.width}x${res.height} px` + (res.box ? ` (box ${res.box.join(',')})` : '') +
+        `: ${res.paths} painted paths, ${res.texts} text runs`);
+    if (res.paths === 0) {
+        console.log('no vector drawing on this page (a raster image?): digitize the prepared PNG instead');
+        return;
+    }
+    res.axes.forEach((a, k) => {
+        console.log(`frame ${k + 1} [${a.frame.join(',')}]: ` + (a.spec ?
+            `${a.spec.type} axes from ${a.tickSource.x === a.tickSource.y ? a.tickSource.x : a.tickSource.x + '/' + a.tickSource.y}, residual ` +
+            Object.entries(a.residual).map(([k, v]) => `${k} ${v} px`).join(', ') +
+            (Math.max(...Object.values(a.residual)) > 1 ? '  CHECK the labels' : '') + '\n  ' + JSON.stringify(a.spec) :
+            `no axes (x labels ${a.x.length}, y labels ${a.y.length} matched; ${a.xTicks} x ticks, ${a.yTicks} y ticks)`));
+    });
+    if (res.axes.length === 0) {
+        console.log('frame: none found');
+    }
+    const color = (s) => s.kind === 'line' ? s.stroke.color : s.fill || (s.stroke && s.stroke.color);
+    for (const s of res.series) {
+        let style = '';
+        if (s.kind === 'line') {
+            style = `${s.stroke.width} px ${s.stroke.dash.length ? 'dashed ' + s.stroke.dash.join(',') : 'solid'}`;
+        } else if (s.kind === 'markers') {
+            const z = s.size.map((v) => +v.toFixed(1));
+            const size = z[0] === z[1] && z[2] === z[3] ? `${z[0]}x${z[2]}` : `${z[0]}-${z[1]}x${z[2]}-${z[3]}`;
+            style = `${s.shape} ${size} px ${s.fill ? 'filled' : 'hollow ' + s.stroke.color}`;
+        } else if (s.kind === 'bars') {
+            style = s.baseline != null ? `${s.horizontal ? 'horizontal, base x' : 'base y'} ${s.baseline}` : 'no common base (stacked?)';
+        }
+        const what = s.kind === 'bars' ? `${s.count} bars` : `${s.count} points` + (s.pieces > 1 ? ` in ${s.pieces} pieces` : '');
+        console.log(`  ${s.index} ${s.kind} ${color(s)}${style ? ' ' + style : ''}: ${what}, bbox [${s.bbox.join(',')}], ` +
+            (s.frame >= 0 ? `frame ${s.frame + 1}` : 'outside the frames') + (s.label ? `, legend ${JSON.stringify(s.label)}` : '') +
+            (s.labels ? `, labels ${JSON.stringify(s.labels)}` : ''));
+    }
+    console.log(`(${res.rules} axis, tick and grid lines left out)`);
 }
 
 async function cmdImageOp(args, op) {
@@ -1162,6 +1221,20 @@ async function cmdRun(args) {
         fail(`${projectFile} already exists (pass --overwrite to replace it)`);
     }
 
+    // PDFs of "vector" datasets, by the path the spec gives
+    const pdfs = {};
+    for (const d of spec.datasets || []) {
+        if (d.vector) {
+            if (!d.vector.pdf) {
+                fail(`dataset "${d.name}": vector needs "pdf" (its path, relative to the spec)`);
+            }
+            const file = path.resolve(specDir, d.vector.pdf);
+            if (!fs.existsSync(file)) {
+                fail(`dataset "${d.name}": ${d.vector.pdf} does not exist`);
+            }
+            pdfs[d.vector.pdf] = fs.readFileSync(file).toString('base64');
+        }
+    }
     const result = await withAgent((call) => call('run', spec, images.map((i) => ({
         name: i.name,
         png: fs.readFileSync(i.file).toString('base64')
@@ -1169,7 +1242,8 @@ async function cmdRun(args) {
         project: !!args.project,
         exports: exportsList,
         hideMasks: !!args.hideMasks,
-        issueViews: !!args.issueViews
+        issueViews: !!args.issueViews,
+        pdfs
     })).catch((err) => fail(err.message.replace(/^page\.evaluate: (Error: )?/, '').split('\n')[0]));
 
     fs.mkdirSync(outDir, {
@@ -1236,6 +1310,8 @@ async function main() {
         await cmdPrepare(args);
     } else if (['crop', 'grid', 'lines', 'colors', 'panels', 'figures', 'series', 'axes', 'draft', 'polar', 'profile', 'pixels', 'snap'].includes(cmd)) {
         await cmdImageOp(args, cmd);
+    } else if (cmd === 'vectors') {
+        await cmdVectors(args);
     } else if (cmd === 'run') {
         await cmdRun(args);
     } else {

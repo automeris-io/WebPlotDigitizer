@@ -99,6 +99,7 @@ Digitize one figure into a WebPlotDigitizer project with the digitize skill's to
 Work from the repository root <absolute path>. Read .agents/skills/digitize/figure.md
 and follow it.
 - image: digitized/<batch>/images/<figure>.png
+- PDF: <path> page <N>, crop box <x0,y0,x1,y1 (the box `figures` printed) | none>   (PDF figures only: for `vectors`)
 - work folder: digitized/<batch>/<figure>/
 - project name: <name>   (projects/<name>.tar.gz; --overwrite only if the user agreed)
 - exports: <csv,xlsx | none>
