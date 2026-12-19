@@ -57,18 +57,23 @@
 //       area, mixed), stroke width or marker size and shape, x coverage, the
 //       suggested color distance and its legend entry; says when the chart
 //       looks like a pie/donut or box plots.
-//   axes <image> [--out <png>] [--labels "x:0,2,4 y:0.1,1,10"] [--min-length 0.25] [--json]
+//   axes <image> [--out <png>] [--labels "x:0,2,4 y:0.1,1,10"] [--montage] [--min-length 0.25] [--json]
 //       The XY calibration: the plot frame, the major/minor tick marks on its
 //       bottom and left lines (grid lines when there are none), their even
-//       spacing, log spacing of minor ticks, and one numbered montage of the
-//       tick labels (default <image>-labels.png). Read the labels, then
-//       --labels with one value per major tick (x left to right, y bottom to
-//       top; _ skips a tick) prints an axes spec fragment: the end ticks
-//       calibrate, the others are checks.
+//       spacing, log spacing of minor ticks, and the tick labels read
+//       (wpd.labelReader, checked against the tick spacing): "proposed:"
+//       values, and when both axes are sure, the axes spec fragment right
+//       away. Otherwise (or with --montage) one numbered montage of the tick
+//       labels (default <image>-labels.png): read the labels, then --labels
+//       with one value per major tick (x left to right, y bottom to top; _
+//       skips a tick) prints an axes spec fragment: the end ticks calibrate,
+//       the others are checks.
 //   draft <image> [--clean] [--panel n [--append]] [--labels "x:... y:..." --names "L1:A,L2:B" --out <spec.json>] [--name N] [--json]
-//       Start here. Without --labels: the axes, the grid, the data colors and
-//       one montage of the tick labels and the legend labels (tags x1.., y1..,
-//       L1..). With them: writes a spec (axes from the ticks, a dataset per
+//       Start here. Without --labels: the axes, the grid, the data colors,
+//       the tick labels read (proposed values; sure ones fill the next
+//       command) and one montage of the tick labels not read for sure and the
+//       legend labels (tags x1.., y1.., L1..). With them (or --out alone and
+//       tick labels read for sure): writes a spec (axes from the ticks, a dataset per
 //       data color over the plot area, algorithm auto, curves near "all"
 //       for several curves of a color, ignoreGrid for colors of the grid's).
 //       --clean: scans: the edits they need (straighten, flatten the paper,
@@ -592,7 +597,7 @@ async function cmdImageOp(args, op) {
             const labels = args.labels ? parseLabels(args.labels) : null;
             const res = await call('axes', img.b64, {
                 labels: labels,
-                montage: !labels,
+                montage: args.montage ? 'always' : !labels,
                 minLength: args.minLength ? +args.minLength : 0.25
             });
             if (!res.x) {
@@ -631,14 +636,27 @@ async function cmdImageOp(args, op) {
             if (montageOut) {
                 console.log(`labels: ${montageOut} (${res.montage.width}x${res.montage.height}; tags x1.. left to right, y1.. bottom to top)`);
             }
+            const proposed = proposedText(res);
+            if (proposed) {
+                console.log(proposed);
+            }
+            if (res.spec && res.spec.proposed) {
+                const r = res.spec.residual;
+                console.log(`fit residual: x ${r.x} px, y ${r.y} px; the axes spec:`);
+                console.log(JSON.stringify(res.spec.axes));
+                return;
+            }
             const count = (a) => (a.anchors || []).length;
             if (!count(res.x) || !count(res.y)) {
                 console.log('next: read the missing axis off a grid view (labels and their pixel positions)');
                 return;
             }
-            console.log(`next: axes ${file} --labels "x:${Array(count(res.x)).fill('?').join(',')} y:${Array(count(res.y)).fill('?').join(',')}"`);
+            const guess = (a, name) => (a.read ? a.read.values.map((v) => v == null ? '?' : v) : Array(count(a)).fill('?')).join(',');
+            console.log(`next: axes ${file} --labels "x:${guess(res.x, 'x')} y:${guess(res.y, 'y')}"` +
+                (res.x.read || res.y.read ? ' (check the proposed values against the labels image)' : ''));
         } else if (op === 'draft') {
-            const labels = args.labels ? parseLabels(args.labels) : null;
+            // with --out alone: the tick labels as read, when sure
+            const labels = args.labels ? parseLabels(args.labels) : args.out ? 'read' : null;
             const panel = args.panel != null ? +args.panel : null;
             // --clean: the edits a scan needs (straighten, flatten, denoise),
             // drafted on the edited image and saved in the spec
@@ -663,7 +681,10 @@ async function cmdImageOp(args, op) {
                 fail(res.errors.join('; '));
             }
             const panelArgs = (panel != null ? ` --panel ${panel}` + (panel > 1 ? ' --append' : '') : '') + (args.clean ? ' --clean' : '');
-            if (labels) {
+            if (labels && (labels !== 'read' || res.spec)) {
+                if (labels === 'read') {
+                    console.log(proposedText(res).replace(/^proposed:/, 'tick labels read:'));
+                }
                 if (res.errors) {
                     fail(res.errors.join('; '));
                 }
@@ -784,19 +805,26 @@ async function cmdImageOp(args, op) {
                     (c.shapes ? ` (markers: ${c.shapes.join(', ')})` : '') +
                     (c.styles ? ` (lines: ${c.styles.join(', ')})` : '') +
                     (c.ignoreGrid ? ' on the grid' : '') + (c.legend ? (c.inlineLabel ? ` label ${c.legend}` : ` legend ${c.legend}`) : '')).join('; ') : 'none found'));
+            const proposed = res.x ? proposedText(res) : '';
+            if (proposed) {
+                console.log(proposed);
+            }
             if (montageOut) {
-                console.log(`labels: ${montageOut} (tags x1.. left to right, y1.. bottom to top,` + (res.r ? ' r1.. right axis bottom to top,' : '') +
-                    ' L1.. legend entries and labels beside the curves)');
+                console.log(`labels: ${montageOut} (tags x1.. left to right, y1.. bottom to top,` +
+                    (res.r && !(res.r.read && res.r.read.sure) ? ' r1.. right axis bottom to top,' : '') +
+                    ' L1.. legend entries and labels beside the curves' + (proposed ? '; tick labels read for sure left out' : '') + ')');
             }
             if (!res.x || !(res.x.anchors || []).length || !(res.y.anchors || []).length) {
                 console.log('next: the axes were not found; calibrate by hand (calibrate.md)');
                 return;
             }
-            const q = (n) => Array(n).fill('?').join(',');
+            // values read for sure filled in (not bar categories)
+            const q = (a, name) => a.read && a.read.sure && !(res.bars && name === 'x') ? a.read.values.map((v) => v == null ? '_' : v).join(',') :
+                Array(a.anchors.length).fill('?').join(',');
             const tags = [...new Set(res.series.map((c) => c.legend).filter(Boolean).concat(res.legend ? res.legend.entries.map((e, k) => `L${k + 1}`) : []))]
                 .sort((a, b) => +a.slice(1) - +b.slice(1)).map((t) => `${t}:?`).join(',');
-            console.log(`next: draft ${file}${panelArgs} --labels "x:${q(res.x.anchors.length)} y:${q(res.y.anchors.length)}` +
-                (res.r ? ` r:${q(res.r.anchors.length)}` : '') + '"' +
+            console.log(`next: draft ${file}${panelArgs} --labels "x:${q(res.x, 'x')} y:${q(res.y, 'y')}` +
+                (res.r ? ` r:${q(res.r, 'r')}` : '') + '"' +
                 (tags ? ` --names "${tags}"` : '') + ' --out <work folder>/spec.json');
         } else if (op === 'polar') {
             const labels = args.labels ? parsePolarLabels(args.labels) : null;
@@ -996,6 +1024,29 @@ function parsePolarLabels(text) {
         out[m[1]] = m[2].split(',').map((v) => v === '_' || v === '' || !Number.isFinite(parseFloat(v)) ? null : parseFloat(v));
     }
     return out;
+}
+
+// The tick label values `axes` read: "proposed: x:0,2,4 y:1,10,100 (...)"
+// with what is unsure (flagged, fixed by the spacing, low confidence).
+function proposedText(res) {
+    const parts = [],
+        notes = [];
+    for (const name of ['x', 'y', 'r']) {
+        const r = res[name] && res[name].read;
+        if (!r) {
+            continue;
+        }
+        parts.push(`${name}:${r.values.map((v) => v == null ? '?' : v).join(',')}`);
+        notes.push(`${name} ${r.scale || 'no fit'}, confidence ${r.confidence}${r.sure ? '' : ' UNSURE'}`);
+        r.fixed.forEach((k) => notes.push(`${name}${k + 1} read "${r.texts[k]}", fixed by the spacing`));
+        r.flagged.forEach((k) => notes.push(`${name}${k + 1} read "${r.texts[k]}", off the others`));
+        r.values.forEach((v, k) => {
+            if (v != null && !r.fixed.includes(k) && !r.flagged.includes(k) && r.confidences[k] < 0.5) {
+                notes.push(`${name}${k + 1} "${r.texts[k]}" unsure`);
+            }
+        });
+    }
+    return parts.length ? `proposed: ${parts.join(' ')} (${notes.join('; ')})` : '';
 }
 
 // One axis of `axes`: the line, the ticks and what their spacing says.

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 12:57-0800\n"
+"POT-Creation-Date: 2026-12-19 13:41-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: fr_FR\n"
@@ -640,11 +640,11 @@ msgstr "Ajouter Dataset"
 
 #: templates/_popups.html:393 templates/_popups.html:405
 #: templates/_popups.html:416 templates/_popups.html:439
-#: templates/_sidebars.html:625 templates/_sidebars.html:689
-#: templates/_sidebars.html:729 templates/_sidebars.html:760
-#: templates/_sidebars.html:787 templates/_sidebars.html:834
-#: templates/_sidebars.html:905 templates/_sidebars.html:937
-#: templates/_sidebars.html:998
+#: templates/_sidebars.html:626 templates/_sidebars.html:690
+#: templates/_sidebars.html:730 templates/_sidebars.html:761
+#: templates/_sidebars.html:788 templates/_sidebars.html:835
+#: templates/_sidebars.html:906 templates/_sidebars.html:938
+#: templates/_sidebars.html:999
 msgid "Name"
 msgstr "Nom"
 
@@ -978,11 +978,11 @@ msgstr ""
 "Les deux points suivants à des instants quelconques (T1, T2) mais à la "
 "même position radiale que R2."
 
-#: templates/_popups.html:645 templates/_sidebars.html:627
-#: templates/_sidebars.html:691 templates/_sidebars.html:731
-#: templates/_sidebars.html:762 templates/_sidebars.html:789
-#: templates/_sidebars.html:836 templates/_sidebars.html:907
-#: templates/_sidebars.html:939 templates/_sidebars.html:1000
+#: templates/_popups.html:645 templates/_sidebars.html:628
+#: templates/_sidebars.html:692 templates/_sidebars.html:732
+#: templates/_sidebars.html:763 templates/_sidebars.html:790
+#: templates/_sidebars.html:837 templates/_sidebars.html:908
+#: templates/_sidebars.html:940 templates/_sidebars.html:1001
 msgid "Calibrate"
 msgstr "Calibrer"
 
@@ -1110,7 +1110,7 @@ msgstr ""
 "moustaches et ses valeurs aberrantes"
 
 #: templates/_sidebars.html:54 templates/_sidebars.html:63
-#: templates/_sidebars.html:774 templates/_sidebars.html:809
+#: templates/_sidebars.html:775 templates/_sidebars.html:810
 msgid "Direction"
 msgstr "Sens"
 
@@ -1277,7 +1277,7 @@ msgstr "Graduation 2"
 msgid "Log color scale"
 msgstr "Échelle de couleurs logarithmique"
 
-#: templates/_sidebars.html:130 templates/_sidebars.html:859
+#: templates/_sidebars.html:130 templates/_sidebars.html:860
 msgid "Log"
 msgstr "Log"
 
@@ -1373,8 +1373,8 @@ msgstr "Aire et périmètre"
 msgid "Delete: click a measurement (D)"
 msgstr "Supprimer : cliquez sur une mesure (D)"
 
-#: templates/_sidebars.html:202 templates/_sidebars.html:756
-#: templates/_sidebars.html:757
+#: templates/_sidebars.html:202 templates/_sidebars.html:757
+#: templates/_sidebars.html:758
 msgid "Units"
 msgstr "Unités"
 
@@ -1545,7 +1545,7 @@ msgstr "Pointes de flèche"
 msgid "None"
 msgstr "Aucune"
 
-#: templates/_sidebars.html:309 templates/_sidebars.html:822
+#: templates/_sidebars.html:309 templates/_sidebars.html:823
 msgid "End"
 msgstr "Fin"
 
@@ -1701,9 +1701,9 @@ msgstr ""
 "Faites glisser les quatre coins rouges sur les coins de la zone du "
 "graphique. Appuyez sur Entrée pour la redresser, Échap pour annuler."
 
-#: templates/_sidebars.html:421 templates/_sidebars.html:702
-#: templates/_sidebars.html:752 templates/_sidebars.html:855
-#: templates/_sidebars.html:916
+#: templates/_sidebars.html:421 templates/_sidebars.html:703
+#: templates/_sidebars.html:753 templates/_sidebars.html:856
+#: templates/_sidebars.html:917
 msgid "Scale"
 msgstr "Échelle"
 
@@ -1875,28 +1875,33 @@ msgstr "Calibration des axes XY"
 msgid "Specify four points: X1, X2 on X-axis and Y1, Y2 on Y-axis"
 msgstr "Spécifiez quatre points : X1, X2 sur l'axe X et Y1, Y2 sur l'axe Y"
 
-#: templates/_sidebars.html:580 templates/_sidebars.html:643
+#: templates/_sidebars.html:580 templates/_sidebars.html:644
 msgid "X-Axis"
 msgstr "Axe X"
 
 #: templates/_sidebars.html:583 templates/_sidebars.html:605
-#: templates/_sidebars.html:674 templates/_sidebars.html:705
-#: templates/_sidebars.html:858
+#: templates/_sidebars.html:675 templates/_sidebars.html:706
+#: templates/_sidebars.html:859
 msgid "Linear"
 msgstr "Linéaire"
 
 #: templates/_sidebars.html:584 templates/_sidebars.html:606
-#: templates/_sidebars.html:675 templates/_sidebars.html:706
+#: templates/_sidebars.html:676 templates/_sidebars.html:707
 msgid "Log (any base)"
 msgstr "Logarithmique (base quelconque)"
 
 #: templates/_sidebars.html:585 templates/_sidebars.html:607
-#: templates/_sidebars.html:676 templates/_sidebars.html:707
+#: templates/_sidebars.html:677 templates/_sidebars.html:708
 msgid "Date/Time"
 msgstr "Date/Heure"
 
-#: templates/_sidebars.html:602 templates/_sidebars.html:642
-#: templates/_sidebars.html:671
+#: templates/_sidebars.html:591 templates/_sidebars.html:595
+#: templates/_sidebars.html:613 templates/_sidebars.html:617
+msgid "Read from the tick label: check it"
+msgstr "Lu sur l'étiquette de graduation : à vérifier"
+
+#: templates/_sidebars.html:602 templates/_sidebars.html:643
+#: templates/_sidebars.html:672
 msgid "Y-Axis"
 msgstr "Axe Y"
 
@@ -1904,8 +1909,18 @@ msgstr "Axe Y"
 msgid "Skip rotation correction"
 msgstr "Ignorer la correction de rotation"
 
-#: templates/_sidebars.html:631 templates/_sidebars.html:735
-#: templates/_sidebars.html:1004
+#: templates/_sidebars.html:622
+msgid ""
+"Fill X1, X2, Y1 and Y2 from the tick labels next to the points (when read"
+" clearly)"
+msgstr "Remplir X1, X2, Y1 et Y2 à partir des étiquettes de graduation à côté des points (si elles sont lues clairement)"
+
+#: templates/_sidebars.html:622
+msgid "Read values from tick labels"
+msgstr "Lire les valeurs sur les étiquettes de graduation"
+
+#: templates/_sidebars.html:632 templates/_sidebars.html:736
+#: templates/_sidebars.html:1005
 msgid ""
 "Refer to the expected <a href=\"/docs/digitize/#input-format-for-"
 "calibration-values\" target=\"_blank\">input format for calibration "
@@ -1915,11 +1930,11 @@ msgstr ""
 "values\" target=\"_blank\">format d'entrée attendu pour les valeurs de "
 "calibration</a>, notamment pour les dates et les exposants."
 
-#: templates/_sidebars.html:635
+#: templates/_sidebars.html:636
 msgid "Axis Break"
 msgstr "Coupure d'axe"
 
-#: templates/_sidebars.html:636
+#: templates/_sidebars.html:637
 msgid ""
 "Click two labeled ticks on the other part of the broken axis, then type "
 "their values."
@@ -1927,19 +1942,19 @@ msgstr ""
 "Cliquez sur deux graduations étiquetées de l'autre partie de l'axe coupé,"
 " puis saisissez leurs valeurs."
 
-#: templates/_sidebars.html:639
+#: templates/_sidebars.html:640
 msgid "Axis"
 msgstr "Axe"
 
-#: templates/_sidebars.html:657
+#: templates/_sidebars.html:658
 msgid "Add Break"
 msgstr "Ajouter la coupure"
 
-#: templates/_sidebars.html:660
+#: templates/_sidebars.html:661
 msgid "Remove Breaks"
 msgstr "Supprimer les coupures"
 
-#: templates/_sidebars.html:662
+#: templates/_sidebars.html:663
 msgid ""
 "The parts meet halfway between their nearest ticks (dashed line); each "
 "part reads with its own scale. The axes' log setting applies to all "
@@ -1949,19 +1964,19 @@ msgstr ""
 "proches (ligne pointillée) ; chaque partie se lit avec sa propre échelle."
 " Le réglage logarithmique des axes s'applique à toutes les parties."
 
-#: templates/_sidebars.html:666
+#: templates/_sidebars.html:667
 msgid "Secondary Y Axis"
 msgstr "Axe Y secondaire"
 
-#: templates/_sidebars.html:667
+#: templates/_sidebars.html:668
 msgid "Click two points on the second Y axis: Y1 and Y2."
 msgstr "Cliquez sur deux points du second axe Y : Y1 et Y2."
 
-#: templates/_sidebars.html:668
+#: templates/_sidebars.html:669
 msgid "X axis shared with"
 msgstr "Axe X partagé avec"
 
-#: templates/_sidebars.html:693
+#: templates/_sidebars.html:694
 msgid ""
 "Then choose this axes for the datasets read off the second Y scale "
 "(Dataset → Axes)."
@@ -1969,58 +1984,58 @@ msgstr ""
 "Choisissez ensuite ces axes pour les jeux de données lus sur la seconde "
 "échelle Y (Jeu de données → Axes)."
 
-#: templates/_sidebars.html:697
+#: templates/_sidebars.html:698
 msgid "Bar Chart Calibration"
 msgstr "Calibration du diagramme à barres"
 
-#: templates/_sidebars.html:699
+#: templates/_sidebars.html:700
 msgid "Specify two points on the axes along the bars (P1, P2)"
 msgstr "Spécifiez deux points sur les axes le long des barres (P1, P2)"
 
-#: templates/_sidebars.html:721
+#: templates/_sidebars.html:722
 msgid "Rotated axes (not exactly vertical or horizontal)"
 msgstr "Axes inclinés (ni exactement verticaux ni horizontaux)"
 
-#: templates/_sidebars.html:725
+#: templates/_sidebars.html:726
 msgid "Categories"
 msgstr "Catégories"
 
-#: templates/_sidebars.html:726 templates/_sidebars.html:784
-#: templates/_sidebars.html:827
+#: templates/_sidebars.html:727 templates/_sidebars.html:785
+#: templates/_sidebars.html:828
 msgid "optional: A, B, C"
 msgstr "facultatif : A, B, C"
 
-#: templates/_sidebars.html:726
+#: templates/_sidebars.html:727
 msgid "Bar labels in order, separated by commas"
 msgstr "Étiquettes des barres dans l'ordre, séparées par des virgules"
 
-#: templates/_sidebars.html:739
+#: templates/_sidebars.html:740
 msgid "Map Calibration"
 msgstr "Calibration de la carte"
 
-#: templates/_sidebars.html:740
+#: templates/_sidebars.html:741
 msgid "Specify two points on the scale bar/reference dimension (P1, P2)"
 msgstr ""
 "Spécifiez deux points sur l'échelle graphique/la dimension de référence "
 "(P1, P2)"
 
-#: templates/_sidebars.html:743
+#: templates/_sidebars.html:744
 msgid "Origin"
 msgstr "Origine"
 
-#: templates/_sidebars.html:746
+#: templates/_sidebars.html:747
 msgid "Bottom Left"
 msgstr "En bas à gauche"
 
-#: templates/_sidebars.html:747
+#: templates/_sidebars.html:748
 msgid "Top Left"
 msgstr "En haut à gauche"
 
-#: templates/_sidebars.html:767
+#: templates/_sidebars.html:768
 msgid "Pie / Donut Calibration"
 msgstr "Étalonnage secteurs / anneau"
 
-#: templates/_sidebars.html:768
+#: templates/_sidebars.html:769
 msgid ""
 "Click the center, then a point on the rim where the angles start (e.g. at"
 " 12 o'clock)."
@@ -2028,35 +2043,35 @@ msgstr ""
 "Cliquez sur le centre, puis sur un point du bord où commencent les angles"
 " (par ex. à midi)."
 
-#: templates/_sidebars.html:770
+#: templates/_sidebars.html:771
 msgid "Find the pie's center, rim and tilt (and a donut's hole)"
 msgstr ""
 "Trouver le centre, le bord et l'inclinaison du graphique (et le trou d'un"
 " anneau)"
 
-#: templates/_sidebars.html:770
+#: templates/_sidebars.html:771
 msgid "Detect Pie"
 msgstr "Détecter le graphique"
 
-#: templates/_sidebars.html:777 templates/_sidebars.html:812
-#: templates/_sidebars.html:892 templates/_sidebars.html:974
+#: templates/_sidebars.html:778 templates/_sidebars.html:813
+#: templates/_sidebars.html:893 templates/_sidebars.html:975
 msgid "Clockwise"
 msgstr "Sens horaire"
 
-#: templates/_sidebars.html:778 templates/_sidebars.html:813
-#: templates/_sidebars.html:891 templates/_sidebars.html:973
+#: templates/_sidebars.html:779 templates/_sidebars.html:814
+#: templates/_sidebars.html:892 templates/_sidebars.html:974
 msgid "Anti-Clockwise"
 msgstr "Anti-horaire"
 
-#: templates/_sidebars.html:783
+#: templates/_sidebars.html:784
 msgid "Wedges"
 msgstr "Secteurs"
 
-#: templates/_sidebars.html:784
+#: templates/_sidebars.html:785
 msgid "Wedge names in order from the start, separated by commas"
 msgstr "Noms des secteurs dans l'ordre depuis le début, séparés par des virgules"
 
-#: templates/_sidebars.html:793
+#: templates/_sidebars.html:794
 msgid ""
 "Each data point marks where a wedge starts; the wedge runs to the next "
 "point in the direction, so the wedges add up to 100%. Pie Wedges in "
@@ -2066,55 +2081,55 @@ msgstr ""
 "suivant dans le sens choisi, donc les secteurs totalisent 100 %. Secteurs"
 " du graphique, dans l'extraction automatique, les trouve tous."
 
-#: templates/_sidebars.html:797
+#: templates/_sidebars.html:798
 msgid "Radar Chart Calibration"
 msgstr "Étalonnage du graphique radar"
 
-#: templates/_sidebars.html:798
+#: templates/_sidebars.html:799
 msgid "Click the center, then the outer end of the first spoke."
 msgstr "Cliquez sur le centre, puis sur l'extrémité du premier rayon."
 
-#: templates/_sidebars.html:800
+#: templates/_sidebars.html:801
 msgid "Count the spokes and put the end on the first spoke's line"
 msgstr "Compter les rayons et placer l'extrémité sur la ligne du premier rayon"
 
-#: templates/_sidebars.html:800
+#: templates/_sidebars.html:801
 msgid "Detect Spokes"
 msgstr "Détecter les rayons"
 
-#: templates/_sidebars.html:805
+#: templates/_sidebars.html:806
 msgid "Spokes"
 msgstr "Rayons"
 
-#: templates/_sidebars.html:818
+#: templates/_sidebars.html:819
 msgid "Center"
 msgstr "Centre"
 
-#: templates/_sidebars.html:819
+#: templates/_sidebars.html:820
 msgid "The value at the center"
 msgstr "La valeur au centre"
 
-#: templates/_sidebars.html:823
+#: templates/_sidebars.html:824
 msgid "The value at the end of the spokes"
 msgstr "La valeur à l'extrémité des rayons"
 
-#: templates/_sidebars.html:826
+#: templates/_sidebars.html:827
 msgid "Names"
 msgstr "Noms"
 
-#: templates/_sidebars.html:827
+#: templates/_sidebars.html:828
 msgid "Spoke names in order from the first spoke, separated by commas"
 msgstr "Noms des rayons dans l'ordre depuis le premier, séparés par des virgules"
 
-#: templates/_sidebars.html:830
+#: templates/_sidebars.html:831
 msgid "Ranges"
 msgstr "Plages"
 
-#: templates/_sidebars.html:831
+#: templates/_sidebars.html:832
 msgid "optional: 0:100, 0:5"
 msgstr "facultatif : 0:100, 0:5"
 
-#: templates/_sidebars.html:831
+#: templates/_sidebars.html:832
 msgid ""
 "Spokes with their own scale: center:end values in order from the first "
 "spoke (leave one empty for the common scale)"
@@ -2122,7 +2137,7 @@ msgstr ""
 "Rayons ayant leur propre échelle : valeurs centre:extrémité dans l'ordre "
 "depuis le premier rayon (laisser vide pour l'échelle commune)"
 
-#: templates/_sidebars.html:840
+#: templates/_sidebars.html:841
 msgid ""
 "A data point belongs to the nearest spoke; its value is how far out along"
 " the spoke it is. Radar Vertices in Automatic Extraction finds a series "
@@ -2132,75 +2147,75 @@ msgstr ""
 "le long de ce rayon. Sommets radar, dans l'extraction automatique, trouve"
 " une série sur chaque rayon."
 
-#: templates/_sidebars.html:844
+#: templates/_sidebars.html:845
 msgid "Polar Diagram Calibration"
 msgstr "Calibration du diagramme polaire"
 
-#: templates/_sidebars.html:845
+#: templates/_sidebars.html:846
 msgid "Specify origin and two known points (P1, P2)"
 msgstr "Spécifiez l'origine et deux points connus (P1, P2)"
 
-#: templates/_sidebars.html:847
+#: templates/_sidebars.html:848
 msgid "Put the origin at the center of the grid circles"
 msgstr "Placer l'origine au centre des cercles de la grille"
 
-#: templates/_sidebars.html:847
+#: templates/_sidebars.html:848
 msgid "Detect Origin"
 msgstr "Détecter l'origine"
 
-#: templates/_sidebars.html:851
+#: templates/_sidebars.html:852
 msgid "Radial"
 msgstr "Radial"
 
-#: templates/_sidebars.html:875
+#: templates/_sidebars.html:876
 msgid "Angular"
 msgstr "Angulaire"
 
-#: templates/_sidebars.html:879
+#: templates/_sidebars.html:880
 msgid "Unit"
 msgstr "Unité"
 
-#: templates/_sidebars.html:882
+#: templates/_sidebars.html:883
 msgid "Degrees"
 msgstr "Degrés"
 
-#: templates/_sidebars.html:883
+#: templates/_sidebars.html:884
 msgid "Radians"
 msgstr "Radians"
 
-#: templates/_sidebars.html:888
+#: templates/_sidebars.html:889
 msgid "Orientation"
 msgstr "Orientation"
 
-#: templates/_sidebars.html:912
+#: templates/_sidebars.html:913
 msgid "Ternary Diagram Calibration"
 msgstr "Calibration du diagramme ternaire"
 
-#: templates/_sidebars.html:913
+#: templates/_sidebars.html:914
 msgid "Specify three points on corners of the ternary diagram (A, B, C)"
 msgstr "Spécifiez trois points aux sommets du diagramme ternaire (A, B, C)"
 
-#: templates/_sidebars.html:919
+#: templates/_sidebars.html:920
 msgid "0 to 1"
 msgstr "0 à 1"
 
-#: templates/_sidebars.html:920
+#: templates/_sidebars.html:921
 msgid "0 to 100"
 msgstr "0 à 100"
 
-#: templates/_sidebars.html:925
+#: templates/_sidebars.html:926
 msgid "Normal"
 msgstr "Normal"
 
-#: templates/_sidebars.html:931
+#: templates/_sidebars.html:932
 msgid "Reverse"
 msgstr "Inversé"
 
-#: templates/_sidebars.html:944
+#: templates/_sidebars.html:945
 msgid "Circular Chart Calibration"
 msgstr "Calibration du diagramme circulaire"
 
-#: templates/_sidebars.html:945
+#: templates/_sidebars.html:946
 msgid ""
 "Specify 5 points: 3 at different values, but same time. 2 at different "
 "times, but same value as R2"
@@ -2208,39 +2223,39 @@ msgstr ""
 "Spécifiez 5 points : 3 à des valeurs différentes mais au même instant. 2 "
 "à des instants différents mais à la même valeur que R2"
 
-#: templates/_sidebars.html:948
+#: templates/_sidebars.html:949
 msgid "Time"
 msgstr "Temps"
 
-#: templates/_sidebars.html:952
+#: templates/_sidebars.html:953
 msgid "Chart Start Time (T_Start)"
 msgstr "Heure de début du graphique (T_Start)"
 
-#: templates/_sidebars.html:956
+#: templates/_sidebars.html:957
 msgid "Time (T_0)"
 msgstr "Temps (T_0)"
 
-#: templates/_sidebars.html:960
+#: templates/_sidebars.html:961
 msgid "Rotation Time"
 msgstr "Durée de rotation"
 
-#: templates/_sidebars.html:963
+#: templates/_sidebars.html:964
 msgid "1 Week (7 days)"
 msgstr "1 semaine (7 jours)"
 
-#: templates/_sidebars.html:964
+#: templates/_sidebars.html:965
 msgid "1 Day (24 hours)"
 msgstr "1 jour (24 heures)"
 
-#: templates/_sidebars.html:965
+#: templates/_sidebars.html:966
 msgid "1 Month"
 msgstr "1 mois"
 
-#: templates/_sidebars.html:970
+#: templates/_sidebars.html:971
 msgid "Rotation Direction"
 msgstr "Sens de rotation"
 
-#: templates/_sidebars.html:982
+#: templates/_sidebars.html:983
 msgid "Value Range"
 msgstr "Plage de valeurs"
 

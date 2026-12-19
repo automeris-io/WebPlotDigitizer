@@ -885,3 +885,14 @@ td.new-canvas-info {
 .sidebar p.grid-advanced-row input[type="button"] {
     flex: 1 1 0;
 }
+
+/* a calibration value read from its tick label (until edited) */
+.sidebar input.label-read {
+    background: #eef5ff;
+    border-color: #8fb3e0;
+}
+
+.sidebar .label-read-icon {
+    color: #3a6fb0;
+    font-size: 12px;
+}
