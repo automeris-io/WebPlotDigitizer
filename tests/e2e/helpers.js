@@ -332,7 +332,8 @@ async function download(page, clickAction) {
 }
 
 // A minimal multi-page PDF; `pages` is a list of PDF content streams drawn on
-// a `width` x `height` pt page (origin at the bottom-left).
+// a `width` x `height` pt page (origin at the bottom-left). Helvetica is font
+// /F1 (`BT /F1 8 Tf 10 20 Td (text) Tj ET`).
 function makePdf(pages, width = 400, height = 300) {
     const objects = [];
     const kids = [];
@@ -340,7 +341,8 @@ function makePdf(pages, width = 400, height = 300) {
     pages.forEach((content, i) => {
         const pageObj = 3 + 2 * i;
         kids.push(`${pageObj} 0 R`);
-        objects[pageObj] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Contents ${pageObj + 1} 0 R >>`;
+        objects[pageObj] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Contents ${pageObj + 1} 0 R ` +
+            '/Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>';
         objects[pageObj + 1] = `<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}\nendstream`;
     });
     objects[2] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;

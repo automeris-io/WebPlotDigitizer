@@ -31,6 +31,7 @@ const {
     expect,
     makeChart,
     makePng,
+    makePdf,
     CHART,
     makePolar,
     POLAR,
@@ -2382,4 +2383,171 @@ test('draft: a y axis broken in two scales gets an axis break', async ({
     expect(rows('Low').filter(([x, y]) => Math.abs(y - (2 + 1.5 * x)) > 0.2)).toEqual([]);
     expect(rows('High').length).toBeGreaterThan(20);
     expect(rows('High').filter(([x, y]) => Math.abs(y - (110 + 8 * x)) > 1)).toEqual([]);
+});
+
+// A vector PDF drawn by hand: frame 50..350 x 50..250 pt, x 0..10 and y
+// 0..100 with ticks and Helvetica labels; data clipped to the frame.
+function vectorChartPdf() {
+    const X = (x) => 50 + 30 * x,
+        Y = (y) => 50 + 2 * y;
+    const f = (v) => +v.toFixed(3);
+    // Helvetica digits are 0.556 em wide
+    const label = (text, x, y, size = 8) => `BT /F1 ${size} Tf ${f(x)} ${f(y)} Td (${text}) Tj ET\n`;
+    const width = (text, size = 8) => text.length * 0.556 * size;
+    let c = '0 0 0 RG 1 w 50 50 300 200 re S\n';
+    for (let x = 0; x <= 10; x += 2) {
+        c += `${X(x)} 50 m ${X(x)} 46 l S\n` + label(String(x), X(x) - width(String(x)) / 2, 36);
+    }
+    for (let y = 0; y <= 100; y += 20) {
+        c += `50 ${Y(y)} m 46 ${Y(y)} l S\n` + label(String(y), 44 - width(String(y)), Y(y) - 2.9);
+    }
+    c += 'q 50 50 300 200 re W n\n';
+    // a blue polyline y = x^2 and a dashed red line
+    c += '0 0 1 RG 1.5 w ' + VECTOR_LINE.map(([x, y], i) => `${X(x)} ${Y(y)} ${i ? 'l' : 'm'}`).join(' ') + ' S\n';
+    c += `1 0 0 RG 1 w [4 2] 0 d ${X(0)} ${Y(50)} m ${X(10)} ${Y(80)} l S [] 0 d\n`;
+    // green squares, then purple circles (Bezier) placed by a transform
+    for (const [x, y] of VECTOR_SQUARES) {
+        c += `0 0.5 0 rg ${f(X(x) - 2)} ${f(Y(y) - 2)} 4 4 re f\n`;
+    }
+    const r = 2.5,
+        k = 0.5523 * r;
+    for (const [x, y] of VECTOR_CIRCLES) {
+        c += `q 1 0 0 1 ${X(x)} ${Y(y)} cm 0.5 0 0.5 rg ${r} 0 m ${r} ${f(k)} ${f(k)} ${r} 0 ${r} c ${f(-k)} ${r} ${-r} ${f(k)} ${-r} 0 c ` +
+            `${-r} ${f(-k)} ${f(-k)} ${-r} 0 ${-r} c ${f(k)} ${-r} ${r} ${f(-k)} ${r} 0 c f Q\n`;
+    }
+    c += 'Q\n';
+    // a legend inside the frame: the line's handle and its name
+    c += '0 0 1 RG 1.5 w 60 235 m 80 235 l S\n0 0 0 rg ' + label('quadratic', 84, 232.1);
+    // page 2: bars on y 0..50 over categories A..D
+    let b = '0 0 0 RG 1 w 50 50 300 200 re S\n';
+    for (let y = 0; y <= 50; y += 10) {
+        b += `50 ${50 + 4 * y} m 46 ${50 + 4 * y} l S\n` + label(String(y), 44 - width(String(y)), 50 + 4 * y - 2.9);
+    }
+    VECTOR_BARS.forEach(([name, v], i) => {
+        const x = X(2 + 2 * i);
+        b += `0.2 0.4 0.8 rg ${x - 15} 50 30 ${4 * v} re f\n0 0 0 rg ` + label(name, x - 2.7, 36);
+    });
+    return makePdf([c, b]);
+}
+const VECTOR_LINE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((x) => [x, x * x]);
+const VECTOR_SQUARES = [
+    [1, 20],
+    [3, 45],
+    [5, 60],
+    [7, 52],
+    [9, 80]
+];
+const VECTOR_CIRCLES = [
+    [2, 70],
+    [4, 30],
+    [6, 90],
+    [8, 10]
+];
+const VECTOR_BARS = [
+    ['A', 12.5],
+    ['B', 33],
+    ['C', 47.25],
+    ['D', 21]
+];
+
+test('vectors: exact series, axes and bars from a vector PDF', async () => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-vectors');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    const pdf = path.join(dir, 'figure.pdf');
+    fs.writeFileSync(pdf, vectorChartPdf());
+
+    // at scale 3 the frame is 150..1050 x 150..750 px
+    const out = cli('vectors', pdf);
+    expect(out).toMatch(/^page 1 of 2, 1200x900 px/);
+    expect(out).toMatch(/^frame 1 \[.*\]: xy axes from ticks, residual x 0 px, y 0 px$/m);
+    expect(out).toMatch(/^  1 line #0000ff 4\.5 px solid: 11 points, bbox \[150,150,1050,750\], frame 1, legend "quadratic"$/m);
+    expect(out).toMatch(/^  2 line #ff0000 3 px dashed 12,6: 2 points/m);
+    expect(out).toMatch(/^  3 markers #008000 square 12x12 px filled: 5 points/m);
+    expect(out).toMatch(/^  4 markers #800080 circle 15x15 px filled: 4 points/m);
+    const res = JSON.parse(cli('vectors', pdf, '--json'));
+    const axes = res.axes[0].spec;
+    expect(axes.calibration.x1.slice(0, 1).concat(axes.calibration.x1[2])).toEqual([150, 0]);
+    expect(axes.calibration.x2[0]).toBe(1050);
+    expect(axes.calibration.y1.slice(1)).toEqual([750, 0]);
+    expect(axes.calibration.y2.slice(1)).toEqual([150, 100]);
+    expect(axes.checks.length).toBe(8);
+
+    const bars = JSON.parse(cli('vectors', pdf, '--page', '2', '--json'));
+    expect(bars.axes[0].spec.type).toBe('bar');
+    expect(bars.series.map((s) => [s.kind, s.count, s.labels])).toEqual([
+        ['bars', 4, ['A', 'B', 'C', 'D']]
+    ]);
+
+    // the page images as prepare renders them, then the exact points
+    cli('prepare', pdf, '--out', dir);
+    // and the plot cut out of page 1, with the same box for the vectors
+    const box = '100,100,1100,800';
+    cli('crop', path.join(dir, 'images', 'figure_p1.png'), '--box', box, '--out', path.join(dir, 'images', 'crop.png'));
+    const cropped = JSON.parse(cli('vectors', pdf, '--box', box, '--json'));
+    const vector = (series, extra = {}) => Object.assign({
+        pdf: 'figure.pdf',
+        page: 1,
+        series
+    }, extra);
+    const spec = {
+        name: 'vectors',
+        images: ['images/figure_p1.png', 'images/figure_p2.png', 'images/crop.png'],
+        axes: [Object.assign({
+            name: 'Chart'
+        }, axes), Object.assign({
+            name: 'Bars',
+            image: 1
+        }, bars.axes[0].spec), Object.assign({
+            name: 'Crop',
+            image: 2
+        }, cropped.axes[0].spec)],
+        datasets: [{
+            name: 'Line',
+            axes: 'Chart',
+            vector: vector(1)
+        }, {
+            name: 'Squares',
+            axes: 'Chart',
+            vector: {
+                pdf: 'figure.pdf',
+                color: '#008000'
+            }
+        }, {
+            name: 'Circles',
+            axes: 'Chart',
+            vector: vector(4)
+        }, {
+            name: 'Bars',
+            axes: 'Bars',
+            vector: vector(1, {
+                page: 2
+            })
+        }, {
+            name: 'Cropped circles',
+            axes: 'Crop',
+            vector: vector(4, {
+                box: box.split(',').map(Number)
+            })
+        }]
+    };
+    const specFile = path.join(dir, 'spec.json');
+    fs.writeFileSync(specFile, JSON.stringify(spec));
+    const run = cli('run', specFile, '--quiet');
+    expect(run).toMatch(/axes Chart \(xy, image 0\): 8 checks, worst error 0% of axis/);
+    expect(run).toMatch(/verdict: OK, nothing to look at/);
+    const results = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+    const rows = Object.fromEntries(results.datasets.map((d) => [d.name, d.rows]));
+    const close = (got, want) => {
+        expect(got.length).toBe(want.length);
+        got.forEach((r, i) => r.forEach((v, k) => typeof v === 'number' ? expect(Math.abs(v - want[i][k])).toBeLessThan(1e-3) :
+            expect(v).toBe(want[i][k])));
+    };
+    close(rows.Line, VECTOR_LINE);
+    close(rows.Squares, VECTOR_SQUARES);
+    close(rows.Circles, VECTOR_CIRCLES);
+    close(rows['Cropped circles'], VECTOR_CIRCLES);
+    close(rows.Bars, VECTOR_BARS);
 });

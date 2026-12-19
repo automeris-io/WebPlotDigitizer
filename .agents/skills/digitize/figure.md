@@ -7,6 +7,11 @@ project name, the exports and what is known about the figure. Work from the repo
 Take positions only from the tool's output, never from your view of an image: the image you
 see is often resized. Read other files only when a step sends you there.
 
+**PDF figures: try `vectors` first.** `T vectors <pdf> --page N [--box B]` (B: your image's
+crop box on the page, if any) reads the figure's drawing: when it lists the series and the
+axes, write the spec with that axes fragment and `vector` datasets (reference.md), then
+go to step 3. No series (a raster figure): the quick path.
+
 ## Quick path
 
 1. **Draft.** `T draft <image>` finds the axes, the grid and the colors that draw data, and
