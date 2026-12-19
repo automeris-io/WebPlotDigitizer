@@ -846,7 +846,13 @@ var wpdRegression = (function() {
 
     // heatmaps: rows × cols cells over x 50..410, y 30..310 with a vertical
     // color bar at x 440..460 from 0 (y 310) to 10 (y 30), ticks at
-    // integers beside it (x 461..465)
+    // integers beside it (x 461..465). opts: find (the bar and its ticks
+    // found by wpd.heatmapFinder.findColorBar, the values of the outermost
+    // labeled ticks given), labels (tick label values drawn beside the
+    // ticks), outline (false: none), ticks (false: no tick marks, only
+    // labels), horizontal (cells over y 30..250, the bar under them at
+    // y 285..300 over x 50..410, ticks and labels below), steps (a discrete
+    // bar of that many colors; cells take their middles)
     const cl = (v) => Math.max(0, Math.min(255, Math.round(v * 255)));
     const VIRIDIS = [
         [0.2777, 0.0054, 0.3341],
@@ -868,42 +874,55 @@ var wpdRegression = (function() {
         }
     };
 
-    function heatmapCase(name, map, rows, cols, opts) {
+    function heatmapCase(name, map0, rows, cols, opts) {
         const o = Object.assign({
             kind: 'heatmap',
             name: name,
             gap: 0,
             seed: 11,
             vmin: 0,
-            vmax: 10
+            vmax: 10,
+            outline: true,
+            ticks: true
         }, opts || {});
+        const map = o.steps ? (t) => map0((Math.min(o.steps - 1, Math.floor(t * o.steps)) + 0.5) / o.steps) : map0;
+        const hh = o.horizontal ? 220 : 280;
         const cw = 360 / cols,
-            ch = 280 / rows;
+            ch = hh / rows;
         const rnd = random(o.seed);
         o.truth = [];
         for (let r = 0; r < rows; r++) {
             for (let q = 0; q < cols; q++) {
+                const t = rnd();
                 o.truth.push({
                     x: 50 + (q + 0.5) * cw,
                     y: 30 + (r + 0.5) * ch,
-                    t: rnd()
+                    t: o.steps ? (Math.floor(t * o.steps) + 0.5) / o.steps : t
                 });
             }
         }
         o.cell = Math.min(cw, ch);
-        const yOf = (v) => 310 - (v - o.vmin) / (o.vmax - o.vmin) * 280;
-        o.bar = {
-            p1: {
-                x: 463,
-                y: yOf(2)
-            },
-            p2: {
-                x: 463,
-                y: yOf(8)
-            },
-            v1: 2,
-            v2: 8
+        // the bar's position of a value (y on a vertical bar, x on a
+        // horizontal one)
+        const at = (v) => o.horizontal ? 50 + (v - o.vmin) / (o.vmax - o.vmin) * 360 :
+            310 - (v - o.vmin) / (o.vmax - o.vmin) * 280;
+        const pt = (v) => o.horizontal ? {
+            x: at(v),
+            y: 292
+        } : {
+            x: 463,
+            y: at(v)
         };
+        if (o.find) {
+            o.values = [o.labels[0], o.labels[o.labels.length - 1]];
+        } else {
+            o.bar = {
+                p1: pt(2),
+                p2: pt(8),
+                v1: 2,
+                v2: 8
+            };
+        }
         o.draw = (ctx) => {
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, W, H);
@@ -911,16 +930,44 @@ var wpdRegression = (function() {
                 ctx.fillStyle = `rgb(${map(c.t).join(',')})`;
                 ctx.fillRect(c.x - cw / 2 + o.gap / 2, c.y - ch / 2 + o.gap / 2, cw - o.gap, ch - o.gap);
             }
-            for (let y = 30; y < 310; y++) {
-                ctx.fillStyle = `rgb(${map((310 - y - 0.5) / 280).join(',')})`;
-                ctx.fillRect(440, y, 20, 1);
-            }
             ctx.strokeStyle = '#000000';
             ctx.lineWidth = 1;
-            ctx.strokeRect(439.5, 29.5, 21, 281);
+            if (o.horizontal) {
+                for (let x = 50; x < 410; x++) {
+                    ctx.fillStyle = `rgb(${map((x - 50 + 0.5) / 360).join(',')})`;
+                    ctx.fillRect(x, 285, 1, 15);
+                }
+                if (o.outline) {
+                    ctx.strokeRect(49.5, 284.5, 361, 16);
+                }
+            } else {
+                for (let y = 30; y < 310; y++) {
+                    ctx.fillStyle = `rgb(${map((310 - y - 0.5) / 280).join(',')})`;
+                    ctx.fillRect(440, y, 20, 1);
+                }
+                if (o.outline) {
+                    ctx.strokeRect(439.5, 29.5, 21, 281);
+                }
+            }
             ctx.fillStyle = '#000000';
-            for (let v = o.vmin; v <= o.vmax; v++) {
-                ctx.fillRect(461, Math.round(yOf(v)) - 0.5, 4, 1);
+            for (let v = o.vmin; v <= o.vmax && o.ticks; v++) {
+                if (o.horizontal) {
+                    ctx.fillRect(Math.round(at(v)) - 0.5, 301, 1, 4);
+                } else {
+                    ctx.fillRect(461, Math.round(at(v)) - 0.5, 4, 1);
+                }
+            }
+            ctx.font = '11px sans-serif';
+            for (const v of o.labels || []) {
+                if (o.horizontal) {
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(String(v), at(v), 308);
+                } else {
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(String(v), 469, at(v));
+                }
             }
         };
         return o;
@@ -933,6 +980,31 @@ var wpdRegression = (function() {
         }),
         heatmapCase('heatmap: diverging 10 × 12', MAPS.rdbu, 10, 12, {
             seed: 13
+        }),
+        heatmapCase('heatmap: bar found, viridis 6 × 8', MAPS.viridis, 6, 8, {
+            find: true,
+            labels: [1, 3, 5, 7, 9],
+            seed: 14
+        }),
+        heatmapCase('heatmap: bar found, diverging, no outline', MAPS.rdbu, 10, 12, {
+            find: true,
+            labels: [0, 2, 4, 6, 8, 10],
+            outline: false,
+            seed: 15
+        }),
+        heatmapCase('heatmap: bar found, horizontal 5 × 10', MAPS.viridis, 5, 10, {
+            find: true,
+            labels: [0, 5, 10],
+            horizontal: true,
+            seed: 16
+        }),
+        heatmapCase('heatmap: bar found, discrete, labels only', MAPS.viridis, 6, 8, {
+            find: true,
+            labels: [2, 4, 6, 8],
+            ticks: false,
+            outline: false,
+            steps: 5,
+            seed: 17
         })
     );
 
@@ -1887,15 +1959,29 @@ var wpdRegression = (function() {
         };
     }
 
-    // heatmap cells [{x, y, value}] with the color bar set from two ticks
-    // (no mask: the region is found)
+    // heatmap cells [{x, y, value}] with the color bar set from two ticks,
+    // or found with its ticks and given the values of the outermost labeled
+    // ones (no mask: the region is found)
     function extractHeatmap(c, imageData) {
         const ad = new wpd.AutoDetectionData();
         ad.imageWidth = W;
         ad.imageHeight = H;
         const ds = new wpd.Dataset();
         const algo = new wpd.HeatmapAlgo();
-        algo.setColorBar(c.bar);
+        let bar = c.bar;
+        if (c.find) {
+            const found = wpd.heatmapFinder.findColorBar(imageData);
+            if (found == null || found.p1 == null) {
+                return [];
+            }
+            bar = {
+                p1: found.p1,
+                p2: found.p2,
+                v1: c.values[0],
+                v2: c.values[1]
+            };
+        }
+        algo.setColorBar(bar);
         algo.run(ad, ds, xyAxes(), imageData);
         const out = [];
         for (let i = 0; i < ds.getCount(); i++) {

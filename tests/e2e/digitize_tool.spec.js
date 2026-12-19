@@ -1264,3 +1264,84 @@ test('draft --panel: each panel of a figure drafted on its own, appended to one 
     expect(a.rows.filter(([x, y]) => Math.abs(y - (10 + 8 * x)) > 1)).toEqual([]);
     expect(b.rows.filter(([x, y]) => Math.abs(y - (90 - 7 * x)) > 1)).toEqual([]);
 });
+
+test('heatmap with no color bar ticks given: the bar and its labeled ticks are found', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-heatmap');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    // 5 × 4 cells over the plot box, values -1..3 on a blue-to-yellow map;
+    // the bar at x 730..750 from -1 (y 500) to 3 (y 100), ticks at halves
+    // and labels at integers
+    const values = [
+        [2.6, 1.9, 0.4, -0.7, 1.2],
+        [0.0, 2.2, 2.9, 1.5, -0.2],
+        [-0.9, 0.8, 1.7, 2.4, 0.6],
+        [1.1, -0.4, 0.3, 2.0, 2.7]
+    ];
+    await page.goto('/index.html');
+    const png = await makeChart(page, `(ctx) => {
+        const rgb = (t) => 'rgb(' + [40 + 210 * t, 60 + 170 * t, 160 - 120 * t].map(Math.round).join(',') + ')';
+        ${JSON.stringify(values)}.forEach((row, r) => row.forEach((v, c) => {
+            ctx.fillStyle = rgb((v + 1) / 4);
+            ctx.fillRect(101 + c * 119.6, 101 + r * 99.5, 119.6, 99.5);
+        }));
+        for (let y = 100; y < 500; y++) { ctx.fillStyle = rgb((500 - y - 0.5) / 400); ctx.fillRect(730, y, 20, 1); }
+        ctx.fillStyle = '#000'; ctx.font = '13px sans-serif';
+        for (let v = -1; v <= 3; v += 0.5) {
+            const y = 500 - (v + 1) * 100;
+            ctx.fillRect(751, y - 0.5, 5, 1);
+            if (v === Math.round(v)) { ctx.fillText(String(v), 760, y + 4); }
+        }
+    }`);
+    fs.writeFileSync(path.join(dir, 'chart.png'), png);
+    const spec = {
+        name: 'heatmap',
+        images: ['chart.png'],
+        axes: [{
+            name: 'Chart',
+            calibration: {
+                x1: [100, 500, 0],
+                x2: [700, 500, 10],
+                y1: [100, 500, 0],
+                y2: [100, 100, 100]
+            }
+        }],
+        datasets: [{
+            name: 'Cells',
+            axes: 'Chart',
+            extract: {
+                algorithm: 'heatmap'
+            }
+        }]
+    };
+    const specFile = path.join(dir, 'spec.json');
+    fs.writeFileSync(specFile, JSON.stringify(spec));
+    // no values: the ticks to give them for
+    let err = '';
+    try {
+        cli('run', specFile, '--quiet');
+    } catch (e) {
+        err = e.stderr + e.stdout;
+    }
+    expect(err).toMatch(/color bar found \(vertical\); give params.colorBar \{"v1", "v2"\}: the values at p1 \[740,500\] \(label box \[\d+,\d+,\d+,\d+\]\) \(bottom\) and p2 \[740,100\]/);
+    spec.datasets[0].extract.params = {
+        colorBar: {
+            v1: -1,
+            v2: 3
+        }
+    };
+    fs.writeFileSync(specFile, JSON.stringify(spec));
+    const out = cli('run', specFile, '--quiet');
+    expect(out).toMatch(/Cells \[axes Chart\]: 20 points \{.*color bar found: v1 at p1 \[740,500\], v2 at p2 \[740,100\]; 9 ticks, 5 labeled\}/);
+    const res = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+    const cells = res.datasets[0];
+    const at = (k) => cells.fields.indexOf(k);
+    for (const row of cells.rows) {
+        const v = values[row[at('Row')]][row[at('Col')]];
+        expect(Math.abs(row[at('Value')] - v)).toBeLessThan(0.04);
+    }
+});

@@ -895,6 +895,11 @@ function extractionText(entry) {
     if (e.ignoreGrid) {
         parts.push('grid ignored');
     }
+    if (e.colorBarFound) {
+        const b = e.colorBarFound;
+        parts.push(`color bar found: v1 at p1 [${b.p1.join(',')}], v2 at p2 [${b.p2.join(',')}]; ${b.ticks} ticks, ` +
+            `${b.labeled.length} labeled`);
+    }
     return parts.length ? ` {${parts.join('; ')}}` : '';
 }
 

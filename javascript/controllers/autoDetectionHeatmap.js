@@ -19,8 +19,8 @@
 
 var wpd = wpd || {};
 
-// Heatmaps in Automatic Extraction: the color bar from two clicked ticks and
-// their values (row, preview of the bar, status line), and the result of a
+// Heatmaps in Automatic Extraction: the color bar from two clicked ticks (or
+// found: wpd.heatmapFinder.findColorBar) and their values (row, preview of the bar, status line), and the result of a
 // run. Shown by wpd.algoManager when the Heatmap algorithm is chosen.
 wpd.heatmapControls = (function() {
     function status(text, warn) {
@@ -104,6 +104,37 @@ wpd.heatmapControls = (function() {
         }));
     }
 
+    // the bar and its outermost labeled ticks found by themselves: the
+    // ticks are set as if clicked, only the values are left to type
+    function findColorBar() {
+        const algo = wpd.algoManager.getAutoDetectionData().algorithm;
+        if (!(algo instanceof wpd.HeatmapAlgo)) {
+            return;
+        }
+        if (wpd.graphicsWidget.getActiveTool() instanceof wpd.ColorBarTool) {
+            wpd.graphicsWidget.removeTool();
+        }
+        wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(wpd.algoManager.getAxes(), wpd.algoManager.getDataset()));
+        const found = wpd.heatmapFinder.findColorBar(wpd.graphicsWidget.getImageData());
+        if (found == null || found.p1 == null) {
+            status(wpd.gettext('heatmap-find-none'), true);
+            return;
+        }
+        const old = algo.getColorBar();
+        algo.setColorBar({
+            p1: found.p1,
+            p2: found.p2,
+            v1: old ? old.v1 : null,
+            v2: old ? old.v2 : null,
+            log: old ? old.log : false
+        });
+        showColorBar(algo);
+        const $v1 = document.getElementById('heatmap-v1');
+        if ($v1.value === '') {
+            $v1.focus();
+        }
+    }
+
     function colorBarValuesChanged() {
         const algo = wpd.algoManager.getAutoDetectionData().algorithm;
         const bar = algo instanceof wpd.HeatmapAlgo ? algo.getColorBar() : null;
@@ -143,6 +174,7 @@ wpd.heatmapControls = (function() {
     return {
         showColorBar: showColorBar,
         pickColorBar: pickColorBar,
+        findColorBar: findColorBar,
         colorBarValuesChanged: colorBarValuesChanged,
         showResult: showResult
     };

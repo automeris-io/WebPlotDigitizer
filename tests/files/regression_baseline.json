@@ -434,6 +434,34 @@
   "extra": 0,
   "error": 0.005
  },
+ "heatmap: bar found, viridis 6 × 8": {
+  "points": 48,
+  "found": 48,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.005
+ },
+ "heatmap: bar found, diverging, no outline": {
+  "points": 120,
+  "found": 120,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.007
+ },
+ "heatmap: bar found, horizontal 5 × 10": {
+  "points": 50,
+  "found": 50,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.003
+ },
+ "heatmap: bar found, discrete, labels only": {
+  "points": 48,
+  "found": 48,
+  "missed": 0,
+  "extra": 0,
+  "error": 0.004
+ },
  "pie: 6 wedges": {
   "points": 6,
   "found": 6,
