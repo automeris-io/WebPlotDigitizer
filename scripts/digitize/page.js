@@ -2005,6 +2005,10 @@ window.wpdAgent = (function() {
             if (ad.ignoreGrid) {
                 out.ignoreGrid = true;
             }
+            if (!['bars', 'area', 'heatmap'].includes(ex.algorithm)) {
+                // the color of a series the ink check covers (the verdict)
+                out.color = ad.fgColor.map(Math.round);
+            }
             out.resolved = ex;
             out.image = im;
             return out;

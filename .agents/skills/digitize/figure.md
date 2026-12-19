@@ -22,16 +22,17 @@ see is often resized. Read other files only when a step sends you there.
    `ignoreGrid` for gray series on a gray grid. A fit residual over 1.5 px means a label is
    misread or skipped.
 3. **Run.** `T run <work>/spec.json --quiet --issue-views`. Each dataset gets a check (its
-   points drawn back over its ink). `check OK` needs no image. For warnings, look at
-   `issues.png` (crops of only the flagged spots) and the fix in [review.md](review.md).
+   points drawn back over its ink), and the last line a verdict: `OK, nothing to look at`
+   needs no image. For warnings, look at `issues.png` (crops of only the flagged spots) and
+   the fix in [review.md](review.md).
 4. **Fix and rerun.** Small changes with `--set`, saved into the spec:
    `T run <work>/spec.json --quiet --set "datasets[Series L1].extract.distance=90"`.
    Rename datasets with `--set "datasets[1].name=Control"`. For the spec format and the
    algorithms, see [reference.md](reference.md).
 5. **Validate.** Compare with every value you know: numbers printed on the chart, in the
-   caption or the brief. Look at the overlay `overlay-<image>.png` once, at a small size,
-   when a series is black/gray or several share a color: the check can't tell a wrong curve
-   of the same color from the right one.
+   caption or the brief. When the verdict says so (black/gray series, several series of one
+   color: the check can't tell a wrong curve of the same color from the right one), look at
+   the overlay `overlay-<image>.png` once, at a small size.
 6. **Write.** `T run <work>/spec.json --quiet --project --export <formats from the brief>`
    (`--overwrite` only if the brief allows it).
 
