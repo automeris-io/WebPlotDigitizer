@@ -1403,3 +1403,312 @@ test('polar: the grid center, rings and spokes, a label montage and a spec fragm
         expect(c.errorPercentOfAxis, JSON.stringify(c)).toBeLessThan(0.2);
     }
 });
+
+// wedges of a pie (clockwise from 12 o'clock): color, percent, legend name
+const PIE = [
+    ['#4c72b0', 35, 'North'],
+    ['#dd8452', 25, 'East'],
+    ['#55a868', 22.5, 'South'],
+    ['#c44e52', 12.5, 'West'],
+    ['#8172b3', 5, 'Other']
+];
+// six radar spokes clockwise from 12 o'clock, center (400, 300), radius
+// 200; values 0..1 of the radius
+const RADAR_RED = [0.8, 0.55, 0.9, 0.35, 0.7, 0.6];
+const RADAR_BLUE = [0.4, 0.75, 0.3, 0.65, 0.2, 0.85];
+
+test('pie and radar axes: the disc and the spokes found, wedges named by color, vertices per spoke', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-pie-radar');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // a donut at (380, 290) with white separators and a legend on the right
+    fs.writeFileSync(path.join(dir, 'pie.png'), await makePng(page, 800, 600, `(ctx) => {
+        let t = -Math.PI / 2;
+        for (const [c, v] of ${JSON.stringify(PIE)}) {
+            const t1 = t + v / 100 * 2 * Math.PI;
+            ctx.beginPath(); ctx.moveTo(380, 290); ctx.arc(380, 290, 170, t, t1); ctx.closePath();
+            ctx.fillStyle = c; ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+            t = t1;
+        }
+        ctx.beginPath(); ctx.arc(380, 290, 70, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.font = '14px sans-serif';
+        ${JSON.stringify(PIE)}.forEach(([c, v, n], k) => {
+            ctx.fillStyle = c; ctx.fillRect(640, 200 + 24 * k, 14, 14);
+            ctx.fillStyle = '#222'; ctx.fillText(n, 662, 212 + 24 * k);
+        });
+    }`));
+    fs.writeFileSync(path.join(dir, 'radar.png'), await makePng(page, 800, 600, `(ctx) => {
+        const n = 6;
+        const pt = (k, f) => [400 + f * 200 * Math.cos(-Math.PI / 2 + k * 2 * Math.PI / n), 300 + f * 200 * Math.sin(-Math.PI / 2 + k * 2 * Math.PI / n)];
+        ctx.strokeStyle = '#cccccc'; ctx.lineWidth = 1;
+        for (const f of [0.2, 0.4, 0.6, 0.8, 1]) {
+            ctx.beginPath();
+            for (let k = 0; k <= n; k++) { const p = pt(k % n, f); k ? ctx.lineTo(...p) : ctx.moveTo(...p); }
+            ctx.stroke();
+        }
+        for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.moveTo(400, 300); ctx.lineTo(...pt(k, 1)); ctx.stroke(); }
+        const series = (vals, color, fill) => {
+            ctx.beginPath();
+            vals.forEach((v, k) => { const p = pt(k, v); k ? ctx.lineTo(...p) : ctx.moveTo(...p); });
+            ctx.closePath();
+            if (fill) { ctx.globalAlpha = 0.25; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1; }
+            ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+        };
+        series(${JSON.stringify(RADAR_RED)}, '#d62728', false);
+        series(${JSON.stringify(RADAR_BLUE)}, '#1f77b4', true);
+    }`));
+    expect(cli('series', path.join(dir, 'pie.png'))).toContain('looks like a donut chart: 5 wedges around 380,290 (axes type "pie")');
+    expect(cli('draft', path.join(dir, 'pie.png'))).toMatch(/looks like a donut chart: 5 wedges .*\nnext: a spec with pie axes and pie-wedges \(pie_radar\.md\)/);
+    const name = `e2e_digitize_pie_${Date.now()}_${test.info().workerIndex}`;
+    const spec = {
+        name,
+        images: ['pie.png', 'radar.png'],
+        axes: [{
+            name: 'Pie',
+            type: 'pie'
+        }, {
+            name: 'Radar',
+            type: 'radar',
+            image: 1,
+            // approximate: refined where the spokes meet
+            calibration: {
+                center: [398, 303],
+                tip: [404, 104]
+            },
+            min: 0,
+            max: 1,
+            names: ['A', 'B', 'C', 'D', 'E', 'F']
+        }],
+        datasets: [{
+            name: 'Shares',
+            axes: 'Pie',
+            extract: {
+                algorithm: 'auto',
+                names: Object.fromEntries(PIE.map(([c, , n]) => [c, n]))
+            }
+        }, {
+            name: 'Red',
+            axes: 'Radar',
+            extract: {
+                algorithm: 'auto',
+                color: '#d62728'
+            }
+        }, {
+            name: 'Blue',
+            axes: 'Radar',
+            extract: {
+                algorithm: 'radar',
+                color: '#1f77b4'
+            }
+        }]
+    };
+    const specFile = path.join(dir, 'spec.json');
+    fs.writeFileSync(specFile, JSON.stringify(spec));
+    const out = cli('run', specFile, '--quiet', '--project', '--projects-dir', writableDir, '--export', 'csv');
+    // the disc (radius 170 less the separators' white edge) and the spokes
+    const nums = (re) => (re.exec(out) || []).slice(1).map(Number);
+    const [pcx, pcy, pr, hole, sx, sy] = nums(/axes Pie \(pie, image 0\): pie center ([\d.]+),([\d.]+), radius ([\d.]+), donut hole ([\d.]+), start ([\d.]+),([\d.]+)/);
+    expect(Math.hypot(pcx - 380, pcy - 290), out).toBeLessThan(0.3);
+    expect(Math.abs(pr - 169.5)).toBeLessThan(1.5);
+    expect(Math.abs(hole - 70 / 170)).toBeLessThan(0.02);
+    expect(Math.hypot(sx - 380, sy - (290 - pr))).toBeLessThan(1);
+    const [rcx, rcy, tx, ty] = nums(/axes Radar \(radar, image 1\): 6 spokes, center ([\d.]+),([\d.]+), tip ([\d.]+),([\d.]+)/);
+    expect(Math.hypot(rcx - 400, rcy - 300), out).toBeLessThan(0.3);
+    expect(Math.hypot(tx - 400, ty - 100)).toBeLessThan(1);
+    expect(out).toMatch(/^  Shares \[axes Pie\]: 5 points \{5 wedges\}$/m);
+    expect(out).toMatch(/^  Red \[axes Radar\]: 6 points \{6 of 6 spokes\}$/m);
+    expect(out).toMatch(/^verdict: (OK, nothing to look at|checks OK)/m);
+    const res = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+    const by = Object.fromEntries(res.datasets.map((d) => [d.name, d]));
+    expect(by.Shares.fields).toEqual(['Label', 'Percent', 'Start', 'Sweep', 'Color']);
+    expect(by.Shares.rows.map((r) => r[0])).toEqual(PIE.map((w) => w[2]));
+    by.Shares.rows.forEach((r, i) => expect(Math.abs(r[1] - PIE[i][1]), `${r[0]}: ${r[1]}%`).toBeLessThan(0.15));
+    for (const [n, vals] of [
+            ['Red', RADAR_RED],
+            ['Blue', RADAR_BLUE]
+        ]) {
+        expect(by[n].fields).toEqual(['Label', 'Value', 'Spoke']);
+        expect(by[n].rows.map((r) => r[0])).toEqual(['A', 'B', 'C', 'D', 'E', 'F']);
+        by[n].rows.forEach((r, k) => expect(Math.abs(r[1] - vals[k]), `${n} ${r[0]}: ${r[1]}`).toBeLessThan(0.012));
+    }
+    expect(fs.readFileSync(path.join(dir, name + '.csv'), 'utf8').split('\n')[1]).toMatch(/^Label,Percent,Start,Sweep,Color/);
+
+    // the project opens in the app with the same tables
+    const projectFile = path.join(writableDir, name + '.tar.gz');
+    try {
+        await page.goto(`${writableURL}/index.html?project=${name}.tar.gz`);
+        await page.waitForFunction(() => window.wpd && wpd.appData.getPlotData().getDatasetCount() === 3);
+        const tables = await page.evaluate(() => Object.fromEntries(wpd.appData.getPlotData().getDatasets().map((ds) => {
+            wpd.plotDataProvider.setDataSource(ds);
+            return [ds.name, wpd.plotDataProvider.getData().rawData];
+        })));
+        for (const n of ['Shares', 'Red', 'Blue']) {
+            expect(tables[n].map((r) => r.map((v) => typeof v === 'number' ? +v.toFixed(6) : v)), n)
+                .toEqual(by[n].rows.map((r) => r.map((v) => typeof v === 'number' ? +v.toFixed(6) : v)));
+        }
+    } finally {
+        fs.rmSync(projectFile, {
+            force: true
+        });
+    }
+});
+
+// box plots: [x, whisker lo, Q1, median, Q3, whisker hi, outliers]; error
+// bars: [x, y, lo, hi] (data units of the standard test chart)
+const BOX_PLOTS = [
+    [2, 12, 25, 31, 40, 55, [70]],
+    [4, 30, 38, 46, 52, 64, []],
+    [6, 20, 34, 40.5, 50, 72, [10, 85]],
+    [8, 40, 52, 60, 68, 80, []]
+];
+const ERROR_POINTS = [
+    [1, 30, 5, 8],
+    [3, 55, 10, 6],
+    [5, 42, 4, 4],
+    [7, 70, 12, 9],
+    [9, 60, 7.5, 15]
+];
+
+test('box plots and error bars: boxes with whiskers and outliers, error bars at extracted markers', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-boxes');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    fs.writeFileSync(path.join(dir, 'boxes.png'), await makeChart(page, `(ctx) => {
+        const X = (x) => 100 + x * 60, Y = (y) => 500 - y * 4;
+        for (const [x, lo, q1, med, q3, hi, out] of ${JSON.stringify(BOX_PLOTS)}) {
+            const c = X(x);
+            ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(c, Y(q3)); ctx.lineTo(c, Y(hi)); ctx.moveTo(c - 10, Y(hi)); ctx.lineTo(c + 10, Y(hi));
+            ctx.moveTo(c, Y(q1)); ctx.lineTo(c, Y(lo)); ctx.moveTo(c - 10, Y(lo)); ctx.lineTo(c + 10, Y(lo));
+            ctx.stroke();
+            ctx.fillStyle = '#9ecae1';
+            ctx.fillRect(c - 22, Y(q3), 44, Y(q1) - Y(q3));
+            ctx.strokeStyle = '#1f77b4';
+            ctx.strokeRect(c - 22, Y(q3), 44, Y(q1) - Y(q3));
+            ctx.strokeStyle = '#ff7f0e';
+            ctx.beginPath(); ctx.moveTo(c - 22, Y(med)); ctx.lineTo(c + 22, Y(med)); ctx.stroke();
+            ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+            for (const o of out) { ctx.beginPath(); ctx.arc(c, Y(o), 4, 0, 7); ctx.stroke(); }
+        }
+    }`));
+    // markers with error bars of their own color
+    fs.writeFileSync(path.join(dir, 'errors.png'), await makeChart(page, `(ctx) => {
+        const P = ${CHART.toPixel.toString()};
+        ctx.strokeStyle = '#d62728';
+        ctx.fillStyle = '#d62728';
+        ctx.lineWidth = 1.5;
+        for (const [x, y, lo, hi] of ${JSON.stringify(ERROR_POINTS)}) {
+            const [cx, cy] = P(x, y);
+            const top = P(x, y + hi)[1], bottom = P(x, y - lo)[1];
+            ctx.beginPath();
+            ctx.moveTo(cx, top); ctx.lineTo(cx, bottom);
+            ctx.moveTo(cx - 5, top); ctx.lineTo(cx + 5, top);
+            ctx.moveTo(cx - 5, bottom); ctx.lineTo(cx + 5, bottom);
+            ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.fill();
+        }
+    }`));
+    const calibration = {
+        x1: [100, 500, 0],
+        x2: [700, 500, 10],
+        y1: [100, 500, 0],
+        y2: [100, 100, 100]
+    };
+    expect(cli('series', path.join(dir, 'boxes.png'))).toContain('looks like box plots: 4 vertical boxes (algorithm "box-plot")');
+    expect(cli('series', path.join(dir, 'errors.png'))).not.toContain('looks like');
+    const name = `e2e_digitize_boxes_${Date.now()}_${test.info().workerIndex}`;
+    const spec = {
+        name,
+        images: ['boxes.png', 'errors.png'],
+        axes: [{
+            name: 'Boxes',
+            calibration,
+            checks: [{
+                px: [400, 500],
+                x: 5
+            }]
+        }, {
+            name: 'Errors',
+            image: 1,
+            calibration,
+            checks: [{
+                px: [400, 500],
+                x: 5
+            }]
+        }],
+        datasets: [{
+            name: 'Groups',
+            axes: 'Boxes',
+            extract: {
+                algorithm: 'box-plot'
+            }
+        }, {
+            name: 'Means',
+            axes: 'Errors',
+            extract: {
+                algorithm: 'marker-finder',
+                color: '#d62728'
+            },
+            errorBars: 'y'
+        }]
+    };
+    const specFile = path.join(dir, 'spec.json');
+    fs.writeFileSync(specFile, JSON.stringify(spec));
+    const out = cli('run', specFile, '--quiet', '--project', '--projects-dir', writableDir);
+    expect(out).toMatch(/^  Groups \[axes Boxes\]: 4 points \{4 boxes, 3 outliers; plot area \[[\d.,]+\]\}$/m);
+    expect(out).toMatch(/^  Groups Outliers \[axes Boxes\]: 3 points$/m);
+    expect(out).toMatch(/^  Means \[axes Errors\]: 5 points \{y error bars 5 of 5; auto|^  Means \[axes Errors\]: 5 points \{y error bars 5 of 5; plot area/m);
+    const res = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+    const by = Object.fromEntries(res.datasets.map((d) => [d.name, d]));
+    expect(by.Groups.fields).toEqual(['X', 'Y', 'Whisker Lo', 'Q1', 'Q3', 'Whisker Hi']);
+    BOX_PLOTS.forEach(([x, lo, q1, med, q3, hi], i) => {
+        const want = [x, med, lo, q1, q3, hi];
+        by.Groups.rows[i].forEach((v, k) => expect(Math.abs(v - want[k]), `box ${i} ${by.Groups.fields[k]}: ${v}`).toBeLessThan(0.3));
+    });
+    expect(by['Groups Outliers'].rows.map((r) => Math.round(r[1])).sort((a, b) => a - b)).toEqual([10, 70, 85]);
+    expect(by.Means.fields).toEqual(['X', 'Y', 'Y Lo', 'Y Hi']);
+    ERROR_POINTS.forEach(([x, y, lo, hi], i) => {
+        const want = [x, y, y - lo, y + hi];
+        by.Means.rows[i].forEach((v, k) => expect(Math.abs(v - want[k]), `point ${i} ${by.Means.fields[k]}: ${v}`).toBeLessThan(0.3));
+    });
+    expect(by.Means.errorBars).toEqual({
+        y: {
+            found: 5,
+            of: 5,
+            mirrored: 0
+        }
+    });
+
+    // the project opens in the app with the same tables
+    const projectFile = path.join(writableDir, name + '.tar.gz');
+    try {
+        await page.goto(`${writableURL}/index.html?project=${name}.tar.gz`);
+        await page.waitForFunction(() => window.wpd && wpd.appData.getPlotData().getDatasetCount() === 3);
+        const tables = await page.evaluate(() => Object.fromEntries(wpd.appData.getPlotData().getDatasets().map((ds) => {
+            wpd.plotDataProvider.setDataSource(ds);
+            const d = wpd.plotDataProvider.getData();
+            return [ds.name, [d.fields, d.rawData]];
+        })));
+        for (const n of ['Groups', 'Groups Outliers', 'Means']) {
+            const round = (rows) => rows.map((r) => r.map((v) => typeof v === 'number' ? +v.toFixed(6) : v));
+            expect(tables[n][0], n).toEqual(by[n].fields);
+            expect(round(tables[n][1]), n).toEqual(round(by[n].rows));
+        }
+    } finally {
+        fs.rmSync(projectFile, {
+            force: true
+        });
+    }
+});

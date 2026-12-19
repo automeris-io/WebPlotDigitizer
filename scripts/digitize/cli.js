@@ -51,7 +51,8 @@
 //       and one line per color: what it draws in the plot area with text and
 //       legend left out (line, dashed, dotted, markers, line+markers, bars,
 //       area, mixed), stroke width or marker size and shape, x coverage, the
-//       suggested color distance and its legend entry.
+//       suggested color distance and its legend entry; says when the chart
+//       looks like a pie/donut or box plots.
 //   axes <image> [--out <png>] [--labels "x:0,2,4 y:0.1,1,10"] [--min-length 0.25] [--json]
 //       The XY calibration: the plot frame, the major/minor tick marks on its
 //       bottom and left lines (grid lines when there are none), their even
@@ -655,6 +656,13 @@ async function cmdImageOp(args, op) {
             }
             console.log((panel != null ? `panel ${panel} (offset ${res.offset.join(',')}): ` : '') +
                 (res.frame ? `frame ${res.frame.kind} ${JSON.stringify(res.frame.box)}` : 'frame: none found'));
+            if (res.chart) {
+                console.log(chartText(res.chart));
+                if (res.chart.kind !== 'box plots') {
+                    console.log('next: a spec with pie axes and pie-wedges (pie_radar.md)');
+                    return;
+                }
+            }
             if (res.x) {
                 for (const [name, a] of [
                         ['x', res.x],
@@ -750,6 +758,9 @@ async function cmdImageOp(args, op) {
                 console.log('legend: none found');
             }
             res.series.forEach((c) => console.log('  ' + seriesText(c)));
+            if (res.chart) {
+                console.log(chartText(res.chart));
+            }
         } else if (op === 'colors') {
             const res = await call('colors', img.b64, {
                 box: parseBox(args.box),
@@ -976,10 +987,17 @@ function verdictText(r, issues) {
 // plot area used for an extraction with no box, grid lines ignored
 function extractionText(entry) {
     const e = entry.extraction;
-    if (!e) {
-        return '';
-    }
     const parts = [];
+    if (e && e.found) {
+        parts.push(e.found);
+    }
+    // error bars: found per direction, with the halves mirrored
+    for (const [dir, r] of Object.entries(entry.errorBars || {})) {
+        parts.push(`${dir} error bars ${r.found} of ${r.of}` + (r.mirrored ? ` (${r.mirrored} mirrored)` : ''));
+    }
+    if (!e) {
+        return parts.length ? ` {${parts.join('; ')}}` : '';
+    }
     if (e.chosenFor) {
         const p = e.params || {};
         parts.push(`auto: ${e.algorithm} for ${e.chosenFor}` + (p.xStep ? ` (xStep ${p.xStep})` : ''));
@@ -996,6 +1014,19 @@ function extractionText(entry) {
             `${b.labeled.length} labeled`);
     }
     return parts.length ? ` {${parts.join('; ')}}` : '';
+}
+
+// series/draft's guess at a pie/donut or box plots
+function chartText(k) {
+    return k.kind === 'box plots' ? `looks like box plots: ${k.boxes} ${k.dir === 'y' ? 'vertical' : 'horizontal'} boxes (algorithm "box-plot")` :
+        `looks like a ${k.kind} chart: ${k.wedges} wedges around ${k.center.join(',')} (axes type "pie")`;
+}
+
+// what pie/radar axes detection found
+function foundText(f) {
+    return f.spokes != null ? `${f.spokes} spokes, center ${f.center.join(',')}, tip ${f.tip.join(',')}` :
+        `pie center ${f.center.join(',')}, radius ${f.radius}` + (f.ratio < 0.99 ? `, axis ratio ${f.ratio}` : '') +
+        (f.hole > 0 ? `, donut hole ${f.hole}` : '') + `, start ${f.start.join(',')}`;
 }
 
 function summarize(entry) {
@@ -1089,7 +1120,7 @@ async function cmdRun(args) {
     for (const a of r.axes) {
         const bad = a.checks.filter((c) => c.errorPercentOfAxis > 1);
         console.log(`  axes ${a.name} (${a.type}, image ${a.image}): ` +
-            (a.checks.length ? `${a.checks.length} checks, worst error ${a.worstCheckErrorPercent}% of axis` : 'no checks') +
+            (a.found ? foundText(a.found) : a.checks.length ? `${a.checks.length} checks, worst error ${a.worstCheckErrorPercent}% of axis` : 'no checks') +
             (bad.length ? ` <- CHECK: ${bad.map((c) => `${c.axis}=${c.expected} read as ${c.got}`).join('; ')}` : ''));
     }
     for (const d of r.datasets) {

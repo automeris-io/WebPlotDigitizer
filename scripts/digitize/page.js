@@ -1293,6 +1293,7 @@ window.wpdAgent = (function() {
         }
         const r1 = (v) => +v.toFixed(1);
         return {
+            chart: chartKind(im, frame, box),
             background: pal.length ? [pal[0].r, pal[0].g, pal[0].b] : [255, 255, 255],
             frame: frame ? {
                 kind: frame.kind,
@@ -1440,6 +1441,8 @@ window.wpdAgent = (function() {
         }
         const out = {
             frame: se.frame,
+            // a pie/donut or box plots (series' guess)
+            chart: se.chart,
             axesFound: !!ax.x,
             x: ax.x || null,
             y: ax.y || null,
@@ -1595,6 +1598,40 @@ window.wpdAgent = (function() {
         return d;
     }
 
+    // A cheap guess at a chart that needs its own axes or algorithm: a pie
+    // or donut (no frame, a disc of two or more wedges) or box plots (two or
+    // more boxes in the frame with a median and both whiskers). null: other.
+    function chartKind(im, frame, box) {
+        if (frame == null) {
+            const e = wpd.pieFinder.findDisc(im.imageData);
+            if (e != null && e.a > 0.1 * Math.min(box[2] - box[0], box[3] - box[1])) {
+                const n = wpd.pieFinder.wedges(im.imageData, e).wedges.length;
+                if (n >= 2) {
+                    return {
+                        kind: e.inner > 0 ? 'donut' : 'pie',
+                        wedges: n,
+                        center: [+e.cx.toFixed(1), +e.cy.toFixed(1)]
+                    };
+                }
+            }
+            return null;
+        }
+        for (const dir of ['y', 'x']) {
+            const boxes = wpd.boxFinder.findAll(im.imageData, {
+                dir: dir,
+                area: frame.box
+            }).filter((b) => b.median != null && b.whiskers.every((w) => w != null));
+            if (boxes.length >= 2) {
+                return {
+                    kind: 'box plots',
+                    boxes: boxes.length,
+                    dir: dir
+                };
+            }
+        }
+        return null;
+    }
+
     // pixels of `color` (within `distance`; default: the distance of the
     // palette color it snaps to, else 60) as a wpd.Mask
     function colorMask(im, color, distance) {
@@ -1746,6 +1783,13 @@ window.wpdAgent = (function() {
         // a value per heatmap cell from params.colorBar (two ticks)
         'heatmap': () => new wpd.HeatmapAlgo(),
         'custom-x': () => new wpd.CustomIndependents(),
+        // pie axes: every wedge (boundary point, percent, color); no color
+        'pie-wedges': () => new wpd.PieWedgesAlgo(),
+        // radar axes: where the color's series crosses each spoke
+        'radar': () => new wpd.RadarAlgo(),
+        // a point per box at its median with its edges and whiskers, the
+        // outliers in "<name> Outliers" (as the Box Plot tool's Find All)
+        'box-plot': null,
         // the template matcher with a drawn marker shape (or a seed marker)
         'markers': null,
         // a curve followed through params.via points (wpd.guidedTrace)
@@ -1786,7 +1830,7 @@ window.wpdAgent = (function() {
         return v;
     }
 
-    function makeAxes(spec) {
+    function makeAxes(spec, im) {
         const name = spec.name;
         const c = spec.calibration || {};
         const type = spec.type || 'xy';
@@ -1854,10 +1898,138 @@ window.wpdAgent = (function() {
         } else if (type === 'image') {
             axes = new wpd.ImageAxes();
             axes.calibrate();
+        } else if (type === 'pie') {
+            axes = pieAxes(spec, im);
+        } else if (type === 'radar') {
+            axes = radarAxes(spec, im);
         } else {
-            throw new Error(`axes "${name}": unknown type "${type}" (xy, bar, polar or image)`);
+            throw new Error(`axes "${name}": unknown type "${type}" (xy, bar, polar, pie, radar or image)`);
         }
         axes.name = name;
+        if (Array.isArray(spec.names) && spec.names.length) {
+            // wedge or spoke names (as the calibration sidebars' names field)
+            axes.setMetadata(Object.assign({}, axes.getMetadata(), {
+                categories: spec.names.map(String)
+            }));
+        }
+        return axes;
+    }
+
+    // what pie/radar axes detection found, for the report
+    const axesFound = new WeakMap();
+
+    // Pie axes as Detect Pie makes them (axesCalibClasses.js): the disc
+    // (center, tilt, donut hole) from wpd.pieFinder.findDisc, the start at
+    // 12 o'clock (or calibration.start) moved onto a wedge boundary within
+    // a degree. calibration.center (or "hint") picks the pie; "detect":
+    // false takes calibration.center and .start as given (a round pie).
+    function pieAxes(spec, im) {
+        const name = spec.name;
+        const c = spec.calibration || {};
+        const axes = new wpd.PieAxes();
+        const clockwise = spec.clockwise !== false;
+        const cal = calibration(['Center', 'Start'], ['E', 'N'], []);
+        let shape = null,
+            found = null;
+        if (spec.detect === false) {
+            const o = pt(c, 'center', name, 2),
+                s = pt(c, 'start', name, 2);
+            cal.addPoint(o[0], o[1], 0, 0);
+            cal.addPoint(s[0], s[1], 0, 0);
+        } else {
+            const hint = c.center || spec.hint;
+            const e = wpd.pieFinder.findDisc(im.imageData, {
+                hint: Array.isArray(hint) ? {
+                    x: +hint[0],
+                    y: +hint[1]
+                } : null
+            });
+            if (e == null) {
+                throw new Error(`axes "${name}": no pie found; give calibration.center (a point inside the pie) or "detect": false with center and start`);
+            }
+            shape = {
+                ratio: e.b / e.a,
+                tilt: e.phi,
+                inner: e.inner
+            };
+            let t = Array.isArray(c.start) ? wpd.pieFinder.angleOf(e, +c.start[0], +c.start[1]) : -Math.PI / 2;
+            const w = wpd.pieFinder.wedges(im.imageData, e);
+            for (const b of w.boundaries) {
+                if (w.boundaries.length > 1 && Math.abs(Math.atan2(Math.sin(b - t), Math.cos(b - t))) < Math.PI / 180) {
+                    t = b;
+                    break;
+                }
+            }
+            const s = wpd.pieFinder.pointAt(e, t, 1);
+            cal.addPoint(e.cx, e.cy, 0, 0);
+            cal.addPoint(s.x, s.y, 0, 0);
+            found = {
+                center: [+e.cx.toFixed(2), +e.cy.toFixed(2)],
+                radius: +e.a.toFixed(1),
+                ratio: +(e.b / e.a).toFixed(3),
+                hole: +(e.inner || 0).toFixed(3),
+                start: [+s.x.toFixed(1), +s.y.toFixed(1)]
+            };
+        }
+        if (!axes.calibrate(cal, clockwise, shape)) {
+            throw new Error(`axes "${name}": pie calibration failed (center and start must differ)`);
+        }
+        axesFound.set(axes, found);
+        return axes;
+    }
+
+    // Radar axes from calibration.center and .tip (the outer end of the
+    // first spoke; both approximate) refined by Detect Spokes
+    // (wpd.radarFinder.spokes: the center where the spokes meet, the tip on
+    // the outer ring, the spoke count) unless "detect": false. Options:
+    // spokes, clockwise, min/max (values at the center and the tips),
+    // ranges ([min, max] or null per spoke).
+    function radarAxes(spec, im) {
+        const name = spec.name;
+        const c = spec.calibration || {};
+        const o = pt(c, 'center', name, 2),
+            t = pt(c, 'tip', name, 2);
+        let center = [+o[0], +o[1]],
+            tip = [+t[0], +t[1]],
+            count = spec.spokes,
+            found = null;
+        if (spec.detect !== false) {
+            const res = wpd.radarFinder.spokes(im.imageData, center[0], center[1], tip[0], tip[1]);
+            if (res == null) {
+                throw new Error(`axes "${name}": no spokes found from calibration.center and .tip (put the center where the spokes meet and the tip at the end of one spoke), or give "detect": false and "spokes"`);
+            }
+            center = [res.center.x, res.center.y];
+            tip = [res.center.x + res.radius * Math.cos(res.start), res.center.y + res.radius * Math.sin(res.start)];
+            found = {
+                spokes: res.count,
+                center: center.map((v) => +v.toFixed(2)),
+                tip: tip.map((v) => +v.toFixed(2)),
+                radius: +res.radius.toFixed(1)
+            };
+            if (count == null) {
+                count = res.count;
+            } else if (+count !== res.count) {
+                found.spokesGiven = +count;
+            }
+        }
+        if (count == null) {
+            throw new Error(`axes "${name}": give "spokes" (the number of spokes) with "detect": false`);
+        }
+        const axes = new wpd.RadarAxes();
+        const cal = calibration(['Center', 'Tip'], ['E', 'N'], [
+            [center[0], center[1], 0, 0],
+            [tip[0], tip[1], 0, 0]
+        ]);
+        if (!axes.calibrate(cal, {
+                spokes: count,
+                clockwise: spec.clockwise !== false,
+                min: spec.min != null ? +spec.min : 0,
+                max: spec.max != null ? +spec.max : 100,
+                ranges: spec.ranges || null
+            })) {
+            throw new Error(`axes "${name}": radar calibration failed (3 to 360 spokes, min and max different, the tip away from the center)`);
+        }
+        axesFound.set(axes, found);
         return axes;
     }
 
@@ -2260,6 +2432,22 @@ window.wpdAgent = (function() {
         if (ex.algorithm !== 'auto' && ALGORITHMS[ex.algorithm] === undefined) {
             throw new Error(`dataset "${ds.name}": unknown algorithm "${ex.algorithm}" (auto, ${Object.keys(ALGORITHMS).join(', ')})`);
         }
+        // pie and radar axes have one algorithm each
+        const only = axes instanceof wpd.PieAxes ? 'pie-wedges' : axes instanceof wpd.RadarAxes ? 'radar' : null;
+        if (ex.algorithm === 'auto' && only) {
+            ex = Object.assign({}, ex, {
+                algorithm: only
+            });
+        }
+        if (only !== (ex.algorithm === 'pie-wedges' || ex.algorithm === 'radar' ? ex.algorithm : null)) {
+            throw new Error(`dataset "${ds.name}": ${only ? `"${only}" is the algorithm for ${only === 'radar' ? 'radar' : 'pie'} axes` : `"${ex.algorithm}" needs ${ex.algorithm === 'radar' ? 'radar' : 'pie'} axes`}`);
+        }
+        if (ex.algorithm === 'radar' && ex.color == null) {
+            throw new Error(`dataset "${ds.name}": radar needs the series' "color"`);
+        }
+        if (ex.algorithm === 'box-plot') {
+            return extractBoxes(ds, axes, im, ex);
+        }
         const ad = plotData.getAutoDetectionDataForDataset(ds);
         // Ignore grid lines: extraction reads the image without them
         // (wpd.gridRemoval), as the option in WPD (saved with the dataset)
@@ -2275,6 +2463,11 @@ window.wpdAgent = (function() {
         if ((!include || include.length === 0) && ex.algorithm === 'heatmap') {
             // the cells' region is found by the algorithm (the bar's colors)
             include = [];
+        } else if (only && (!include || include.length === 0)) {
+            // the whole image: the pie or the radar is found from the axes
+            include = ex.exclude && ex.exclude.length ? [
+                [0, 0, im.width, im.height]
+            ] : [];
         } else if (!include || include.length === 0) {
             area = autoArea(im, axesSpec, ex.keepText);
             if (area == null) {
@@ -2287,7 +2480,7 @@ window.wpdAgent = (function() {
             include: include
         });
         delete ex.box;
-        ad.fgColor = ex.color == null && ex.algorithm === 'heatmap' ? [0, 0, 0] : hexToRgb(ex.color);
+        ad.fgColor = ex.color == null && (ex.algorithm === 'heatmap' || ex.algorithm === 'pie-wedges') ? [0, 0, 0] : hexToRgb(ex.color);
         ad.colorDistance = ex.distance != null ? ex.distance : 60;
         ad.setMask(buildMask(im.width, im.height, include, ex.exclude, ex.circles, allowed));
         let autoKind = null;
@@ -2365,6 +2558,21 @@ window.wpdAgent = (function() {
                 params.ambiguous = r.ambiguous;
             }
         }
+        const warnings = [];
+        let found = null;
+        if (algo instanceof wpd.PieWedgesAlgo) {
+            found = `${ds.getCount()} wedges`;
+            if (ex.names && typeof ex.names === 'object' && !Array.isArray(ex.names)) {
+                warnings.push(...nameWedges(ds, ex.names));
+            }
+        }
+        if (algo instanceof wpd.RadarAlgo && algo.lastResult) {
+            const r = algo.lastResult;
+            found = `${r.found} of ${r.spokes} spokes`;
+            if (r.missing.length) {
+                warnings.push(`radar: the color not found on spoke(s) ${r.missing.map((k) => k + 1).join(', ')} (a larger "distance", or add those points by hand)`);
+            }
+        }
         if (algo.getFoundSize && algo.getFoundSize() > 0) {
             // the marker finder: the marker width it used
             params.foundSize = algo.getFoundSize();
@@ -2384,7 +2592,9 @@ window.wpdAgent = (function() {
                 foundSize: params.foundSize
             } : {}) : params,
             expectedPoints: expected,
-            foundPoints: ds.getCount()
+            foundPoints: ds.getCount(),
+            found: found || undefined,
+            warnings: warnings
         });
     }
 
@@ -2430,6 +2640,153 @@ window.wpdAgent = (function() {
             v2: given.v2,
             log: given.log
         });
+        return out;
+    }
+
+    // Pie wedges named by their color: names {"#rrggbb": "name"} (legend
+    // colors); each wedge takes the name of the nearest color within 60
+    function nameWedges(ds, names) {
+        const list = Object.entries(names).map(([c, n]) => [hexToRgb(c), String(n)]);
+        const used = new Set();
+        const unmatched = [];
+        for (let i = 0; i < ds.getCount(); i++) {
+            const meta = ds.getPixel(i).metadata || {};
+            if (meta.color == null) {
+                continue;
+            }
+            const rgb = hexToRgb(meta.color);
+            let best = null,
+                bestD = 60;
+            for (const [c, n] of list) {
+                const d = wpd.colorUtils.rgbDist(rgb, c);
+                if (d < bestD) {
+                    bestD = d;
+                    best = n;
+                }
+            }
+            if (best == null) {
+                unmatched.push(`${meta.label} (${meta.color})`);
+                continue;
+            }
+            used.add(best);
+            ds.setMetadataAt(i, Object.assign({}, meta, {
+                label: best
+            }));
+        }
+        const out = [];
+        if (unmatched.length) {
+            out.push(`no name's color near wedge(s) ${unmatched.join(', ')}`);
+        }
+        const missing = list.map(([, n]) => n).filter((n) => !used.has(n));
+        if (missing.length) {
+            out.push(`no wedge of the color of ${missing.map((n) => JSON.stringify(n)).join(', ')}`);
+        }
+        return out;
+    }
+
+    // Box plots as the Box Plot tool's Find All (boxPlotTool.js): a point
+    // per box at its median (labeled on bar axes) with the box (edges,
+    // whiskers) on it; the outliers are returned for "<name> Outliers".
+    // ex.dir: 'y' (vertical boxes) or 'x'; ex.box: the area (default: the
+    // plot frame's).
+    function extractBoxes(ds, axes, im, ex) {
+        const dir = ex.dir ? (ex.dir === 'x' ? 'x' : 'y') : wpd.ErrorBarTool.defaultDirection(axes);
+        let area = null;
+        if (Array.isArray(ex.box)) {
+            area = {
+                x0: ex.box[0],
+                y0: ex.box[1],
+                x1: ex.box[2],
+                y1: ex.box[3]
+            };
+        } else {
+            const frame = wpd.plotFrame.detect(im.imageData);
+            area = frame ? frame.box : null;
+        }
+        const boxes = wpd.boxFinder.findAll(im.imageData, {
+            dir: dir,
+            area: area
+        });
+        const labels = Array.isArray(ex.labels) ? ex.labels : wpd.BarExtractionAlgo.categoriesOf(axes);
+        const outliers = [];
+        boxes.forEach((box, k) => {
+            const mid = box.median || {
+                x: (box.edges[0].x + box.edges[1].x) / 2,
+                y: (box.edges[0].y + box.edges[1].y) / 2
+            };
+            let label = null;
+            if (axes.dataPointsHaveLabels) {
+                if (!ds.getMetadataKeys().includes('label')) {
+                    ds.setMetadataKeys(['label'].concat(ds.getMetadataKeys()));
+                }
+                label = k < labels.length ? String(labels[k]) : (axes.dataPointsLabelPrefix || 'Bar') + k;
+            }
+            const i = ds.addPixel(mid.x, mid.y, label != null ? {
+                label: label
+            } : undefined);
+            ds.setBox(i, box);
+            for (const o of box.outliers) {
+                outliers.push({
+                    x: o.x,
+                    y: o.y,
+                    label: label
+                });
+            }
+        });
+        const r1 = (v) => +v.toFixed(1);
+        const warnings = [];
+        const noMedian = boxes.filter((b) => b.median == null).length;
+        if (noMedian) {
+            warnings.push(`${noMedian} box(es) with no median line found (the point is the box's middle)`);
+        }
+        const resolved = Object.assign({}, ex, {
+            include: area ? [
+                [area.x0, area.y0, area.x1, area.y1].map(r1)
+            ] : []
+        });
+        delete resolved.box;
+        return {
+            algorithm: 'box-plot',
+            dir: dir,
+            found: `${boxes.length} boxes, ${outliers.length} outliers`,
+            area: area ? [area.x0, area.y0, area.x1, area.y1].map(r1) : undefined,
+            outliers: outliers,
+            warnings: warnings,
+            resolved: resolved,
+            image: im
+        };
+    }
+
+    // Error bars at every point (as the Error Bars tool's Find All,
+    // errorBarTool.js): dirs 'y', 'x' or 'both'. Returns {y: {found,
+    // mirrored}, ...}
+    function findErrorBars(ds, imageData, dirs) {
+        const paper = wpd.pieFinder.paperColor(imageData);
+        const out = {};
+        for (const dir of dirs === 'both' ? ['y', 'x'] : [dirs === 'x' ? 'x' : 'y']) {
+            let found = 0,
+                mirrored = 0;
+            for (let i = 0; i < ds.getCount(); i++) {
+                const p = ds.getPixel(i);
+                const res = wpd.errorBarFinder.find(imageData, p.x, p.y, {
+                    dir: dir,
+                    paper: paper
+                });
+                if (res == null) {
+                    continue;
+                }
+                ds.setErrorBar(i, dir, res.ends);
+                found++;
+                if (res.ends.some((e) => e.mirrored)) {
+                    mirrored++;
+                }
+            }
+            out[dir] = {
+                found: found,
+                of: ds.getCount(),
+                mirrored: mirrored
+            };
+        }
         return out;
     }
 
@@ -2791,7 +3148,7 @@ window.wpdAgent = (function() {
     // Render-and-compare check of an extracted dataset (wpd.inkCheck): its
     // points drawn back over the ink of its color inside its mask
     function inkCheckOf(ds, im, ad, ex, exclude) {
-        if (!ex || ex.algorithm === 'bars' || ex.algorithm === 'area' || ex.algorithm === 'heatmap' || ds.getCount() === 0) {
+        if (!ex || ['bars', 'area', 'heatmap', 'pie-wedges', 'radar', 'box-plot'].includes(ex.algorithm) || ds.getCount() === 0) {
             return null;
         }
         const pts = [];
@@ -2955,6 +3312,27 @@ window.wpdAgent = (function() {
             if (cal == null) {
                 continue;
             }
+            // the pie's rim, the radar's spokes
+            ctx.strokeStyle = 'rgba(208,0,0,0.6)';
+            ctx.lineWidth = s;
+            if (axes instanceof wpd.PieAxes) {
+                const e = axes.getEllipse();
+                ctx.beginPath();
+                ctx.ellipse(e.cx, e.cy, e.a, e.b, e.phi, 0, 2 * Math.PI);
+                ctx.stroke();
+            } else if (axes instanceof wpd.RadarAxes) {
+                const c = axes.getCenter(),
+                    r = axes.getRadius();
+                for (let k = 0; k < axes.getSpokeCount(); k++) {
+                    const a = axes.spokeAngle(k);
+                    ctx.beginPath();
+                    ctx.moveTo(c.x, c.y);
+                    ctx.lineTo(c.x + r * Math.cos(a), c.y + r * Math.sin(a));
+                    ctx.stroke();
+                    ctx.fillStyle = '#d00000';
+                    ctx.fillText(String(k + 1), c.x + 1.06 * r * Math.cos(a) - 4 * s, c.y + 1.06 * r * Math.sin(a) + 4 * s);
+                }
+            }
             for (let i = 0; i < cal.getCount(); i++) {
                 const p = cal.getPoint(i);
                 const r = 9 * s;
@@ -2986,6 +3364,35 @@ window.wpdAgent = (function() {
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, 3.5 * s, 0, 2 * Math.PI);
                 ctx.stroke();
+                // error bars, box edges and whiskers
+                const seg = (a, b) => {
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.stroke();
+                };
+                for (const ends of Object.values(p.errorBars || {})) {
+                    seg(ends[0], ends[1]);
+                    for (const e of ends) {
+                        ctx.strokeRect(e.x - 2 * s, e.y - 2 * s, 4 * s, 4 * s);
+                    }
+                }
+                if (p.box) {
+                    const b = p.box,
+                        h = b.half,
+                        dx = b.dir === 'x' ? 0 : h,
+                        dy = b.dir === 'x' ? h : 0;
+                    for (const e of b.edges) {
+                        seg({
+                            x: e.x - dx,
+                            y: e.y - dy
+                        }, {
+                            x: e.x + dx,
+                            y: e.y + dy
+                        });
+                    }
+                    b.whiskers.forEach((w, k) => w && seg(b.edges[k], w));
+                }
                 if (p.metadata && p.metadata.label != null) {
                     ctx.fillStyle = color;
                     ctx.fillText(String(p.metadata.label), p.x + 5 * s, p.y - 5 * s);
@@ -3054,7 +3461,7 @@ window.wpdAgent = (function() {
             if (!(imageIndex >= 0 && imageIndex < decoded.length)) {
                 throw new Error(`axes "${a.name}": image ${imageIndex} does not exist`);
             }
-            const axes = makeAxes(a);
+            const axes = makeAxes(a, decoded[imageIndex]);
             plotData.addAxes(axes);
             axesByName.set(a.name, axes);
             axesSpecByName.set(a.name, a);
@@ -3067,9 +3474,15 @@ window.wpdAgent = (function() {
                 type: a.type || 'xy',
                 image: imageIndex,
                 checks,
-                worstCheckErrorPercent: checks.length ? worst : null
+                worstCheckErrorPercent: checks.length ? worst : null,
+                // pie: the disc found; radar: the spokes found
+                found: axesFound.get(axes) || undefined
             });
-            if (checks.length === 0 && a.type !== 'image') {
+            const found = axesFound.get(axes);
+            if (found && found.spokesGiven != null) {
+                report.warnings.push(`axes "${a.name}": ${found.spokes} spokes found, "spokes" says ${found.spokesGiven} (the spec's number is used)`);
+            }
+            if (checks.length === 0 && !['image', 'pie', 'radar'].includes(a.type)) {
                 report.warnings.push(`axes "${a.name}": no calibration checks; add "checks" with other labelled ticks`);
             } else if (worst > 1) {
                 report.warnings.push(`axes "${a.name}": a calibration check is off by ${worst}% of the axis`);
@@ -3141,6 +3554,20 @@ window.wpdAgent = (function() {
             if (d.sort) {
                 sortDataset(ds, axes, d.sort);
             }
+            if (d.errorBars) {
+                if (!['y', 'x', 'both'].includes(d.errorBars)) {
+                    throw new Error(`dataset "${d.name}": "errorBars" is "y", "x" or "both"`);
+                }
+                if (!wpd.ErrorBarTool.isSupported(axes)) {
+                    throw new Error(`dataset "${d.name}": error bars need xy, bar or image axes`);
+                }
+                entry.errorBars = findErrorBars(ds, decoded[imageIndex].imageData, d.errorBars);
+                for (const [dir, r] of Object.entries(entry.errorBars)) {
+                    if (r.found < r.of) {
+                        report.warnings.push(`dataset "${d.name}": ${dir} error bars found at ${r.found} of ${r.of} points (none drawn there, or hidden by the marker)`);
+                    }
+                }
+            }
             const table = tableFor(ds);
             entry.count = ds.getCount();
             entry.fields = table.fields;
@@ -3164,6 +3591,44 @@ window.wpdAgent = (function() {
                 ds,
                 image: imageIndex
             });
+            // box plots: the outliers in their own dataset, as the Box Plot tool
+            const outliers = entry.extraction && entry.extraction.outliers;
+            if (outliers) {
+                delete entry.extraction.outliers;
+            }
+            if (outliers && outliers.length) {
+                const od = new wpd.Dataset();
+                od.name = d.name + ' Outliers';
+                if (names.has(od.name)) {
+                    throw new Error(`two datasets are named "${od.name}"; names must be unique in a project`);
+                }
+                names.add(od.name);
+                od.colorRGB = new wpd.Color(80, 80, 80);
+                if (axes.dataPointsHaveLabels) {
+                    od.setMetadataKeys(['label']);
+                }
+                for (const o of outliers) {
+                    od.addPixel(o.x, o.y, o.label != null ? {
+                        label: o.label
+                    } : undefined);
+                }
+                plotData.addDataset(od);
+                plotData.setAxesForDataset(od, axes);
+                const t = tableFor(od);
+                report.datasets.push({
+                    name: od.name,
+                    axes: d.axes,
+                    image: imageIndex,
+                    count: od.getCount(),
+                    fields: t.fields,
+                    rows: t.rows,
+                    pixels: od.getAllPixels().map((p) => [+p.x.toFixed(2), +p.y.toFixed(2)])
+                });
+                datasets.push({
+                    ds: od,
+                    image: imageIndex
+                });
+            }
         }
 
         const overlays = [];

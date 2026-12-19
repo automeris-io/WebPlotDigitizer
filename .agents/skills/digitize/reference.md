@@ -60,7 +60,8 @@ A second Y scale (a right-hand axis): add another XY axes with the same `x1`/`x2
 right axis's `y1`/`y2` (their `px` on the right axis), and give the datasets read against it
 that axes' name.
 
-Bar axes: see [bar.md](bar.md). Polar axes: see [polar.md](polar.md). `"type": "image"` gives
+Bar axes: see [bar.md](bar.md). Polar axes: see [polar.md](polar.md). Pie and radar axes:
+see [pie_radar.md](pie_radar.md). `"type": "image"` gives
 plain pixel coordinates and needs no calibration.
 
 ### Datasets
@@ -108,6 +109,10 @@ plain pixel coordinates and needs no calibration.
   - `snap`: `true` (or a radius in px, default 8) moves the point onto the feature near it,
     as `snap` prints. A warning names points with nothing near (kept as given).
   - `label`: the point's label (bar charts).
+- `errorBars`: `"y"`, `"x"` or `"both"` finds the error bar at each point after the extraction
+  (as WPD's Error Bars tool): columns `Y Lo`/`Y Hi` (`Value ...` on bar axes). The run prints
+  `y error bars 5 of 5` (`mirrored`: a hidden half copied from the other) and warns about
+  points with none.
 - `sort`: reorders the points by `"x"`, `"y"` (data), `"theta"` (polar), `"px"` or `"py"`
   (pixel). Use it when you mix extracted and manual points, or for polar curves.
 
@@ -127,7 +132,9 @@ yourself for these:
 | Heatmaps (cells colored by value, with a color bar) | `heatmap` with the values at the color bar's outermost labeled ticks (the bar and ticks are found) |
 | Filled areas, stacked or translucent | `area`, one dataset per layer with its color where it shows alone |
 | A dashed line with markers on it | `averaging-window` with an `exclude` box around each marker |
-| What the algorithms can't separate (markers on the frame, error bars, line ends hidden by an axis) | `points` with `px`, `"snap": true` to make an approximate `px` exact |
+| Error bars at markers or bar ends | `"errorBars": "y"` on the dataset |
+| Box plots (`draft` says `looks like box plots`) | `box-plot`, one dataset for all boxes of a color group |
+| What the algorithms can't separate (markers on the frame, line ends hidden by an axis) | `points` with `px`, `"snap": true` to make an approximate `px` exact |
 | Values printed on the chart | `points` with `data` (XY axes; dates allowed) |
 
 ### Algorithms and params
@@ -146,6 +153,8 @@ Params left out take WPD's defaults; for the X-step algorithms those come from t
 | `trace` | `via: [[px, py], ...]` (two or more pixels along the curve, in order), `step` (px along the path, default 10) | The cheapest path through the via points over the color's ink (in the mask), on the stroke's middle: loops, vertical parts, spirals, a curve through crossings (put a via point on each side of a crossing) and gaps. Points every `step` px along the path, in path order (use `sort` for x order); they are kept as placed by hand when the project is run again in WPD. Warns about via points not on the ink and stretches of the path off the ink (`extraction.gaps`) |
 | `marker-finder` | `markerSize` (px, default `auto`) | Markers with no shape or size given: the template is learned from the chart's own isolated markers (or measured on the line when every marker is on one). Overlapping markers and markers on a line of their color are found too. `extraction.params.foundSize` is the marker width it used. Try it first for markers; `markers` (a drawn shape) when it misses some |
 | `bars` | see [bar.md](bar.md) | One point at the top of each bar |
+| `box-plot` | `dir`: `"y"` (vertical, default) or `"x"` in `extract` | WPD's Box Plot tool: a point per box at its median with `Whisker Lo`, `Q1`, `Q3`, `Whisker Hi` columns, outliers in a dataset `<name> Outliers`; filled or outlined boxes, any color, no `color` needed. Searches the plot frame (or `box`); `labels` name the boxes on bar axes |
+| `pie-wedges`, `radar` | see [pie_radar.md](pie_radar.md) | Pie wedges with percent and color; radar vertices per spoke |
 | `heatmap` | `colorBar`: `{"v1": 0, "v2": 2, "log": false}`, the values at the outermost labeled ticks of the color bar (bottom/left = v1), which is found with its ticks (a run without v1/v2 prints the two ticks and their label boxes); `p1`/`p2` `[px, py]` only when it is not found (two labeled ticks, on the bar or their tick marks); `cell` (`auto`, or px per cell for rasters without cells) | A point per cell at its center with `value`, `row` and `col` columns (exports add a matrix table). The bar is followed to its ends; with no box the cells' region is found (no `color` needed). `extraction.params.grid` gives rows x cols; `ambiguous` the value range where the bar's colors repeat |
 | `area` | `xStep` (px, default 5) | The upper edge of a filled area of the color, to a fraction of a pixel (the middle of a line along it). Translucent areas that overlap: each layer's overlap colors are worked out from the palette, so a layer is read under the others too (give the color as seen where it is alone). A stacked layer (lower edge off the zero line) also gets `lower` and `height` columns. Inside the plot frame unless a mask is given; XY axes |
 

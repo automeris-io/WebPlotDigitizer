@@ -47,7 +47,8 @@ Read instead, when:
 | `draft` finds no axes, a residual stays over 1.5 px, a tilted scan, date or category axes, a broken or second Y axis | [calibrate.md](calibrate.md) |
 | Bars | [bar.md](bar.md) (`draft` makes bar axes when most data colors draw bars) |
 | Polar charts | [polar.md](polar.md) |
-| Series sampled at known X (dates, categories), markers missed, error bars, loops, values to place by hand | the method table in [reference.md](reference.md) |
+| Pie, donut or radar charts (`draft` says `looks like a pie`) | [pie_radar.md](pie_radar.md) |
+| Series sampled at known X (dates, categories), markers missed, error bars, box plots, loops, values to place by hand | the method table in [reference.md](reference.md) |
 | A position or size to measure (a marker, a line end, a tick) | the probes in [tools.md](tools.md) |
 
 ## Done when
