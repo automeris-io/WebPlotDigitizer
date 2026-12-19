@@ -1002,6 +1002,38 @@ window.wpdAgent = (function() {
         };
     }
 
+    // The right-hand Y axis (a second Y scale): `axes` on the image
+    // mirrored left to right, its y axis mirrored back (x -> W - x in WPD's
+    // continuous coordinates). Null unless at least two of its ticks have
+    // labels right of the frame.
+    async function rightAxis(b64, minLength) {
+        const im = await decode(b64);
+        const W = im.width;
+        const canvas = makeCanvas(W, im.height);
+        const ctx = canvas.getContext('2d');
+        ctx.translate(W, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(im.canvas, 0, 0);
+        const m = await axes(await canvasToB64(canvas), {
+            montage: false,
+            minLength: minLength
+        });
+        if (!m.y || !m.frame) {
+            return null;
+        }
+        const r2 = (v) => +v.toFixed(2);
+        const y = m.y;
+        y.line = r2(W - y.line);
+        (y.anchors || []).forEach((t) => {
+            t.px = [r2(W - t.px[0]), t.px[1]];
+            t.label = t.label && [W - t.label[2], t.label[1], W - t.label[0], t.label[3]];
+        });
+        (y.ticks || []).forEach((t) => (t.px = [r2(W - t.px[0]), t.px[1]]));
+        const frameRight = W - m.frame.box[0];
+        const labeled = (y.anchors || []).filter((t) => t.label && t.label[0] >= frameRight - 2);
+        return labeled.length >= 2 ? y : null;
+    }
+
     function boxOf(b) {
         return [b.x0, b.y0, b.x1, b.y1].map((v) => +v.toFixed(1));
     }
@@ -1492,6 +1524,7 @@ window.wpdAgent = (function() {
             minLength: minLength
         });
         const se = await series(b64, {});
+        const right = ax.x ? await rightAxis(b64, minLength) : null;
         const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
         const frame = se.frame ? se.frame.box : [0, 0, W, H];
         const plotArea = Math.max(1, (frame[2] - frame[0]) * (frame[3] - frame[1]));
@@ -1581,6 +1614,7 @@ window.wpdAgent = (function() {
             axesFound: !!ax.x,
             x: ax.x || null,
             y: ax.y || null,
+            r: right,
             legend: se.legend,
             bars: bars,
             grid: gridColors.length ? {
@@ -1599,7 +1633,9 @@ window.wpdAgent = (function() {
             out.montage = await labelMontage(im, ax.x ? [
                 ['x', ax.x],
                 ['y', ax.y]
-            ] : [], legendTags);
+            ].concat(right ? [
+                ['r', right]
+            ] : []) : [], legendTags);
             return out;
         }
         // the spec
@@ -1659,6 +1695,23 @@ window.wpdAgent = (function() {
                 name: axesName
             }, frag.axes));
             out.residual = frag.residual;
+            if (right && labels.r) {
+                // the right axis: the same x, its own y
+                const rf = axesSpec(ax.x, right, {
+                    x: labels.x,
+                    y: labels.r
+                });
+                if (rf.errors) {
+                    out.errors = rf.errors.map((e) => e.replace(/\by\b/g, 'r'));
+                    return out;
+                }
+                spec.axes.push(Object.assign({
+                    name: axesName + ' (right)'
+                }, rf.axes, {
+                    checks: rf.axes.checks.filter((c) => c.y != null)
+                }));
+                out.residual.r = rf.residual.y;
+            }
         }
         const categories = bars && labels.x ? labels.x.filter((v) => v != null).map(String) : null;
         const used = new Set();

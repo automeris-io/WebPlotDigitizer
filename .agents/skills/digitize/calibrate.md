@@ -45,6 +45,6 @@ ticks it found, or with `--min-length 0.15` for small plots.
   the labels are dates and the spacing is uniform in time.
 - **Broken axis** (a gap with another scale beyond it): `"breaks"` on the axes, see
   [reference.md](reference.md).
-- **Second Y axis** on the right: another XY axes with the same `x1`/`x2` and the right axis's
+- **Second Y axis** on the right (when `draft` finds none): another XY axes with the same `x1`/`x2` and the right axis's
   `y1`/`y2`; the datasets read against it name it.
 - Bar and polar charts: [bar.md](bar.md), [polar.md](polar.md).

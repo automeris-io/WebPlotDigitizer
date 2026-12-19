@@ -20,7 +20,8 @@ see is often resized. Read other files only when a step sends you there.
    values), and one dataset per data color over the plot area with text and legend left out,
    `"algorithm": "auto"`, `curves` with `"near": "all"` for several curves of one color, and
    `ignoreGrid` for gray series on a gray grid. A fit residual over 1.5 px means a label is
-   misread or skipped.
+   misread or skipped. A labeled right-hand y axis gets tags `r1..` and `r:` values: it
+   becomes the axes `Plot (right)`; give the series read against it that axes with `--set`.
 3. **Run.** `T run <work>/spec.json --quiet --issue-views`. Each dataset gets a check (its
    points drawn back over its ink), and the last line a verdict: `OK, nothing to look at`
    needs no image. For warnings, look at `issues.png` (crops of only the flagged spots) and
@@ -44,7 +45,7 @@ Read instead, when:
 
 | The figure | Read |
 | --- | --- |
-| `draft` finds no axes, a residual stays over 1.5 px, a tilted scan, date or category axes, a broken or second Y axis | [calibrate.md](calibrate.md) |
+| `draft` finds no axes, a residual stays over 1.5 px, a tilted scan, date or category axes, a broken axis, a right axis `draft` misses | [calibrate.md](calibrate.md) |
 | Bars | [bar.md](bar.md) (`draft` makes bar axes when most data colors draw bars) |
 | Polar charts | [polar.md](polar.md) |
 | Pie, donut or radar charts (`draft` says `looks like a pie`) | [pie_radar.md](pie_radar.md) |

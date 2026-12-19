@@ -640,11 +640,15 @@ async function cmdImageOp(args, op) {
                 };
                 const r = res.residual;
                 if (r) {
-                    console.log(`fit residual: x ${r.x} px, y ${r.y} px` + (Math.max(r.x || 0, r.y || 0) > 1.5 ? '  CHECK the values (a skipped or shifted label?)' : ''));
+                    console.log(`fit residual: x ${r.x} px, y ${r.y} px` + (r.r != null ? `, right ${r.r} px` : '') +
+                        (Math.max(r.x || 0, r.y || 0, r.r || 0) > 1.5 ? '  CHECK the values (a skipped or shifted label?)' : ''));
                 }
                 console.log(`${args.append ? 'added to' : 'wrote'} ${args.out}: ${added.axes[0].type} axes ${added.axes[0].name}, ${added.datasets.length} dataset(s): ` +
                     added.datasets.map((d) => `${d.name} (${d.extract.color}, ${d.extract.algorithm}` +
                         (d.extract.params && d.extract.params.near === 'all' ? ' near all' : '') + (d.extract.ignoreGrid ? ', grid ignored' : '') + ')').join('; '));
+                if (spec.axes.length > 1 && spec.axes[1].name.endsWith('(right)')) {
+                    console.log(`the right axis is "${spec.axes[1].name}": give each dataset read against it that axes, e.g. --set "datasets[Series L2].axes=${spec.axes[1].name}"`);
+                }
                 console.log(`next: run ${args.out} --quiet --issue-views`);
                 return;
             }
@@ -671,8 +675,10 @@ async function cmdImageOp(args, op) {
                 for (const [name, a] of [
                         ['x', res.x],
                         ['y', res.y]
-                    ]) {
-                    console.log(axisText(name, a));
+                    ].concat(res.r ? [
+                        ['r', res.r]
+                    ] : [])) {
+                    console.log(axisText(name, a).replace(/^r axis/, 'right y axis'));
                 }
             }
             if (res.grid) {
@@ -682,7 +688,8 @@ async function cmdImageOp(args, op) {
                 (res.series.length ? res.series.map((c) => `${c.hex} ${c.kind}` + (c.curves > 1 ? ` (${c.curves} curves)` : '') +
                     (c.ignoreGrid ? ' on the grid' : '') + (c.legend ? ` legend ${c.legend}` : '')).join('; ') : 'none found'));
             if (montageOut) {
-                console.log(`labels: ${montageOut} (tags x1.. left to right, y1.. bottom to top, L1.. legend entries)`);
+                console.log(`labels: ${montageOut} (tags x1.. left to right, y1.. bottom to top,` + (res.r ? ' r1.. right axis bottom to top,' : '') +
+                    ' L1.. legend entries)');
             }
             if (!res.x || !(res.x.anchors || []).length || !(res.y.anchors || []).length) {
                 console.log('next: the axes were not found; calibrate by hand (calibrate.md)');
@@ -690,7 +697,8 @@ async function cmdImageOp(args, op) {
             }
             const q = (n) => Array(n).fill('?').join(',');
             const tags = res.legend ? res.legend.entries.map((e, k) => `L${k + 1}:?`).join(',') : '';
-            console.log(`next: draft ${file}${panelArgs} --labels "x:${q(res.x.anchors.length)} y:${q(res.y.anchors.length)}"` +
+            console.log(`next: draft ${file}${panelArgs} --labels "x:${q(res.x.anchors.length)} y:${q(res.y.anchors.length)}` +
+                (res.r ? ` r:${q(res.r.anchors.length)}` : '') + '"' +
                 (tags ? ` --names "${tags}"` : '') + ' --out <work folder>/spec.json');
         } else if (op === 'polar') {
             const labels = args.labels ? parsePolarLabels(args.labels) : null;
@@ -856,9 +864,9 @@ function colorText(c) {
 function parseLabels(text) {
     const out = {};
     for (const part of String(text).trim().split(/\s+/)) {
-        const m = /^([xy]):(.*)$/.exec(part);
+        const m = /^([xyr]):(.*)$/.exec(part);
         if (!m) {
-            fail(`--labels: expected x:v1,v2,... y:v1,v2,... (got ${part})`);
+            fail(`--labels: expected x:v1,v2,... y:v1,v2,... [r:v1,v2,... for a right axis] (got ${part})`);
         }
         out[m[1]] = m[2].split(',').map((v) => v === '_' || v === '' ? null : Number.isFinite(+v) ? +v : v);
     }
