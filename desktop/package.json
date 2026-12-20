@@ -1,7 +1,7 @@
 {
   "name": "webplotdigitizer",
   "productName": "WebPlotDigitizer",
-  "version": "5.5.0",
+  "version": "5.5.1",
   "description": "Extract data from charts",
   "main": "index.js",
   "scripts": {

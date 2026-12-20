@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-WebPlotDigitizer (WPD) is a computer vision-assisted tool for extracting numerical data from images of charts and graphs. It's a browser-based application (v5.5) written primarily in vanilla JavaScript, with a Python build system and an optional Electron-based desktop app.
+WebPlotDigitizer (WPD) is a computer vision-assisted tool for extracting numerical data from images of charts and graphs. It's a browser-based application (v5.5.1) written primarily in vanilla JavaScript, with a Python build system and an optional Electron-based desktop app.
 
 - **License**: GNU AGPL v3
 - **Main Author**: Ankit Rohatgi (plots@automeris.io)
