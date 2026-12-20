@@ -1436,7 +1436,10 @@ window.wpdAgent = (function() {
         const W = im.width,
             H = im.height;
         const r1 = (v) => Math.round(v * 10) / 10;
-        return wpd.plotFrame.panels(im.imageData).map((p) => {
+        // full size: a figure reduced to 1400 px turns thin axes faint
+        return wpd.plotFrame.panels(im.imageData, {
+            maxSide: 10000
+        }).map((p) => {
             const r = p.rect,
                 c = wpd.plotFrame.labelRegion(r);
             return {
@@ -1459,9 +1462,11 @@ window.wpdAgent = (function() {
         const W = im.width,
             H = im.height;
         // full size: a page reduced to 1400 px turns thin axes faint
+        // (panels of a small multi-panel figure are a twentieth of the page)
         const ps = wpd.plotFrame.panels(im.imageData, {
-            minSize: 0.06,
-            maxSide: 6000
+            minSize: 0.05,
+            minLength: 0.05,
+            maxSide: 10000
         });
         if (!ps.length) {
             return [];
@@ -1692,10 +1697,14 @@ window.wpdAgent = (function() {
             // markers of several shapes (series told apart by their
             // markers): the shapes, matched to legend entries
             let shapes = null;
-            // (not the dots and dashes of lines told apart by style)
+            // (not the dots and dashes of lines told apart by style; not
+            // markers of a few pixels, whose shapes can't be told apart: the
+            // small dots of a scatter plot split into made-up shapes)
             if (['markers', 'line+markers', 'mixed'].includes(cls.kind) && !styles) {
                 const res = wpd.markerShapes.find(m, W, H);
-                if (res.groups.length >= 2) {
+                // (shapes of 8 px or less are not told apart reliably)
+                const size = cls.markerSize || wpd.stats.median(res.groups.map((g) => g.size));
+                if (res.groups.length >= 2 && size >= 9) {
                     wpd.markerShapes.matchLegend(res, im.imageData, legend.entries, rgb, c.distance);
                     shapes = res.groups.map((g) => ({
                         shape: g.name,
@@ -4103,46 +4112,60 @@ window.wpdAgent = (function() {
     function dataLabelChecks(decoded, datasets) {
         const warnings = [];
         decoded.forEach((im, imageIndex) => {
-            const here = datasets.filter((d) => d.image === imageIndex && d.ds.getCount() > 0 &&
+            const onImage = datasets.filter((d) => d.image === imageIndex && d.ds.getCount() > 0 &&
                 (d.axes instanceof wpd.XYAxes || d.axes instanceof wpd.BarAxes));
-            if (!here.length) {
-                return;
-            }
-            const points = [];
-            here.forEach((d) => {
-                for (let i = 0; i < d.ds.getCount(); i++) {
-                    const p = d.ds.getPixel(i);
-                    points.push({
-                        x: p.x,
-                        y: p.y,
-                        d: d,
-                        i: i
-                    });
+            // per axes, in its own plot area (the frame its calibration
+            // points pick: one panel of a figure); none found, no check, as
+            // the tick labels outside it would read as data labels
+            for (const axes of new Set(onImage.map((d) => d.axes))) {
+                const here = onImage.filter((d) => d.axes === axes);
+                const hints = [];
+                for (let i = 0; i < axes.calibration.getCount(); i++) {
+                    const c = axes.calibration.getPoint(i);
+                    hints.push([c.px, c.py]);
                 }
-            });
-            const frame = wpd.plotFrame.detect(im.imageData);
-            const box = frame ? [frame.box.x0, frame.box.y0, frame.box.x1, frame.box.y1] : null;
-            const labels = wpd.labelReader.dataLabels(im.imageData, points, {
-                box: box
-            });
-            for (const l of labels) {
-                const p = points[l.point];
-                const axes = p.d.axes;
-                const k = axes instanceof wpd.XYAxes ? 1 : 0;
-                const value = axes.pixelToData(p.x, p.y)[k];
-                const perPx = Math.max(Math.abs(axes.pixelToData(p.x, p.y + 1)[k] - value), Math.abs(axes.pixelToData(p.x + 1, p.y)[k] - value));
-                const tol = 0.5 * Math.pow(10, -(l.decimals || 0)) + 1.5 * perPx;
-                const e = p.d.entry;
-                e.dataLabels = e.dataLabels || {
-                    checked: 0,
-                    agree: 0
-                };
-                e.dataLabels.checked++;
-                if (Math.abs(value - l.value) <= tol) {
-                    e.dataLabels.agree++;
-                } else {
-                    warnings.push(`dataset "${p.d.ds.name}": data label "${l.text}" at [${l.box.join(',')}] reads ${l.value}, ` +
-                        `point ${p.i + 1} [${p.x.toFixed(1)}, ${p.y.toFixed(1)}] is ${+value.toPrecision(4)} (beyond rounding ±${+tol.toPrecision(2)})`);
+                const frame = wpd.plotFrame.detect(im.imageData, {
+                    hints: hints,
+                    minLength: 0.1
+                });
+                if (!frame) {
+                    continue;
+                }
+                const box = [frame.box.x0, frame.box.y0, frame.box.x1, frame.box.y1];
+                const points = [];
+                here.forEach((d) => {
+                    for (let i = 0; i < d.ds.getCount(); i++) {
+                        const p = d.ds.getPixel(i);
+                        points.push({
+                            x: p.x,
+                            y: p.y,
+                            d: d,
+                            i: i
+                        });
+                    }
+                });
+                const labels = wpd.labelReader.dataLabels(im.imageData, points, {
+                    box: box
+                });
+                for (const l of labels) {
+                    const p = points[l.point];
+                    const axes = p.d.axes;
+                    const k = axes instanceof wpd.XYAxes ? 1 : 0;
+                    const value = axes.pixelToData(p.x, p.y)[k];
+                    const perPx = Math.max(Math.abs(axes.pixelToData(p.x, p.y + 1)[k] - value), Math.abs(axes.pixelToData(p.x + 1, p.y)[k] - value));
+                    const tol = 0.5 * Math.pow(10, -(l.decimals || 0)) + 1.5 * perPx;
+                    const e = p.d.entry;
+                    e.dataLabels = e.dataLabels || {
+                        checked: 0,
+                        agree: 0
+                    };
+                    e.dataLabels.checked++;
+                    if (Math.abs(value - l.value) <= tol) {
+                        e.dataLabels.agree++;
+                    } else {
+                        warnings.push(`dataset "${p.d.ds.name}": data label "${l.text}" at [${l.box.join(',')}] reads ${l.value}, ` +
+                            `point ${p.i + 1} [${p.x.toFixed(1)}, ${p.y.toFixed(1)}] is ${+value.toPrecision(4)} (beyond rounding ±${+tol.toPrecision(2)})`);
+                    }
                 }
             }
         });
@@ -4560,6 +4583,14 @@ window.wpdAgent = (function() {
             if (d.vector) {
                 // exact points from the PDF's drawing, as placed by hand
                 const v = await vectorPoints(d, pdfs);
+                // within: only the points in a box of the image (one panel)
+                const w = d.vector.within;
+                if (w) {
+                    if (!Array.isArray(w) || w.length !== 4) {
+                        throw new Error(`dataset "${d.name}": vector "within" is a box [x0, y0, x1, y1] in image px`);
+                    }
+                    v.points = v.points.filter(([x, y]) => x >= w[0] && x <= w[2] && y >= w[1] && y <= w[3]);
+                }
                 const before = ds.getCount();
                 for (const [x, y] of v.points) {
                     ds.setManual(ds.addPixel(x, y), true);

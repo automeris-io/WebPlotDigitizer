@@ -2675,6 +2675,13 @@ test('vectors: exact series, axes and bars from a vector PDF', async () => {
                 page: 2
             })
         }, {
+            // one panel's points: x 0..5 (150..600 px at scale 3)
+            name: 'Left circles',
+            axes: 'Chart',
+            vector: vector(4, {
+                within: [0, 0, 600, 1000]
+            })
+        }, {
             name: 'Cropped circles',
             axes: 'Crop',
             vector: vector(4, {
@@ -2698,5 +2705,36 @@ test('vectors: exact series, axes and bars from a vector PDF', async () => {
     close(rows.Squares, VECTOR_SQUARES);
     close(rows.Circles, VECTOR_CIRCLES);
     close(rows['Cropped circles'], VECTOR_CIRCLES);
+    expect(VECTOR_CIRCLES.some((r) => r[0] > 5)).toBe(true);
+    close(rows['Left circles'], VECTOR_CIRCLES.filter((r) => r[0] <= 5));
     close(rows.Bars, VECTOR_BARS);
+});
+
+test('series: the small dots of a scatter plot are one series, not split into made-up shapes', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-dots');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    // 400 dots 4 px wide, many overlapping, around a falling line
+    const png = await makeChart(page, `(ctx) => {
+        let seed = 11;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        ctx.fillStyle = '#4040ff';
+        for (let k = 0; k < 400; k++) {
+            const x = 0.2 + 9.6 * rnd(),
+                y = 90 - 7 * x + 25 * (rnd() - 0.5);
+            ctx.beginPath();
+            ctx.arc(100 + 60 * x, 500 - 4 * y, 2, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+    }`);
+    const image = path.join(dir, 'dots.png');
+    fs.writeFileSync(image, png);
+    const out = cli('series', image);
+    expect(out).toMatch(/#4040ff\s+markers/);
+    expect(out).not.toMatch(/shapes:/);
 });
