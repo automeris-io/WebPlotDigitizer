@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 17:09-0800\n"
+"POT-Creation-Date: 2026-12-19 18:14-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: ja\n"
@@ -1063,8 +1063,10 @@ msgid "Find All"
 msgstr "すべて検出"
 
 #: templates/_sidebars.html:60
-msgid "Click a point: its error bar · Drag an end to move it · Delete: remove"
-msgstr "点をクリック: 誤差棒を検出 · 端をドラッグして移動 · Delete: 削除"
+msgid ""
+"Click a point: its error bar · By hand: drag from the point or an end, or"
+" click an end and use the arrow keys · Delete: remove"
+msgstr "点をクリック: 誤差棒を検出 · 手動: 点または端からドラッグ、または端をクリックして矢印キー · Delete: 削除"
 
 #: templates/_sidebars.html:69
 msgid ""
@@ -2326,8 +2328,8 @@ msgid "Outliers"
 msgstr "外れ値"
 
 #: templates/_strings.html:62
-msgid "No error bar found at this point"
-msgstr "この点には誤差棒が見つかりません"
+msgid "No error bar found at this point: drag from it to set one"
+msgstr "この点には誤差棒が見つかりません: 点からドラッグして設定できます"
 
 #: templates/_strings.html:63
 msgid ""

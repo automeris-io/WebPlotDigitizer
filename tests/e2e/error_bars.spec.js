@@ -152,6 +152,102 @@ test('XY: Find All, drag an end, delete one, table, export, save and load', asyn
     expect(again.rawData).toEqual(t.rawData);
 });
 
+test('by hand: nudge an end with the arrow keys, set one where none is found, undo, kept by Find All', async ({
+    page
+}) => {
+    await openApp(page);
+    // the last point has no error bar drawn
+    await loadImage(page, await makeChart(page, draw.replace(/ctx\.beginPath\(\);\s+ctx\.moveTo\(cx, top\)/, 'if (x === 9) { ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.fill(); continue; } $&')));
+    await calibrateXY(page);
+    await page.locator('#manual-select-button').click();
+    await page.keyboard.down('Alt');
+    for (const [x, y] of POINTS) {
+        await clickImage(page, ...px(x, y));
+    }
+    await page.keyboard.up('Alt');
+    await page.keyboard.press('b');
+    await page.locator('#error-bar-find-all').click();
+    await expect(page.locator('#error-bar-status')).toContainText('4');
+    const bar = (i) => page.evaluate((i) => wpd.tree.getActiveDataset().getErrorBar(i, 'y'), i);
+    const found = await bar(0);
+
+    // click the top end: it is selected, not searched again; arrow keys
+    // move it along the stem only, Shift faster
+    await clickImage(page, ...px(1, 38));
+    await page.keyboard.press('ArrowLeft');
+    expect(await bar(0)).toEqual(found);
+    for (let k = 0; k < 3; k++) {
+        await page.keyboard.press('ArrowUp');
+    }
+    const small = found[0].y - (await bar(0))[0].y;
+    expect(small).toBeGreaterThan(0);
+    await page.keyboard.press('Shift+ArrowUp');
+    const nudged = await bar(0);
+    expect(found[0].y - nudged[0].y - small).toBeCloseTo(small / 3 * 10, 3);
+    expect(nudged[0].x).toBe(found[0].x);
+    expect(nudged[0].manual).toBe(true);
+    expect(nudged[1]).toEqual(found[1]);
+
+    // the nudges are one undo step
+    await page.locator('#point-undo').click();
+    expect(await bar(0)).toEqual(found);
+    await page.locator('#point-redo').click();
+    expect(await bar(0)).toEqual(nudged);
+
+    // nothing found at the last point: drag up from it, the other side mirrors
+    await clickImage(page, ...px(9, 60));
+    await expect(page.locator('#error-bar-status')).toContainText('drag from it');
+    expect(await bar(4)).toBe(null);
+    const drag = async (from, to) => {
+        const a = await imageToScreen(page, ...from),
+            b = await imageToScreen(page, ...to);
+        await page.mouse.move(a.x, a.y);
+        await page.mouse.down();
+        await page.mouse.move(b.x, b.y, {
+            steps: 5
+        });
+        await page.mouse.up();
+    };
+    await drag(px(9, 60), px(9, 75));
+    let t = await table(page);
+    expect(Math.abs(t.rawData[4][3] - 75)).toBeLessThan(0.3);
+    expect(Math.abs(t.rawData[4][2] - 45)).toBeLessThan(0.3);
+    expect((await bar(4))[1].mirrored).toBe(true);
+    // then the other end on its own; the whole drag is one undo step
+    await drag(px(9, 45), px(9, 52));
+    t = await table(page);
+    expect(Math.abs(t.rawData[4][2] - 52)).toBeLessThan(0.3);
+    expect(Math.abs(t.rawData[4][3] - 75)).toBeLessThan(0.3);
+
+    // an end stops at its point
+    const before = await bar(4);
+    await drag(px(9, 52), px(9, 66));
+    t = await table(page);
+    expect(Math.abs(t.rawData[4][2] - 60)).toBeLessThan(0.3);
+    await page.waitForTimeout(1100);
+    await drag(px(9, 75), px(9, 80));
+    await page.locator('#point-undo').click();
+    expect(Math.abs((await table(page)).rawData[4][3] - 75)).toBeLessThan(0.3);
+    expect(before[0].manual).toBe(true);
+
+    // Find All and a click on the point keep what was set by hand
+    const byHand = [await bar(0), await bar(4)];
+    await page.locator('#error-bar-find-all').click();
+    await expect(page.locator('#error-bar-status')).toContainText('5');
+    await clickImage(page, ...px(1, 30));
+    expect([await bar(0), await bar(4)]).toEqual(byHand);
+    // the point selected: the first press picks the end on that side
+    await page.keyboard.press('ArrowDown');
+    expect(await bar(0)).toEqual(byHand[0]);
+    await page.keyboard.press('ArrowDown');
+    expect((await bar(0))[1].y).toBeGreaterThan(byHand[0][1].y);
+    // Delete, then a click finds it afresh
+    await page.keyboard.press('Delete');
+    expect(await bar(0)).toBe(null);
+    await clickImage(page, ...px(1, 30));
+    expect(await bar(0)).toEqual(found);
+});
+
 test('bars: error bars drawn over the bars, Value Lo / Value Hi', async ({
     page
 }) => {

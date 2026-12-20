@@ -124,9 +124,10 @@ wpd.Dataset = class {
     // Error bars of a point along dir ('y': vertical, 'x': horizontal): its
     // two ends in image pixels, [{x, y}, {x, y}] (toward smaller, then
     // larger image coordinates; an end copied from the other side has
-    // mirrored: true), saved on the point as errorBars: {y: [...], x: [...]};
-    // null removes them
-    setErrorBar(index, dir, ends) {
+    // mirrored: true, one placed by hand manual: true), saved on the point as
+    // errorBars: {y: [...], x: [...]}; null removes them. kind: the change
+    // reported, 'move' for an end being dragged or nudged
+    setErrorBar(index, dir, ends, kind) {
         const pt = this._dataPoints[index];
         if (pt == null) {
             return;
@@ -150,9 +151,12 @@ wpd.Dataset = class {
             if (e.mirrored) {
                 end.mirrored = true;
             }
+            if (e.manual) {
+                end.manual = true;
+            }
             return end;
         });
-        this._changed('update', index);
+        this._changed(kind || 'update', index);
     }
 
     getErrorBar(index, dir) {

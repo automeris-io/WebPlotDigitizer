@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 17:09-0800\n"
+"POT-Creation-Date: 2026-12-19 18:14-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: ru\n"
@@ -1111,10 +1111,13 @@ msgid "Find All"
 msgstr "Найти все"
 
 #: templates/_sidebars.html:60
-msgid "Click a point: its error bar · Drag an end to move it · Delete: remove"
+msgid ""
+"Click a point: its error bar · By hand: drag from the point or an end, or"
+" click an end and use the arrow keys · Delete: remove"
 msgstr ""
-"Щелчок по точке: её планка погрешности · Перетащите конец, чтобы сдвинуть"
-" · Delete: удалить"
+"Щелчок по точке: её планка погрешности · Вручную: тяните от точки или за "
+"конец либо щёлкните конец и используйте клавиши со стрелками · Delete: "
+"удалить"
 
 #: templates/_sidebars.html:69
 msgid ""
@@ -2428,8 +2431,10 @@ msgid "Outliers"
 msgstr "Выбросы"
 
 #: templates/_strings.html:62
-msgid "No error bar found at this point"
-msgstr "У этой точки планка погрешности не найдена"
+msgid "No error bar found at this point: drag from it to set one"
+msgstr ""
+"У этой точки планка погрешности не найдена: потяните от точки, чтобы "
+"задать её"
 
 #: templates/_strings.html:63
 msgid ""

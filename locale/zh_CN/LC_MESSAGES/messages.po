@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  WebPlotDigitizer\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 17:09-0800\n"
+"POT-Creation-Date: 2026-12-19 18:14-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: nkh0472 <nkh0472@hotmail.com>\n"
 "Language: zh_CN\n"
@@ -1062,8 +1062,10 @@ msgid "Find All"
 msgstr "全部查找"
 
 #: templates/_sidebars.html:60
-msgid "Click a point: its error bar · Drag an end to move it · Delete: remove"
-msgstr "单击点：查找其误差线 · 拖动端点以移动 · Delete：删除"
+msgid ""
+"Click a point: its error bar · By hand: drag from the point or an end, or"
+" click an end and use the arrow keys · Delete: remove"
+msgstr "单击点：查找其误差线 · 手动：从点或端点拖动，或单击端点后使用方向键 · Delete：删除"
 
 #: templates/_sidebars.html:69
 msgid ""
@@ -2323,8 +2325,8 @@ msgid "Outliers"
 msgstr "离群值"
 
 #: templates/_strings.html:62
-msgid "No error bar found at this point"
-msgstr "此点没有找到误差线"
+msgid "No error bar found at this point: drag from it to set one"
+msgstr "此点没有找到误差线：从该点拖动即可设置"
 
 #: templates/_strings.html:63
 msgid ""

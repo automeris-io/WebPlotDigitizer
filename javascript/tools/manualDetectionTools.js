@@ -298,6 +298,8 @@ wpd.DataPointsRepainter = class {
         this._axes = axes;
         this._dataset = dataset;
         this.painterName = 'dataPointsRepainter';
+        // the error bar end picked in the Error Bars tool: {index, dir, end}
+        this.selectedEnd = null;
     }
 
     drawPoints() {
@@ -493,6 +495,7 @@ wpd.DataPointsRepainter = class {
         const color = ds.colorRGB.toRGBString();
         // caps 6 screen px to each side
         const half = wpd.toolUtils.reach(6);
+        const picked = this.selectedEnd;
         for (let i = 0; i < ds.getCount(); i++) {
             const p = ds.getPixel(i);
             for (const dir of ['y', 'x']) {
@@ -515,7 +518,9 @@ wpd.DataPointsRepainter = class {
                         x: e.x,
                         y: e.y + half
                     }];
-                    wpd.graphicsHelper.drawPolyline(cap, color, 1.5, false, e.mirrored ? [4, 3] : null, true);
+                    const isPicked = picked != null && picked.index === i && picked.dir === dir && ends[picked.end] === e;
+                    wpd.graphicsHelper.drawPolyline(cap, isPicked ? "rgb(0,200,0)" : color, isPicked ? 3 : 1.5, false,
+                        e.mirrored ? [4, 3] : null, true);
                 }
             }
         }
