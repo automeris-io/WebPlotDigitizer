@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  WebPlotDigitizer\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 13:41-0800\n"
+"POT-Creation-Date: 2026-12-19 16:46-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: nkh0472 <nkh0472@hotmail.com>\n"
 "Language: zh_CN\n"
@@ -529,12 +529,12 @@ msgid "Faster rate of movement"
 msgstr "快速移动"
 
 #: templates/_popups.html:281
-msgid "Select next point"
-msgstr "选择下一个点"
-
-#: templates/_popups.html:285
 msgid "Select previous point"
 msgstr "选择上一个点"
+
+#: templates/_popups.html:285
+msgid "Select next point"
+msgstr "选择下一个点"
 
 #: templates/_popups.html:288
 msgid "Del/Backspace"

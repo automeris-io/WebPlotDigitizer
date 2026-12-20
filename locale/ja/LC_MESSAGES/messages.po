@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 13:41-0800\n"
+"POT-Creation-Date: 2026-12-19 16:46-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: ja\n"
@@ -530,12 +530,12 @@ msgid "Faster rate of movement"
 msgstr "より速く移動"
 
 #: templates/_popups.html:281
-msgid "Select next point"
-msgstr "次の点を選択"
-
-#: templates/_popups.html:285
 msgid "Select previous point"
 msgstr "前の点を選択"
+
+#: templates/_popups.html:285
+msgid "Select next point"
+msgstr "次の点を選択"
 
 #: templates/_popups.html:288
 msgid "Del/Backspace"

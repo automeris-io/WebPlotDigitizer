@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 13:41-0800\n"
+"POT-Creation-Date: 2026-12-19 16:46-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: ru\n"
@@ -546,12 +546,12 @@ msgid "Faster rate of movement"
 msgstr "Более быстрое перемещение"
 
 #: templates/_popups.html:281
-msgid "Select next point"
-msgstr "Выбрать следующую точку"
-
-#: templates/_popups.html:285
 msgid "Select previous point"
 msgstr "Выбрать предыдущую точку"
+
+#: templates/_popups.html:285
+msgid "Select next point"
+msgstr "Выбрать следующую точку"
 
 #: templates/_popups.html:288
 msgid "Del/Backspace"
@@ -1895,7 +1895,9 @@ msgstr "Пропустить коррекцию поворота"
 msgid ""
 "Fill X1, X2, Y1 and Y2 from the tick labels next to the points (when read"
 " clearly)"
-msgstr "Заполнять X1, X2, Y1 и Y2 по подписям делений рядом с точками (если они прочитаны чётко)"
+msgstr ""
+"Заполнять X1, X2, Y1 и Y2 по подписям делений рядом с точками (если они "
+"прочитаны чётко)"
 
 #: templates/_sidebars.html:622
 msgid "Read values from tick labels"
