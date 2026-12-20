@@ -2211,6 +2211,108 @@ test('figures: the figures of a document page, without the body text and caption
     expect(cols[1].box[0]).toBeGreaterThan(560);
 });
 
+test('figures: small panels with hairline axes on a page full of text, also rendered large', async ({
+    page
+}) => {
+    test.setTimeout(120000);
+    const dir = test.info().outputPath('digitize-figures-text');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    for (const k of [1, 3]) {
+        // two columns of text; six L-shaped panels in the right one
+        const png = await makePng(page, 1700 * k, 2400 * k, `(ctx) => {
+            ctx.scale(${k}, ${k});
+            ctx.fillStyle = '#111';
+            ctx.font = '22px serif';
+            const line = 'The measured response follows the model closely over the whole range of inputs tried.';
+            for (let y = 80; y < 2340; y += 27) {
+                ctx.fillText(line, 90, y, 720);
+                if (y < 900 || y > 1560) {
+                    ctx.fillText(line, 880, y, 720);
+                }
+            }
+            for (let p = 0; p < 6; p++) {
+                const x = 960 + 225 * (p % 3), y = 990 + 250 * Math.floor(p / 3);
+                ctx.fillStyle = '#000';
+                ctx.fillRect(x, y, 1.2, 190);
+                ctx.fillRect(x, y + 190, 180, 1.2);
+                ctx.font = '13px sans-serif';
+                for (let t = 0; t <= 3; t++) {
+                    ctx.fillText((0.2 * t).toFixed(1), x - 26, y + 185 - 55 * t);
+                    ctx.fillText(String(t), x + 8 + 50 * t, y + 208);
+                }
+                ctx.fillStyle = '#1f77b4';
+                for (let q = 0; q < 40; q++) {
+                    ctx.fillRect(x + 8 + 4 * q, y + 30 + 3 * q + 17 * Math.sin(q * 2.4), 2, 2);
+                }
+            }
+        }`);
+        const image = path.join(dir, 'page' + k + '.png');
+        fs.writeFileSync(image, png);
+        const res = JSON.parse(cli('figures', image, '--json'));
+        expect(res.map((f) => f.panels), 'at ' + k + 'x').toEqual([6]);
+        const b = res[0].box.map((v) => v / k);
+        expect(b[0]).toBeGreaterThan(820);
+        expect(b[0]).toBeLessThan(940);
+        expect(b[1]).toBeGreaterThan(900);
+        expect(b[1]).toBeLessThan(990);
+        expect(b[2]).toBeGreaterThan(1585);
+        expect(b[3]).toBeGreaterThan(1440);
+        expect(b[3]).toBeLessThan(1545);
+    }
+});
+
+test('run: points past the calibration ticks are fine inside the plot frame, not outside it', async ({
+    page
+}) => {
+    const dir = test.info().outputPath('digitize-outside');
+    fs.mkdirSync(dir, {
+        recursive: true
+    });
+    await page.goto('/index.html');
+    fs.writeFileSync(path.join(dir, 'chart.png'), await makePng(page, 800, 600, `(ctx) => {
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(100, 50, 600, 450);
+    }`));
+    // ticks only over the middle of the axes
+    const run = (points) => {
+        const spec = path.join(dir, 'spec.json');
+        fs.writeFileSync(spec, JSON.stringify({
+            name: 'outside',
+            images: ['chart.png'],
+            axes: [{
+                name: 'Plot',
+                type: 'xy',
+                calibration: {
+                    x1: [300, 500, 1],
+                    x2: [500, 500, 2],
+                    y1: [100, 350, 1],
+                    y2: [100, 250, 2]
+                }
+            }],
+            datasets: [{
+                name: 'A',
+                axes: 'Plot',
+                points: points.map((px) => ({
+                    px
+                }))
+            }]
+        }));
+        return cli('run', spec);
+    };
+    expect(run([
+        [650, 80],
+        [400, 300]
+    ])).not.toContain('outside the calibrated area');
+    expect(run([
+        [760, 80],
+        [400, 300]
+    ])).toContain('1 point(s) lie well outside the calibrated area');
+});
+
 test('draft: a right-hand y axis becomes a second axes on the same x', async ({
     page
 }) => {

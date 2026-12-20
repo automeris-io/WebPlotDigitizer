@@ -457,6 +457,7 @@ wpd.plotFrame = (function() {
     return {
         detect: detect,
         panels: panels,
+        reduce: reduce,
         labelRegion: labelRegion,
         areaMask: areaMask
     };
