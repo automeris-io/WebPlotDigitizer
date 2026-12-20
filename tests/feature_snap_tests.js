@@ -154,6 +154,104 @@ QUnit.test("a marker on a line of its color: the marker", function(assert) {
     assert.ok(worst < 0.5, `worst ${worst.toFixed(3)} px`);
 });
 
+QUnit.test("solid markers larger than the window: the center from anywhere on them; not bars, wedges or grid cells", function(assert) {
+    const canvas = (draw) => {
+        const c = document.createElement('canvas');
+        c.width = 900;
+        c.height = 800;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, 900, 800);
+        draw(ctx);
+        return ctx.getImageData(0, 0, 900, 800);
+    };
+    const X = 400.3,
+        Y = 350.6,
+        r = 35;
+    const shapes = {
+        circle: (ctx) => ctx.arc(X, Y, r, 0, 2 * Math.PI),
+        diamond: (ctx) => [
+            [0, -r],
+            [r, 0],
+            [0, r],
+            [-r, 0]
+        ].forEach(([a, b]) => ctx.lineTo(X + a, Y + b)),
+        square: (ctx) => ctx.rect(X - r, Y - r, 2 * r, 2 * r)
+    };
+    for (const name of Object.keys(shapes)) {
+        // with an error bar and a line through it, of its color
+        const im = canvas(ctx => {
+            ctx.fillStyle = ctx.strokeStyle = 'rgb(38,123,69)';
+            ctx.fillRect(X - 5, Y - 120, 10, 240);
+            ctx.lineWidth = 9;
+            ctx.beginPath();
+            ctx.moveTo(X - 300, Y - 150);
+            ctx.lineTo(X + 300, Y + 150);
+            ctx.stroke();
+            ctx.beginPath();
+            shapes[name](ctx);
+            ctx.fill();
+        });
+        let worst = 0;
+        const missed = [];
+        // (a square only from well inside: at its rim it could be a bar)
+        const reach = name === 'square' ? 8 : name === 'diamond' ? 14 : 30;
+        for (const radius of [8, 10, 24]) {
+            for (let k = 0; k < 12; k++) {
+                const a = k * Math.PI / 6,
+                    q = k % 3 / 2 * (name === 'square' && radius === 24 ? 4 : reach);
+                const s = wpd.featureSnap.snap(im, X + q * Math.cos(a), Y + q * Math.sin(a), {
+                    radius: radius
+                });
+                if (s && s.kind === 'marker') {
+                    worst = Math.max(worst, Math.hypot(s.x - X, s.y - Y));
+                } else {
+                    missed.push(`${s && s.kind} ${radius} ${k} ${q}`);
+                }
+            }
+        }
+        assert.deepEqual(missed, [], `${name}: the marker from every click`);
+        assert.ok(worst < 0.6, `${name}: worst ${worst.toFixed(3)} px`);
+    }
+
+    const notMarker = (im, x, y, what) => {
+        for (const radius of [8, 24]) {
+            const s = wpd.featureSnap.snap(im, x, y, {
+                radius: radius
+            });
+            assert.ok(s == null || s.kind !== 'marker', `${what}, radius ${radius}: ${s && s.kind}`);
+        }
+    };
+    const bars = canvas(ctx => {
+        ctx.fillStyle = 'rgb(76,114,176)';
+        ctx.fillRect(200, 300, 60, 300);
+        ctx.fillRect(400, 540, 60, 60);
+        ctx.fillStyle = 'black';
+        ctx.fillRect(100, 600, 600, 3);
+    });
+    notMarker(bars, 230, 303, "a bar's top");
+    notMarker(bars, 230, 450, "a bar's middle");
+    notMarker(bars, 430, 543, "a square bar's top");
+    notMarker(bars, 430, 570, "a square bar's middle");
+    const grid = canvas(ctx => {
+        ctx.fillStyle = 'rgb(120,120,120)';
+        for (let k = 0; k < 900; k += 60) {
+            ctx.fillRect(k, 0, 2, 800);
+            ctx.fillRect(0, k, 900, 2);
+        }
+    });
+    notMarker(grid, 331, 331, "a grid cell");
+    const wedge = canvas(ctx => {
+        ctx.fillStyle = 'rgb(200,30,30)';
+        ctx.beginPath();
+        ctx.moveTo(400, 400);
+        ctx.arc(400, 400, 70, 0, Math.PI / 2);
+        ctx.fill();
+    });
+    notMarker(wedge, 402, 402, "a wedge's corner");
+    notMarker(wedge, 425, 403, "a wedge's side");
+});
+
 QUnit.test("nothing near: null; a color limits the ink", function(assert) {
     const im = this.draw(ctx => {
         ctx.fillStyle = 'rgb(200,30,30)';

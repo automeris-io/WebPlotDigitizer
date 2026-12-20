@@ -27,7 +27,8 @@ var wpd = wpd || {};
 // of ink decides: a small piece is a marker (its weighted center), a long
 // thin one a line (the foot of the click on its center line), two lines a
 // crossing (their intersection), a filled area an edge (the foot on the
-// edge, at half coverage) or a corner (two edges).
+// edge, at half coverage) or a corner (two edges). A solid marker larger than
+// the window is followed out to its edge (largeMarker).
 wpd.featureSnap = (function() {
     const median = (v) => wpd.stats.median(v, {
         upper: true,
@@ -246,11 +247,221 @@ wpd.featureSnap = (function() {
         return fitLine(rest, th);
     }
 
+    // A solid marker larger than snap's window (a chart exported at high
+    // resolution: 70 px markers), of which the window shows only the inside
+    // or a part of the rim (s: what snap made of that, or null): the ink of
+    // the color under the click followed out to its edge, without the thin
+    // lines and stems leaving it. Returns its center or null: bars, areas,
+    // wedges and paper closed in by lines are not markers.
+    function largeMarker(imageData, x, y, opts, s) {
+        const W = imageData.width,
+            H = imageData.height,
+            d = imageData.data;
+        // a marker or crossing the window shows is right unless it is a part
+        // of a marker larger than the window
+        const least = s != null && (s.kind === 'marker' || s.kind === 'crossing') ? 2 * Math.max(opts.radius || 10, 12) : 0;
+        const limit = Math.round(Math.min(160, Math.max(40, 0.1 * Math.min(W, H))));
+        // the ink clicked: at the click, or just past the edge beside it
+        const seeds = [
+            [x, y]
+        ];
+        if (s != null) {
+            const gap = Math.hypot(s.x - x, s.y - y);
+            if (gap > 0) {
+                seeds.push([s.x + 3 * (s.x - x) / gap, s.y + 3 * (s.y - y) / gap]);
+            }
+        }
+        for (const [sx, sy] of seeds) {
+            const cx = Math.floor(sx),
+                cy = Math.floor(sy);
+            if (cx < 0 || cy < 0 || cx >= W || cy >= H) {
+                continue;
+            }
+            const rgb = (px, py) => wpd.colorUtils.rgbAt(d, 4 * (py * W + px), 'over-white');
+            const color = rgb(cx, cy);
+            if (opts.color && wpd.colorUtils.rgbDist(color, opts.color) > (opts.distance || wpd.tuning.colorDistance)) {
+                continue;
+            }
+            const isAlike = (px, py) => {
+                const i = 4 * (py * W + px);
+                if (d[i + 3] !== 255) {
+                    return wpd.colorUtils.rgbDist(rgb(px, py), color) <= 40;
+                }
+                const r = d[i] - color[0],
+                    g = d[i + 1] - color[1],
+                    b = d[i + 2] - color[2];
+                return r * r + g * g + b * b <= 1600;
+            };
+            // how far the ink goes on from the click, both ways along 4
+            // directions: on paper or in an area, past the limit nearly everywhere; along
+            // a line through a marker, two ways only
+            const chords = [];
+            for (const [dx, dy] of [
+                    [1, 0],
+                    [0, 1],
+                    [1, 1],
+                    [1, -1]
+                ]) {
+                let len = 1;
+                for (const way of [1, -1]) {
+                    for (let k = 1; k <= limit; k++) {
+                        const px = cx + way * k * dx,
+                            py = cy + way * k * dy;
+                        if (px < 0 || py < 0 || px >= W || py >= H || !isAlike(px, py)) {
+                            break;
+                        }
+                        len++;
+                    }
+                }
+                chords.push(len * Math.hypot(dx, dy));
+            }
+            chords.sort((a, b) => a - b);
+            if (chords[1] > 1.5 * limit || chords[1] < 5) {
+                continue;
+            }
+            const reach = Math.min(limit, Math.ceil(1.5 * chords[2]) + 8);
+            const x0 = Math.max(0, cx - reach),
+                y0 = Math.max(0, cy - reach),
+                w = Math.min(W, cx + reach + 1) - x0,
+                h = Math.min(H, cy + reach + 1) - y0;
+            const alike = new Uint8Array(w * h);
+            for (let j = 0; j < w * h; j++) {
+                alike[j] = isAlike(j % w + x0, Math.floor(j / w) + y0) ? 1 : 0;
+            }
+            const size = {
+                width: w,
+                height: h
+            };
+            // the depth inside the ink, climbed from the click to its top
+            const depth = wpd.vision.distanceTransform(alike, size);
+            const seed = (cy - y0) * w + cx - x0;
+            let top = seed;
+            for (;;) {
+                let next = top;
+                const tx = top % w,
+                    ty = Math.floor(top / w);
+                for (let ky = Math.max(0, ty - 1); ky <= Math.min(h - 1, ty + 1); ky++) {
+                    for (let kx = Math.max(0, tx - 1); kx <= Math.min(w - 1, tx + 1); kx++) {
+                        if (depth[ky * w + kx] > depth[next]) {
+                            next = ky * w + kx;
+                        }
+                    }
+                }
+                if (next === top) {
+                    break;
+                }
+                top = next;
+            }
+            // an opening by a bit under half the depth takes lines away
+            const r = Math.floor(0.45 * depth[top]);
+            if (!isFinite(depth[top]) || r < 2) {
+                continue;
+            }
+            const core = wpd.vision.connectedComponents(Uint8Array.from(depth, (v) => v > r ? 1 : 0), size);
+            const label = core.labels[top];
+            const body = wpd.vision.dilateDisc(Uint8Array.from(core.labels, (l) => l === label ? 1 : 0), r, size);
+            if (!body[seed]) {
+                continue;
+            }
+            let n = 0,
+                mx = 0,
+                my = 0,
+                bx0 = w,
+                by0 = h,
+                bx1 = -1,
+                by1 = -1;
+            for (let j = 0; j < w * h; j++) {
+                if (body[j]) {
+                    const jx = j % w,
+                        jy = (j - jx) / w;
+                    n++;
+                    mx += jx;
+                    my += jy;
+                    bx0 = Math.min(bx0, jx);
+                    by0 = Math.min(by0, jy);
+                    bx1 = Math.max(bx1, jx);
+                    by1 = Math.max(by1, jy);
+                }
+            }
+            mx /= n;
+            my /= n;
+            const bw = bx1 - bx0 + 1,
+                bh = by1 - by0 + 1;
+            if (bx0 === 0 || by0 === 0 || bx1 === w - 1 || by1 === h - 1 ||
+                Math.max(bw, bh) > limit || Math.max(bw, bh) < least || Math.max(bw, bh) > 1.2 * Math.min(bw, bh)) {
+                continue;
+            }
+            // another color than the paper around it
+            const m = Math.ceil(0.3 * Math.max(bw, bh));
+            const paper = wpd.colorUtils.paperColor(imageData, {
+                rect: [Math.max(0, bx0 + x0 - m), Math.max(0, by0 + y0 - m),
+                    Math.min(W, bx1 + x0 + m + 1), Math.min(H, by1 + y0 + m + 1)
+                ],
+                upper: true,
+                alpha: 'over-white'
+            });
+            if (wpd.colorUtils.rgbDist(color, paper) <= 40) {
+                continue;
+            }
+            // the same turned half around (circles, squares, diamonds)
+            let same = 0;
+            for (let j = 0; j < w * h; j++) {
+                if (body[j]) {
+                    const jx = Math.round(2 * mx - j % w),
+                        jy = Math.round(2 * my - Math.floor(j / w));
+                    same += jx >= 0 && jy >= 0 && jx < w && jy < h && body[jy * w + jx] ? 1 : 0;
+                }
+            }
+            const symmetric = same >= 0.95 * n;
+            if (n >= 0.86 * bw * bh || !symmetric) {
+                // a rectangle, or a triangle: only from well inside, and
+                // with paper all around
+                if (s != null) {
+                    continue;
+                }
+                const onPaper = (jx, jy) => {
+                    const px = jx + x0,
+                        py = jy + y0;
+                    return px >= 0 && py >= 0 && px < W && py < H && wpd.colorUtils.rgbDist(rgb(px, py), paper) <= 40;
+                };
+                // (each side, 2 to 4 px out, half or more paper: lines and
+                // stems leave it there, an axis runs along all of it)
+                let clear = true;
+                for (let k = 2; k <= 4 && clear; k++) {
+                    const sides = [0, 0, 0, 0];
+                    for (let jx = bx0; jx <= bx1; jx++) {
+                        sides[0] += onPaper(jx, by0 - k) ? 1 : 0;
+                        sides[1] += onPaper(jx, by1 + k) ? 1 : 0;
+                    }
+                    for (let jy = by0; jy <= by1; jy++) {
+                        sides[2] += onPaper(bx0 - k, jy) ? 1 : 0;
+                        sides[3] += onPaper(bx1 + k, jy) ? 1 : 0;
+                    }
+                    clear = Math.min(sides[0], sides[1]) >= 0.5 * bw && Math.min(sides[2], sides[3]) >= 0.5 * bh;
+                }
+                if (!clear) {
+                    continue;
+                }
+            }
+            return {
+                x: mx + x0 + 0.5,
+                y: my + y0 + 0.5,
+                kind: 'marker'
+            };
+        }
+        return null;
+    }
+
     // imageData, click (x, y) in image pixels; opts: radius (px, 10), color
     // and distance (ink of that color only). Returns {x, y, kind: 'marker',
     // 'line', 'crossing', 'edge', 'corner'} or null (nothing near).
     function snap(imageData, x, y, opts) {
         opts = opts || {};
+        const s = snapInWindow(imageData, x, y, opts);
+        return largeMarker(imageData, x, y, opts, s) || s;
+    }
+
+    function snapInWindow(imageData, x, y, opts) {
         const W = imageData.width,
             H = imageData.height;
         const R = opts.radius || 10;
