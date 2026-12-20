@@ -490,3 +490,68 @@ QUnit.test("X step: non-positive ΔX does not hang (#317)", function(assert) {
         assert.equal(ds.getCount(), 0, "ΔX = " + delx);
     }
 });
+
+QUnit.test("Date X axes: X_min/X_max shown and typed as dates, ΔX in days", function(assert) {
+    // X from 2000/01/01 (px 0) to 2010/01/01 (px 999), Y 0..10
+    const calib = new wpd.Calibration(2);
+    calib.addPoint(0, 499, "2000/01/01", "0");
+    calib.addPoint(999, 499, "2010/01/01", "0");
+    calib.addPoint(0, 499, "2000/01/01", "0");
+    calib.addPoint(0, 0, "2000/01/01", "10");
+    const axes = new wpd.XYAxes();
+    axes.calibrate(calib, false, false);
+    assert.ok(axes.isDate(0), "a date X axis");
+    const DAY = 24 * 3600 * 1000;
+    const y = (x) => 5 + 3 * Math.sin(x / 120);
+    const ad = new wpd.AutoDetectionData();
+    ad.imageWidth = 1000;
+    ad.imageHeight = 500;
+    ad.binaryData = new Set();
+    for (let x = 0; x < 1000; x++) {
+        const v = y(x);
+        const py = axes.dataToPixel(axes.pixelToData(x + 0.5, 0)[0], v).y;
+        ad.binaryData.add(Math.floor(py) * 1000 + x);
+    }
+    for (const [Algo, steps, label] of [
+            [wpd.XStepWithInterpolationAlgo, 50, 'X step w/ interpolation'],
+            [wpd.AveragingWindowWithStepSizeAlgo, 100, 'X step']
+        ]) {
+        const algo = new Algo();
+        const list = algo.getParamList(axes);
+        assert.equal(list.xmin[1], "Date", label + ": X_min's unit");
+        assert.equal(list.xmin[2], "2000/01/01", label + ": X_min shown as a date");
+        assert.equal(list.xmax[2], "2010/01/01", label + ": X_max shown as a date");
+        assert.equal(list.delx[1], "Days", label + ": ΔX in days");
+        assert.equal(list.delx[2], Math.round(3653 / steps), label + ": ΔX a whole number of days, about 1/" + steps + " of the range");
+        assert.equal(list.ymin[2], 0, label + ": Y_min a number");
+        // as the table gives them back: strings
+        const typed = {};
+        for (const k of Object.keys(list)) {
+            typed[k] = String(list[k][2]);
+        }
+        typed.xmin = "2002/01/01";
+        typed.delx = "30";
+        typed.xmax = "2003/01/01";
+        typed.ymax = "10";
+        algo.setParams(typed, axes);
+        const p = algo.getParams();
+        assert.equal(p.xmin, Date.UTC(2002, 0, 1), label + ": X_min read as a date");
+        assert.equal(p.delx, 30 * DAY, label + ": ΔX read in days");
+        // numbers are kept as they are (saved values)
+        const again = new Algo();
+        again.setParams(p, axes);
+        assert.deepEqual(again.getParams(), p, label + ": numbers kept");
+        const ds = new wpd.Dataset();
+        algo.run(ad, ds, axes);
+        // (X step leaves out steps where it finds no blob)
+        assert.ok(ds.getCount() >= 8 && ds.getCount() <= 14, label + ": points over 2002: " + ds.getCount());
+        let off = 0;
+        for (let i = 1; i < ds.getCount(); i++) {
+            const dx = axes.pixelToData(ds.getPixel(i).x, 0)[0] - axes.pixelToData(ds.getPixel(i - 1).x, 0)[0];
+            off = Math.max(off, Math.abs(dx / (30 * DAY) - Math.round(dx / (30 * DAY))));
+        }
+        assert.ok(off < 0.1, label + ": steps of 30 days (off by " + off.toFixed(3) + " step)");
+        const first = axes.pixelToData(ds.getPixel(0).x, ds.getPixel(0).y)[0];
+        assert.ok(Math.abs(first - Date.UTC(2002, 0, 1)) < 2 * DAY, label + ": starts at X_min");
+    }
+});

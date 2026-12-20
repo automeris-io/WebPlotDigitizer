@@ -159,7 +159,7 @@ wpd.algoManager = (function() {
             let paramVar = paramId.replace('algo-param-', '');
             algoParams[paramVar] = $paramFields[pi].value;
         }
-        algo.setParams(algoParams);
+        algo.setParams(algoParams, axes);
 
         wpd.graphicsWidget.removeTool();
 

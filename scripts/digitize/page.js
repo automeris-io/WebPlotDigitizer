@@ -3431,10 +3431,12 @@ window.wpdAgent = (function() {
         }
         const make = ALGORITHMS[ex.algorithm];
         const algo = make();
-        const params = Object.assign({}, ...Object.entries(algo.getParamList(axes)).map(([k, v]) => ({
-            [k]: v[2]
-        })), ex.params || {});
-        algo.setParams(params);
+        // the defaults as values (getParamList applies the axes' defaults;
+        // the table shows dates and days on a date axis), then the spec's
+        // (numbers, or dates and days as strings on a date axis)
+        algo.getParamList(axes);
+        const params = Object.assign({}, algo.getParams(), ex.params || {});
+        algo.setParams(params, axes);
         let barFound = null;
         if (algo instanceof wpd.HeatmapAlgo) {
             barFound = findHeatmapBar(ds, im, algo, params.colorBar);

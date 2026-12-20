@@ -29,8 +29,9 @@ var wpd = wpd || {};
 //     label  shown in the parameter table
 //     unit   a string, or a function of the axes
 //     value  the starting value
-//     parse  (value, current) → new value, for setParams (values typed in
-//            the table come as strings); default parseFloat
+//     parse  (value, current, axes) → new value, for setParams (values
+//            typed in the table come as strings); default parseFloat
+//     show   (value, axes) → what the table shows (default the value)
 //     load   (value, current) → new value, for deserialize; default the
 //            saved value as it is
 //
@@ -65,16 +66,19 @@ wpd.ExtractionAlgo = class {
         }
         const list = {};
         for (const p of this.constructor.params) {
-            list[p.key] = [p.label, typeof p.unit === 'function' ? p.unit(axes) : p.unit, this['_' + p.key]];
+            const value = this['_' + p.key];
+            list[p.key] = [p.label, typeof p.unit === 'function' ? p.unit(axes) : p.unit, p.show ? p.show(value, axes) : value];
         }
         return list;
     }
 
-    setParams(params) {
+    // params: {key: value}, as numbers or as typed in the table (strings,
+    // read for the axes: dates on a date axis)
+    setParams(params, axes) {
         const values = params || {};
         for (const p of this.constructor.params) {
             const field = '_' + p.key;
-            this[field] = (p.parse || wpd.ExtractionAlgo.parse.number)(values[p.key], this[field]);
+            this[field] = (p.parse || wpd.ExtractionAlgo.parse.number)(values[p.key], this[field], axes);
         }
     }
 
@@ -118,6 +122,48 @@ wpd.ExtractionAlgo.parse = {
     // a positive number, else 'auto'
     positiveOrAuto: (v) => parseFloat(v) > 0 ? parseFloat(v) : 'auto'
 };
+// Params in data units on a date axis (X: 0, Y: 1 of XY axes), whose values
+// are milliseconds: shown and typed as dates in the axis' format, and steps
+// in days. Numbers are kept as they are (saved values, the digitize tool);
+// strings are read as the table shows them.
+wpd.ExtractionAlgo.dates = (function() {
+    const DAY = 24 * 60 * 60 * 1000;
+    const isDate = (axes, i) => axes != null && axes instanceof wpd.XYAxes && axes.isDate(i);
+    const format = (axes, i) => axes.getInitialDateFormat(i) || 'yyyy/mm/dd';
+    return {
+        DAY: DAY,
+        isDate: isDate,
+        // a value on axis i: {unit, show, parse}, other units as `unit`
+        value(i, unit) {
+            return {
+                unit: (axes) => isDate(axes, i) ? 'Date' : (typeof unit === 'function' ? unit(axes) : unit),
+                show: (v, axes) => isDate(axes, i) && typeof v === 'number' && isFinite(v) ? wpd.dateConverter.formatDateNumber(v, format(axes, i)) : v,
+                parse: (v, current, axes) => {
+                    if (typeof v === 'string' && isDate(axes, i)) {
+                        const d = wpd.dateConverter.parse(v.trim());
+                        if (d != null) {
+                            return d;
+                        }
+                    }
+                    return parseFloat(v);
+                }
+            };
+        },
+        // a step along axis i: days on a date axis
+        step(i, unit) {
+            return {
+                unit: (axes) => isDate(axes, i) ? 'Days' : (typeof unit === 'function' ? unit(axes) : unit),
+                show: (v, axes) => isDate(axes, i) && typeof v === 'number' && isFinite(v) ? +(v / DAY).toPrecision(6) : v,
+                parse: (v, current, axes) => typeof v === 'string' && isDate(axes, i) ? parseFloat(v) * DAY : parseFloat(v)
+            };
+        },
+        // a step of about (x2 - x1) / n on a date axis: whole days from a day up
+        niceStep(x1, x2, n) {
+            const d = (x2 - x1) / n / DAY;
+            return (d >= 1 ? Math.round(d) : d) * DAY;
+        }
+    };
+})();
 
 // The binary mask (autoDetector.binaryData, indices y * W + x) sampled at
 // points given in axes units, for the X-step algorithms that walk the curve
