@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 13:41-0800\n"
+"POT-Creation-Date: 2026-12-19 16:46-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -527,11 +527,11 @@ msgid "Faster rate of movement"
 msgstr ""
 
 #: templates/_popups.html:281
-msgid "Select next point"
+msgid "Select previous point"
 msgstr ""
 
 #: templates/_popups.html:285
-msgid "Select previous point"
+msgid "Select next point"
 msgstr ""
 
 #: templates/_popups.html:288

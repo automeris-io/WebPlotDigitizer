@@ -354,6 +354,18 @@ test('bar charts: E edits the selected label, then W/Q/E and the arrows carry on
     // keys still reach the tool after the mouse OK
     await page.keyboard.press('w');
     expect((await state()).sel).toEqual([2]);
+    // Q goes back, as the Keyboard Shortcuts window says (#489)
+    await page.keyboard.press('q');
+    expect((await state()).sel).toEqual([1]);
+    await page.keyboard.press('w');
+    expect((await state()).sel).toEqual([2]);
+    const shortcut = (key) => page.locator('#adjust-data-points-keyboard-shortcuts-window tr', {
+        has: page.locator('td', {
+            hasText: new RegExp('^' + key + ' -$')
+        })
+    }).locator('td').nth(1);
+    await expect(shortcut('Q')).toHaveText('Select previous point');
+    await expect(shortcut('W')).toHaveText('Select next point');
     const y = (await state()).y2;
     await page.keyboard.press('ArrowDown');
     expect((await state()).y2).toBeGreaterThan(y);
