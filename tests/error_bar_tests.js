@@ -241,7 +241,8 @@ QUnit.test("error bars on points: values, table columns, save and load, image ed
     ds.addPixel(300, 100); // (7.5, 75)
     ds.setErrorBar(0, 'y', [{
         x: 200,
-        y: 180
+        y: 180,
+        manual: true
     }, {
         x: 200,
         y: 230,
@@ -271,6 +272,7 @@ QUnit.test("error bars on points: values, table columns, save and load, image ed
     loaded.deserialize(JSON.parse(JSON.stringify(plotData.serialize())));
     assert.deepEqual(table(loaded).rawData, t.rawData, "saved and loaded");
     assert.ok(loaded.getDatasets()[0].getErrorBar(0, 'y')[1].mirrored, "mirrored flag kept");
+    assert.ok(loaded.getDatasets()[0].getErrorBar(0, 'y')[0].manual, "manual flag kept");
 
     // a quarter turn: vertical error bars become horizontal
     const W = 400,
