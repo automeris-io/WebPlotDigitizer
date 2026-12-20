@@ -125,7 +125,7 @@ Services
 - `autoDetection.js` - Auto-detection data per dataset (color, mask, algorithm; saved with the algorithm's `algoType`); `ignoreGrid` (Automatic Extraction's "Ignore grid lines", saved): `imageFor(imageData)` gives the image extraction reads, with the grid lines removed (`wpd.gridRemoval.removedFor`, the last kept) when on, so run, the color filter, the suggestion, All Colors and Separate Curves read it; the image itself is not changed. `GridDetectionData`: Remove Grid's search box and line color
 - `extractionAlgorithms.js` - `wpd.extractionAlgorithms`: the registry of automatic extraction algorithms; each algorithm's file registers `{key, type, label, cls, order, applies(axes), only, check}` (menu value, saved name, i18n key, class, menu place, axes it is offered for, the axes' one algorithm (pie, radar), what the quality check takes its points for: `line`, `markers` or none); `forAxes`, `byKey`, `byType` (project load), `of(algo, axes)`, `create`. DOM-free
 - `colorAnalysis.js` - Series color palette (`wpd.colorAnalyzer.getPalette`): modes in CIELAB from a 5-bit histogram, anti-aliased edge blends folded into their color, background/chromatic/neutral kinds, a suggested color distance per color; eyedropper sampling (3×3 similar pixels) and snapping to the palette; `rgbToLab`, `rgbToOklab` (×100, used by the heatmap finder). The color picker's chips and the digitize tool's `colors` use it
-- `dateConversion.js` - Date/time value parsing
+- `dateConversion.js` - Date/time value parsing (milliseconds, UTC; a time alone is on 1970/01/01, so it reads the same any day)
 - `dataProviders.js` - Format-specific data retrieval
 - `calibration.js` - Axis calibration helpers
 - `mathFunctions.js` - Numerical utilities

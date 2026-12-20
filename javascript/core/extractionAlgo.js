@@ -32,6 +32,7 @@ var wpd = wpd || {};
 //     parse  (value, current, axes) → new value, for setParams (values
 //            typed in the table come as strings); default parseFloat
 //     show   (value, axes) → what the table shows (default the value)
+//     align  (value, axes) → the value as the axes read it now (alignToAxes)
 //     load   (value, current) → new value, for deserialize; default the
 //            saved value as it is
 //
@@ -59,11 +60,24 @@ wpd.ExtractionAlgo = class {
     // starting values from the axes (e.g. X/Y ranges from the calibration)
     setAxesDefaults(axes) {}
 
+    // values brought in line with the axes (params with align: times of
+    // day on a time-only axis); run calls it before using them
+    alignToAxes(axes) {
+        if (axes == null) {
+            return;
+        }
+        for (const p of this.constructor.params) {
+            if (p.align) {
+                this['_' + p.key] = p.align(this['_' + p.key], axes);
+            }
+        }
+    }
     // {key: [label, unit, value]}, the table wpd.algoManager renders
     getParamList(axes) {
         if (!this._wasRun && axes != null) {
             this.setAxesDefaults(axes);
         }
+        this.alignToAxes(axes);
         const list = {};
         for (const p of this.constructor.params) {
             const value = this['_' + p.key];
@@ -150,17 +164,30 @@ wpd.ExtractionAlgo.dates = (function() {
         return Math.abs(i === 0 ? b.x2 - b.x1 : b.y4 - b.y3);
     };
     const stepUnit = (axes, i) => unitFor(rangeOf(axes, i));
+    // a time alone (no date in the axis' format) is a time of day: 0..DAY ms
+    const isTimeOnly = (axes, i) => isDate(axes, i) && !/y/i.test(format(axes, i));
     const other = (unit, axes) => typeof unit === 'function' ? unit(axes) : unit;
     return {
         DAY: DAY,
         MINUTE: MINUTE,
         SECOND: SECOND,
         isDate: isDate,
+        isTimeOnly: isTimeOnly,
         unitFor: unitFor,
+        // a value on axis i as the axis reads it now: on a time-only axis,
+        // the time of day (projects saved before times were on a fixed day
+        // kept the day they were made on)
+        normalize(v, axes, i) {
+            if (isTimeOnly(axes, i) && typeof v === 'number' && isFinite(v) && (v >= DAY || v < 0)) {
+                return ((v % DAY) + DAY) % DAY;
+            }
+            return v;
+        },
         // a value on axis i: {unit, show, parse}, other units as `unit`
         value(i, unit) {
             return {
-                unit: (axes) => isDate(axes, i) ? (/[yd]/.test(format(axes, i)) ? 'Date' : 'Time') : other(unit, axes),
+                unit: (axes) => isDate(axes, i) ? (isTimeOnly(axes, i) ? 'Time' : 'Date') : other(unit, axes),
+                align: (v, axes) => wpd.ExtractionAlgo.dates.normalize(v, axes, i),
                 show: (v, axes) => isDate(axes, i) && typeof v === 'number' && isFinite(v) ? wpd.dateConverter.formatDateNumber(v, format(axes, i)) : v,
                 parse: (v, current, axes) => {
                     if (typeof v === 'string' && isDate(axes, i)) {

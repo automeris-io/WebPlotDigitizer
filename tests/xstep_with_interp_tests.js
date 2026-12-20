@@ -615,3 +615,41 @@ QUnit.test("Date step units follow the range", function(assert) {
     assert.equal(u(2 * H).name, "Minutes", "two hours: minutes");
     assert.equal(u(0.5 * H).name, "Seconds", "half an hour: seconds");
 });
+
+QUnit.test("Time X axes: the same values whatever the day, projects saved on another day still run", function(assert) {
+    const H = 3600 * 1000;
+    assert.equal(wpd.dateConverter.parse("13:00"), 13 * H, "13:00 is 13 hours into 1970/01/01");
+    assert.equal(wpd.dateConverter.parse("13:00:30.5"), 13 * H + 30500, "with seconds");
+    const calib = new wpd.Calibration(2);
+    calib.addPoint(0, 499, "13:00", "0");
+    calib.addPoint(999, 499, "15:00", "0");
+    calib.addPoint(0, 499, "13:00", "0");
+    calib.addPoint(0, 0, "13:00", "10");
+    const axes = new wpd.XYAxes();
+    axes.calibrate(calib, false, false);
+    assert.equal(axes.getBounds().x1, 13 * H, "the axis starts at 13:00 on the fixed day");
+    const ad = new wpd.AutoDetectionData();
+    ad.imageWidth = 1000;
+    ad.imageHeight = 500;
+    ad.binaryData = new Set();
+    for (let x = 0; x < 1000; x++) {
+        ad.binaryData.add(250 * 1000 + x);
+    }
+    // saved by an older WPD, which put times on the day they were typed
+    const day = Date.UTC(2026, 5, 3);
+    for (const Algo of [wpd.XStepWithInterpolationAlgo, wpd.AveragingWindowWithStepSizeAlgo]) {
+        const algo = new Algo();
+        algo.deserialize(Object.assign(algo.getParams(), {
+            xmin: day + 13.5 * H,
+            delx: 15 * 60 * 1000,
+            xmax: day + 14.5 * H,
+            ymin: 0,
+            ymax: 10
+        }));
+        assert.equal(algo.getParamList(axes).xmin[2], "13:30", "X_min shown as its time");
+        const ds = new wpd.Dataset();
+        algo.run(ad, ds, axes);
+        assert.equal(ds.getCount(), 5, "a point every 15 minutes from 13:30 to 14:30");
+        assert.equal(algo.getParams().xmin, 13.5 * H, "saved again as the time of day");
+    }
+});
