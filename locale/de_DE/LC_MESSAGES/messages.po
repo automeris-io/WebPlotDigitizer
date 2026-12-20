@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 16:46-0800\n"
+"POT-Creation-Date: 2026-12-19 17:09-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: de_DE\n"
@@ -430,10 +430,6 @@ msgstr "WebPlotDigitizer - Daten aus Diagrammen extrahieren"
 #: templates/_popups.html:210
 msgid "Build"
 msgstr "Build"
-
-#: templates/_popups.html:211
-msgid "with local changes"
-msgstr "mit lokalen Änderungen"
 
 #: templates/_popups.html:216
 msgid "Source code on GitHub"
@@ -3930,4 +3926,7 @@ msgstr "WPD unterstützen"
 
 #~ msgid "Keep plot frame"
 #~ msgstr ""
+
+#~ msgid "with local changes"
+#~ msgstr "mit lokalen Änderungen"
 

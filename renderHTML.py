@@ -38,21 +38,17 @@ def git(*args):
 
 # The commit the app is built from, shown in the About popup: from git, or
 # from WPD_COMMIT where there is no repository (e.g. Docker builds).
-# "modified" marks builds with uncommitted changes to the app's sources.
 def commitInfo():
     full = os.environ.get('WPD_COMMIT', '').strip()
     date = os.environ.get('WPD_COMMIT_DATE', '').strip()
-    modified = False
     if not full:
         out = git('log', '-1', '--format=%H %cs').split()
         if len(out) == 2:
             full, date = out
-            modified = git('status', '--porcelain', '--', 'javascript', 'templates', 'styles') != ''
     return {
         'hash': full[:7],
         'full': full,
-        'date': date,
-        'modified': modified
+        'date': date
     }
 
 

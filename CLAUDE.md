@@ -49,7 +49,7 @@ The build process combines JavaScript files in a specific order and generates HT
 1. **Prebuild Phase** (`build.sh`):
    - Concatenates JavaScript files into `combined.js` in the order of `javascript/scripts.json` (see below) and writes `tests/index.html` from it
    - Updates translation files using `pybabel` (6 languages: en_US, zh_CN, fr_FR, de_DE, ru, ja) only when the extracted strings changed, so a build leaves `locale/` alone otherwise
-   - Renders HTML templates with Jinja2 to produce localized pages (`renderHTML.py`; Help → About shows the commit built from, from git or else `WPD_COMMIT`/`WPD_COMMIT_DATE` (Docker build args, since `.git` is not copied in), "with local changes" when `javascript/`, `templates/` or `styles/` differ from it)
+   - Renders HTML templates with Jinja2 to produce localized pages (`renderHTML.py`; Help → About shows the commit built from, from git or else `WPD_COMMIT`/`WPD_COMMIT_DATE` (Docker build args, since `.git` is not copied in))
    - Writes `projects/index.json` (the project list for static web servers) with `node server.js --write-index`
 
 2. **Build Phase**:

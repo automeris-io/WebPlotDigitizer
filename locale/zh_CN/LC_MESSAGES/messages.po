@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  WebPlotDigitizer\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 16:46-0800\n"
+"POT-Creation-Date: 2026-12-19 17:09-0800\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: nkh0472 <nkh0472@hotmail.com>\n"
 "Language: zh_CN\n"
@@ -419,10 +419,6 @@ msgstr "WebPlotDigitizer - 基于Web的图像数字化工具"
 #: templates/_popups.html:210
 msgid "Build"
 msgstr "版本构建"
-
-#: templates/_popups.html:211
-msgid "with local changes"
-msgstr "含本地修改"
 
 #: templates/_popups.html:216
 msgid "Source code on GitHub"
@@ -3675,4 +3671,7 @@ msgstr "支持 WPD"
 
 #~ msgid "Keep plot frame"
 #~ msgstr ""
+
+#~ msgid "with local changes"
+#~ msgstr "含本地修改"
 
