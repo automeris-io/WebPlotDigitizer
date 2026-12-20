@@ -528,6 +528,90 @@ test('running again keeps the points placed by hand', async ({
     await expect.poll(async () => (await datasetValues(page)).length).toBe(0);
 });
 
+test('a run and the Separate buttons keep the error bars and boxes of points placed by hand', async ({
+    page
+}) => {
+    await openApp(page);
+    // a solid and a dashed line of one color, round and square markers of
+    // it, and a point with an error bar in another color
+    await loadImage(page, await makeChart(page, (ctx) => {
+        ctx.strokeStyle = ctx.fillStyle = 'rgb(31,119,180)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(110, 450);
+        ctx.lineTo(690, 400);
+        ctx.stroke();
+        ctx.setLineDash([12, 7]);
+        ctx.beginPath();
+        ctx.moveTo(110, 360);
+        ctx.lineTo(690, 330);
+        ctx.stroke();
+        for (let k = 0; k < 8; k++) {
+            ctx.beginPath();
+            ctx.arc(140 + 70 * k, 290 - 5 * k, 6, 0, 7);
+            ctx.fill();
+            ctx.fillRect(134 + 70 * k, 224 - 5 * k, 11, 11);
+        }
+        ctx.fillStyle = 'rgb(200,30,30)';
+        ctx.fillRect(399, 120, 2, 60);
+        ctx.fillRect(394, 119, 12, 2);
+        ctx.fillRect(394, 179, 12, 2);
+        ctx.beginPath();
+        ctx.arc(400, 150, 5, 0, 7);
+        ctx.fill();
+    }));
+    await calibrateXY(page);
+    await page.locator('#manual-select-button').click();
+    await clickImage(page, 400, 150);
+    await page.keyboard.press('b');
+    await page.locator('#error-bar-find-all').click();
+    const kept = () => page.evaluate(() => wpd.tree.getActiveDataset().getAllPixels().filter((p) => p.manual === true));
+    // (and a box, as the Box Plot tool sets it)
+    await page.evaluate(() => wpd.tree.getActiveDataset().setBox(0, {
+        dir: 'y',
+        edges: [{
+            x: 400,
+            y: 140
+        }, {
+            x: 400,
+            y: 160
+        }],
+        whiskers: [null, null],
+        half: 8
+    }));
+    const before = await kept();
+    expect(before).toHaveLength(1);
+    expect(before[0].errorBars.y).toHaveLength(2);
+    expect(before[0].box.edges).toHaveLength(2);
+
+    await page.locator('#color-button').click();
+    await page.locator('#color-picker-dominant-colors .color-option-box[style*="rgb(31, 119, 180)"]').click();
+    await page.locator('#color-picker-widget button', {
+        hasText: 'X'
+    }).click();
+    const count = () => page.evaluate(() => wpd.tree.getActiveDataset().getCount());
+    for (const [algo, button] of [
+            ['averagingWindow', '#algo-run-btn'],
+            ['averagingWindow', '#separate-curves-btn'],
+            ['averagingWindow', '#separate-styles-btn'],
+            ['markerFinder', '#separate-shapes-btn']
+        ]) {
+        await page.locator('#auto-extract-algo-name').selectOption(algo);
+        await page.evaluate(() => {
+            const ds = wpd.tree.getActiveDataset();
+            for (let i = ds.getCount() - 1; i >= 0; i--) {
+                if (!ds.isManual(i)) {
+                    ds.removePixelAtIndex(i);
+                }
+            }
+        });
+        expect(await count()).toBe(1);
+        await page.locator(button).click();
+        await expect.poll(count, button).toBeGreaterThan(5);
+        expect(await kept(), button).toEqual(before);
+    }
+});
+
 test('a suggestion of the algorithm for the picked color, applied on click', async ({
     page
 }) => {
