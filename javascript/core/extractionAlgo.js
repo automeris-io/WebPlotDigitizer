@@ -123,20 +123,44 @@ wpd.ExtractionAlgo.parse = {
     positiveOrAuto: (v) => parseFloat(v) > 0 ? parseFloat(v) : 'auto'
 };
 // Params in data units on a date axis (X: 0, Y: 1 of XY axes), whose values
-// are milliseconds: shown and typed as dates in the axis' format, and steps
-// in days. Numbers are kept as they are (saved values, the digitize tool);
+// are milliseconds: shown and typed as dates or times in the axis' format,
+// steps in a unit that suits the axis' range (days over two days or more,
+// minutes over two hours or more, else seconds: 1 pm to 3 pm steps in
+// minutes). Numbers are kept as they are (saved values, the digitize tool);
 // strings are read as the table shows them.
 wpd.ExtractionAlgo.dates = (function() {
-    const DAY = 24 * 60 * 60 * 1000;
+    const SECOND = 1000,
+        MINUTE = 60 * SECOND,
+        DAY = 24 * 60 * MINUTE;
     const isDate = (axes, i) => axes != null && axes instanceof wpd.XYAxes && axes.isDate(i);
     const format = (axes, i) => axes.getInitialDateFormat(i) || 'yyyy/mm/dd';
+    // the step unit for an axis range (ms)
+    const unitFor = (range) => range >= 2 * DAY ? {
+        name: 'Days',
+        ms: DAY
+    } : range >= 2 * 60 * MINUTE ? {
+        name: 'Minutes',
+        ms: MINUTE
+    } : {
+        name: 'Seconds',
+        ms: SECOND
+    };
+    const rangeOf = (axes, i) => {
+        const b = axes.getBounds();
+        return Math.abs(i === 0 ? b.x2 - b.x1 : b.y4 - b.y3);
+    };
+    const stepUnit = (axes, i) => unitFor(rangeOf(axes, i));
+    const other = (unit, axes) => typeof unit === 'function' ? unit(axes) : unit;
     return {
         DAY: DAY,
+        MINUTE: MINUTE,
+        SECOND: SECOND,
         isDate: isDate,
+        unitFor: unitFor,
         // a value on axis i: {unit, show, parse}, other units as `unit`
         value(i, unit) {
             return {
-                unit: (axes) => isDate(axes, i) ? 'Date' : (typeof unit === 'function' ? unit(axes) : unit),
+                unit: (axes) => isDate(axes, i) ? (/[yd]/.test(format(axes, i)) ? 'Date' : 'Time') : other(unit, axes),
                 show: (v, axes) => isDate(axes, i) && typeof v === 'number' && isFinite(v) ? wpd.dateConverter.formatDateNumber(v, format(axes, i)) : v,
                 parse: (v, current, axes) => {
                     if (typeof v === 'string' && isDate(axes, i)) {
@@ -149,18 +173,20 @@ wpd.ExtractionAlgo.dates = (function() {
                 }
             };
         },
-        // a step along axis i: days on a date axis
+        // a step along axis i: days, minutes or seconds on a date axis
         step(i, unit) {
             return {
-                unit: (axes) => isDate(axes, i) ? 'Days' : (typeof unit === 'function' ? unit(axes) : unit),
-                show: (v, axes) => isDate(axes, i) && typeof v === 'number' && isFinite(v) ? +(v / DAY).toPrecision(6) : v,
-                parse: (v, current, axes) => typeof v === 'string' && isDate(axes, i) ? parseFloat(v) * DAY : parseFloat(v)
+                unit: (axes) => isDate(axes, i) ? stepUnit(axes, i).name : other(unit, axes),
+                show: (v, axes) => isDate(axes, i) && typeof v === 'number' && isFinite(v) ? +(v / stepUnit(axes, i).ms).toPrecision(6) : v,
+                parse: (v, current, axes) => typeof v === 'string' && isDate(axes, i) ? parseFloat(v) * stepUnit(axes, i).ms : parseFloat(v)
             };
         },
-        // a step of about (x2 - x1) / n on a date axis: whole days from a day up
+        // a step of about (x2 - x1) / n on a date axis: a whole number of
+        // the range's step unit, when one or more
         niceStep(x1, x2, n) {
-            const d = (x2 - x1) / n / DAY;
-            return (d >= 1 ? Math.round(d) : d) * DAY;
+            const ms = unitFor(Math.abs(x2 - x1)).ms;
+            const d = (x2 - x1) / n / ms;
+            return (d >= 1 ? Math.round(d) : d) * ms;
         }
     };
 })();

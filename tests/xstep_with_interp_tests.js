@@ -555,3 +555,63 @@ QUnit.test("Date X axes: X_min/X_max shown and typed as dates, ΔX in days", fun
         assert.ok(Math.abs(first - Date.UTC(2002, 0, 1)) < 2 * DAY, label + ": starts at X_min");
     }
 });
+
+QUnit.test("Time X axes (1 pm to 3 pm): X_min/X_max shown and typed as times, ΔX in minutes", function(assert) {
+    const calib = new wpd.Calibration(2);
+    calib.addPoint(0, 499, "13:00", "0");
+    calib.addPoint(999, 499, "15:00", "0");
+    calib.addPoint(0, 499, "13:00", "0");
+    calib.addPoint(0, 0, "13:00", "10");
+    const axes = new wpd.XYAxes();
+    axes.calibrate(calib, false, false);
+    assert.ok(axes.isDate(0), "a time X axis");
+    const MINUTE = 60 * 1000;
+    const t0 = wpd.dateConverter.parse("13:00");
+    const ad = new wpd.AutoDetectionData();
+    ad.imageWidth = 1000;
+    ad.imageHeight = 500;
+    ad.binaryData = new Set();
+    for (let x = 0; x < 1000; x++) {
+        ad.binaryData.add(Math.floor(250 + 100 * Math.sin(x / 80)) * 1000 + x);
+    }
+    for (const [Algo, step, label] of [
+            [wpd.XStepWithInterpolationAlgo, 2, 'X step w/ interpolation'],
+            [wpd.AveragingWindowWithStepSizeAlgo, 1, 'X step']
+        ]) {
+        const algo = new Algo();
+        const list = algo.getParamList(axes);
+        assert.equal(list.xmin[1], "Time", label + ": X_min's unit");
+        assert.equal(list.xmin[2], "13:00", label + ": X_min shown as a time");
+        assert.equal(list.xmax[2], "15:00", label + ": X_max shown as a time");
+        assert.equal(list.delx[1], "Minutes", label + ": ΔX in minutes");
+        assert.equal(list.delx[2], step, label + ": ΔX a whole number of minutes");
+        const typed = {};
+        for (const k of Object.keys(list)) {
+            typed[k] = String(list[k][2]);
+        }
+        typed.xmin = "13:20";
+        typed.delx = "10";
+        typed.xmax = "14:40";
+        algo.setParams(typed, axes);
+        const p = algo.getParams();
+        assert.equal(p.xmin, t0 + 20 * MINUTE, label + ": X_min read as a time");
+        assert.equal(p.delx, 10 * MINUTE, label + ": ΔX read in minutes");
+        const ds = new wpd.Dataset();
+        algo.run(ad, ds, axes);
+        assert.equal(ds.getCount(), 9, label + ": a point every 10 minutes from 13:20 to 14:40");
+        for (let i = 0; i < ds.getCount(); i++) {
+            const x = axes.pixelToData(ds.getPixel(i).x, ds.getPixel(i).y)[0];
+            assert.ok(Math.abs(x - (p.xmin + i * 10 * MINUTE)) < 0.2 * MINUTE, label + ": point " + i + " at its time");
+        }
+    }
+});
+
+QUnit.test("Date step units follow the range", function(assert) {
+    const u = wpd.ExtractionAlgo.dates.unitFor;
+    const H = 3600 * 1000;
+    assert.equal(u(10 * 365 * 24 * H).name, "Days", "years: days");
+    assert.equal(u(2 * 24 * H).name, "Days", "two days: days");
+    assert.equal(u(30 * H).name, "Minutes", "30 hours: minutes");
+    assert.equal(u(2 * H).name, "Minutes", "two hours: minutes");
+    assert.equal(u(0.5 * H).name, "Seconds", "half an hour: seconds");
+});
