@@ -1458,12 +1458,54 @@ window.wpdAgent = (function() {
     // or captions (text lines wider than a quarter of the page), panels of
     // one figure merged; in reading order. Returns [{box, panels}].
     async function figures(b64) {
-        const im = await decode(b64);
-        const W = im.width,
-            H = im.height;
-        // full size: a page reduced to 1400 px turns thin axes faint
+        // about the size of a page at prepare's scale 3, where text and thin
+        // axes have the sizes the finders know; not down to panels' 1400 px,
+        // which turns thin axes faint
+        const full = await decode(b64);
+        const shrink = Math.ceil(Math.max(full.width, full.height) / 2600);
+        const im = shrink > 1 ? {
+            imageData: wpd.plotFrame.reduce(full.imageData, shrink)
+        } : full;
+        const W = im.imageData.width,
+            H = im.imageData.height;
+        const text = wpd.textDetection.find(im.imageData);
+        // the plots are looked for with the text taken out: a page's rows of
+        // body text have more ink than the short axes of small panels, and
+        // the line finder would spend its candidates on them
+        const words = wpd.textDetection.mask({
+            lines: text.lines.filter((l) => l.members.length >= 4)
+        }, W, H, 1);
+        const clean = {
+            data: new Uint8ClampedArray(im.imageData.data),
+            width: W,
+            height: H
+        };
+        if (shrink > 1) {
+            // each block's darkest pixel: averaged, hairline axes turn gray
+            const src = full.imageData.data;
+            for (let y = 0; y < H; y++) {
+                for (let x = 0; x < W; x++) {
+                    let dark = 0,
+                        least = Infinity;
+                    for (let dy = 0; dy < shrink; dy++) {
+                        for (let dx = 0; dx < shrink; dx++) {
+                            const i = 4 * ((y * shrink + dy) * full.width + x * shrink + dx);
+                            const v = wpd.colorUtils.luma(src[i], src[i + 1], src[i + 2]);
+                            if (v < least) {
+                                least = v;
+                                dark = i;
+                            }
+                        }
+                    }
+                    clean.data.set(src.subarray(dark, dark + 4), 4 * (y * W + x));
+                }
+            }
+        }
+        for (const j of words) {
+            clean.data.set([...text.background, 255], 4 * j);
+        }
         // (panels of a small multi-panel figure are a twentieth of the page)
-        const ps = wpd.plotFrame.panels(im.imageData, {
+        const ps = wpd.plotFrame.panels(clean, {
             minSize: 0.05,
             minLength: 0.05,
             maxSide: 10000
@@ -1471,7 +1513,6 @@ window.wpdAgent = (function() {
         if (!ps.length) {
             return [];
         }
-        const text = wpd.textDetection.find(im.imageData);
         const body = text.lines.filter((l) => l.x1 - l.x0 + 1 > 0.25 * W);
         const overlaps = (a, b) => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;
         const inBody = (b) => body.some((l) => overlaps(b, l));
@@ -1582,8 +1623,8 @@ window.wpdAgent = (function() {
         const pad = Math.round(0.004 * Math.max(W, H));
         regions.sort((a, b) => (a.y1 < b.y0 ? -1 : b.y1 < a.y0 ? 1 : a.x0 - b.x0));
         return regions.map((r) => ({
-            box: [Math.max(0, Math.floor(r.x0) - pad), Math.max(0, Math.floor(r.y0) - pad),
-                Math.min(W, Math.ceil(r.x1) + 1 + pad), Math.min(H, Math.ceil(r.y1) + 1 + pad)
+            box: [Math.max(0, Math.floor(r.x0) - pad) * shrink, Math.max(0, Math.floor(r.y0) - pad) * shrink,
+                Math.min(full.width, (Math.ceil(r.x1) + 1 + pad) * shrink), Math.min(full.height, (Math.ceil(r.y1) + 1 + pad) * shrink)
             ],
             panels: r.panels
         }));
@@ -4072,7 +4113,7 @@ window.wpdAgent = (function() {
     }
 
     // warnings worth a look before trusting a dataset
-    function datasetWarnings(ds, axes, spec, table) {
+    function datasetWarnings(ds, axes, spec, table, imageData) {
         const w = [];
         if (ds.getCount() === 0) {
             w.push('no points');
@@ -4091,15 +4132,25 @@ window.wpdAgent = (function() {
                 y1 = Math.max(...ys);
             const mx = Math.max(20, 0.1 * (x1 - x0)),
                 my = Math.max(20, 0.1 * (y1 - y0));
-            let out = 0;
+            let out = [];
             for (let i = 0; i < ds.getCount(); i++) {
                 const p = ds.getPixel(i);
                 if (p.x < x0 - mx || p.x > x1 + mx || p.y < y0 - my || p.y > y1 + my) {
-                    out++;
+                    out.push(p);
                 }
             }
-            if (out > 0) {
-                w.push(`${out} point(s) lie well outside the calibrated area`);
+            // ticks that don't reach the ends of the axes: what is inside
+            // the plot frame holding them is fine
+            const frame = out.length && imageData ? wpd.plotFrame.detect(imageData, {
+                hints: [c.x1, c.x2, c.y1, c.y2].map((p) => [+p[0], +p[1]]),
+                minLength: 0.1
+            }) : null;
+            if (frame) {
+                const b = frame.box;
+                out = out.filter((p) => p.x < b.x0 - 5 || p.x > b.x1 + 5 || p.y < b.y0 - 5 || p.y > b.y1 + 5);
+            }
+            if (out.length > 0) {
+                w.push(`${out.length} point(s) lie well outside the calibrated area`);
             }
         }
         return w;
@@ -4650,7 +4701,7 @@ window.wpdAgent = (function() {
                 const p = ds.getPixel(i);
                 entry.pixels.push([+p.x.toFixed(2), +p.y.toFixed(2)]);
             }
-            const warnings = datasetWarnings(ds, axes, axesSpecByName.get(d.axes), table);
+            const warnings = datasetWarnings(ds, axes, axesSpecByName.get(d.axes), table, decoded[imageIndex].imageData);
             warnings.forEach((w) => report.warnings.push(`dataset "${d.name}": ${w}`));
             if (d.extract) {
                 entry.check = inkCheckOf(ds, readImage, plotData.getAutoDetectionDataForDataset(ds), resolved,

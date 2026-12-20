@@ -16,7 +16,7 @@ Look up only the warnings `run` printed, or the problem you see in the overlay.
 | `check: jump(s) at (x, y)` | Two neighbors far apart in y with no ink between: the points switch between curves (a crossing, a same-color curve, a label) | A `band` include along the curve; `exclude` the crossing or label |
 | `check: on the same ink as "X"` | Two datasets extracted the same curve | Change one's color, area or `distance` |
 | `data label "L" ... reads v, point n ... is w` | The extracted value differs from the number printed beside it: calibration off, a point on the wrong bar or curve, or the label belongs to another point (a stacked bar's segment, a label for x) | Check the calibration and that point in the overlay; ignore it when the label is not that point's value |
-| `point(s) lie well outside the calibrated area` | The area reaches the legend, labels or ticks outside the plot; or a calibration error | Inset the area inside the frame; `exclude` the legend and labels; recheck calibration |
+| `point(s) lie well outside the calibrated area` | (Outside the plot frame too, where one is found.) The area reaches the legend, labels or ticks outside the plot; or a calibration error | Inset the area inside the frame; `exclude` the legend and labels; recheck calibration |
 
 ## Seen on the overlay
 
