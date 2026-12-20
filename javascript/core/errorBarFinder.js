@@ -115,15 +115,33 @@ wpd.errorBarFinder = (function() {
     // (wider than a stem) before the stem starts. Returns {end (along
     // coordinate), cap, center, width, rows (stem rows)} or null.
     function follow(v, isInk, strength, r0, c0, s, opt) {
-        const bodyMax = opt.bodyMax,
-            capMax = opt.capMax;
         let center = opt.center != null ? opt.center : c0;
         // the body: rows wider than a stem
         let k = 0;
         const first = runAt(v, isInk, r0, center, 2);
-        const bodyWidth = first != null ? first.width : 0;
+        let bodyWidth = first != null ? first.width : 0;
+        // the stem leaves the marker's middle, not the click (a click a few
+        // pixels off a large marker's center): the middle of the narrowest
+        // row near the click (a line through the marker widens some rows)
+        if (opt.center == null && opt.withBody && first != null && first.width > 7) {
+            let best = first;
+            const reach = Math.min(12, Math.floor(first.width / 4));
+            for (let d = -reach; d <= reach; d++) {
+                const run = runAt(v, isInk, r0 + d, center, 2);
+                if (run != null && run.width > 7 && run.width < best.width) {
+                    best = run;
+                }
+            }
+            center = best.center;
+            bodyWidth = best.width;
+        }
+        // sizes grow with the marker (a chart exported at high resolution:
+        // 70 px markers, 10 px stems and caps): the body up to the
+        // marker's width (a click off its middle), the stem's width up to a
+        // third of the marker's
+        const bodyMax = Math.max(opt.bodyMax, bodyWidth);
         const stemMax = opt.stemMax != null ? opt.stemMax : bodyWidth > 7 ?
-            Math.min(7, Math.max(3, Math.floor(0.6 * bodyWidth))) : Math.max(3, bodyWidth + 1);
+            Math.min(Math.max(7, Math.floor(bodyWidth / 3)), Math.max(3, Math.floor(0.6 * bodyWidth))) : Math.max(3, bodyWidth + 1);
         if (opt.withBody && first != null) {
             while (k <= bodyMax) {
                 const run = runAt(v, isInk, r0 + s * k, center, 2);
@@ -187,6 +205,8 @@ wpd.errorBarFinder = (function() {
             if (run != null && run.width > limit && stem.length > 0) {
                 // wider rows: a cap (nothing follows) or a line crossing
                 // the stem (the stem goes on)
+                // (a cap as thick as the stem's line, or a few px)
+                const capMax = Math.max(opt.capMax, 2 * limit);
                 let w = 0;
                 while (w <= capMax) {
                     const q = runAt(v, isInk, r + s * w, center, 1);

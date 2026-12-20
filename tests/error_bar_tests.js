@@ -139,6 +139,62 @@ QUnit.test("finds stems and caps to a fraction of a pixel: markers, hollow and w
     }
 });
 
+QUnit.test("a chart exported at high resolution: 70 px markers, 10 px stems and caps, clicks off the middle, a line crossing", function(assert) {
+    // the points of a scatter plot drawn 4x, as a 600 dpi export
+    const pts = [
+        [300, 500, 150, 130],
+        [700, 900, 120, 220],
+        [1100, 700, 200, 90],
+        [1500, 1200, 200, 200]
+    ].map(([x, y, lo, hi]) => ({
+        x: x + 0.4,
+        y: y + 0.3,
+        lo,
+        hi
+    }));
+    const img = this.draw(1800, 1600, (x) => {
+        x.strokeStyle = '#3cc870';
+        x.lineWidth = 9;
+        x.beginPath();
+        x.moveTo(100, 380);
+        x.lineTo(1700, 1300);
+        x.stroke();
+        x.strokeStyle = '#267b45';
+        x.lineWidth = 10;
+        for (const p of pts) {
+            x.beginPath();
+            x.moveTo(p.x, p.y + p.lo);
+            x.lineTo(p.x, p.y - p.hi);
+            for (const e of [p.y + p.lo, p.y - p.hi]) {
+                x.moveTo(p.x - 25, e);
+                x.lineTo(p.x + 25, e);
+            }
+            x.stroke();
+            x.fillStyle = '#267b45';
+            x.beginPath();
+            x.arc(p.x, p.y, 35, 0, 2 * Math.PI);
+            x.fill();
+        }
+    });
+    let worst = 0;
+    pts.forEach((p, i) => {
+        // clicked up to 8 px off the marker's middle
+        const res = wpd.errorBarFinder.find(img, p.x + (i % 2 ? 8 : -6), p.y + 5, {
+            dir: 'y'
+        });
+        assert.ok(res != null, `point ${i + 1}: found`);
+        if (res == null) {
+            return;
+        }
+        assert.ok(!res.ends[0].mirrored && !res.ends[1].mirrored && res.ends[0].cap && res.ends[1].cap, `point ${i + 1}: both caps`);
+        const err = Math.max(Math.abs(res.ends[0].y - (p.y - p.hi)), Math.abs(res.ends[1].y - (p.y + p.lo)));
+        assert.ok(err < 1, `point ${i + 1}: ends ${res.ends[0].y.toFixed(2)}, ${res.ends[1].y.toFixed(2)} for ${(p.y - p.hi).toFixed(2)}, ${(p.y + p.lo).toFixed(2)}`);
+        worst = Math.max(worst, err);
+        assert.ok(Math.abs(res.ends[0].x - p.x) < 1, `point ${i + 1}: on the stem`);
+    });
+    assert.ok(worst < 1, `worst ${worst.toFixed(3)} px`);
+});
+
 QUnit.test("bars: the stem over the bar is followed inside it; a hidden side mirrors the other", function(assert) {
     const pts = this.points(6);
     const img = this.chart(pts, {
