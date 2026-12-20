@@ -10,7 +10,8 @@ see is often resized. Read other files only when a step sends you there.
 **PDF figures: try `vectors` first.** `T vectors <pdf> --page N [--box B]` (B: your image's
 crop box on the page, if any) reads the figure's drawing: when it lists the series and the
 axes, write the spec with that axes fragment and `vector` datasets (reference.md), then
-go to step 3. No series (a raster figure): the quick path.
+go to step 3. Series but no axes (`0 text runs`): the axes from `draft`, the data from
+`vectors` (reference.md, `vector`). No series (a raster figure): the quick path.
 
 ## Quick path
 

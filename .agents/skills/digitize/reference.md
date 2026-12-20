@@ -128,6 +128,11 @@ plain pixel coordinates and needs no calibration.
   within px of the line); markers: their centers; bars: the middle of each bar's end, labeled
   with the category names found under them (or `"labels": [...]`). The points are kept as
   placed by hand. Use the axes fragment `vectors` printed for the same page and box.
+  `"within": [x0, y0, x1, y1]` (image px) keeps the points in one panel's frame. When
+  `vectors` reads no text (`0 text runs`: labels drawn as outlines), it gives the series but
+  no axes: calibrate each panel with `draft --panel n` and give each panel's datasets
+  `within` its frame (padded a little). A color drawn twice per marker (filled and
+  outlined): pick the series by number.
 - `sort`: reorders the points by `"x"`, `"y"` (data), `"theta"` (polar), `"px"` or `"py"`
   (pixel). Use it when you mix extracted and manual points, or for polar curves.
 

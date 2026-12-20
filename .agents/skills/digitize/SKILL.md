@@ -81,6 +81,10 @@ node scripts/digitize/cli.js grid <page.png> --out <view.png>      # find the fi
 node scripts/digitize/cli.js crop <page.png> --box x0,y0,x1,y1 --out digitized/<batch>/images/<figure>.png
 ```
 
+A small figure (crops narrower than about 1500 px, or `draft` finds no ticks: they are
+only a few pixels long) needs a sharper image: `prepare` that page again with `--scale 8`
+or `12` into another folder and crop the same box multiplied by scale / 3.
+
 Images that are a single chart need no cropping. Make one project per figure; the panels of
 a multi-panel figure go in one project, each panel with its own axes. Note what you already
 know about each figure (chart type, panels, values in the caption or text) for its brief.
