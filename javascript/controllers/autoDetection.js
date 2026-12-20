@@ -215,12 +215,8 @@ wpd.algoManager = (function() {
         const points = [];
         for (let i = 0; i < ds.getCount(); i++) {
             if (ds.isManual(i)) {
-                const p = ds.getPixel(i);
-                points.push({
-                    x: p.x,
-                    y: p.y,
-                    metadata: p.metadata
-                });
+                // (with its error bars, box and flags)
+                points.push(JSON.parse(JSON.stringify(ds.getPixel(i))));
             }
         }
         return points.length ? {
@@ -250,7 +246,7 @@ wpd.algoManager = (function() {
             }
         });
         ds.setMetadataKeys(keys);
-        kept.points.forEach((q) => ds.setManual(ds.addPixel(q.x, q.y, q.metadata), true));
+        kept.points.forEach((q) => ds.addCopyOf(q));
     }
 
     function getCustomXValues() {

@@ -121,6 +121,29 @@ wpd.Dataset = class {
         return index >= 0 && index < this._dataPoints.length && this._dataPoints[index].interpolated === true;
     }
 
+    // add a copy of a point (as getPixel gives it, or as saved) with all it
+    // carries: its metadata, flags, box and error bars; its index
+    addCopyOf(p) {
+        const added = this.addPixel(p.x, p.y, p.metadata);
+        if (p.manual === true) {
+            this.setManual(added, true);
+        }
+        if (p.interpolated === true) {
+            this.setInterpolated(added, true);
+        }
+        if (p.box != null && Array.isArray(p.box.edges) && p.box.edges.length === 2) {
+            this.setBox(added, p.box);
+        }
+        if (p.errorBars != null) {
+            for (const dir of ['y', 'x']) {
+                if (Array.isArray(p.errorBars[dir]) && p.errorBars[dir].length === 2) {
+                    this.setErrorBar(added, dir, p.errorBars[dir]);
+                }
+            }
+        }
+        return added;
+    }
+
     // Error bars of a point along dir ('y': vertical, 'x': horizontal): its
     // two ends in image pixels, [{x, y}, {x, y}] (toward smaller, then
     // larger image coordinates; an end copied from the other side has
@@ -603,23 +626,7 @@ wpd.Dataset = class {
                 ds.addEmptyTupleAt(p.tuple);
                 ds.addToTupleAt(p.tuple, p.group, pxIdx);
             }
-            const added = ds.addPixel(p.x, p.y, p.metadata);
-            if (p.manual === true) {
-                ds.setManual(added, true);
-            }
-            if (p.interpolated === true) {
-                ds.setInterpolated(added, true);
-            }
-            if (p.box != null && Array.isArray(p.box.edges) && p.box.edges.length === 2) {
-                ds.setBox(added, p.box);
-            }
-            if (p.errorBars != null) {
-                for (const dir of ['y', 'x']) {
-                    if (Array.isArray(p.errorBars[dir]) && p.errorBars[dir].length === 2) {
-                        ds.setErrorBar(added, dir, p.errorBars[dir]);
-                    }
-                }
-            }
+            ds.addCopyOf(p);
         });
         return ds;
     }
