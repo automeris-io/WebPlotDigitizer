@@ -50,8 +50,8 @@ wpd.HeatmapAlgo = class extends wpd.ExtractionAlgo {
 
     // cell, and colorBar ({p1, p2, v1, v2, log}; points as {x, y} or [x, y];
     // left as it is without p1 and p2)
-    setParams(params) {
-        super.setParams(params);
+    setParams(params, axes) {
+        super.setParams(params, axes);
         if (params.colorBar != null && params.colorBar.p1 != null && params.colorBar.p2 != null) {
             const pt = (p) => Array.isArray(p) ? {
                 x: p[0],

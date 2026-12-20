@@ -25,32 +25,28 @@ wpd.AveragingWindowWithStepSizeAlgo = class extends wpd.ExtractionAlgo {
     }
 
     static get params() {
-        return [{
+        const dates = wpd.ExtractionAlgo.dates;
+        return [Object.assign({
             key: 'xmin',
             label: 'X_min',
-            unit: 'Units',
             value: 0
-        }, {
+        }, dates.value(0, 'Units')), Object.assign({
             key: 'delx',
             label: 'ΔX Step',
-            unit: 'Units',
             value: 0.1
-        }, {
+        }, dates.step(0, 'Units')), Object.assign({
             key: 'xmax',
             label: 'X_max',
-            unit: 'Units',
             value: 0
-        }, {
+        }, dates.value(0, 'Units')), Object.assign({
             key: 'ymin',
             label: 'Y_min',
-            unit: 'Units',
             value: 0
-        }, {
+        }, dates.value(1, 'Units')), Object.assign({
             key: 'ymax',
             label: 'Y_max',
-            unit: 'Units',
             value: 0
-        }, {
+        }, dates.value(1, 'Units')), {
             key: 'lineWidth',
             label: 'Line width',
             unit: 'Px',
@@ -66,11 +62,16 @@ wpd.AveragingWindowWithStepSizeAlgo = class extends wpd.ExtractionAlgo {
             this._xmax = bounds.x2;
             this._ymin = bounds.y3;
             this._ymax = bounds.y4;
+            // dates are in milliseconds: a step of 0.1 would take forever
+            if (axes.isDate(0)) {
+                this._delx = wpd.ExtractionAlgo.dates.niceStep(bounds.x1, bounds.x2, 100);
+            }
         }
     }
 
     run(autoDetector, dataSeries, axes, imageData) {
         this._wasRun = true;
+        this.alignToAxes(axes);
         var pointsPicked = 0,
             sampler = new wpd.XColumnSampler(autoDetector, axes),
             blobx = [],

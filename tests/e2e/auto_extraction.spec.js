@@ -129,6 +129,79 @@ test('X step with interpolation samples the curve at fixed x', async ({
     });
 });
 
+test('X step on a date X axis: X_min/X_max as dates, ΔX in days', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await makeChart(page, drawLine));
+    // x from 2000/01/01 to 2010/01/01
+    await calibrateXY(page, {
+        values: ['2000/01/01', '2010/01/01', 0, 100]
+    });
+    await page.locator('#color-button').click();
+    await clickImage(page, ...CHART.toPixel(5, 45));
+    const DAY = 24 * 3600 * 1000;
+    for (const algo of ['XStepWithInterpolation', 'XStep']) {
+        await page.selectOption('#auto-extract-algo-name', algo);
+        await expect(page.locator('#algo-param-xmin')).toHaveValue('2000/01/01');
+        await expect(page.locator('#algo-param-xmax')).toHaveValue('2010/01/01');
+        const row = (key) => page.locator('#algo-parameter-container tr', {
+            has: page.locator('#algo-param-' + key)
+        });
+        await expect(row('xmin')).toContainText('Date');
+        await expect(row('delx')).toContainText('Days');
+        // a point a year from 2002 to 2008
+        await page.fill('#algo-param-xmin', '2002/01/01');
+        await page.fill('#algo-param-delx', '365');
+        await page.fill('#algo-param-xmax', '2008/01/01');
+        await page.locator('#algo-run-btn').click();
+        await expect.poll(async () => (await datasetValues(page)).length).toBe(7);
+        const points = await datasetValues(page);
+        points.forEach(([x], i) => {
+            expect(Math.abs(x - (Date.UTC(2002, 0, 1) + i * 365 * DAY)) / DAY).toBeLessThan(2);
+        });
+        // the table shows what was typed after the run
+        await expect(page.locator('#algo-param-xmin')).toHaveValue('2002/01/01');
+        await expect(page.locator('#algo-param-delx')).toHaveValue('365');
+    }
+});
+
+test('X step on a time X axis (1 pm to 3 pm): X_min/X_max as times, ΔX in minutes', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await makeChart(page, drawLine));
+    await calibrateXY(page, {
+        values: ['13:00', '15:00', 0, 100]
+    });
+    await page.locator('#color-button').click();
+    await clickImage(page, ...CHART.toPixel(5, 45));
+    const MINUTE = 60 * 1000;
+    const t0 = await page.evaluate(() => wpd.dateConverter.parse('13:00'));
+    for (const algo of ['XStepWithInterpolation', 'XStep']) {
+        await page.selectOption('#auto-extract-algo-name', algo);
+        await expect(page.locator('#algo-param-xmin')).toHaveValue('13:00');
+        await expect(page.locator('#algo-param-xmax')).toHaveValue('15:00');
+        const row = (key) => page.locator('#algo-parameter-container tr', {
+            has: page.locator('#algo-param-' + key)
+        });
+        await expect(row('xmin')).toContainText('Time');
+        await expect(row('delx')).toContainText('Minutes');
+        // a point every 15 minutes from 13:30 to 14:30
+        await page.fill('#algo-param-xmin', '13:30');
+        await page.fill('#algo-param-delx', '15');
+        await page.fill('#algo-param-xmax', '14:30');
+        await page.locator('#algo-run-btn').click();
+        await expect.poll(async () => (await datasetValues(page)).length).toBe(5);
+        const points = await datasetValues(page);
+        points.forEach(([x], i) => {
+            expect(Math.abs(x - (t0 + (30 + 15 * i) * MINUTE)) / MINUTE).toBeLessThan(0.5);
+        });
+        await expect(page.locator('#algo-param-xmin')).toHaveValue('13:30');
+        await expect(page.locator('#algo-param-delx')).toHaveValue('15');
+    }
+});
+
 test('template matching finds every marker like the clicked one (in a worker)', async ({
     page
 }) => {

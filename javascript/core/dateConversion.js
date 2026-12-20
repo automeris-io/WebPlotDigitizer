@@ -40,7 +40,7 @@ wpd.dateConverter = (function() {
         var dateParts = dateString.split(/[/ :]/),
             hasDatePart = dateString.indexOf('/') >= 0,
             year,
-            month, date, hour, min, sec, msec, timeIdxOffset, today, tempDate, rtnValue;
+            month, date, hour, min, sec, msec, timeIdxOffset, tempDate, rtnValue;
 
         if (dateParts.length <= 0 || dateParts.length > 6) {
             return null;
@@ -52,10 +52,12 @@ wpd.dateConverter = (function() {
             date = parseInt(dateParts[2] === undefined ? 1 : dateParts[2], 10);
             timeIdxOffset = 3;
         } else {
-            today = new Date();
-            year = today.getFullYear();
-            month = today.getMonth() + 1;
-            date = today.getDate();
+            // a time alone is on a fixed day, 1970/01/01 (its milliseconds
+            // are the time of day): the same value whatever day it is read,
+            // so a project saved one day and opened another still agrees
+            year = 1970;
+            month = 1;
+            date = 1;
             timeIdxOffset = 0;
         }
         hour = parseInt(dateParts[timeIdxOffset] === undefined ? 0 : dateParts[timeIdxOffset], 10);
@@ -105,8 +107,8 @@ wpd.dateConverter = (function() {
         }
 
         // Set year, month and day in one call, starting from a fixed date.
-        // Setting them one at a time on today's date rolls over whenever
-        // today's day-of-month doesn't exist in the target month (e.g. on
+        // Setting them one at a time on a date rolls over whenever its
+        // day-of-month doesn't exist in the target month (e.g. on
         // the 31st, setting February gives March 3rd). Date.UTC() is avoided
         // because it maps years 0-99 to 1900-1999.
         tempDate = new Date(0);

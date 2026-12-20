@@ -25,33 +25,29 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
     }
 
     static get params() {
-        return [{
+        const dates = wpd.ExtractionAlgo.dates;
+        return [Object.assign({
             key: 'xmin',
             label: 'X_min',
-            unit: 'Units',
             value: 0
-        }, {
+        }, dates.value(0, 'Units')), Object.assign({
             key: 'delx',
             label: 'ΔX Step',
-            // on a log X axis, ΔX is a ratio between successive X values
-            unit: (axes) => axes != null && axes instanceof wpd.XYAxes && axes.isLogX() ? 'Ratio (log X)' : 'Units',
             value: 0.1
-        }, {
+            // on a log X axis, ΔX is a ratio between successive X values
+        }, dates.step(0, (axes) => axes != null && axes instanceof wpd.XYAxes && axes.isLogX() ? 'Ratio (log X)' : 'Units')), Object.assign({
             key: 'xmax',
             label: 'X_max',
-            unit: 'Units',
             value: 1
-        }, {
+        }, dates.value(0, 'Units')), Object.assign({
             key: 'ymin',
             label: 'Y_min',
-            unit: 'Units',
             value: 0
-        }, {
+        }, dates.value(1, 'Units')), Object.assign({
             key: 'ymax',
             label: 'Y_max',
-            unit: 'Units',
             value: 0
-        }, {
+        }, dates.value(1, 'Units')), {
             key: 'smoothing',
             label: 'Smoothing',
             unit: '% of ΔX',
@@ -67,6 +63,8 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
             this._xmax = bounds.x2;
             if (axes.isLogX() && bounds.x1 !== 0 && bounds.x2 / bounds.x1 > 0) {
                 this._delx = Math.pow(Math.abs(bounds.x2 / bounds.x1), 1.0 / 50.0);
+            } else if (axes.isDate(0)) {
+                this._delx = wpd.ExtractionAlgo.dates.niceStep(bounds.x1, bounds.x2, 50);
             } else {
                 this._delx = (bounds.x2 - bounds.x1) / 50.0;
             }
@@ -78,6 +76,7 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
 
     run(autoDetector, dataSeries, axes, imageData) {
         this._wasRun = true;
+        this.alignToAxes(axes);
         var pointsPicked = 0,
             sampler = new wpd.XColumnSampler(autoDetector, axes, {
                 logScaled: true
