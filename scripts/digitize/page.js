@@ -1673,7 +1673,12 @@ window.wpdAgent = (function() {
                     distance: c.distance
                 });
                 wpd.lineStyles.matchLegend(res, im.imageData, rgb, c.distance);
-                if (res.groups.length >= 2) {
+                // lines across the plot, not a scatter of dots followed in
+                // short stretches (many made-up dotted lines)
+                const plotW = frame ? frame.box.x1 - frame.box.x0 : box[2] - box[0];
+                const spans = res.groups.flatMap((g) => g.curves.map((cv) => cv.x1 - cv.x0));
+                const lines = spans.length <= 8 && wpd.stats.median(spans) >= 0.25 * plotW;
+                if (res.groups.length >= 2 && lines) {
                     const overlaps = (a, e) => a && e && a[0] <= e.x1 && e.x0 <= a[2] && a[1] <= e.y1 && e.y0 <= a[3];
                     styles = [];
                     for (const g of res.groups) {
