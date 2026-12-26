@@ -175,7 +175,7 @@ wpd.alignAxes = (function() {
     }
 
     function zoomCalPoint(i) {
-        var point = calibration.getPoint(i);
+        const point = calibration.getPoint(i);
         wpd.graphicsWidget.updateZoomToImagePosn(point.px, point.py);
     }
 

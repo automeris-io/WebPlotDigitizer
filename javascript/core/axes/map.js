@@ -19,377 +19,340 @@
 
 var wpd = wpd || {};
 
-wpd.MapAxes = (function() {
-    var AxesObj = function() {
-        var isCalibrated = false,
-            projection = 'scale-bar',
-            projectionParams = {},
-            projModel = null,
-            localUnitsPerPx = 1,
+wpd.MapAxes = class extends wpd.AxesBase {
+    constructor() {
+        super();
+        this.name = "Map";
+        this.calibration = null;
+        this._isCalibrated = false;
+        this._projection = 'scale-bar';
+        this._projectionParams = {};
+        this._projModel = null;
+        this._localUnitsPerPx = 1;
+        this._scaleLength = undefined;
+        this._scaleUnits = undefined;
+        this._dist = undefined;
+        this._originLocation = undefined;
+        this._imageHeight = undefined;
+    }
 
-            scaleLength, scaleUnits, dist, originLocation, imageHeight,
+    _estimateLocalScale(cal, model, units) {
+        const n = cal.getCount();
+        let cx = 0;
+        let cy = 0;
+        for (let i = 0; i < n; i++) {
+            const p = cal.getPoint(i);
+            cx += p.px;
+            cy += p.py;
+        }
+        cx /= n;
+        cy /= n;
+        const step = 10;
+        const c = model.pixelToLonLat(cx, cy);
+        const rx = model.pixelToLonLat(cx + step, cy);
+        const ry = model.pixelToLonLat(cx, cy + step);
+        if (c != null && rx != null && ry != null) {
+            const dxKm = wpd.mapProjections.geodesicDistanceKm(c.lon, c.lat, rx.lon, rx.lat);
+            const dyKm = wpd.mapProjections.geodesicDistanceKm(c.lon, c.lat, ry.lon, ry.lat);
+            if (Number.isFinite(dxKm) && Number.isFinite(dyKm) && (dxKm + dyKm) > 0) {
+                const avgKmPerPx = (dxKm + dyKm) / (2 * step);
+                return avgKmPerPx * wpd.mapProjections.unitFactorFromKm(units);
+            }
+        }
+        return 1;
+    }
 
-            processCalibration = function(cal, length, units, origin, height) {
-                var cp0 = cal.getPoint(0),
-                    cp1 = cal.getPoint(1);
-                dist = Math.sqrt((cp0.px - cp1.px) * (cp0.px - cp1.px) +
-                    (cp0.py - cp1.py) * (cp0.py - cp1.py));
-                scaleLength = parseFloat(length);
-                scaleUnits = units;
-                originLocation = origin != null ? origin : "top-left";
-                imageHeight = parseFloat(height);
-                projection = 'scale-bar';
-                projectionParams = {};
-                projModel = null;
-                return true;
-            },
-
-            estimateLocalScale = function(cal, model, units) {
-                var n = cal.getCount();
-                var cx = 0,
-                    cy = 0;
-                for (var i = 0; i < n; i++) {
-                    var p = cal.getPoint(i);
-                    cx += p.px;
-                    cy += p.py;
-                }
-                cx /= n;
-                cy /= n;
-                var step = 10;
-                var c = model.pixelToLonLat(cx, cy);
-                var rx = model.pixelToLonLat(cx + step, cy);
-                var ry = model.pixelToLonLat(cx, cy + step);
-                if (c != null && rx != null && ry != null) {
-                    var dxKm = wpd.mapProjections.geodesicDistanceKm(c.lon, c.lat, rx.lon, rx.lat);
-                    var dyKm = wpd.mapProjections.geodesicDistanceKm(c.lon, c.lat, ry.lon, ry.lat);
-                    if (Number.isFinite(dxKm) && Number.isFinite(dyKm) && (dxKm + dyKm) > 0) {
-                        var avgKmPerPx = (dxKm + dyKm) / (2 * step);
-                        return avgKmPerPx * wpd.mapProjections.unitFactorFromKm(units);
-                    }
-                }
-                return 1;
-            },
-
-            processProjectedCalibration = function(cal, projId, params, units) {
-                if (cal == null || !wpd.mapProjections) {
-                    return false;
-                }
-                var meta = wpd.mapProjections.getMeta(projId);
-                if (meta == null || projId === 'scale-bar' || cal.getCount() < meta.minPoints) {
-                    return false;
-                }
-                var gcps = [];
-                for (var i = 0; i < cal.getCount(); i++) {
-                    var p = cal.getPoint(i);
-                    var lon = wpd.mapProjections.parseCoordinate(p.dx, 'lon');
-                    var lat = wpd.mapProjections.parseCoordinate(p.dy, 'lat');
-                    if (!Number.isFinite(lon) || !Number.isFinite(lat)) {
-                        return false;
-                    }
-                    gcps.push({
-                        px: p.px,
-                        py: p.py,
-                        lon: lon,
-                        lat: lat
-                    });
-                }
-                var model = wpd.mapProjections.fit(projId, gcps, params);
-                if (model == null) {
-                    return false;
-                }
-                projection = projId;
-                projectionParams = Object.assign({}, model.params);
-                projModel = model;
-                scaleUnits = units || 'km';
-                scaleLength = 1;
-                dist = 1;
-                originLocation = 'top-left';
-                imageHeight = 0;
-                localUnitsPerPx = estimateLocalScale(cal, model, scaleUnits);
-                return true;
-            },
-
-            samplePolygonLonLat = function(pixelList, stepsPerEdge) {
-                var n = Math.floor(pixelList.length / 2);
-                if (n < 3) {
+    _samplePolygonLonLat(pixelList, stepsPerEdge = 8) {
+        const n = Math.floor(pixelList.length / 2);
+        if (n < 3) {
+            return [];
+        }
+        const pts = [];
+        for (let i = 0; i < n; i++) {
+            const x1 = pixelList[2 * i];
+            const y1 = pixelList[2 * i + 1];
+            const j = (i + 1) % n;
+            const x2 = pixelList[2 * j];
+            const y2 = pixelList[2 * j + 1];
+            for (let s = 0; s < stepsPerEdge; s++) {
+                const t = s / stepsPerEdge;
+                const ll = this._projModel.pixelToLonLat(x1 + t * (x2 - x1), y1 + t * (y2 - y1));
+                if (ll == null) {
                     return [];
                 }
-                var pts = [];
-                var steps = stepsPerEdge || 8;
-                for (var i = 0; i < n; i++) {
-                    var x1 = pixelList[2 * i],
-                        y1 = pixelList[2 * i + 1];
-                    var j = (i + 1) % n;
-                    var x2 = pixelList[2 * j],
-                        y2 = pixelList[2 * j + 1];
-                    for (var s = 0; s < steps; s++) {
-                        var t = s / steps;
-                        var ll = projModel.pixelToLonLat(x1 + t * (x2 - x1), y1 + t * (y2 - y1));
-                        if (ll == null) {
-                            return [];
-                        }
-                        pts.push(ll);
-                    }
-                }
-                return pts;
-            };
-
-        this.calibration = null;
-
-        this.isCalibrated = function() {
-            return isCalibrated;
-        };
-
-        this.isProjected = function() {
-            return projection !== 'scale-bar' && projModel != null;
-        };
-
-        this.getProjection = function() {
-            return projection;
-        };
-
-        this.getProjectionParams = function() {
-            return Object.assign({}, projectionParams);
-        };
-
-        this.getFitRmsErrorPx = function() {
-            return projModel != null ? projModel.rmsErrorPx : 0;
-        };
-
-        this.getPointErrorsPx = function() {
-            return projModel != null ? projModel.pointErrorsPx.slice() : [];
-        };
-
-        this.calibrate = function(calib, length, units, origin, height) {
-            this.calibration = calib;
-            isCalibrated = processCalibration(calib, length, units, origin, height);
-            return isCalibrated;
-        };
-
-        this.calibrateProjected = function(calib, projId, params, units) {
-            this.calibration = calib;
-            isCalibrated = processProjectedCalibration(calib, projId, params, units);
-            return isCalibrated;
-        };
-
-        this.pixelToData = function(pxi, pyi) {
-            if (this.isProjected()) {
-                var ll = projModel.pixelToLonLat(pxi, pyi);
-                if (ll == null) {
-                    return [NaN, NaN];
-                }
-                return [ll.lon, ll.lat];
+                pts.push(ll);
             }
-            var data = [];
-            data[0] = pxi * scaleLength / dist;
-            if (originLocation === "top-left") {
-                data[1] = pyi * scaleLength / dist;
-            } else if (originLocation === "bottom-left") {
-                data[1] = (imageHeight - pyi - 1) * scaleLength / dist;
-            }
-            return data;
-        };
+        }
+        return pts;
+    }
 
-        this.pixelToDataDistance = function(distancePx) {
-            if (this.isProjected()) {
-                return distancePx * localUnitsPerPx;
-            }
-            return distancePx * scaleLength / dist;
-        };
+    isCalibrated() {
+        return this._isCalibrated;
+    }
 
-        this.pixelToDataArea = function(areaPx) {
-            if (this.isProjected()) {
-                return areaPx * localUnitsPerPx * localUnitsPerPx;
-            }
-            return areaPx * scaleLength * scaleLength / (dist * dist);
-        };
+    isProjected() {
+        return this._projection !== 'scale-bar' && this._projModel != null;
+    }
 
-        // Geodesic distance along a pixel polyline [x0, y0, x1, y1, ...] in calibrated units.
-        this.measureDistance = function(pixelList) {
-            if (!Array.isArray(pixelList) || pixelList.length < 4) {
-                return 0;
-            }
-            if (!this.isProjected()) {
-                var totalPx = 0;
-                for (var i = 2; i < pixelList.length; i += 2) {
-                    totalPx += Math.hypot(pixelList[i] - pixelList[i - 2], pixelList[i + 1] - pixelList[i - 1]);
-                }
-                return this.pixelToDataDistance(totalPx);
-            }
-            var factor = wpd.mapProjections.unitFactorFromKm(scaleUnits);
-            var totalKm = 0;
-            for (var k = 2; k < pixelList.length; k += 2) {
-                var p1 = projModel.pixelToLonLat(pixelList[k - 2], pixelList[k - 1]);
-                var p2 = projModel.pixelToLonLat(pixelList[k], pixelList[k + 1]);
-                if (p1 == null || p2 == null) {
-                    return NaN;
-                }
-                totalKm += wpd.mapProjections.geodesicDistanceKm(p1.lon, p1.lat, p2.lon, p2.lat);
-            }
-            return totalKm * factor;
-        };
+    getProjection() {
+        return this._projection;
+    }
 
-        // Geodesic perimeter of a closed polygon [x0, y0, ...] in calibrated units.
-        this.measurePerimeter = function(pixelList) {
-            if (!Array.isArray(pixelList) || pixelList.length < 4) {
-                return 0;
+    getProjectionParams() {
+        return {
+            ...this._projectionParams
+        };
+    }
+
+    getFitRmsErrorPx() {
+        return this._projModel != null ? this._projModel.rmsErrorPx : 0;
+    }
+
+    getPointErrorsPx() {
+        return this._projModel != null ? this._projModel.pointErrorsPx.slice() : [];
+    }
+
+    calibrate(calib, length, units, origin, height) {
+        this.calibration = calib;
+        const cp0 = calib.getPoint(0);
+        const cp1 = calib.getPoint(1);
+        this._dist = Math.hypot(cp0.px - cp1.px, cp0.py - cp1.py);
+        this._scaleLength = parseFloat(length);
+        this._scaleUnits = units;
+        this._originLocation = origin != null ? origin : "top-left";
+        this._imageHeight = parseFloat(height);
+        this._projection = 'scale-bar';
+        this._projectionParams = {};
+        this._projModel = null;
+        this._isCalibrated = true;
+        return this._isCalibrated;
+    }
+
+    calibrateProjected(calib, projId, params, units) {
+        this.calibration = calib;
+        this._isCalibrated = false;
+        if (calib == null || !wpd.mapProjections) {
+            return false;
+        }
+        const meta = wpd.mapProjections.getMeta(projId);
+        if (meta == null || projId === 'scale-bar' || calib.getCount() < meta.minPoints) {
+            return false;
+        }
+        const gcps = [];
+        for (let i = 0; i < calib.getCount(); i++) {
+            const p = calib.getPoint(i);
+            const lon = wpd.mapProjections.parseCoordinate(p.dx, 'lon');
+            const lat = wpd.mapProjections.parseCoordinate(p.dy, 'lat');
+            if (!Number.isFinite(lon) || !Number.isFinite(lat)) {
+                return false;
             }
-            var n = Math.floor(pixelList.length / 2);
-            if (!this.isProjected()) {
-                var totalPx = 0;
-                for (var i = 1; i < n; i++) {
-                    totalPx += Math.hypot(pixelList[2 * i] - pixelList[2 * i - 2],
-                        pixelList[2 * i + 1] - pixelList[2 * i - 1]);
-                }
-                if (n >= 3) {
-                    totalPx += Math.hypot(pixelList[2 * n - 2] - pixelList[0],
-                        pixelList[2 * n - 1] - pixelList[1]);
-                }
-                return this.pixelToDataDistance(totalPx);
+            gcps.push({
+                px: p.px,
+                py: p.py,
+                lon,
+                lat
+            });
+        }
+        const model = wpd.mapProjections.fit(projId, gcps, params);
+        if (model == null) {
+            return false;
+        }
+        this._projection = projId;
+        this._projectionParams = {
+            ...model.params
+        };
+        this._projModel = model;
+        this._scaleUnits = units || 'km';
+        this._scaleLength = 1;
+        this._dist = 1;
+        this._originLocation = 'top-left';
+        this._imageHeight = 0;
+        this._localUnitsPerPx = this._estimateLocalScale(calib, model, this._scaleUnits);
+        this._isCalibrated = true;
+        return true;
+    }
+
+    pixelToData(pxi, pyi) {
+        if (this.isProjected()) {
+            const ll = this._projModel.pixelToLonLat(pxi, pyi);
+            if (ll == null) {
+                return [NaN, NaN];
             }
-            var pts = n >= 3 ? samplePolygonLonLat(pixelList, 8) : [
-                projModel.pixelToLonLat(pixelList[0], pixelList[1]),
-                projModel.pixelToLonLat(pixelList[2], pixelList[3])
-            ].filter(Boolean);
-            if (pts.length < 2) {
+            return [ll.lon, ll.lat];
+        }
+        const data = [];
+        data[0] = pxi * this._scaleLength / this._dist;
+        if (this._originLocation === "top-left") {
+            data[1] = pyi * this._scaleLength / this._dist;
+        } else if (this._originLocation === "bottom-left") {
+            data[1] = (this._imageHeight - pyi - 1) * this._scaleLength / this._dist;
+        }
+        return data;
+    }
+
+    pixelToDataDistance(distancePx) {
+        if (this.isProjected()) {
+            return distancePx * this._localUnitsPerPx;
+        }
+        return distancePx * this._scaleLength / this._dist;
+    }
+
+    pixelToDataArea(areaPx) {
+        if (this.isProjected()) {
+            return areaPx * this._localUnitsPerPx * this._localUnitsPerPx;
+        }
+        return areaPx * this._scaleLength * this._scaleLength / (this._dist * this._dist);
+    }
+
+    // Geodesic distance along a pixel polyline [x0, y0, x1, y1, ...] in calibrated units.
+    measureDistance(pixelList) {
+        if (!Array.isArray(pixelList) || pixelList.length < 4) {
+            return 0;
+        }
+        if (!this.isProjected()) {
+            let totalPx = 0;
+            for (let i = 2; i < pixelList.length; i += 2) {
+                totalPx += Math.hypot(pixelList[i] - pixelList[i - 2], pixelList[i + 1] - pixelList[i - 1]);
+            }
+            return this.pixelToDataDistance(totalPx);
+        }
+        const factor = wpd.mapProjections.unitFactorFromKm(this._scaleUnits);
+        let totalKm = 0;
+        for (let k = 2; k < pixelList.length; k += 2) {
+            const p1 = this._projModel.pixelToLonLat(pixelList[k - 2], pixelList[k - 1]);
+            const p2 = this._projModel.pixelToLonLat(pixelList[k], pixelList[k + 1]);
+            if (p1 == null || p2 == null) {
                 return NaN;
             }
-            var factor = wpd.mapProjections.unitFactorFromKm(scaleUnits);
-            var totalKm = 0;
-            var edges = n >= 3 ? pts.length : pts.length - 1;
-            for (var k = 0; k < edges; k++) {
-                var a = pts[k],
-                    b = pts[(k + 1) % pts.length];
-                totalKm += wpd.mapProjections.geodesicDistanceKm(a.lon, a.lat, b.lon, b.lat);
-            }
-            return totalKm * factor;
-        };
+            totalKm += wpd.mapProjections.geodesicDistanceKm(p1.lon, p1.lat, p2.lon, p2.lat);
+        }
+        return totalKm * factor;
+    }
 
-        // Geodesic area of a closed polygon [x0, y0, ...] in calibrated units^2.
-        this.measureArea = function(pixelList) {
-            if (!Array.isArray(pixelList) || pixelList.length < 6) {
-                return 0;
+    // Geodesic perimeter of a closed polygon [x0, y0, ...] in calibrated units.
+    measurePerimeter(pixelList) {
+        if (!Array.isArray(pixelList) || pixelList.length < 4) {
+            return 0;
+        }
+        const n = Math.floor(pixelList.length / 2);
+        if (!this.isProjected()) {
+            let totalPx = 0;
+            for (let i = 1; i < n; i++) {
+                totalPx += Math.hypot(pixelList[2 * i] - pixelList[2 * i - 2],
+                    pixelList[2 * i + 1] - pixelList[2 * i - 1]);
             }
-            if (!this.isProjected()) {
-                var areaPx = 0;
-                var n = Math.floor(pixelList.length / 2);
-                for (var i = 0; i < n; i++) {
-                    var j = (i + 1) % n;
-                    areaPx += pixelList[2 * i] * pixelList[2 * j + 1] -
-                        pixelList[2 * j] * pixelList[2 * i + 1];
-                }
-                return this.pixelToDataArea(Math.abs(areaPx) / 2);
+            if (n >= 3) {
+                totalPx += Math.hypot(pixelList[2 * n - 2] - pixelList[0],
+                    pixelList[2 * n - 1] - pixelList[1]);
             }
-            var pts = samplePolygonLonLat(pixelList, 8);
-            if (pts.length < 3) {
-                return NaN;
-            }
-            var factor = wpd.mapProjections.unitFactorFromKm(scaleUnits);
-            return wpd.mapProjections.geodesicPolygonAreaKm2(pts) * factor * factor;
-        };
+            return this.pixelToDataDistance(totalPx);
+        }
+        const pts = n >= 3 ? this._samplePolygonLonLat(pixelList, 8) : [
+            this._projModel.pixelToLonLat(pixelList[0], pixelList[1]),
+            this._projModel.pixelToLonLat(pixelList[2], pixelList[3])
+        ].filter(Boolean);
+        if (pts.length < 2) {
+            return NaN;
+        }
+        const factor = wpd.mapProjections.unitFactorFromKm(this._scaleUnits);
+        let totalKm = 0;
+        const edges = n >= 3 ? pts.length : pts.length - 1;
+        for (let k = 0; k < edges; k++) {
+            const a = pts[k];
+            const b = pts[(k + 1) % pts.length];
+            totalKm += wpd.mapProjections.geodesicDistanceKm(a.lon, a.lat, b.lon, b.lat);
+        }
+        return totalKm * factor;
+    }
 
-        this.dataToPixel = function(a, b) {
-            if (this.isProjected()) {
-                return projModel.lonLatToPixel(a, b);
+    // Geodesic area of a closed polygon [x0, y0, ...] in calibrated units^2.
+    measureArea(pixelList) {
+        if (!Array.isArray(pixelList) || pixelList.length < 6) {
+            return 0;
+        }
+        if (!this.isProjected()) {
+            let areaPx = 0;
+            const n = Math.floor(pixelList.length / 2);
+            for (let i = 0; i < n; i++) {
+                const j = (i + 1) % n;
+                areaPx += pixelList[2 * i] * pixelList[2 * j + 1] -
+                    pixelList[2 * j] * pixelList[2 * i + 1];
             }
-            if (!isCalibrated || !scaleLength) {
-                return {
-                    x: 0,
-                    y: 0
-                };
-            }
-            var px = a * dist / scaleLength;
-            var py = originLocation === "bottom-left" ?
-                imageHeight - 1 - (b * dist / scaleLength) :
-                b * dist / scaleLength;
+            return this.pixelToDataArea(Math.abs(areaPx) / 2);
+        }
+        const pts = this._samplePolygonLonLat(pixelList, 8);
+        if (pts.length < 3) {
+            return NaN;
+        }
+        const factor = wpd.mapProjections.unitFactorFromKm(this._scaleUnits);
+        return wpd.mapProjections.geodesicPolygonAreaKm2(pts) * factor * factor;
+    }
+
+    dataToPixel(a, b) {
+        if (this.isProjected()) {
+            return this._projModel.lonLatToPixel(a, b);
+        }
+        if (!this._isCalibrated || !this._scaleLength) {
             return {
-                x: px,
-                y: py
+                x: 0,
+                y: 0
             };
+        }
+        const px = a * this._dist / this._scaleLength;
+        const py = this._originLocation === "bottom-left" ?
+            this._imageHeight - 1 - (b * this._dist / this._scaleLength) :
+            b * this._dist / this._scaleLength;
+        return {
+            x: px,
+            y: py
         };
+    }
 
-        this.pixelToLiveString = function(pxi, pyi) {
-            var dataVal = this.pixelToData(pxi, pyi);
-            if (this.isProjected()) {
-                if (!Number.isFinite(dataVal[0]) || !Number.isFinite(dataVal[1])) {
-                    return '--, --';
-                }
-                return wpd.mapProjections.formatCoordinate(dataVal[0], 'lon', 4) + ', ' +
-                    wpd.mapProjections.formatCoordinate(dataVal[1], 'lat', 4);
+    pixelToLiveString(pxi, pyi) {
+        const dataVal = this.pixelToData(pxi, pyi);
+        if (this.isProjected()) {
+            if (!Number.isFinite(dataVal[0]) || !Number.isFinite(dataVal[1])) {
+                return '--, --';
             }
-            return dataVal[0].toExponential(4) + ', ' + dataVal[1].toExponential(4);
-        };
+            return wpd.mapProjections.formatCoordinate(dataVal[0], 'lon', 4) + ', ' +
+                wpd.mapProjections.formatCoordinate(dataVal[1], 'lat', 4);
+        }
+        return dataVal[0].toExponential(4) + ', ' + dataVal[1].toExponential(4);
+    }
 
-        this.getScaleLength = function() {
-            return scaleLength;
-        };
+    getScaleLength() {
+        return this._scaleLength;
+    }
 
-        this.getUnits = function() {
-            return scaleUnits;
-        };
+    getUnits() {
+        return this._scaleUnits;
+    }
 
-        this.getOriginLocation = function() {
-            return originLocation;
-        };
+    getOriginLocation() {
+        return this._originLocation;
+    }
 
-        this.getImageHeight = function() {
-            return imageHeight;
-        };
+    getImageHeight() {
+        return this._imageHeight;
+    }
 
-        this.getAxesLabels = function() {
-            return this.isProjected() ? ['Longitude', 'Latitude'] : ['X', 'Y'];
-        };
-
-        this.name = "Map";
-    };
-
-    AxesObj.prototype.numCalibrationPointsRequired = function() {
+    numCalibrationPointsRequired() {
         if (this.isProjected() && wpd.mapProjections) {
-            var meta = wpd.mapProjections.getMeta(this.getProjection());
+            const meta = wpd.mapProjections.getMeta(this.getProjection());
             return meta ? meta.minPoints : 2;
         }
         return 2;
-    };
+    }
 
-    AxesObj.prototype.getDimensions = function() {
+    getDimensions() {
         return 2;
-    };
+    }
 
-    AxesObj.prototype.getAxesLabels = function() {
+    getAxesLabels() {
         return this.isProjected() ? ['Longitude', 'Latitude'] : ['X', 'Y'];
-    };
+    }
 
-    wpd.axesTypes.register(AxesObj, 'MapAxes', {
-        dimensions: 2,
-        labels: ['P1', 'P2'],
-        labelPositions: ['S', 'S'],
-        maxPointCount: 2
-    });
-
-    // Dynamic calibration spec when loading projected maps with 2, 3, 4+ control points
-    AxesObj.calibrationSpecFor = function(savedAxes) {
-        if (savedAxes != null && savedAxes.projection != null && savedAxes.projection !== 'scale-bar') {
-            var meta = wpd.mapProjections ? wpd.mapProjections.getMeta(savedAxes.projection) : null;
-            var minPts = meta ? meta.minPoints : 2;
-            var savedCount = Array.isArray(savedAxes.calibrationPoints) ? savedAxes.calibrationPoints.length : 0;
-            var n = Math.max(minPts, savedCount);
-            var labels = [];
-            var labelPositions = [];
-            for (var i = 0; i < n; i++) {
-                labels.push('P' + (i + 1));
-                labelPositions.push('S');
-            }
-            return {
-                dimensions: 2,
-                labels: labels,
-                labelPositions: labelPositions,
-                maxPointCount: n
-            };
-        }
-        return AxesObj.calibrationSpec;
-    };
-
-    AxesObj.prototype.getSettings = function() {
+    getSettings() {
         if (this.isProjected()) {
             return {
                 projection: this.getProjection(),
@@ -403,11 +366,11 @@ wpd.MapAxes = (function() {
             originLocation: this.getOriginLocation(),
             imageHeight: this.getImageHeight()
         };
-    };
+    }
 
     // the origin may be at the bottom: the image height comes from the
     // context when the image changed
-    AxesObj.prototype.calibrateWithSettings = function(calibration, settings, context) {
+    calibrateWithSettings(calibration, settings, context) {
         if (settings != null && settings.projection != null && settings.projection !== 'scale-bar') {
             return this.calibrateProjected(calibration, settings.projection,
                 settings.projectionParams || {}, settings.unitString || 'km');
@@ -418,7 +381,35 @@ wpd.MapAxes = (function() {
         }
         return this.calibrate(calibration, settings.scaleLength, settings.unitString,
             settings.originLocation != null ? settings.originLocation : "top-left", imageHeight);
-    };
+    }
+};
 
-    return AxesObj;
-})();
+wpd.axesTypes.register(wpd.MapAxes, 'MapAxes', {
+    dimensions: 2,
+    labels: ['P1', 'P2'],
+    labelPositions: ['S', 'S'],
+    maxPointCount: 2
+});
+
+// Dynamic calibration spec when loading projected maps with 2, 3, 4+ control points
+wpd.MapAxes.calibrationSpecFor = function(savedAxes) {
+    if (savedAxes != null && savedAxes.projection != null && savedAxes.projection !== 'scale-bar') {
+        const meta = wpd.mapProjections ? wpd.mapProjections.getMeta(savedAxes.projection) : null;
+        const minPts = meta ? meta.minPoints : 2;
+        const savedCount = Array.isArray(savedAxes.calibrationPoints) ? savedAxes.calibrationPoints.length : 0;
+        const n = Math.max(minPts, savedCount);
+        const labels = [];
+        const labelPositions = [];
+        for (let i = 0; i < n; i++) {
+            labels.push('P' + (i + 1));
+            labelPositions.push('S');
+        }
+        return {
+            dimensions: 2,
+            labels,
+            labelPositions,
+            maxPointCount: n
+        };
+    }
+    return wpd.MapAxes.calibrationSpec;
+};

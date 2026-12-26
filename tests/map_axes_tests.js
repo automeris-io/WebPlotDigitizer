@@ -461,3 +461,182 @@ QUnit.test("Parameter estimation and SVG projection diagrams", function(assert) 
         assert.ok(svg.indexOf('<svg') === 0 && svg.indexOf('NaN') < 0, "valid SVG diagram for " + item.id);
     }
 });
+
+QUnit.test("PlotData save/resume round-trip preserves all projected MapAxes, datasets, and geodesic measurements", function(assert) {
+    const mp = wpd.mapProjections;
+    const sampleCases = [{
+        id: 'equirectangular',
+        params: {
+            lon0: 10
+        },
+        units: 'km',
+        gcps: [
+            [-10, 30],
+            [30, 50]
+        ],
+        query: [10, 40]
+    }, {
+        id: 'web-mercator',
+        params: {
+            lon0: 0
+        },
+        units: 'mi',
+        gcps: [
+            [-122.4, 37.8],
+            [-74.0, 40.7]
+        ],
+        query: [-95, 39]
+    }, {
+        id: 'utm',
+        params: {
+            utmZone: 10,
+            lon0: -123
+        },
+        units: 'm',
+        gcps: [
+            [-125, 35],
+            [-121, 35],
+            [-123, 40]
+        ],
+        query: [-122.4, 37.8]
+    }, {
+        id: 'lcc',
+        params: {
+            lon0: -96,
+            lat1: 33,
+            lat2: 45
+        },
+        units: 'km',
+        gcps: [
+            [-115, 32],
+            [-75, 32],
+            [-96, 48]
+        ],
+        query: [-90, 40]
+    }, {
+        id: 'albers',
+        params: {
+            lon0: -96,
+            lat1: 29.5,
+            lat2: 45.5
+        },
+        units: 'km',
+        gcps: [
+            [-118, 34],
+            [-77, 38],
+            [-95, 47]
+        ],
+        query: [-100, 40]
+    }, {
+        id: 'robinson',
+        params: {
+            lon0: 0
+        },
+        units: 'km',
+        gcps: [
+            [-120, 40],
+            [120, 40],
+            [0, -45]
+        ],
+        query: [30, 20]
+    }, {
+        id: 'polar-stereographic',
+        params: {
+            hemisphere: 'south',
+            lon0: 45
+        },
+        units: 'nmi',
+        gcps: [
+            [-45, -65],
+            [135, -65],
+            [45, -80]
+        ],
+        query: [90, -72]
+    }, {
+        id: 'oblique-mercator',
+        params: {
+            lon0: 10,
+            lat0: 45,
+            azimuth: 60
+        },
+        units: 'km',
+        gcps: [
+            [-5, 38],
+            [25, 52],
+            [5, 52]
+        ],
+        query: [10, 45]
+    }, {
+        id: 'tps',
+        params: {},
+        units: 'km',
+        gcps: [
+            [-10, 40],
+            [10, 40],
+            [10, 55],
+            [-10, 55],
+            [0, 47.5]
+        ],
+        query: [3, 46]
+    }];
+
+    for (const c of sampleCases) {
+        const pd = new wpd.PlotData();
+        const cal = new wpd.Calibration(2);
+        cal.labels = c.gcps.map((_, i) => 'P' + (i + 1));
+        cal.labelPositions = c.gcps.map(() => 'S');
+        cal.maxPointCount = c.gcps.length;
+        for (const [lon, lat] of c.gcps) {
+            if (c.id === 'tps') {
+                cal.addPoint(300 + lon * 10, 300 - (lat - 40) * 10, lon, lat);
+            } else {
+                const xy = mp.forward(c.id, lon, lat, c.params);
+                cal.addPoint(400 + 250 * xy.x, 300 - 250 * xy.y, lon, lat);
+            }
+        }
+        const axes = new wpd.MapAxes();
+        axes.name = 'Map ' + c.id;
+        assert.ok(axes.calibrateProjected(cal, c.id, c.params, c.units), c.id + ' calibrated');
+        pd.addAxes(axes);
+
+        const ds = new wpd.Dataset();
+        ds.name = 'Points ' + c.id;
+        const qpx = axes.dataToPixel(c.query[0], c.query[1]);
+        ds.addPixel(qpx.x, qpx.y);
+        pd.addDataset(ds);
+        pd.setAxesForDataset(ds, axes);
+
+        const distMs = new wpd.DistanceMeasurement();
+        const p0 = axes.calibration.getPoint(0);
+        const p1 = axes.calibration.getPoint(1);
+        distMs.addConnection([p0.px, p0.py, p1.px, p1.py]);
+        pd.addMeasurement(distMs, true);
+        pd.setAxesForMeasurement(distMs, axes);
+        const expectedDist = axes.measureDistance(distMs.getConnectionAt(0));
+
+        // Full JSON serialize -> stringify -> parse -> deserialize round-trip
+        const serialized = JSON.parse(JSON.stringify(pd.serialize()));
+        const restored = new wpd.PlotData();
+        assert.notStrictEqual(restored.deserialize(serialized), false, c.id + ' deserialized');
+
+        const rAxes = restored.getAxesColl()[0];
+        assert.ok(rAxes instanceof wpd.MapAxes && rAxes.isProjected(), c.id + ' restored as projected MapAxes');
+        assert.equal(rAxes.getProjection(), c.id, c.id + ' projection id preserved');
+        assert.deepEqual(rAxes.getProjectionParams(), axes.getProjectionParams(), c.id + ' params preserved');
+        assert.equal(rAxes.getUnits(), c.units, c.id + ' units preserved');
+        assert.equal(rAxes.calibration.getCount(), c.gcps.length, c.id + ' GCP count preserved');
+        assert.equal(rAxes.calibration.maxPointCount, c.gcps.length, c.id + ' maxPointCount preserved');
+
+        const rDs = restored.getDatasets()[0];
+        assert.strictEqual(restored.getAxesForDataset(rDs), rAxes, c.id + ' dataset axes link preserved');
+        const rPt = rDs.getPixel(0);
+        const rVal = rAxes.pixelToData(rPt.x, rPt.y);
+        assert.ok(Math.abs(rVal[0] - c.query[0]) < 1e-3 && Math.abs(rVal[1] - c.query[1]) < 1e-3,
+            c.id + ' dataset lon/lat preserved');
+
+        const rDist = restored.getMeasurementsByType(wpd.DistanceMeasurement)[0];
+        assert.strictEqual(restored.getAxesForMeasurement(rDist), rAxes, c.id + ' measurement axes link preserved');
+        assert.ok(Math.abs(rAxes.measureDistance(rDist.getConnectionAt(0)) - expectedDist) < 1e-6,
+            c.id + ' geodesic distance preserved');
+    }
+});

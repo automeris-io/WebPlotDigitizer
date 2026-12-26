@@ -431,6 +431,14 @@ wpd.MapAxesCalibrator = class extends wpd.AxesCalibrator {
             this.updatePreview();
         } else {
             $sel.value = 'scale-bar';
+            const $units = wpd.dom.byId('map-axes-geo-units');
+            if ($units != null) {
+                $units.value = 'km';
+            }
+            const $showGrat = wpd.dom.byId('map-axes-show-graticule');
+            if ($showGrat != null) {
+                $showGrat.checked = true;
+            }
             this._syncCalibrationSpec('scale-bar', 2);
             this._renderSidebar('scale-bar');
             this._clearPreview();
