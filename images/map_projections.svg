@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="190" viewBox="0 0 360 190">
+  <rect width="360" height="190" fill="#ffffff"/>
+  <!-- Left card: Scale Bar -->
+  <rect x="10" y="10" width="155" height="168" rx="6" fill="#fafafa" stroke="#d8dfe6" stroke-width="1.2"/>
+  <text x="87.5" y="30" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#334155">Scale Bar</text>
+  <!-- Subtle map sketch lines -->
+  <path d="M26,72 Q52,55 78,66 T145,58" fill="none" stroke="#dce4ec" stroke-width="1.5"/>
+  <path d="M30,104 Q68,90 104,98 T148,92" fill="none" stroke="#dce4ec" stroke-width="1.5"/>
+  <!-- Scale bar -->
+  <line x1="34" y1="128" x2="141" y2="128" stroke="#1e293b" stroke-width="2.5"/>
+  <line x1="34" y1="121" x2="34" y2="135" stroke="#1e293b" stroke-width="2"/>
+  <line x1="87.5" y1="124" x2="87.5" y2="132" stroke="#1e293b" stroke-width="1.5"/>
+  <line x1="141" y1="121" x2="141" y2="135" stroke="#1e293b" stroke-width="2"/>
+  <text x="34" y="152" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">0</text>
+  <text x="136" y="152" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">100 km</text>
+  <!-- P1, P2 -->
+  <circle cx="34" cy="128" r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="34" y="114" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#e11d48">P1</text>
+  <circle cx="141" cy="128" r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="141" y="114" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#e11d48">P2</text>
+
+  <!-- Right card: Geographic Projection -->
+  <rect x="180" y="10" width="170" height="168" rx="6" fill="#fafafa" stroke="#d8dfe6" stroke-width="1.2"/>
+  <text x="265" y="30" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#334155">Map Projections</text>
+  <!-- Curved conic/global graticule -->
+  <path d="M210,56 Q265,42 320,56 L338,142 Q265,164 192,142 Z" fill="#eff6ff" stroke="#64748b" stroke-width="1.3"/>
+  <!-- Parallels -->
+  <path d="M204,84 Q265,68 326,84" fill="none" stroke="#93c5fd" stroke-width="1.1"/>
+  <path d="M198,113 Q265,97 332,113" fill="none" stroke="#93c5fd" stroke-width="1.1"/>
+  <!-- Meridians -->
+  <line x1="238" y1="50" x2="228" y2="151" stroke="#93c5fd" stroke-width="1.1"/>
+  <line x1="265" y1="49" x2="265" y2="153" stroke="#60a5fa" stroke-width="1.2"/>
+  <line x1="292" y1="50" x2="302" y2="151" stroke="#93c5fd" stroke-width="1.1"/>
+  <!-- Control points P1, P2, P3 -->
+  <circle cx="235" cy="79" r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="220" y="75" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#e11d48">P1</text>
+  <circle cx="295" cy="79" r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="311" y="75" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#e11d48">P2</text>
+  <circle cx="265" cy="127" r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="281" y="132" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#e11d48">P3</text>
+  <text x="265" y="170" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#475569">(Lon, Lat) control points</text>
+</svg>

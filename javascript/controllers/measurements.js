@@ -252,18 +252,29 @@ wpd.measurement = (function() {
     // name and value of an item, as on the image and in the data table
     function describe(mode, ms, i) {
         const axes = unitAxes(mode);
-        const f = (v) => v.toFixed(2);
+        const f = (v) => Number.isFinite(v) ? v.toFixed(2) : '--';
         if (mode === M().distance) {
-            const d = ms.getDistance(i);
+            const d = axes && axes.isProjected() ?
+                axes.measureDistance(ms.getConnectionAt(i)) :
+                (axes ? axes.pixelToDataDistance(ms.getDistance(i)) : ms.getDistance(i));
             return {
                 name: 'Dist' + i,
-                value: axes ? f(axes.pixelToDataDistance(d)) + ' ' + axes.getUnits() : f(d) + ' px'
+                value: axes ? f(d) + ' ' + axes.getUnits() : f(d) + ' px'
             };
         }
         if (mode === M().angle) {
             return {
                 name: 'Theta' + i,
                 value: f(ms.getAngle(i)) + '°'
+            };
+        }
+        if (axes && axes.isProjected()) {
+            const conn = ms.getConnectionAt(i);
+            const a = axes.measureArea(conn),
+                p = axes.measurePerimeter(conn);
+            return {
+                name: 'Poly' + i,
+                value: f(a) + ' ' + axes.getUnits() + '², ' + f(p) + ' ' + axes.getUnits()
             };
         }
         const a = ms.getArea(i),

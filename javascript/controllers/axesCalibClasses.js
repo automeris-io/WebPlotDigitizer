@@ -387,7 +387,15 @@ wpd.MapAxesCalibrator = class extends wpd.AxesCalibrator {
         return "map-axes-";
     }
 
+    _projectionId() {
+        const $sel = wpd.dom.byId('map-axes-projection');
+        return $sel != null ? $sel.value : 'scale-bar';
+    }
+
     editValues(axes) {
+        if (axes != null && axes.isProjected && axes.isProjected()) {
+            return {};
+        }
         return {
             scale: axes.getScaleLength(),
             units: axes.getUnits(),
@@ -395,12 +403,521 @@ wpd.MapAxesCalibrator = class extends wpd.AxesCalibrator {
         };
     }
 
+    onShow(axes) {
+        this._params = {};
+        this._gcpValues = [];
+        const $sel = wpd.dom.byId('map-axes-projection');
+        if ($sel == null) {
+            return;
+        }
+        if (axes != null && axes.isProjected && axes.isProjected()) {
+            const projId = axes.getProjection();
+            $sel.value = projId;
+            this._params = axes.getProjectionParams();
+            const $units = wpd.dom.byId('map-axes-geo-units');
+            if ($units != null && axes.getUnits()) {
+                $units.value = axes.getUnits();
+            }
+            for (let i = 0; i < this._calibration.getCount(); i++) {
+                const p = this._calibration.getPoint(i);
+                this._gcpValues.push({
+                    lon: p.dx != null ? String(p.dx) : '',
+                    lat: p.dy != null ? String(p.dy) : ''
+                });
+            }
+            this._syncCalibrationSpec(projId, Math.max(this._calibration.getCount(),
+                wpd.mapProjections.getMeta(projId).minPoints));
+            this._renderSidebar(projId);
+            this.updatePreview();
+        } else {
+            $sel.value = 'scale-bar';
+            this._syncCalibrationSpec('scale-bar', 2);
+            this._renderSidebar('scale-bar');
+            this._clearPreview();
+        }
+    }
+
+    _syncCalibrationSpec(projId, count) {
+        const cal = this._calibration;
+        const labels = [];
+        const positions = [];
+        for (let i = 0; i < count; i++) {
+            labels.push('P' + (i + 1));
+            positions.push('S');
+        }
+        while (cal.getCount() > count) {
+            cal.removePoint(cal.getCount() - 1);
+        }
+        cal.labels = labels;
+        cal.labelPositions = positions;
+        cal.maxPointCount = count;
+        while (this._gcpValues.length < count) {
+            this._gcpValues.push({
+                lon: '',
+                lat: ''
+            });
+        }
+        if (this._gcpValues.length > count) {
+            this._gcpValues.length = count;
+        }
+    }
+
+    _reattachTool() {
+        const cal = this._calibration;
+        const done = cal.getCount() >= cal.maxPointCount;
+        const tool = new wpd.AxesCornersTool(cal, done);
+        if (!done) {
+            tool.pointCount = cal.getCount();
+            tool.isCapturingCorners = true;
+        }
+        wpd.graphicsWidget.setTool(tool);
+        wpd.graphicsWidget.forceHandlerRepaint();
+    }
+
+    projectionChanged(forcedId) {
+        const $sel = wpd.dom.byId('map-axes-projection');
+        if ($sel == null) {
+            return;
+        }
+        if (forcedId != null) {
+            $sel.value = forcedId;
+        }
+        const projId = $sel.value;
+        const meta = wpd.mapProjections.getMeta(projId);
+        if (meta == null) {
+            return;
+        }
+        this._params = wpd.mapProjections.defaultParams(projId);
+        const targetCount = projId === 'scale-bar' ? 2 : Math.max(meta.defaultPoints, this._calibration.getCount());
+        this._syncCalibrationSpec(projId, targetCount);
+        this._renderSidebar(projId);
+        this._reattachTool();
+        if (projId === 'scale-bar') {
+            this._clearPreview();
+            const $btn = wpd.dom.byId(this.calibrateButtonId);
+            if ($btn) {
+                $btn.disabled = this._calibration.getCount() < 2;
+            }
+        } else {
+            this.updatePreview();
+        }
+    }
+
+    openGallery() {
+        if (wpd.mapProjectionDiagrams) {
+            wpd.mapProjectionDiagrams.openGallery(this._projectionId(), (projId) => {
+                this.projectionChanged(projId);
+            });
+        }
+    }
+
+    _decodeText(html) {
+        const $t = document.createElement('textarea');
+        $t.innerHTML = html;
+        return $t.value;
+    }
+
+    _renderDiagram(projId) {
+        const $box = wpd.dom.byId('map-axes-diagram');
+        const $desc = wpd.dom.byId('map-axes-proj-desc');
+        if ($box != null && wpd.mapProjectionDiagrams) {
+            $box.innerHTML = wpd.mapProjectionDiagrams.renderSvg(projId, this._params, {
+                width: 224,
+                height: 92,
+                showPoints: true
+            });
+        }
+        if ($desc != null) {
+            $desc.textContent = this._decodeText(wpd.gettext('map-proj-hint-' + projId));
+        }
+    }
+
+    _renderParams(projId) {
+        const $wrap = wpd.dom.byId('map-axes-params-wrap');
+        const $table = wpd.dom.byId('map-axes-params-table');
+        if ($wrap == null || $table == null) {
+            return;
+        }
+        const meta = wpd.mapProjections.getMeta(projId);
+        const params = meta ? meta.params : [];
+        $wrap.hidden = params.length === 0;
+        $table.innerHTML = '';
+        for (const spec of params) {
+            const $tr = document.createElement('tr');
+            const $tdL = document.createElement('td');
+            $tdL.textContent = wpd.gettext('map-param-' + spec.key);
+            const $tdV = document.createElement('td');
+            let $in;
+            if (spec.type === 'select') {
+                $in = document.createElement('select');
+                for (const opt of spec.options) {
+                    const $o = document.createElement('option');
+                    $o.value = opt;
+                    $o.textContent = wpd.gettext('map-hemi-' + opt);
+                    $in.appendChild($o);
+                }
+                $in.value = this._params[spec.key] != null ? this._params[spec.key] : spec.default;
+                $in.onchange = () => this._onParamInput(projId, spec.key, $in.value);
+            } else {
+                $in = document.createElement('input');
+                $in.type = 'number';
+                $in.step = 'any';
+                if (spec.min != null) $in.min = String(spec.min);
+                if (spec.max != null) $in.max = String(spec.max);
+                $in.value = this._params[spec.key] != null ? String(this._params[spec.key]) : String(spec.default);
+                $in.oninput = () => this._onParamInput(projId, spec.key, $in.value);
+            }
+            $in.id = 'map-axes-param-' + spec.key;
+            $tdV.appendChild($in);
+            $tr.appendChild($tdL);
+            $tr.appendChild($tdV);
+            $table.appendChild($tr);
+        }
+    }
+
+    _onParamInput(projId, key, rawVal) {
+        if (key === 'hemisphere') {
+            this._params[key] = rawVal;
+        } else {
+            const num = parseFloat(rawVal);
+            if (Number.isFinite(num)) {
+                this._params[key] = num;
+                if (projId === 'utm' && key === 'utmZone') {
+                    const z = Math.max(1, Math.min(60, Math.round(num)));
+                    const lon0 = (z - 1) * 6 - 180 + 3;
+                    this._params.lon0 = lon0;
+                    const $lon0 = wpd.dom.byId('map-axes-param-lon0');
+                    if ($lon0) {
+                        $lon0.value = String(lon0);
+                    }
+                }
+            }
+        }
+        this._renderDiagram(projId);
+        this.updatePreview();
+    }
+
+    estimateParams() {
+        const projId = this._projectionId();
+        if (projId === 'scale-bar') {
+            return;
+        }
+        const pts = [];
+        for (const row of this._gcpValues) {
+            const lon = wpd.mapProjections.parseCoordinate(row.lon, 'lon');
+            const lat = wpd.mapProjections.parseCoordinate(row.lat, 'lat');
+            if (Number.isFinite(lon) && Number.isFinite(lat)) {
+                pts.push({
+                    lon: lon,
+                    lat: lat
+                });
+            }
+        }
+        if (pts.length === 0) {
+            return;
+        }
+        this._params = wpd.mapProjections.estimateParams(projId, pts);
+        this._renderParams(projId);
+        this._renderDiagram(projId);
+        this.updatePreview();
+    }
+
+    _renderGcpRows(projId) {
+        const $body = wpd.dom.byId('map-axes-gcp-body');
+        if ($body == null) {
+            return;
+        }
+        const meta = wpd.mapProjections.getMeta(projId);
+        const minPts = meta ? meta.minPoints : 2;
+        const cal = this._calibration;
+        const n = cal.maxPointCount;
+        $body.innerHTML = '';
+
+        for (let i = 0; i < n; i++) {
+            const row = this._gcpValues[i] || {
+                lon: '',
+                lat: ''
+            };
+            this._gcpValues[i] = row;
+            const placed = i < cal.getCount();
+            const selected = placed && cal.isPointSelected(i);
+
+            const $tr = document.createElement('tr');
+            const $tdB = document.createElement('td');
+            const $badge = document.createElement('button');
+            $badge.type = 'button';
+            $badge.className = 'map-gcp-badge' + (placed ? ' placed' : '') + (selected ? ' selected' : '');
+            $badge.textContent = 'P' + (i + 1);
+            $badge.onclick = () => this._focusPoint(i);
+            $tdB.appendChild($badge);
+
+            const $tdLon = document.createElement('td');
+            const $inLon = document.createElement('input');
+            $inLon.type = 'text';
+            $inLon.className = 'map-gcp-input';
+            $inLon.id = 'map-axes-gcp-lon-' + i;
+            $inLon.placeholder = '0';
+            $inLon.value = row.lon;
+            $inLon.oninput = () => {
+                this._gcpValues[i].lon = $inLon.value;
+                this._validateGcpInput($inLon, 'lon');
+                this.updatePreview();
+            };
+            this._validateGcpInput($inLon, 'lon');
+            $tdLon.appendChild($inLon);
+
+            const $tdLat = document.createElement('td');
+            const $inLat = document.createElement('input');
+            $inLat.type = 'text';
+            $inLat.className = 'map-gcp-input';
+            $inLat.id = 'map-axes-gcp-lat-' + i;
+            $inLat.placeholder = '0';
+            $inLat.value = row.lat;
+            $inLat.oninput = () => {
+                this._gcpValues[i].lat = $inLat.value;
+                this._validateGcpInput($inLat, 'lat');
+                this.updatePreview();
+            };
+            this._validateGcpInput($inLat, 'lat');
+            $tdLat.appendChild($inLat);
+
+            const $tdDel = document.createElement('td');
+            if (n > minPts) {
+                const $del = document.createElement('button');
+                $del.type = 'button';
+                $del.className = 'map-gcp-del';
+                $del.innerHTML = '&times;';
+                $del.onclick = () => this.removePoint(i);
+                $tdDel.appendChild($del);
+            }
+
+            $tr.appendChild($tdB);
+            $tr.appendChild($tdLon);
+            $tr.appendChild($tdLat);
+            $tr.appendChild($tdDel);
+            $body.appendChild($tr);
+        }
+    }
+
+    _validateGcpInput($el, axis) {
+        const v = $el.value.trim();
+        if (v === '') {
+            $el.classList.remove('invalid');
+            return;
+        }
+        const parsed = wpd.mapProjections.parseCoordinate(v, axis);
+        $el.classList.toggle('invalid', !Number.isFinite(parsed));
+    }
+
+    _refreshBadges() {
+        const $body = wpd.dom.byId('map-axes-gcp-body');
+        if ($body == null) {
+            return;
+        }
+        const cal = this._calibration;
+        const badges = $body.querySelectorAll('.map-gcp-badge');
+        badges.forEach(($b, i) => {
+            const placed = i < cal.getCount();
+            const sel = placed && cal.isPointSelected(i);
+            $b.classList.toggle('placed', placed);
+            $b.classList.toggle('selected', sel);
+        });
+    }
+
+    _focusPoint(index) {
+        const cal = this._calibration;
+        if (index < cal.getCount()) {
+            cal.unselectAll();
+            cal.selectPoint(index);
+            const pt = cal.getPoint(index);
+            wpd.graphicsWidget.updateZoomToImagePosn(pt.px, pt.py);
+            wpd.graphicsWidget.forceHandlerRepaint();
+            this._refreshBadges();
+        }
+    }
+
+    addPoint() {
+        const projId = this._projectionId();
+        if (projId === 'scale-bar') {
+            return;
+        }
+        this._syncCalibrationSpec(projId, this._calibration.maxPointCount + 1);
+        this._renderGcpRows(projId);
+        this._reattachTool();
+        this.updatePreview();
+    }
+
+    removePoint(index) {
+        const projId = this._projectionId();
+        const meta = wpd.mapProjections.getMeta(projId);
+        if (meta == null || this._calibration.maxPointCount <= meta.minPoints) {
+            return;
+        }
+        if (index < this._calibration.getCount()) {
+            this._calibration.removePoint(index);
+        }
+        this._gcpValues.splice(index, 1);
+        this._syncCalibrationSpec(projId, this._calibration.maxPointCount - 1);
+        this._renderGcpRows(projId);
+        this._reattachTool();
+        this.updatePreview();
+    }
+
+    _renderSidebar(projId) {
+        const isScaleBar = projId === 'scale-bar';
+        const $sb = wpd.dom.byId('map-axes-scalebar-section');
+        const $pr = wpd.dom.byId('map-axes-projected-section');
+        if ($sb) $sb.hidden = !isScaleBar;
+        if ($pr) $pr.hidden = isScaleBar;
+        this._renderDiagram(projId);
+        if (!isScaleBar) {
+            this._renderParams(projId);
+            this._renderGcpRows(projId);
+        }
+    }
+
+    _clearPreview() {
+        delete this._calibration.mapPreviewAxes;
+        delete this._calibration.showMapGraticule;
+        const $status = wpd.dom.byId('map-axes-fit-status');
+        if ($status) {
+            $status.textContent = '';
+            $status.className = 'map-fit-status';
+        }
+    }
+
+    pointPlaced() {
+        const projId = this._projectionId();
+        if (projId === 'scale-bar') {
+            return;
+        }
+        this._refreshBadges();
+        this.updatePreview();
+    }
+
+    updatePreview() {
+        const projId = this._projectionId();
+        if (projId === 'scale-bar') {
+            this._clearPreview();
+            return;
+        }
+        const meta = wpd.mapProjections.getMeta(projId);
+        const cal = this._calibration;
+        const $status = wpd.dom.byId('map-axes-fit-status');
+        const $btn = wpd.dom.byId(this.calibrateButtonId);
+        const $showGrat = wpd.dom.byId('map-axes-show-graticule');
+        cal.showMapGraticule = $showGrat == null ? true : $showGrat.checked;
+
+        if (cal.getCount() < meta.minPoints) {
+            delete cal.mapPreviewAxes;
+            if ($btn) $btn.disabled = true;
+            if ($status) {
+                $status.textContent = wpd.gettext('map-fit-need-points')
+                    .replace('{n}', String(meta.minPoints - cal.getCount()));
+                $status.className = 'map-fit-status';
+            }
+            wpd.graphicsWidget.forceHandlerRepaint();
+            return;
+        }
+
+        // Build a temporary calibration with all placed points that have valid Lon/Lat
+        const tempCal = new wpd.Calibration(2);
+        let allValid = true;
+        for (let i = 0; i < cal.getCount(); i++) {
+            const p = cal.getPoint(i);
+            const row = this._gcpValues[i] || {
+                lon: '',
+                lat: ''
+            };
+            const lon = wpd.mapProjections.parseCoordinate(row.lon, 'lon');
+            const lat = wpd.mapProjections.parseCoordinate(row.lat, 'lat');
+            if (!Number.isFinite(lon) || !Number.isFinite(lat)) {
+                allValid = false;
+                break;
+            }
+            tempCal.addPoint(p.px, p.py, lon, lat);
+        }
+
+        if (!allValid) {
+            delete cal.mapPreviewAxes;
+            if ($btn) $btn.disabled = false;
+            if ($status) {
+                $status.textContent = wpd.gettext('map-fit-need-coords');
+                $status.className = 'map-fit-status';
+            }
+            wpd.graphicsWidget.forceHandlerRepaint();
+            return;
+        }
+
+        const $units = wpd.dom.byId('map-axes-geo-units');
+        const units = $units ? $units.value : 'km';
+        const preview = new wpd.MapAxes();
+        const ok = preview.calibrateProjected(tempCal, projId, this._params, units);
+        if (!ok) {
+            delete cal.mapPreviewAxes;
+            if ($btn) $btn.disabled = false;
+            if ($status) {
+                $status.textContent = wpd.gettext('map-fit-invalid');
+                $status.className = 'map-fit-status fit-error';
+            }
+            wpd.graphicsWidget.forceHandlerRepaint();
+            return;
+        }
+
+        cal.mapPreviewAxes = preview;
+        if ($btn) $btn.disabled = false;
+        const rms = preview.getFitRmsErrorPx();
+        if ($status) {
+            if (rms > 8) {
+                $status.textContent = wpd.gettext('map-fit-warn').replace('{rms}', rms.toFixed(2));
+                $status.className = 'map-fit-status fit-warn';
+            } else {
+                $status.textContent = wpd.gettext('map-fit-ok').replace('{rms}', rms.toFixed(2));
+                $status.className = 'map-fit-status fit-ok';
+            }
+        }
+        wpd.graphicsWidget.forceHandlerRepaint();
+    }
+
     align() {
-        const f = this.readFields(['scale', 'units', 'origin']);
+        const projId = this._projectionId();
+        delete this._calibration.mapPreviewAxes;
+        delete this._calibration.showMapGraticule;
+
+        if (projId === 'scale-bar') {
+            const f = this.readFields(['scale', 'units', 'origin']);
+            const axes = this.axesToCalibrate();
+            axes.calibrate(this._calibration, parseFloat(f.scale), f.units, f.origin,
+                wpd.graphicsWidget.getImageSize().height);
+            return this.finish(axes, true);
+        }
+
+        const meta = wpd.mapProjections.getMeta(projId);
+        const cal = this._calibration;
         const axes = this.axesToCalibrate();
-        axes.calibrate(this._calibration, parseFloat(f.scale), f.units, f.origin,
-            wpd.graphicsWidget.getImageSize().height);
-        return this.finish(axes, true);
+        if (meta == null || cal.getCount() < meta.minPoints) {
+            return this.finish(axes, false);
+        }
+        // Trim any unclicked trailing point slots before saving
+        if (cal.maxPointCount > cal.getCount()) {
+            this._syncCalibrationSpec(projId, cal.getCount());
+        }
+        for (let i = 0; i < cal.getCount(); i++) {
+            const row = this._gcpValues[i] || {
+                lon: '',
+                lat: ''
+            };
+            const lon = wpd.mapProjections.parseCoordinate(row.lon, 'lon');
+            const lat = wpd.mapProjections.parseCoordinate(row.lat, 'lat');
+            if (!Number.isFinite(lon) || !Number.isFinite(lat)) {
+                return this.finish(axes, false);
+            }
+            cal.setDataAt(i, lon, lat);
+        }
+        const $units = wpd.dom.byId('map-axes-geo-units');
+        const units = $units ? $units.value : 'km';
+        const ok = axes.calibrateProjected(cal, projId, this._params, units);
+        return this.finish(axes, ok);
     }
 };
 
