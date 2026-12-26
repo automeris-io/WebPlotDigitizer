@@ -19,55 +19,51 @@
 
 var wpd = wpd || {};
 
-wpd.ImageAxes = (function() {
-    var AxesObj = function() {
-
-        this.isCalibrated = function() {
-            return true;
-        };
-
-        this.calibrate = function() {
-            return true;
-        };
-
-        this.pixelToData = function(pxi, pyi) {
-            var data = [pxi, pyi];
-            return data;
-        };
-
-        this.dataToPixel = function(x, y) {
-            return {
-                x: x,
-                y: y
-            };
-        };
-
-        this.pixelToLiveString = function(pxi, pyi) {
-            var dataVal = this.pixelToData(pxi, pyi);
-            return dataVal[0].toFixed(2) + ', ' + dataVal[1].toFixed(2);
-        };
-
-
+wpd.ImageAxes = class extends wpd.AxesBase {
+    constructor() {
+        super();
         this.name = "Image";
-    };
+    }
 
-    AxesObj.prototype.numCalibrationPointsRequired = function() {
+    isCalibrated() {
+        return true;
+    }
+
+    calibrate() {
+        return true;
+    }
+
+    pixelToData(pxi, pyi) {
+        return [pxi, pyi];
+    }
+
+    dataToPixel(x, y) {
+        return {
+            x,
+            y
+        };
+    }
+
+    pixelToLiveString(pxi, pyi) {
+        const dataVal = this.pixelToData(pxi, pyi);
+        return `${dataVal[0].toFixed(2)}, ${dataVal[1].toFixed(2)}`;
+    }
+
+    numCalibrationPointsRequired() {
         return 0;
-    };
+    }
 
-    AxesObj.prototype.getDimensions = function() {
+    getDimensions() {
         return 2;
-    };
+    }
 
-    AxesObj.prototype.getAxesLabels = function() {
+    getAxesLabels() {
         return ['X', 'Y'];
-    };
+    }
 
-    wpd.axesTypes.register(AxesObj, 'ImageAxes', null);
-
-    AxesObj.prototype.calibrateWithSettings = function() {
+    calibrateWithSettings() {
         return this.calibrate();
-    };
+    }
+};
 
-    return AxesObj;
-})();
+wpd.axesTypes.register(wpd.ImageAxes, 'ImageAxes', null);

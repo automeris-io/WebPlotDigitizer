@@ -19,142 +19,120 @@
 
 var wpd = wpd || {};
 
-wpd.TernaryAxes = (function() {
-    var AxesObj = function() {
-        var isCalibrated = false,
-
-
-            x0, y0, x1, y1, x2, y2, L, phi0, root3, isRange0to100, isOrientationNormal,
-
-            processCalibration = function(cal, range100, isNormal) {
-                const cp0 = cal.getPoint(0),
-                    cp1 = cal.getPoint(1),
-                    cp2 = cal.getPoint(2);
-
-                x0 = cp0.px;
-                y0 = cp0.py;
-                x1 = cp1.px;
-                y1 = cp1.py;
-                x2 = cp2.px;
-                y2 = cp2.py;
-
-                L = Math.sqrt((x0 - x1) * (x0 - x1) + (y0 - y1) * (y0 - y1));
-
-                phi0 = wpd.taninverse(-(y1 - y0), x1 - x0);
-
-                root3 = Math.sqrt(3);
-
-                isRange0to100 = range100;
-
-                isOrientationNormal = isNormal;
-
-                return true;
-            };
-
-        this.isCalibrated = function() {
-            return isCalibrated;
-        };
+wpd.TernaryAxes = class extends wpd.AxesBase {
+    constructor() {
+        super();
+        this._isCalibrated = false;
+        this._x0 = 0;
+        this._y0 = 0;
+        this._L = 0;
+        this._phi0 = 0;
+        this._root3 = Math.sqrt(3);
+        this._isRange0to100 = false;
+        this._isOrientationNormal = true;
 
         this.calibration = null;
-
-        this.calibrate = function(calib, range100, isNormal) {
-            this.calibration = calib;
-            isCalibrated = processCalibration(calib, range100, isNormal);
-            return isCalibrated;
-        };
-
-        this.isRange100 = function() {
-            return isRange0to100;
-        };
-
-        this.isNormalOrientation = function() {
-            return isOrientationNormal;
-        };
-
-        this.pixelToData = function(pxi, pyi) {
-            let data = [],
-                rp, thetap, xx, yy, ap, bp, cp, bpt;
-
-            let xp = parseFloat(pxi);
-            let yp = parseFloat(pyi);
-
-            rp = Math.sqrt((xp - x0) * (xp - x0) + (yp - y0) * (yp - y0));
-
-            thetap = wpd.taninverse(-(yp - y0), xp - x0) - phi0;
-
-            xx = (rp * Math.cos(thetap)) / L;
-            yy = (rp * Math.sin(thetap)) / L;
-
-            ap = 1.0 - xx - yy / root3;
-            bp = xx - yy / root3;
-            cp = 2.0 * yy / root3;
-
-            if (isOrientationNormal == false) {
-                // reverse axes orientation
-                bpt = bp;
-                bp = ap;
-                ap = cp;
-                cp = bpt;
-            }
-
-            if (isRange0to100 == true) {
-                ap = ap * 100;
-                bp = bp * 100;
-                cp = cp * 100;
-            }
-
-            data[0] = ap;
-            data[1] = bp;
-            data[2] = cp;
-            return data;
-        };
-
-        this.dataToPixel = function(a, b, c) {
-            return {
-                x: 0,
-                y: 0
-            };
-        };
-
-        this.pixelToLiveString = function(pxi, pyi) {
-            const dataVal = this.pixelToData(pxi, pyi);
-            return dataVal[0].toExponential(4) + ', ' + dataVal[1].toExponential(4) + ', ' +
-                dataVal[2].toExponential(4);
-        };
-
-
         this.name = "Ternary";
-    };
+    }
 
-    AxesObj.prototype.numCalibrationPointsRequired = function() {
+    _processCalibration(cal, range100, isNormal) {
+        const cp0 = cal.getPoint(0);
+        const cp1 = cal.getPoint(1);
+
+        this._x0 = cp0.px;
+        this._y0 = cp0.py;
+        this._L = Math.hypot(cp0.px - cp1.px, cp0.py - cp1.py);
+        this._phi0 = wpd.taninverse(-(cp1.py - cp0.py), cp1.px - cp0.px);
+        this._isRange0to100 = range100;
+        this._isOrientationNormal = isNormal;
+        return true;
+    }
+
+    isCalibrated() {
+        return this._isCalibrated;
+    }
+
+    calibrate(calib, range100, isNormal) {
+        this.calibration = calib;
+        this._isCalibrated = this._processCalibration(calib, range100, isNormal);
+        return this._isCalibrated;
+    }
+
+    isRange100() {
+        return this._isRange0to100;
+    }
+
+    isNormalOrientation() {
+        return this._isOrientationNormal;
+    }
+
+    pixelToData(pxi, pyi) {
+        const xp = parseFloat(pxi);
+        const yp = parseFloat(pyi);
+
+        const rp = Math.hypot(xp - this._x0, yp - this._y0);
+        const thetap = wpd.taninverse(-(yp - this._y0), xp - this._x0) - this._phi0;
+
+        const xx = (rp * Math.cos(thetap)) / this._L;
+        const yy = (rp * Math.sin(thetap)) / this._L;
+
+        let ap = 1.0 - xx - yy / this._root3;
+        let bp = xx - yy / this._root3;
+        let cp = 2.0 * yy / this._root3;
+
+        if (this._isOrientationNormal === false) {
+            // reverse axes orientation
+            [ap, bp, cp] = [cp, ap, bp];
+        }
+
+        if (this._isRange0to100 === true) {
+            ap *= 100;
+            bp *= 100;
+            cp *= 100;
+        }
+
+        return [ap, bp, cp];
+    }
+
+    dataToPixel() {
+        return {
+            x: 0,
+            y: 0
+        };
+    }
+
+    pixelToLiveString(pxi, pyi) {
+        const dataVal = this.pixelToData(pxi, pyi);
+        return `${dataVal[0].toExponential(4)}, ${dataVal[1].toExponential(4)}, ${dataVal[2].toExponential(4)}`;
+    }
+
+    numCalibrationPointsRequired() {
         return 3;
-    };
+    }
 
-    AxesObj.prototype.getDimensions = function() {
+    getDimensions() {
         return 3;
-    };
+    }
 
-    AxesObj.prototype.getAxesLabels = function() {
+    getAxesLabels() {
         return ['a', 'b', 'c'];
-    };
+    }
 
-    wpd.axesTypes.register(AxesObj, 'TernaryAxes', {
-        dimensions: 2,
-        labels: ['A', 'B', 'C'],
-        labelPositions: ['S', 'S', 'E'],
-        maxPointCount: 3
-    });
-
-    AxesObj.prototype.getSettings = function() {
+    getSettings() {
         return {
             isRange100: this.isRange100(),
             isNormalOrientation: this.isNormalOrientation()
         };
-    };
+    }
 
-    AxesObj.prototype.calibrateWithSettings = function(calibration, settings) {
+    calibrateWithSettings(calibration, settings) {
         return this.calibrate(calibration, settings.isRange100, settings.isNormalOrientation);
-    };
+    }
+};
 
-    return AxesObj;
-})();
+wpd.axesTypes.register(wpd.TernaryAxes, 'TernaryAxes', {
+    dimensions: 2,
+    labels: ['A', 'B', 'C'],
+    labelPositions: ['S', 'S', 'E'],
+    maxPointCount: 3
+});

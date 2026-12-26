@@ -29,11 +29,11 @@ wpd.scriptInjector = (function() {
     }
 
     function load() {
-        var $scriptFileInput = document.getElementById('run-script-file-input');
+        const $scriptFileInput = document.getElementById('run-script-file-input');
         wpd.popup.close('run-script-popup');
-        if ($scriptFileInput.files.length == 1) {
-            var fileReader = new FileReader();
-            fileReader.onload = function() {
+        if ($scriptFileInput.files.length === 1) {
+            const fileReader = new FileReader();
+            fileReader.onload = () => {
                 if (typeof wpdscript !== "undefined") {
                     wpdscript = null;
                 }
@@ -47,13 +47,9 @@ wpd.scriptInjector = (function() {
         }
     }
 
-    function injectHTML() {}
-
-    function injectCSS() {}
-
     return {
-        start: start,
-        cancel: cancel,
-        load: load
+        start,
+        cancel,
+        load
     };
 })();

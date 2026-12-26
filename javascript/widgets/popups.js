@@ -196,7 +196,7 @@ wpd.busyNote = (function() {
 })();
 
 wpd.messagePopup = (function() {
-    var closeCallback;
+    let closeCallback;
 
     function show(title, msg, callback) {
         wpd.popup.show('message-popup');
@@ -219,7 +219,7 @@ wpd.messagePopup = (function() {
 })();
 
 wpd.okCancelPopup = (function() {
-    var okCallback, cancelCallback;
+    let okCallback, cancelCallback;
 
     function show(title, msg, onOk, onCancel, okText, cancelText) {
         wpd.popup.show("ok-cancel-popup");

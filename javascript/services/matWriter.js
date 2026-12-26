@@ -28,34 +28,38 @@ var wpd = wpd || {};
 
 wpd.matWriter = (function() {
 
-    var MI_INT8 = 1;
-    var MI_INT32 = 5;
-    var MI_UINT16 = 4;
-    var MI_UINT32 = 6;
-    var MI_DOUBLE = 9;
-    var MI_MATRIX = 14;
+    const MI_INT8 = 1;
+    const MI_INT32 = 5;
+    const MI_UINT16 = 4;
+    const MI_UINT32 = 6;
+    const MI_DOUBLE = 9;
+    const MI_MATRIX = 14;
 
-    var MX_CELL_CLASS = 1;
-    var MX_DOUBLE_CLASS = 6;
-    var MX_CHAR_CLASS = 4;
+    const MX_CELL_CLASS = 1;
+    const MX_DOUBLE_CLASS = 6;
+    const MX_CHAR_CLASS = 4;
 
-    function ByteWriter() {
-        this.chunks = [];
-        this.length = 0;
-    }
-    ByteWriter.prototype.pushBytes = function(bytes) {
-        this.chunks.push(bytes);
-        this.length += bytes.length;
-    };
-    ByteWriter.prototype.toUint8Array = function() {
-        var out = new Uint8Array(this.length);
-        var offset = 0;
-        for (var i = 0; i < this.chunks.length; i++) {
-            out.set(this.chunks[i], offset);
-            offset += this.chunks[i].length;
+    class ByteWriter {
+        constructor() {
+            this.chunks = [];
+            this.length = 0;
         }
-        return out;
-    };
+
+        pushBytes(bytes) {
+            this.chunks.push(bytes);
+            this.length += bytes.length;
+        }
+
+        toUint8Array() {
+            const out = new Uint8Array(this.length);
+            let offset = 0;
+            for (const chunk of this.chunks) {
+                out.set(chunk, offset);
+                offset += chunk.length;
+            }
+            return out;
+        }
+    }
 
     function uint32LE(val) {
         return new Uint8Array([val & 0xff, (val >>> 8) & 0xff, (val >>> 16) & 0xff, (val >>> 24) &
@@ -64,39 +68,39 @@ wpd.matWriter = (function() {
     }
 
     function int32ArrayLE(values) {
-        var out = new Uint8Array(values.length * 4);
-        var view = new DataView(out.buffer);
-        for (var i = 0; i < values.length; i++) {
+        const out = new Uint8Array(values.length * 4);
+        const view = new DataView(out.buffer);
+        for (let i = 0; i < values.length; i++) {
             view.setInt32(i * 4, values[i], true);
         }
         return out;
     }
 
     function doubleLE(val) {
-        var buf = new ArrayBuffer(8);
+        const buf = new ArrayBuffer(8);
         new DataView(buf).setFloat64(0, val, true);
         return new Uint8Array(buf);
     }
 
     function uint16ArrayLE(codes) {
-        var out = new Uint8Array(codes.length * 2);
-        var view = new DataView(out.buffer);
-        for (var i = 0; i < codes.length; i++) {
+        const out = new Uint8Array(codes.length * 2);
+        const view = new DataView(out.buffer);
+        for (let i = 0; i < codes.length; i++) {
             view.setUint16(i * 2, codes[i], true);
         }
         return out;
     }
 
     function concatBytes(arrays) {
-        var total = 0;
-        for (var i = 0; i < arrays.length; i++) {
-            total += arrays[i].length;
+        let total = 0;
+        for (const arr of arrays) {
+            total += arr.length;
         }
-        var out = new Uint8Array(total);
-        var offset = 0;
-        for (i = 0; i < arrays.length; i++) {
-            out.set(arrays[i], offset);
-            offset += arrays[i].length;
+        const out = new Uint8Array(total);
+        let offset = 0;
+        for (const arr of arrays) {
+            out.set(arr, offset);
+            offset += arr.length;
         }
         return out;
     }
@@ -104,13 +108,13 @@ wpd.matWriter = (function() {
     // Tag (8 bytes: data type + byte count) followed by the data, padded so
     // the data length is a multiple of 8 bytes.
     function writeElement(dataType, payload) {
-        var padLen = (8 - (payload.length % 8)) % 8;
+        const padLen = (8 - (payload.length % 8)) % 8;
         return concatBytes([uint32LE(dataType), uint32LE(payload.length), payload, new Uint8Array(
             padLen)]);
     }
 
     function buildArrayFlagsElement(mxClass) {
-        var flags = new Uint8Array([mxClass, 0, 0, 0, 0, 0, 0, 0]);
+        const flags = new Uint8Array([mxClass, 0, 0, 0, 0, 0, 0, 0]);
         return writeElement(MI_UINT32, flags);
     }
 
@@ -119,35 +123,36 @@ wpd.matWriter = (function() {
     }
 
     function buildNameElement(name) {
-        var bytes = new Uint8Array(name.length);
-        for (var i = 0; i < name.length; i++) {
+        const bytes = new Uint8Array(name.length);
+        for (let i = 0; i < name.length; i++) {
             bytes[i] = name.charCodeAt(i) & 0xff;
         }
         return writeElement(MI_INT8, bytes);
     }
 
     function buildMatrixElement(name, mxClass, dims, dataElements) {
-        var payload = concatBytes([
+        const payload = concatBytes([
             buildArrayFlagsElement(mxClass),
             buildDimensionsElement(dims),
-            buildNameElement(name)
-        ].concat(dataElements));
+            buildNameElement(name),
+            ...dataElements
+        ]);
         return writeElement(MI_MATRIX, payload);
     }
 
     function buildDoubleScalar(value) {
-        var dataEl = writeElement(MI_DOUBLE, doubleLE(value));
+        const dataEl = writeElement(MI_DOUBLE, doubleLE(value));
         return buildMatrixElement('', MX_DOUBLE_CLASS, [1, 1], [dataEl]);
     }
 
     function buildCharRow(str) {
-        str = str == null ? '' : String(str);
-        var codes = [];
-        for (var i = 0; i < str.length; i++) {
-            codes.push(str.charCodeAt(i));
+        const text = str == null ? '' : String(str);
+        const codes = [];
+        for (let i = 0; i < text.length; i++) {
+            codes.push(text.charCodeAt(i));
         }
-        var dims = codes.length === 0 ? [0, 0] : [1, codes.length];
-        var dataEl = writeElement(MI_UINT16, uint16ArrayLE(codes));
+        const dims = codes.length === 0 ? [0, 0] : [1, codes.length];
+        const dataEl = writeElement(MI_UINT16, uint16ArrayLE(codes));
         return buildMatrixElement('', MX_CHAR_CLASS, dims, [dataEl]);
     }
 
@@ -161,21 +166,21 @@ wpd.matWriter = (function() {
     // MATLAB variable names: start with a letter, then letters/digits/underscores,
     // max 63 characters (namelengthmax), unique per file.
     function sanitizeVarName(name, usedNames) {
-        var cleaned = String(name || 'table').replace(/[^A-Za-z0-9_]/g, '_');
+        let cleaned = String(name || 'table').replace(/[^A-Za-z0-9_]/g, '_');
         if (!/^[A-Za-z]/.test(cleaned)) {
             cleaned = 'v_' + cleaned;
         }
         cleaned = cleaned.substring(0, 63);
 
-        var base = cleaned;
-        var candidate = cleaned;
-        var suffix = 1;
-        while (usedNames.hasOwnProperty(candidate)) {
-            var suffixStr = '_' + suffix;
+        const base = cleaned;
+        let candidate = cleaned;
+        let suffix = 1;
+        while (usedNames.has(candidate)) {
+            const suffixStr = '_' + suffix;
             candidate = base.substring(0, 63 - suffixStr.length) + suffixStr;
             suffix++;
         }
-        usedNames[candidate] = true;
+        usedNames.add(candidate);
         return candidate;
     }
 
@@ -183,45 +188,43 @@ wpd.matWriter = (function() {
     // Each table becomes one workspace variable: a (rows+1) x cols cell
     // array with the header names in row 1.
     function build(tables) {
-        var usedNames = {};
-        var writer = new ByteWriter();
+        const usedNames = new Set();
+        const writer = new ByteWriter();
 
         // 128-byte header
-        var descriptor = 'MATLAB 5.0 MAT-file, Created by WebPlotDigitizer (automeris.io)';
-        var headerText = new Uint8Array(116);
-        for (var i = 0; i < Math.min(descriptor.length, 116); i++) {
+        const descriptor = 'MATLAB 5.0 MAT-file, Created by WebPlotDigitizer (automeris.io)';
+        const headerText = new Uint8Array(116);
+        headerText.fill(0x20); // space-pad
+        for (let i = 0; i < Math.min(descriptor.length, 116); i++) {
             headerText[i] = descriptor.charCodeAt(i);
-        }
-        for (i = descriptor.length; i < 116; i++) {
-            headerText[i] = 0x20; // space-pad
         }
         writer.pushBytes(headerText);
         writer.pushBytes(new Uint8Array(8)); // subsystem-specific data (unused)
         writer.pushBytes(new Uint8Array([0x00, 0x01])); // version 0x0100
         writer.pushBytes(new Uint8Array([0x49, 0x4d])); // endian indicator: "IM" marks little-endian
 
-        tables.forEach(function(table) {
-            var varName = sanitizeVarName(table.name, usedNames);
-            var numRows = table.rows.length + 1;
-            var numCols = table.headers.length;
+        for (const table of tables) {
+            const varName = sanitizeVarName(table.name, usedNames);
+            const numRows = table.rows.length + 1;
+            const numCols = table.headers.length;
 
             // Column-major cell contents: row 0 is the header row.
-            var cells = [];
-            for (var c = 0; c < numCols; c++) {
-                for (var r = 0; r < numRows; r++) {
-                    var value = (r === 0) ? table.headers[c] : table.rows[r - 1][c];
+            const cells = [];
+            for (let c = 0; c < numCols; c++) {
+                for (let r = 0; r < numRows; r++) {
+                    const value = (r === 0) ? table.headers[c] : table.rows[r - 1][c];
                     cells.push(buildCellValue(value));
                 }
             }
 
             writer.pushBytes(buildMatrixElement(varName, MX_CELL_CLASS, [numRows, numCols],
                 cells));
-        });
+        }
 
         return writer.toUint8Array();
     }
 
     return {
-        build: build
+        build
     };
 })();

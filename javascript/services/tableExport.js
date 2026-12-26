@@ -28,61 +28,31 @@ var wpd = wpd || {};
 
 wpd.tableExport = (function() {
 
-    var PYTHON_KEYWORDS = {
-        "false": 1,
-        "none": 1,
-        "true": 1,
-        "and": 1,
-        "as": 1,
-        "assert": 1,
-        "async": 1,
-        "await": 1,
-        "break": 1,
-        "class": 1,
-        "continue": 1,
-        "def": 1,
-        "del": 1,
-        "elif": 1,
-        "else": 1,
-        "except": 1,
-        "finally": 1,
-        "for": 1,
-        "from": 1,
-        "global": 1,
-        "if": 1,
-        "import": 1,
-        "in": 1,
-        "is": 1,
-        "lambda": 1,
-        "nonlocal": 1,
-        "not": 1,
-        "or": 1,
-        "pass": 1,
-        "raise": 1,
-        "return": 1,
-        "try": 1,
-        "while": 1,
-        "with": 1,
-        "yield": 1
-    };
+    const PYTHON_KEYWORDS = new Set([
+        "false", "none", "true", "and", "as", "assert", "async", "await",
+        "break", "class", "continue", "def", "del", "elif", "else", "except",
+        "finally", "for", "from", "global", "if", "import", "in", "is",
+        "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try",
+        "while", "with", "yield"
+    ]);
 
     function sanitizePyName(name, usedNames) {
-        var cleaned = String(name || 'dataset').replace(/[^A-Za-z0-9_]/g, '_');
+        let cleaned = String(name || 'dataset').replace(/[^A-Za-z0-9_]/g, '_');
         if (!/^[A-Za-z_]/.test(cleaned)) {
             cleaned = '_' + cleaned;
         }
-        if (PYTHON_KEYWORDS.hasOwnProperty(cleaned.toLowerCase())) {
+        if (PYTHON_KEYWORDS.has(cleaned.toLowerCase())) {
             cleaned += '_';
         }
 
-        var base = cleaned;
-        var candidate = cleaned;
-        var suffix = 1;
-        while (usedNames.hasOwnProperty(candidate)) {
-            candidate = base + '_' + suffix;
+        const base = cleaned;
+        let candidate = cleaned;
+        let suffix = 1;
+        while (usedNames.has(candidate)) {
+            candidate = `${base}_${suffix}`;
             suffix++;
         }
-        usedNames[candidate] = true;
+        usedNames.add(candidate);
         return candidate;
     }
 
@@ -91,10 +61,10 @@ wpd.tableExport = (function() {
             return 'None';
         }
         if (typeof value === 'number') {
-            if (isNaN(value)) {
+            if (Number.isNaN(value)) {
                 return "float('nan')";
             }
-            if (!isFinite(value)) {
+            if (!Number.isFinite(value)) {
                 return value > 0 ? "float('inf')" : "float('-inf')";
             }
             return String(value);
@@ -103,25 +73,26 @@ wpd.tableExport = (function() {
     }
 
     function toPythonText(tables) {
-        var lines = [];
-        lines.push('# Data exported from WebPlotDigitizer (https://automeris.io)');
-        lines.push('# Each dataset below is a list of row dictionaries, ready to use directly');
-        lines.push('# or via pandas, e.g.: import pandas as pd; df = pd.DataFrame(Dataset1)');
-        lines.push('');
+        const lines = [
+            '# Data exported from WebPlotDigitizer (https://automeris.io)',
+            '# Each dataset below is a list of row dictionaries, ready to use directly',
+            '# or via pandas, e.g.: import pandas as pd; df = pd.DataFrame(Dataset1)',
+            ''
+        ];
 
-        var usedNames = {};
-        tables.forEach(function(table) {
-            var varName = sanitizePyName(table.name, usedNames);
-            lines.push(varName + ' = [');
-            table.rows.forEach(function(row) {
-                var fields = table.headers.map(function(header, i) {
-                    return JSON.stringify(String(header)) + ': ' + formatPythonValue(row[i]);
-                });
-                lines.push('    {' + fields.join(', ') + '},');
-            });
+        const usedNames = new Set();
+        for (const table of tables) {
+            const varName = sanitizePyName(table.name, usedNames);
+            lines.push(`${varName} = [`);
+            for (const row of table.rows) {
+                const fields = table.headers.map((header, i) =>
+                    `${JSON.stringify(String(header))}: ${formatPythonValue(row[i])}`
+                );
+                lines.push(`    {${fields.join(', ')}},`);
+            }
             lines.push(']');
             lines.push('');
-        });
+        }
 
         return lines.join('\n');
     }
@@ -129,19 +100,19 @@ wpd.tableExport = (function() {
     // format: 'mat' | 'xlsx' | 'python'. CSV is handled separately by callers.
     async function download(format, tables, filenameBase) {
         if (format === 'mat') {
-            wpd.download.file(wpd.matWriter.build(tables), filenameBase + '.mat',
+            wpd.download.file(wpd.matWriter.build(tables), `${filenameBase}.mat`,
                 'application/x-matlab-data');
         } else if (format === 'xlsx') {
             const xlsxBytes = await wpd.xlsxWriter.build(tables);
-            wpd.download.file(xlsxBytes, filenameBase + '.xlsx',
+            wpd.download.file(xlsxBytes, `${filenameBase}.xlsx`,
                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         } else if (format === 'python') {
-            wpd.download.file(toPythonText(tables), filenameBase + '.py', 'text/x-python');
+            wpd.download.file(toPythonText(tables), `${filenameBase}.py`, 'text/x-python');
         }
     }
 
     return {
-        toPythonText: toPythonText,
-        download: download
+        toPythonText,
+        download
     };
 })();

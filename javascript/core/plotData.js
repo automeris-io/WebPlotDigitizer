@@ -132,7 +132,7 @@ wpd.PlotData = class {
     }
 
     deleteMeasurement(ms) {
-        var msIdx = this._measurementColl.indexOf(ms);
+        const msIdx = this._measurementColl.indexOf(ms);
         if (msIdx >= 0) {
             this._measurementColl.splice(msIdx, 1);
             this._objectAxesMap.delete(ms);
@@ -181,7 +181,7 @@ wpd.PlotData = class {
     }
 
     deleteDataset(ds) {
-        var dsIdx = this._datasetColl.indexOf(ds);
+        const dsIdx = this._datasetColl.indexOf(ds);
         if (dsIdx >= 0) {
             this._datasetColl.splice(dsIdx, 1);
             this._objectAxesMap.delete(ds);

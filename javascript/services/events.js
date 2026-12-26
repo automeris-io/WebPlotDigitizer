@@ -24,16 +24,13 @@ wpd.events = (function() {
 
     // polyfill for IE9+
     if (typeof window.CustomEvent !== "function") {
-        window.CustomEvent = function(event, params) {
-            params = params || {
-                bubbles: false,
-                cancelable: false,
-                detail: null
-            };
-
-            var evt = document.createEvent("CustomEvent");
+        window.CustomEvent = function(event, params = {
+            bubbles: false,
+            cancelable: false,
+            detail: null
+        }) {
+            const evt = document.createEvent("CustomEvent");
             evt.initCustomEvent(event, params.bubbles, params.cancelable, params.detail);
-
             return evt;
         };
     }

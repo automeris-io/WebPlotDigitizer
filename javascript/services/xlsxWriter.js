@@ -34,10 +34,10 @@ wpd.xlsxWriter = (function() {
     }
 
     function columnLetter(colIndex) {
-        var letters = '';
-        var n = colIndex + 1;
+        let letters = '';
+        let n = colIndex + 1;
         while (n > 0) {
-            var rem = (n - 1) % 26;
+            const rem = (n - 1) % 26;
             letters = String.fromCharCode(65 + rem) + letters;
             n = Math.floor((n - 1) / 26);
         }
@@ -47,78 +47,74 @@ wpd.xlsxWriter = (function() {
     // Excel worksheet names: <=31 chars, no \ / ? * [ ] : , not blank,
     // can't start/end with an apostrophe, must be unique (case-insensitive).
     function sanitizeSheetName(name, usedNames) {
-        var cleaned = String(name || 'Sheet').replace(/[\\\/\?\*\[\]:]/g, '_');
+        let cleaned = String(name || 'Sheet').replace(/[\\\/\?\*\[\]:]/g, '_');
         cleaned = cleaned.replace(/^'+|'+$/g, '_');
         if (cleaned.length === 0) {
             cleaned = 'Sheet';
         }
         cleaned = cleaned.substring(0, 31);
 
-        var base = cleaned;
-        var candidate = cleaned;
-        var suffix = 1;
-        while (usedNames.hasOwnProperty(candidate.toLowerCase())) {
-            var suffixStr = '_' + suffix;
+        const base = cleaned;
+        let candidate = cleaned;
+        let suffix = 1;
+        while (usedNames.has(candidate.toLowerCase())) {
+            const suffixStr = '_' + suffix;
             candidate = base.substring(0, 31 - suffixStr.length) + suffixStr;
             suffix++;
         }
-        usedNames[candidate.toLowerCase()] = true;
+        usedNames.add(candidate.toLowerCase());
         return candidate;
     }
 
     function cellXml(rowIndex, colIndex, value) {
-        var ref = columnLetter(colIndex) + (rowIndex + 1);
+        const ref = columnLetter(colIndex) + (rowIndex + 1);
         if (value === null || value === undefined || value === '') {
             return '';
         }
-        if (typeof value === 'number' && isFinite(value)) {
-            return '<c r="' + ref + '"><v>' + value + '</v></c>';
+        if (typeof value === 'number' && Number.isFinite(value)) {
+            return `<c r="${ref}"><v>${value}</v></c>`;
         }
-        return '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' +
-            escapeXml(value) + '</t></is></c>';
+        return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(value)}</t></is></c>`;
     }
 
     function buildSheetXml(table) {
-        var rowsXml = '';
-        var colCount = table.headers.length;
+        let rowsXml = '';
+        const colCount = table.headers.length;
 
-        var headerCells = '';
-        for (var c = 0; c < colCount; c++) {
+        let headerCells = '';
+        for (let c = 0; c < colCount; c++) {
             headerCells += cellXml(0, c, table.headers[c]);
         }
-        rowsXml += '<row r="1">' + headerCells + '</row>';
+        rowsXml += `<row r="1">${headerCells}</row>`;
 
-        for (var r = 0; r < table.rows.length; r++) {
-            var rowCells = '';
-            for (var c2 = 0; c2 < colCount; c2++) {
-                rowCells += cellXml(r + 1, c2, table.rows[r][c2]);
+        for (let r = 0; r < table.rows.length; r++) {
+            let rowCells = '';
+            for (let c = 0; c < colCount; c++) {
+                rowCells += cellXml(r + 1, c, table.rows[r][c]);
             }
-            rowsXml += '<row r="' + (r + 2) + '">' + rowCells + '</row>';
+            rowsXml += `<row r="${r + 2}">${rowCells}</row>`;
         }
 
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
             '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-            '<sheetData>' + rowsXml + '</sheetData>' +
+            `<sheetData>${rowsXml}</sheetData>` +
             '</worksheet>';
     }
 
     // tables: [{ name: string, headers: [string,...], rows: [[value,...],...] }, ...]
     async function build(tables) {
-        var usedNames = {};
-        var sheetNames = tables.map(function(t) {
-            return sanitizeSheetName(t.name, usedNames);
-        });
+        const usedNames = new Set();
+        const sheetNames = tables.map((t) => sanitizeSheetName(t.name, usedNames));
 
-        var files = [];
+        const files = [];
 
-        var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        let contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
             '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
             '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
             '<Default Extension="xml" ContentType="application/xml"/>' +
             '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>';
-        tables.forEach(function(t, i) {
-            contentTypes += '<Override PartName="/xl/worksheets/sheet' + (i + 1) +
-                '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+        tables.forEach((t, i) => {
+            contentTypes += `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`;
         });
         contentTypes += '</Types>';
         files.push({
@@ -134,17 +130,14 @@ wpd.xlsxWriter = (function() {
                 '</Relationships>'
         });
 
-        var sheetsXml = '';
-        var workbookRels =
+        let sheetsXml = '';
+        let workbookRels =
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
             '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
-        tables.forEach(function(t, i) {
-            var rId = 'rId' + (i + 1);
-            sheetsXml += '<sheet name="' + escapeXml(sheetNames[i]) + '" sheetId="' + (i + 1) +
-                '" r:id="' + rId + '"/>';
-            workbookRels += '<Relationship Id="' + rId +
-                '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' +
-                (i + 1) + '.xml"/>';
+        tables.forEach((t, i) => {
+            const rId = `rId${i + 1}`;
+            sheetsXml += `<sheet name="${escapeXml(sheetNames[i])}" sheetId="${i + 1}" r:id="${rId}"/>`;
+            workbookRels += `<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`;
         });
         workbookRels += '</Relationships>';
 
@@ -152,7 +145,7 @@ wpd.xlsxWriter = (function() {
             name: 'xl/workbook.xml',
             data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
                 '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-                '<sheets>' + sheetsXml + '</sheets>' +
+                `<sheets>${sheetsXml}</sheets>` +
                 '</workbook>'
         });
 
@@ -161,9 +154,9 @@ wpd.xlsxWriter = (function() {
             data: workbookRels
         });
 
-        tables.forEach(function(t, i) {
+        tables.forEach((t, i) => {
             files.push({
-                name: 'xl/worksheets/sheet' + (i + 1) + '.xml',
+                name: `xl/worksheets/sheet${i + 1}.xml`,
                 data: buildSheetXml(t)
             });
         });
@@ -172,6 +165,6 @@ wpd.xlsxWriter = (function() {
     }
 
     return {
-        build: build
+        build
     };
 })();

@@ -37,7 +37,7 @@ wpd.autoExtraction = (function() {
 // autoDetectionHeatmap.js, autoDetectionAdvice.js, autoDetectionSeries.js
 // and dataMask.js.
 wpd.algoManager = (function() {
-    var axes, dataset;
+    let axes, dataset;
 
     function updateAlgoList() {
         dataset = wpd.tree.getActiveDataset();

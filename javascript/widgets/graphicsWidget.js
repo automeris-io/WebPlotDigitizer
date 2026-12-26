@@ -1120,7 +1120,7 @@ wpd.graphicsWidget = (function() {
         });
 
         // Extended crosshair
-        document.addEventListener('keydown', function(ev) {
+        document.addEventListener('keydown', (ev) => {
             if (keysGoToCanvas(ev)) {
                 toggleExtendedCrosshair(ev);
             }
@@ -1130,10 +1130,10 @@ wpd.graphicsWidget = (function() {
         $topCanvas.addEventListener('mousemove', hoverOverCanvasHandler, false);
 
         // drag over canvas
-        $topCanvas.addEventListener('dragover', function(evt) {
+        $topCanvas.addEventListener('dragover', (evt) => {
             evt.preventDefault();
         }, true);
-        $topCanvas.addEventListener("drop", function(evt) {
+        $topCanvas.addEventListener("drop", (evt) => {
             evt.preventDefault();
             dropHandler(evt);
         }, true);
@@ -1145,7 +1145,7 @@ wpd.graphicsWidget = (function() {
         $topCanvas.addEventListener("mouseout", onMouseOut, true);
         document.addEventListener("mouseup", onDocumentMouseUp, false);
 
-        document.addEventListener("keydown", function(ev) {
+        document.addEventListener("keydown", (ev) => {
             if (keysGoToCanvas(ev)) {
                 onKeyDown(ev);
             }
@@ -1154,7 +1154,7 @@ wpd.graphicsWidget = (function() {
         wpd.zoomView.initZoom();
 
         // Paste image from clipboard
-        window.addEventListener('paste', function(event) {
+        window.addEventListener('paste', (event) => {
             pasteHandler(event);
         }, false);
     }

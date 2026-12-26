@@ -21,13 +21,12 @@ var wpd = wpd || {};
 
 wpd.imageOps = (function() {
     function hflipOp(idata, iwidth, iheight) {
-        var rowi, coli, index, mindex, tval, p;
-        for (rowi = 0; rowi < iheight; rowi++) {
-            for (coli = 0; coli < iwidth / 2; coli++) {
-                index = 4 * (rowi * iwidth + coli);
-                mindex = 4 * ((rowi + 1) * iwidth - (coli + 1));
-                for (p = 0; p < 4; p++) {
-                    tval = idata.data[index + p];
+        for (let rowi = 0; rowi < iheight; rowi++) {
+            for (let coli = 0; coli < iwidth / 2; coli++) {
+                const index = 4 * (rowi * iwidth + coli);
+                const mindex = 4 * ((rowi + 1) * iwidth - (coli + 1));
+                for (let p = 0; p < 4; p++) {
+                    const tval = idata.data[index + p];
                     idata.data[index + p] = idata.data[mindex + p];
                     idata.data[mindex + p] = tval;
                 }
@@ -41,13 +40,12 @@ wpd.imageOps = (function() {
     }
 
     function vflipOp(idata, iwidth, iheight) {
-        var rowi, coli, index, mindex, tval, p;
-        for (rowi = 0; rowi < iheight / 2; rowi++) {
-            for (coli = 0; coli < iwidth; coli++) {
-                index = 4 * (rowi * iwidth + coli);
-                mindex = 4 * ((iheight - 1 - rowi) * iwidth + coli);
-                for (p = 0; p < 4; p++) {
-                    tval = idata.data[index + p];
+        for (let rowi = 0; rowi < iheight / 2; rowi++) {
+            for (let coli = 0; coli < iwidth; coli++) {
+                const index = 4 * (rowi * iwidth + coli);
+                const mindex = 4 * ((iheight - 1 - rowi) * iwidth + coli);
+                for (let p = 0; p < 4; p++) {
+                    const tval = idata.data[index + p];
                     idata.data[index + p] = idata.data[mindex + p];
                     idata.data[mindex + p] = tval;
                 }
@@ -69,7 +67,7 @@ wpd.imageOps = (function() {
     }
 
     return {
-        hflip: hflip,
-        vflip: vflip
+        hflip,
+        vflip
     };
 })();

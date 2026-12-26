@@ -72,7 +72,7 @@ wpd.AveragingWindowWithStepSizeAlgo = class extends wpd.ExtractionAlgo {
     run(autoDetector, dataSeries, axes, imageData) {
         this._wasRun = true;
         this.alignToAxes(axes);
-        var pointsPicked = 0,
+        let pointsPicked = 0,
             sampler = new wpd.XColumnSampler(autoDetector, axes),
             blobx = [],
             bloby = [],

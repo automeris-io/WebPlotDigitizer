@@ -20,7 +20,7 @@
 // layoutManager.js - manage layout of main sections on the screen.
 var wpd = wpd || {};
 wpd.layoutManager = (function() {
-    var layoutTimer, $graphicsContainer, $sidebarContainer, $sidebarControlsContainer,
+    let layoutTimer, $graphicsContainer, $sidebarContainer, $sidebarControlsContainer,
         $mainContainer, $treeContainer;
 
     // Redo layout when window is resized

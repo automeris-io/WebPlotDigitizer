@@ -86,10 +86,10 @@ wpd.TreeWidget = class {
     _unselectAll() {
         const $folders = this.$mainElem.querySelectorAll(".tree-folder");
         const $items = this.$mainElem.querySelectorAll(".tree-item");
-        $folders.forEach(function($e) {
+        $folders.forEach(($e) => {
             $e.classList.remove("tree-selected");
         });
-        $items.forEach(function($e) {
+        $items.forEach(($e) => {
             $e.classList.remove("tree-selected");
         });
         this.selectedPath = null;
@@ -244,12 +244,8 @@ wpd.tree = (function() {
 
     function showTreeItemWidget(id) {
         const $treeWidgets = document.querySelectorAll(".tree-widget");
-        $treeWidgets.forEach(function($e) {
-            if ($e.id === id) {
-                $e.style.display = "inline";
-            } else {
-                $e.style.display = "none";
-            }
+        $treeWidgets.forEach(($e) => {
+            $e.style.display = $e.id === id ? "inline" : "none";
         });
     }
 

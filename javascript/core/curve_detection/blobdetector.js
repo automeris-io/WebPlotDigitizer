@@ -42,7 +42,7 @@ wpd.BlobDetectorAlgo = class extends wpd.ExtractionAlgo {
 
     run(autoDetector, dataSeries, axes, imageData) {
         this._wasRun = true;
-        var dw = autoDetector.imageWidth,
+        let dw = autoDetector.imageWidth,
             dh = autoDetector.imageHeight,
             pixelVisited = [],
             blobCount = 0,

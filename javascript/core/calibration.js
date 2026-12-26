@@ -99,15 +99,14 @@ wpd.Calibration = class {
         }
     }
 
-    findNearestPoint(x, y, threshold) {
-        threshold = (threshold == null) ? 50 : parseFloat(threshold);
+    findNearestPoint(x, y, threshold = 50) {
+        const maxDist = parseFloat(threshold);
         let minDist = 0;
         let minIndex = -1;
 
         for (let i = 0; i < this._px.length; i++) {
-            let dist = Math.sqrt((x - this._px[i]) * (x - this._px[i]) +
-                (y - this._py[i]) * (y - this._py[i]));
-            if ((minIndex < 0 && dist <= threshold) || (minIndex >= 0 && dist < minDist)) {
+            const dist = Math.hypot(x - this._px[i], y - this._py[i]);
+            if ((minIndex < 0 && dist <= maxDist) || (minIndex >= 0 && dist < minDist)) {
                 minIndex = i;
                 minDist = dist;
             }
@@ -116,13 +115,13 @@ wpd.Calibration = class {
     }
 
     selectPoint(index) {
-        if (this._selections.indexOf(index) < 0) {
+        if (!this._selections.includes(index)) {
             this._selections.push(index);
         }
     }
 
     selectNearestPoint(x, y, threshold) {
-        let minIndex = this.findNearestPoint(x, y, threshold);
+        const minIndex = this.findNearestPoint(x, y, threshold);
         if (minIndex >= 0) {
             this.selectPoint(minIndex);
         }
@@ -137,7 +136,7 @@ wpd.Calibration = class {
     }
 
     isPointSelected(index) {
-        return this._selections.indexOf(index) >= 0;
+        return this._selections.includes(index);
     }
 
     dump() {

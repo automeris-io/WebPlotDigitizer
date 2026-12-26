@@ -22,48 +22,42 @@
 // "store" (method 0) and "deflate" (method 8, inflated via the browser's
 // native DecompressionStream) entries zipWriter can produce.
 async function readZip(bytes) {
-    var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    var entries = {};
-    var methods = {};
-    var offset = 0;
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const entries = {};
+    const methods = {};
+    let offset = 0;
     while (view.getUint32(offset, true) === 0x04034b50) {
-        var method = view.getUint16(offset + 8, true);
-        var compSize = view.getUint32(offset + 18, true);
-        var nameLen = view.getUint16(offset + 26, true);
-        var extraLen = view.getUint16(offset + 28, true);
-        var nameStart = offset + 30;
-        var name = new TextDecoder().decode(bytes.subarray(nameStart, nameStart + nameLen));
-        var dataStart = nameStart + nameLen + extraLen;
-        var raw = bytes.subarray(dataStart, dataStart + compSize);
+        const method = view.getUint16(offset + 8, true);
+        const compSize = view.getUint32(offset + 18, true);
+        const nameLen = view.getUint16(offset + 26, true);
+        const extraLen = view.getUint16(offset + 28, true);
+        const nameStart = offset + 30;
+        const name = new TextDecoder().decode(bytes.subarray(nameStart, nameStart + nameLen));
+        const dataStart = nameStart + nameLen + extraLen;
+        const raw = bytes.subarray(dataStart, dataStart + compSize);
 
         methods[name] = method;
-        if (method === 8) {
-            entries[name] = await wpd.compression.inflateRaw(raw);
-        } else {
-            entries[name] = raw;
-        }
+        entries[name] = method === 8 ? await wpd.compression.inflateRaw(raw) : raw;
         offset = dataStart + compSize;
     }
     return {
-        entries: entries,
-        methods: methods
+        entries,
+        methods
     };
 }
 
 QUnit.module("Table export tests");
 
-QUnit.test("zipWriter produces a readable, compressed archive", async function(assert) {
-    var zipBytes = await wpd.zipWriter.build([{
-            name: 'hello.txt',
-            data: 'Hello, WPD!'
-        },
-        {
-            name: 'dir/nested.txt',
-            data: 'nested content'
-        }
-    ]);
+QUnit.test("zipWriter produces a readable, compressed archive", async (assert) => {
+    const zipBytes = await wpd.zipWriter.build([{
+        name: 'hello.txt',
+        data: 'Hello, WPD!'
+    }, {
+        name: 'dir/nested.txt',
+        data: 'nested content'
+    }]);
 
-    var zip = await readZip(zipBytes);
+    const zip = await readZip(zipBytes);
     assert.equal(new TextDecoder().decode(zip.entries['hello.txt']), 'Hello, WPD!',
         'first entry ok');
     assert.equal(new TextDecoder().decode(zip.entries['dir/nested.txt']), 'nested content',
@@ -74,10 +68,10 @@ QUnit.test("zipWriter produces a readable, compressed archive", async function(a
     }
 
     // End of central directory record must be present.
-    var eocdSig = 0x06054b50;
-    var view = new DataView(zipBytes.buffer);
-    var found = false;
-    for (var i = zipBytes.length - 22; i >= 0; i--) {
+    const eocdSig = 0x06054b50;
+    const view = new DataView(zipBytes.buffer);
+    let found = false;
+    for (let i = zipBytes.length - 22; i >= 0; i--) {
         if (view.getUint32(i, true) === eocdSig) {
             found = true;
             break;
@@ -86,9 +80,8 @@ QUnit.test("zipWriter produces a readable, compressed archive", async function(a
     assert.ok(found, 'end of central directory record found');
 });
 
-QUnit.test("xlsxWriter produces a valid package with expected cell values", async function(
-    assert) {
-    var tables = [{
+QUnit.test("xlsxWriter produces a valid package with expected cell values", async (assert) => {
+    const tables = [{
         name: 'Dataset 1',
         headers: ['X', 'Y'],
         rows: [
@@ -97,47 +90,46 @@ QUnit.test("xlsxWriter produces a valid package with expected cell values", asyn
         ]
     }];
 
-    var xlsxBytes = await wpd.xlsxWriter.build(tables);
-    var zip = await readZip(xlsxBytes);
-    var entries = zip.entries;
+    const xlsxBytes = await wpd.xlsxWriter.build(tables);
+    const {
+        entries
+    } = await readZip(xlsxBytes);
 
     assert.ok(entries['[Content_Types].xml'] != null, 'content types part present');
     assert.ok(entries['xl/workbook.xml'] != null, 'workbook part present');
     assert.ok(entries['xl/worksheets/sheet1.xml'] != null, 'worksheet part present');
 
-    var sheetXml = new TextDecoder().decode(entries['xl/worksheets/sheet1.xml']);
-    assert.ok(sheetXml.indexOf('<is><t xml:space="preserve">X</t></is>') >= 0, 'header X present');
-    assert.ok(sheetXml.indexOf('<is><t xml:space="preserve">Y</t></is>') >= 0, 'header Y present');
-    assert.ok(sheetXml.indexOf('<v>1</v>') >= 0, 'numeric cell 1 present');
-    assert.ok(sheetXml.indexOf('<v>2.5</v>') >= 0, 'numeric cell 2.5 present');
-    assert.ok(sheetXml.indexOf('2020-01-01') >= 0, 'string cell present');
+    const sheetXml = new TextDecoder().decode(entries['xl/worksheets/sheet1.xml']);
+    assert.ok(sheetXml.includes('<is><t xml:space="preserve">X</t></is>'), 'header X present');
+    assert.ok(sheetXml.includes('<is><t xml:space="preserve">Y</t></is>'), 'header Y present');
+    assert.ok(sheetXml.includes('<v>1</v>'), 'numeric cell 1 present');
+    assert.ok(sheetXml.includes('<v>2.5</v>'), 'numeric cell 2.5 present');
+    assert.ok(sheetXml.includes('2020-01-01'), 'string cell present');
 
-    var workbookXml = new TextDecoder().decode(entries['xl/workbook.xml']);
-    assert.ok(workbookXml.indexOf('name="Dataset 1"') >= 0, 'sheet named after dataset');
+    const workbookXml = new TextDecoder().decode(entries['xl/workbook.xml']);
+    assert.ok(workbookXml.includes('name="Dataset 1"'), 'sheet named after dataset');
 });
 
-QUnit.test("xlsxWriter sanitizes and de-duplicates sheet names", async function(assert) {
-    var tables = [{
-            name: 'a/b:c*d',
-            headers: ['H'],
-            rows: [
-                [1]
-            ]
-        },
-        {
-            name: 'a/b:c*d',
-            headers: ['H'],
-            rows: [
-                [2]
-            ]
-        }
-    ];
+QUnit.test("xlsxWriter sanitizes and de-duplicates sheet names", async (assert) => {
+    const tables = [{
+        name: 'a/b:c*d',
+        headers: ['H'],
+        rows: [
+            [1]
+        ]
+    }, {
+        name: 'a/b:c*d',
+        headers: ['H'],
+        rows: [
+            [2]
+        ]
+    }];
 
-    var xlsxBytes = await wpd.xlsxWriter.build(tables);
-    var zip = await readZip(xlsxBytes);
-    var workbookXml = new TextDecoder().decode(zip.entries['xl/workbook.xml']);
+    const xlsxBytes = await wpd.xlsxWriter.build(tables);
+    const zip = await readZip(xlsxBytes);
+    const workbookXml = new TextDecoder().decode(zip.entries['xl/workbook.xml']);
 
-    assert.ok(workbookXml.indexOf('a_b_c_d') >= 0, 'illegal characters replaced');
+    assert.ok(workbookXml.includes('a_b_c_d'), 'illegal characters replaced');
     assert.ok(/name="[^"]+"[^>]*\/>.*name="[^"]+"/.test(workbookXml.replace(/\n/g, '')) ||
         (workbookXml.match(/<sheet /g) || []).length === 2, 'two distinct sheets written');
 });
@@ -147,70 +139,70 @@ QUnit.test("xlsxWriter sanitizes and de-duplicates sheet names", async function(
 // and reconstructs its headers/rows. Returns `nextOffset` so callers can
 // read subsequent top-level variables in the same file.
 function readMatVariable(bytes, offset) {
-    var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
-    function readElement(offset) {
-        var dataType = view.getUint32(offset, true);
-        var numBytes = view.getUint32(offset + 4, true);
-        var dataStart = offset + 8;
-        var padLen = (8 - (numBytes % 8)) % 8;
-        var nextOffset = dataStart + numBytes + padLen;
+    function readElement(off) {
+        const dataType = view.getUint32(off, true);
+        const numBytes = view.getUint32(off + 4, true);
+        const dataStart = off + 8;
+        const padLen = (8 - (numBytes % 8)) % 8;
+        const nextOffset = dataStart + numBytes + padLen;
         return {
-            dataType: dataType,
-            numBytes: numBytes,
-            dataStart: dataStart,
-            nextOffset: nextOffset
+            dataType,
+            numBytes,
+            dataStart,
+            nextOffset
         };
     }
 
-    function readMatrix(offset) {
-        var outer = readElement(offset);
+    function readMatrix(off) {
+        const outer = readElement(off);
         if (outer.dataType !== 14) {
-            throw new Error('expected miMATRIX, got ' + outer.dataType);
+            throw new Error(`expected miMATRIX, got ${outer.dataType}`);
         }
-        var p = outer.dataStart;
+        let p = outer.dataStart;
 
-        var flagsEl = readElement(p);
-        var mxClass = bytes[flagsEl.dataStart];
+        const flagsEl = readElement(p);
+        const mxClass = bytes[flagsEl.dataStart];
         p = flagsEl.nextOffset;
 
-        var dimsEl = readElement(p);
-        var numDims = dimsEl.numBytes / 4;
-        var dims = [];
-        for (var d = 0; d < numDims; d++) {
+        const dimsEl = readElement(p);
+        const numDims = dimsEl.numBytes / 4;
+        const dims = [];
+        for (let d = 0; d < numDims; d++) {
             dims.push(view.getInt32(dimsEl.dataStart + d * 4, true));
         }
         p = dimsEl.nextOffset;
 
-        var nameEl = readElement(p);
-        var name = new TextDecoder().decode(bytes.subarray(nameEl.dataStart, nameEl.dataStart +
+        const nameEl = readElement(p);
+        const name = new TextDecoder().decode(bytes.subarray(nameEl.dataStart, nameEl.dataStart +
             nameEl.numBytes));
         p = nameEl.nextOffset;
 
-        var result = {
-            mxClass: mxClass,
-            dims: dims,
-            name: name,
+        const result = {
+            mxClass,
+            dims,
+            name,
             nextOffset: outer.nextOffset
         };
 
         if (mxClass === 6) { // double
-            var doubleEl = readElement(p);
+            const doubleEl = readElement(p);
             result.value = view.getFloat64(doubleEl.dataStart, true);
         } else if (mxClass === 4) { // char
-            var numChars = dims[0] * dims[1];
-            var charEl = readElement(p);
-            var chars = '';
-            for (var c = 0; c < numChars; c++) {
+            const numChars = dims[0] * dims[1];
+            const charEl = readElement(p);
+            let chars = '';
+            for (let c = 0; c < numChars; c++) {
                 chars += String.fromCharCode(view.getUint16(charEl.dataStart + c * 2, true));
             }
             result.value = chars;
         } else if (mxClass === 1) { // cell
-            var numCells = dims[0] * dims[1];
-            var cells = [];
-            var cellOffset = p;
-            for (var i = 0; i < numCells; i++) {
-                var cell = readMatrix(cellOffset);
+            const numCells = dims[0] * dims[1];
+            const cells = [];
+            let cellOffset = p;
+            for (let i = 0; i < numCells; i++) {
+                const cell = readMatrix(cellOffset);
                 cells.push(cell);
                 cellOffset = cell.nextOffset;
             }
@@ -226,8 +218,8 @@ function readMatFileHeaderEndian(bytes) {
     return String.fromCharCode(bytes[126], bytes[127]);
 }
 
-QUnit.test("matWriter round-trips headers and mixed-type rows", function(assert) {
-    var tables = [{
+QUnit.test("matWriter round-trips headers and mixed-type rows", (assert) => {
+    const tables = [{
         name: 'My Dataset 1',
         headers: ['X', 'Label'],
         rows: [
@@ -236,17 +228,19 @@ QUnit.test("matWriter round-trips headers and mixed-type rows", function(assert)
         ]
     }];
 
-    var matBytes = wpd.matWriter.build(tables);
+    const matBytes = wpd.matWriter.build(tables);
     assert.equal(readMatFileHeaderEndian(matBytes), 'IM', 'endian indicator marks little-endian');
 
-    var top = readMatVariable(matBytes, 128);
+    const top = readMatVariable(matBytes, 128);
 
     assert.equal(top.mxClass, 1, 'top-level variable is a cell array');
     assert.equal(top.name, 'My_Dataset_1', 'variable name sanitized');
     assert.deepEqual(top.dims, [3, 2], 'dims are (rows+1) x cols');
 
     // Column-major order: col0 = [X, 1.5, 2.25], col1 = [Label, alpha, '']
-    var cells = top.cells;
+    const {
+        cells
+    } = top;
     assert.equal(cells[0].value, 'X', 'header col0');
     assert.equal(cells[1].value, 1.5, 'row0 col0');
     assert.equal(cells[2].value, 2.25, 'row1 col0');
@@ -255,34 +249,32 @@ QUnit.test("matWriter round-trips headers and mixed-type rows", function(assert)
     assert.equal(cells[5].value, '', 'row1 col1 (null becomes empty string)');
 });
 
-QUnit.test("matWriter sanitizes and de-duplicates variable names", function(assert) {
-    var tables = [{
-            name: '1 bad name!',
-            headers: ['A'],
-            rows: [
-                [1]
-            ]
-        },
-        {
-            name: '1 bad name!',
-            headers: ['A'],
-            rows: [
-                [2]
-            ]
-        }
-    ];
+QUnit.test("matWriter sanitizes and de-duplicates variable names", (assert) => {
+    const tables = [{
+        name: '1 bad name!',
+        headers: ['A'],
+        rows: [
+            [1]
+        ]
+    }, {
+        name: '1 bad name!',
+        headers: ['A'],
+        rows: [
+            [2]
+        ]
+    }];
 
-    var matBytes = wpd.matWriter.build(tables);
-    var first = readMatVariable(matBytes, 128);
+    const matBytes = wpd.matWriter.build(tables);
+    const first = readMatVariable(matBytes, 128);
     assert.ok(/^[A-Za-z]/.test(first.name), 'sanitized name starts with a letter');
 
-    var second = readMatVariable(matBytes, first.nextOffset);
+    const second = readMatVariable(matBytes, first.nextOffset);
     assert.notEqual(first.name, second.name, 'duplicate table names de-duplicated');
     assert.equal(second.cells[1].value, 2, 'second variable retains its own data');
 });
 
-QUnit.test("tableExport.toPythonText emits a usable python literal", function(assert) {
-    var tables = [{
+QUnit.test("tableExport.toPythonText emits a usable python literal", (assert) => {
+    const tables = [{
         name: 'Dataset 1',
         headers: ['X', 'Y'],
         rows: [
@@ -291,11 +283,11 @@ QUnit.test("tableExport.toPythonText emits a usable python literal", function(as
         ]
     }];
 
-    var text = wpd.tableExport.toPythonText(tables);
+    const text = wpd.tableExport.toPythonText(tables);
 
     assert.ok(/Dataset_1 = \[/.test(text), 'sanitized variable name assignment present');
-    assert.ok(text.indexOf('"X": 1') >= 0, 'numeric field present');
-    assert.ok(text.indexOf('"Y": 2.5') >= 0, 'float field present');
-    assert.ok(text.indexOf('"X": None') >= 0, 'null becomes None');
-    assert.ok(text.indexOf('"Y": "text"') >= 0, 'string field quoted');
+    assert.ok(text.includes('"X": 1'), 'numeric field present');
+    assert.ok(text.includes('"Y": 2.5'), 'float field present');
+    assert.ok(text.includes('"X": None'), 'null becomes None');
+    assert.ok(text.includes('"Y": "text"'), 'string field quoted');
 });

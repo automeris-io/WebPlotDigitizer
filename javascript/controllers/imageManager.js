@@ -38,55 +38,59 @@ wpd.imageManager = (function() {
         wpd.popup.close('load-new-image');
     }
 
-    function loadFromFile(imageFile, resumedProject) {
-        return new Promise((resolve, reject) => {
-            if (imageFile.type.match("image.*")) {
-                wpd.busyNote.show();
-                // decoded straight from the file (no base64 copy of it)
-                const url = URL.createObjectURL(imageFile);
-                loadFromURL(url, resumedProject).then(resolve, reject).finally(() => URL.revokeObjectURL(url));
-            } else if (imageFile.type == "application/pdf") {
-                wpd.busyNote.show();
-                const existingPageManager = wpd.appData.getPageManager();
-                if (existingPageManager) {
-                    // back to a PDF of the project: its document is open
-                    existingPageManager.renderPage(existingPageManager.currentPage()).then(resolve, reject);
-                    return;
-                }
-                openPDF(imageFile).then(function(pdf) {
-                    const pdfManager = initializePDFManager(pdf);
-                    pdfManager.renderPage(1).then(resolve);
-                    wpd.appData.setPageManager(pdfManager);
-                }).catch(function(err) {
-                    showLoadError(err, reject);
-                });
-            } else {
-                console.log(imageFile.type);
-                wpd.messagePopup.show(wpd.gettext('invalid-file'),
-                    wpd.gettext('invalid-file-text'));
-                reject(new Error("unsupported file type: " + imageFile.type));
+    async function loadFromFile(imageFile, resumedProject) {
+        if (imageFile.type.match("image.*")) {
+            wpd.busyNote.show();
+            // decoded straight from the file (no base64 copy of it)
+            const url = URL.createObjectURL(imageFile);
+            try {
+                await loadFromURL(url, resumedProject);
+            } finally {
+                URL.revokeObjectURL(url);
             }
-        });
+        } else if (imageFile.type === "application/pdf") {
+            wpd.busyNote.show();
+            const existingPageManager = wpd.appData.getPageManager();
+            if (existingPageManager) {
+                // back to a PDF of the project: its document is open
+                await existingPageManager.renderPage(existingPageManager.currentPage());
+                return;
+            }
+            try {
+                const pdf = await openPDF(imageFile);
+                const pdfManager = initializePDFManager(pdf);
+                wpd.appData.setPageManager(pdfManager);
+                await pdfManager.renderPage(1);
+            } catch (err) {
+                showLoadError(err);
+                throw err instanceof Error ? err : new Error("could not load file");
+            }
+        } else {
+            console.log(imageFile.type);
+            wpd.messagePopup.show(wpd.gettext('invalid-file'),
+                wpd.gettext('invalid-file-text'));
+            throw new Error("unsupported file type: " + imageFile.type);
+        }
     }
 
     // The browser could not decode the file (e.g. a TIFF outside Safari, or
     // a corrupt image/PDF). Without this the busy note stays up forever.
-    function showLoadError(err, reject) {
+    function showLoadError(err) {
         console.log(err);
         wpd.busyNote.close();
         wpd.messagePopup.show(wpd.gettext('invalid-file'),
             wpd.gettext('image-decode-error-text'));
-        reject(err instanceof Error ? err : new Error("could not load file"));
     }
 
     // A PDF file's pdf.js document (its own worker until `destroy()`).
-    function openPDF(file) {
+    async function openPDF(file) {
         if (pdfjsLib.GlobalWorkerOptions) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = "node_modules/pdfjs-dist/build/pdf.worker.min.mjs";
         }
-        return file.arrayBuffer().then((data) => pdfjsLib.getDocument({
-            data: data
-        }).promise);
+        const data = await file.arrayBuffer();
+        return pdfjsLib.getDocument({
+            data
+        }).promise;
     }
 
     // Show a rendered canvas (a PDF page) as the image.
@@ -97,13 +101,15 @@ wpd.imageManager = (function() {
 
     function loadFromURL(url, resumedProject) {
         return new Promise((resolve, reject) => {
-            let image = new Image();
-            image.onload = function() {
+            const image = new Image();
+            image.onload = () => {
                 _setImage(image, resumedProject);
                 resolve();
             };
-            image.onerror = function() {
-                showLoadError(new Error("could not decode image"), reject);
+            image.onerror = () => {
+                const err = new Error("could not decode image");
+                showLoadError(err);
+                reject(err);
             };
             image.src = url;
         });
