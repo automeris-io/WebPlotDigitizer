@@ -738,26 +738,108 @@
 
 <div id="map-axes-sidebar" class="sidebar">
     <p class="sidebar-title">{{ _("Map Calibration") }}</p>
-    <p>{{ _("Specify two points on the scale bar/reference dimension (P1, P2)") }}</p>
-    <table style="padding: 10px;">
-        <tr>
-            <td style="text-align: right;">{{ _("Origin") }}</td>
-            <td style="padding-left: 10px;">
-                <select style="width:120px;" id="map-axes-origin">
-                    <option value="bottom-left">{{ _("Bottom Left") }}</option>
-                    <option value="top-left">{{ _("Top Left") }}</option>
-                </select>
-            </td>
-        </tr>
-        <tr>
-            <td style="text-align: right;">{{ _("Scale") }}</td>
-            <td style="padding-left: 10px;"><input type="text" value="1" style="width:120px;" id="map-axes-scale" /></td>
-        </tr>
-        <tr>
-            <td style="text-align: right;">{{ _("Units") }}</td>
-            <td style="padding-left: 10px;"><input type="text" value="{{ _("Units") }}" style="width:120px;" id="map-axes-units" /></td>
-        </tr>
-    </table>
+    <div class="map-proj-select-row">
+        <select id="map-axes-projection" onchange="wpd.alignAxes.mapProjectionChanged();" style="flex: 1 1 auto; min-width: 0;">
+            <optgroup label="{{ _("Flat Scale Bar") }}">
+                <option value="scale-bar">{{ _("Scale Bar (Flat)") }}</option>
+            </optgroup>
+            <optgroup label="{{ _("Tier 1: Core Projections") }}">
+                <option value="equirectangular">{{ _("Equirectangular / Plate Carrée") }}</option>
+                <option value="web-mercator">{{ _("Web Mercator (EPSG:3857)") }}</option>
+                <option value="mercator">{{ _("Mercator (WGS84)") }}</option>
+                <option value="utm">{{ _("Transverse Mercator / UTM") }}</option>
+                <option value="lcc">{{ _("Lambert Conformal Conic") }}</option>
+                <option value="albers">{{ _("Albers Equal-Area Conic") }}</option>
+            </optgroup>
+            <optgroup label="{{ _("Tier 2: Global Thematic") }}">
+                <option value="robinson">{{ _("Robinson") }}</option>
+                <option value="mollweide">{{ _("Mollweide") }}</option>
+                <option value="equal-earth">{{ _("Equal Earth") }}</option>
+                <option value="winkel-tripel">{{ _("Winkel Tripel") }}</option>
+                <option value="natural-earth">{{ _("Natural Earth") }}</option>
+                <option value="sinusoidal">{{ _("Sinusoidal") }}</option>
+            </optgroup>
+            <optgroup label="{{ _("Tier 3: Polar & Specialized") }}">
+                <option value="polar-stereographic">{{ _("Polar Stereographic") }}</option>
+                <option value="laea">{{ _("Lambert Azimuthal Equal-Area") }}</option>
+                <option value="orthographic">{{ _("Orthographic (Globe)") }}</option>
+                <option value="azimuthal-equidistant">{{ _("Azimuthal Equidistant") }}</option>
+                <option value="cylindrical-equal-area">{{ _("Cylindrical Equal-Area") }}</option>
+                <option value="oblique-mercator">{{ _("Oblique Mercator") }}</option>
+            </optgroup>
+            <optgroup label="{{ _("Unknown / Any Projection") }}">
+                <option value="tps">{{ _("Unknown / Any (Thin-Plate Spline)") }}</option>
+            </optgroup>
+        </select>
+        <button type="button" id="map-axes-browse-proj" class="toolbar-button has-tooltip" data-tooltip="{{ _("Browse projection diagrams") }}" onclick="wpd.alignAxes.openMapProjectionGallery();"><i class="bi bi-grid-3x3-gap"></i></button>
+    </div>
+    <div id="map-axes-diagram" class="map-diagram-box"></div>
+    <p id="map-axes-proj-desc" class="map-proj-desc"></p>
+
+    <div id="map-axes-scalebar-section">
+        <p class="map-instructions">{{ _("Specify two points on the scale bar/reference dimension (P1, P2)") }}</p>
+        <table style="padding: 4px 10px;">
+            <tr>
+                <td style="text-align: right;">{{ _("Origin") }}</td>
+                <td style="padding-left: 10px;">
+                    <select style="width:120px;" id="map-axes-origin">
+                        <option value="bottom-left">{{ _("Bottom Left") }}</option>
+                        <option value="top-left">{{ _("Top Left") }}</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td style="text-align: right;">{{ _("Scale") }}</td>
+                <td style="padding-left: 10px;"><input type="text" value="1" style="width:120px;" id="map-axes-scale" /></td>
+            </tr>
+            <tr>
+                <td style="text-align: right;">{{ _("Units") }}</td>
+                <td style="padding-left: 10px;"><input type="text" value="{{ _("Units") }}" style="width:120px;" id="map-axes-units" /></td>
+            </tr>
+        </table>
+    </div>
+
+    <div id="map-axes-projected-section" hidden>
+        <div id="map-axes-params-wrap">
+            <div class="map-section-header">
+                <span>{{ _("Projection Parameters") }}</span>
+                <button type="button" id="map-axes-estimate-params" class="map-mini-btn has-tooltip" data-tooltip="{{ _("Estimate central meridian and parallels from control points") }}" onclick="wpd.alignAxes.estimateMapParams();">{{ _("Estimate") }}</button>
+            </div>
+            <table id="map-axes-params-table" class="map-params-table"></table>
+        </div>
+
+        <div class="map-section-header">
+            <span>{{ _("Control Points") }}</span>
+            <button type="button" id="map-axes-add-point" class="map-mini-btn" onclick="wpd.alignAxes.addMapPoint();"><i class="bi bi-plus"></i> {{ _("Add Point") }}</button>
+        </div>
+        <table class="map-gcp-table">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>{{ _("Lon") }}</th>
+                    <th>{{ _("Lat") }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="map-axes-gcp-body"></tbody>
+        </table>
+        <p class="map-gcp-hint">{{ _("Accepts decimal degrees or DMS (e.g. -122.4, 37°46'N)") }}</p>
+
+        <div class="map-units-row">
+            <label for="map-axes-geo-units">{{ _("Distance Units") }}</label>
+            <select id="map-axes-geo-units" onchange="wpd.alignAxes.mapPreviewChanged();">
+                <option value="km">km</option>
+                <option value="mi">mi</option>
+                <option value="m">m</option>
+                <option value="nmi">nmi</option>
+            </select>
+        </div>
+        <p class="map-graticule-toggle">
+            <label><input type="checkbox" id="map-axes-show-graticule" checked onchange="wpd.alignAxes.mapPreviewChanged();" /> {{ _("Show graticule preview") }}</label>
+        </p>
+        <p id="map-axes-fit-status" class="map-fit-status"></p>
+    </div>
+
     <p>{{ _("Name") }}: <input type="text" style="width:140px;" id="map-axes-name" /></p>
     <p align="center">
         <button id="map-axes-calibrate" onclick="wpd.alignAxes.align();">{{ _("Calibrate") }}</button>

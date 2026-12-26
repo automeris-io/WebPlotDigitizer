@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  WebPlotDigitizer\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 18:14-0800\n"
+"POT-Creation-Date: 2026-12-26 14:57-0500\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: nkh0472 <nkh0472@hotmail.com>\n"
 "Language: zh_CN\n"
@@ -131,7 +131,7 @@ msgstr "用户手册"
 msgid "Report Issues"
 msgstr "反馈问题"
 
-#: templates/_menubar.html:56 templates/_popups.html:665
+#: templates/_menubar.html:56 templates/_popups.html:674
 msgid "Language"
 msgstr "语言"
 
@@ -143,7 +143,7 @@ msgstr "您的账户"
 msgid "Account"
 msgstr "账户"
 
-#: templates/_menubar.html:78 templates/_popups.html:663
+#: templates/_menubar.html:78 templates/_popups.html:672
 msgid "Preferences"
 msgstr "首选项"
 
@@ -201,7 +201,7 @@ msgstr "加载"
 #: templates/_popups.html:418 templates/_popups.html:430
 #: templates/_popups.html:480 templates/_popups.html:512
 #: templates/_popups.html:562 templates/_popups.html:648
-#: templates/_popups.html:674 templates/_strings.html:234
+#: templates/_popups.html:683 templates/_strings.html:234
 msgid "Cancel"
 msgstr "取消"
 
@@ -294,7 +294,7 @@ msgstr "摄像头拍照"
 
 #: templates/_popups.html:123 templates/_popups.html:320
 #: templates/_popups.html:333 templates/_popups.html:492
-#: templates/_popups.html:659 templates/_strings.html:233
+#: templates/_popups.html:668 templates/_strings.html:233
 msgid "OK"
 msgstr "确认"
 
@@ -336,7 +336,7 @@ msgid "Download"
 msgstr "下载"
 
 #: templates/_popups.html:159 templates/_popups.html:220
-#: templates/_popups.html:310
+#: templates/_popups.html:310 templates/_popups.html:658
 msgid "Close"
 msgstr "关闭"
 
@@ -612,10 +612,10 @@ msgstr "添加数据集"
 #: templates/_popups.html:393 templates/_popups.html:405
 #: templates/_popups.html:416 templates/_popups.html:439
 #: templates/_sidebars.html:626 templates/_sidebars.html:690
-#: templates/_sidebars.html:730 templates/_sidebars.html:761
-#: templates/_sidebars.html:788 templates/_sidebars.html:835
-#: templates/_sidebars.html:906 templates/_sidebars.html:938
-#: templates/_sidebars.html:999
+#: templates/_sidebars.html:730 templates/_sidebars.html:843
+#: templates/_sidebars.html:870 templates/_sidebars.html:917
+#: templates/_sidebars.html:988 templates/_sidebars.html:1020
+#: templates/_sidebars.html:1081
 msgid "Name"
 msgstr "名称"
 
@@ -819,7 +819,7 @@ msgstr "主要组"
 msgid "Add New Group"
 msgstr "添加新组"
 
-#: templates/_popups.html:561 templates/_popups.html:674
+#: templates/_popups.html:561 templates/_popups.html:683
 msgid "Save"
 msgstr "保存"
 
@@ -852,8 +852,8 @@ msgid "Ternary Diagram"
 msgstr "三元相图"
 
 #: templates/_popups.html:577
-msgid "Map (Scale Bar)"
-msgstr "地图（比例尺）"
+msgid "Map / Geographic"
+msgstr "地图 / 地理坐标"
 
 #: templates/_popups.html:578 templates/_strings.html:158
 #: templates/_strings.html:197 templates/_strings.html:217
@@ -895,8 +895,11 @@ msgid ""
 msgstr "单击中心 (1)，然后单击第一条辐条的外端 (2)。“检测辐条”会数出辐条数。"
 
 #: templates/_popups.html:612
-msgid "Click on the two ends of the scale bar on the map."
-msgstr "点击地图上比例尺的两端。"
+msgid ""
+"Use a 2-point scale bar for flat maps, or choose a geographic map "
+"projection (18 projections + Thin-Plate Spline) and click known (Lon, "
+"Lat) control points."
+msgstr "平面地图可使用两点比例尺，或选择地理地图投影（18 种投影 + 薄板样条）并点击已知的（经度，纬度）控制点。"
 
 #: templates/_popups.html:617
 msgid "Click on the three corners in the order shown above."
@@ -924,33 +927,43 @@ msgstr "下2个点应在任意时间（T1，T2）上，但与R2大小相同。"
 
 #: templates/_popups.html:645 templates/_sidebars.html:628
 #: templates/_sidebars.html:692 templates/_sidebars.html:732
-#: templates/_sidebars.html:763 templates/_sidebars.html:790
-#: templates/_sidebars.html:837 templates/_sidebars.html:908
-#: templates/_sidebars.html:940 templates/_sidebars.html:1001
+#: templates/_sidebars.html:845 templates/_sidebars.html:872
+#: templates/_sidebars.html:919 templates/_sidebars.html:990
+#: templates/_sidebars.html:1022 templates/_sidebars.html:1083
 msgid "Calibrate"
 msgstr "标定"
 
 #: templates/_popups.html:654
+msgid "Select Map Projection"
+msgstr "选择地图投影"
+
+#: templates/_popups.html:655
+msgid ""
+"Match your map's grid shape below. Red markers show recommended control "
+"points."
+msgstr "在下方选择与地图经纬网形状匹配的投影。红色标记为建议的控制点位置。"
+
+#: templates/_popups.html:663
 msgid "Custom X Values"
 msgstr "自定义 X 值"
 
-#: templates/_popups.html:655
+#: templates/_popups.html:664
 msgid "Specify X values for data extraction, for example"
 msgstr "指定用于数据提取的 X 值，例如"
 
-#: templates/_popups.html:667
+#: templates/_popups.html:676
 msgid "English"
 msgstr "英语"
 
-#: templates/_popups.html:668
+#: templates/_popups.html:677
 msgid "Simplified Chinese"
 msgstr "简体中文"
 
-#: templates/_popups.html:672
+#: templates/_popups.html:681
 msgid "Note: You may need to hard-reload this page after saving changes"
 msgstr "注意：保存更改后，您可能需要强制刷新此页面"
 
-#: templates/_popups.html:672
+#: templates/_popups.html:681
 msgid "see how"
 msgstr "查看方法"
 
@@ -990,7 +1003,7 @@ msgstr "重做 (Ctrl+Shift+Z)"
 msgid "Redo"
 msgstr "重做"
 
-#: templates/_sidebars.html:37
+#: templates/_sidebars.html:37 templates/_sidebars.html:813
 msgid "Add Point"
 msgstr "增加点"
 
@@ -1043,7 +1056,7 @@ msgid "Click inside a box to find its quartiles, median, whiskers and outliers"
 msgstr "在箱体内单击以查找其四分位数、中位数、须线和离群值"
 
 #: templates/_sidebars.html:54 templates/_sidebars.html:63
-#: templates/_sidebars.html:775 templates/_sidebars.html:810
+#: templates/_sidebars.html:857 templates/_sidebars.html:892
 msgid "Direction"
 msgstr "方向"
 
@@ -1204,7 +1217,7 @@ msgstr "刻度 2"
 msgid "Log color scale"
 msgstr "对数色标"
 
-#: templates/_sidebars.html:130 templates/_sidebars.html:860
+#: templates/_sidebars.html:130 templates/_sidebars.html:942
 msgid "Log"
 msgstr "对数"
 
@@ -1294,8 +1307,8 @@ msgstr "面积和周长"
 msgid "Delete: click a measurement (D)"
 msgstr "删除：点击一个测量 (D)"
 
-#: templates/_sidebars.html:202 templates/_sidebars.html:757
-#: templates/_sidebars.html:758
+#: templates/_sidebars.html:202 templates/_sidebars.html:796
+#: templates/_sidebars.html:797
 msgid "Units"
 msgstr "单位"
 
@@ -1462,7 +1475,7 @@ msgstr "箭头样式"
 msgid "None"
 msgstr "无"
 
-#: templates/_sidebars.html:309 templates/_sidebars.html:823
+#: templates/_sidebars.html:309 templates/_sidebars.html:905
 msgid "End"
 msgstr "末端"
 
@@ -1615,8 +1628,8 @@ msgid ""
 msgstr "将四个红色角点拖到绘图区域的四个角上。按 Enter 键校正，按 Esc 键取消。"
 
 #: templates/_sidebars.html:421 templates/_sidebars.html:703
-#: templates/_sidebars.html:753 templates/_sidebars.html:856
-#: templates/_sidebars.html:917
+#: templates/_sidebars.html:792 templates/_sidebars.html:938
+#: templates/_sidebars.html:999
 msgid "Scale"
 msgstr "比例"
 
@@ -1790,7 +1803,7 @@ msgstr "X 轴"
 
 #: templates/_sidebars.html:583 templates/_sidebars.html:605
 #: templates/_sidebars.html:675 templates/_sidebars.html:706
-#: templates/_sidebars.html:859
+#: templates/_sidebars.html:941
 msgid "Linear"
 msgstr "线性"
 
@@ -1829,7 +1842,7 @@ msgid "Read values from tick labels"
 msgstr "从刻度标签读取数值"
 
 #: templates/_sidebars.html:632 templates/_sidebars.html:736
-#: templates/_sidebars.html:1005
+#: templates/_sidebars.html:1087
 msgid ""
 "Refer to the expected <a href=\"/docs/digitize/#input-format-for-"
 "calibration-values\" target=\"_blank\">input format for calibration "
@@ -1901,8 +1914,8 @@ msgstr "倾斜坐标轴（不完全垂直或水平）"
 msgid "Categories"
 msgstr "类别"
 
-#: templates/_sidebars.html:727 templates/_sidebars.html:785
-#: templates/_sidebars.html:828
+#: templates/_sidebars.html:727 templates/_sidebars.html:867
+#: templates/_sidebars.html:910
 msgid "optional: A, B, C"
 msgstr "可选：A, B, C"
 
@@ -1914,233 +1927,373 @@ msgstr "按顺序排列的条形标签，以逗号分隔"
 msgid "Map Calibration"
 msgstr "地图标定"
 
-#: templates/_sidebars.html:741
+#: templates/_sidebars.html:743 templates/_strings.html:267
+msgid "Flat Scale Bar"
+msgstr "平面比例尺"
+
+#: templates/_sidebars.html:744 templates/_strings.html:272
+msgid "Scale Bar (Flat)"
+msgstr "比例尺（平面）"
+
+#: templates/_sidebars.html:746 templates/_strings.html:268
+msgid "Tier 1: Core Projections"
+msgstr "第 1 级：核心投影"
+
+#: templates/_sidebars.html:747 templates/_strings.html:273
+msgid "Equirectangular / Plate Carrée"
+msgstr "等距圆柱 / 经纬网投影"
+
+#: templates/_sidebars.html:748 templates/_strings.html:274
+msgid "Web Mercator (EPSG:3857)"
+msgstr "Web 墨卡托 (EPSG:3857)"
+
+#: templates/_sidebars.html:749 templates/_strings.html:275
+msgid "Mercator (WGS84)"
+msgstr "墨卡托投影 (WGS84)"
+
+#: templates/_sidebars.html:750 templates/_strings.html:276
+msgid "Transverse Mercator / UTM"
+msgstr "横轴墨卡托 / UTM"
+
+#: templates/_sidebars.html:751 templates/_strings.html:277
+msgid "Lambert Conformal Conic"
+msgstr "兰伯特等角圆锥投影"
+
+#: templates/_sidebars.html:752 templates/_strings.html:278
+msgid "Albers Equal-Area Conic"
+msgstr "阿尔伯斯等面积圆锥投影"
+
+#: templates/_sidebars.html:754
+msgid "Tier 2: Global Thematic"
+msgstr "第 2 级：全球专题投影"
+
+#: templates/_sidebars.html:755 templates/_strings.html:279
+msgid "Robinson"
+msgstr "罗宾森投影"
+
+#: templates/_sidebars.html:756 templates/_strings.html:280
+msgid "Mollweide"
+msgstr "摩尔魏德投影"
+
+#: templates/_sidebars.html:757 templates/_strings.html:281
+msgid "Equal Earth"
+msgstr "等面积地球投影 (Equal Earth)"
+
+#: templates/_sidebars.html:758 templates/_strings.html:282
+msgid "Winkel Tripel"
+msgstr "温克尔三重投影"
+
+#: templates/_sidebars.html:759 templates/_strings.html:283
+msgid "Natural Earth"
+msgstr "自然地球投影 (Natural Earth)"
+
+#: templates/_sidebars.html:760 templates/_strings.html:284
+msgid "Sinusoidal"
+msgstr "正弦曲线投影"
+
+#: templates/_sidebars.html:762
+msgid "Tier 3: Polar & Specialized"
+msgstr "第 3 级：极地与专用投影"
+
+#: templates/_sidebars.html:763 templates/_strings.html:285
+msgid "Polar Stereographic"
+msgstr "极地立体投影"
+
+#: templates/_sidebars.html:764 templates/_strings.html:286
+msgid "Lambert Azimuthal Equal-Area"
+msgstr "兰伯特等面积方位投影"
+
+#: templates/_sidebars.html:765 templates/_strings.html:287
+msgid "Orthographic (Globe)"
+msgstr "正射投影（地球仪视角）"
+
+#: templates/_sidebars.html:766 templates/_strings.html:288
+msgid "Azimuthal Equidistant"
+msgstr "等距方位投影"
+
+#: templates/_sidebars.html:767 templates/_strings.html:289
+msgid "Cylindrical Equal-Area"
+msgstr "等面积圆柱投影"
+
+#: templates/_sidebars.html:768 templates/_strings.html:290
+msgid "Oblique Mercator"
+msgstr "斜轴墨卡托投影"
+
+#: templates/_sidebars.html:770
+msgid "Unknown / Any Projection"
+msgstr "未知 / 任意投影"
+
+#: templates/_sidebars.html:771
+msgid "Unknown / Any (Thin-Plate Spline)"
+msgstr "未知 / 任意（薄板样条 TPS）"
+
+#: templates/_sidebars.html:774
+msgid "Browse projection diagrams"
+msgstr "浏览投影示意图"
+
+#: templates/_sidebars.html:780
 msgid "Specify two points on the scale bar/reference dimension (P1, P2)"
 msgstr "指定比例尺/参考尺寸上的两个点（P1、P2）"
 
-#: templates/_sidebars.html:744
+#: templates/_sidebars.html:783
 msgid "Origin"
 msgstr "原点"
 
-#: templates/_sidebars.html:747
+#: templates/_sidebars.html:786
 msgid "Bottom Left"
 msgstr "左下"
 
-#: templates/_sidebars.html:748
+#: templates/_sidebars.html:787
 msgid "Top Left"
 msgstr "左上"
 
-#: templates/_sidebars.html:768
+#: templates/_sidebars.html:805
+msgid "Projection Parameters"
+msgstr "投影参数"
+
+#: templates/_sidebars.html:806
+msgid "Estimate central meridian and parallels from control points"
+msgstr "根据控制点估算中央经线和标准纬线"
+
+#: templates/_sidebars.html:806
+msgid "Estimate"
+msgstr "估算"
+
+#: templates/_sidebars.html:812
+msgid "Control Points"
+msgstr "控制点"
+
+#: templates/_sidebars.html:819
+msgid "Lon"
+msgstr "经度"
+
+#: templates/_sidebars.html:820
+msgid "Lat"
+msgstr "纬度"
+
+#: templates/_sidebars.html:826
+msgid "Accepts decimal degrees or DMS (e.g. -122.4, 37°46'N)"
+msgstr "支持十进制度或度分秒（如 -122.4、37°46'N）"
+
+#: templates/_sidebars.html:829
+msgid "Distance Units"
+msgstr "距离单位"
+
+#: templates/_sidebars.html:838
+msgid "Show graticule preview"
+msgstr "显示经纬网预览"
+
+#: templates/_sidebars.html:850
 msgid "Pie / Donut Calibration"
 msgstr "饼图 / 环形图校准"
 
-#: templates/_sidebars.html:769
+#: templates/_sidebars.html:851
 msgid ""
 "Click the center, then a point on the rim where the angles start (e.g. at"
 " 12 o'clock)."
 msgstr "单击中心，然后单击边缘上角度起始的点（例如 12 点钟方向）。"
 
-#: templates/_sidebars.html:771
+#: templates/_sidebars.html:853
 msgid "Find the pie's center, rim and tilt (and a donut's hole)"
 msgstr "查找饼图的中心、边缘和倾斜（以及环形图的内孔）"
 
-#: templates/_sidebars.html:771
+#: templates/_sidebars.html:853
 msgid "Detect Pie"
 msgstr "检测饼图"
 
-#: templates/_sidebars.html:778 templates/_sidebars.html:813
-#: templates/_sidebars.html:893 templates/_sidebars.html:975
+#: templates/_sidebars.html:860 templates/_sidebars.html:895
+#: templates/_sidebars.html:975 templates/_sidebars.html:1057
 msgid "Clockwise"
 msgstr "顺时针"
 
-#: templates/_sidebars.html:779 templates/_sidebars.html:814
-#: templates/_sidebars.html:892 templates/_sidebars.html:974
+#: templates/_sidebars.html:861 templates/_sidebars.html:896
+#: templates/_sidebars.html:974 templates/_sidebars.html:1056
 msgid "Anti-Clockwise"
 msgstr "逆时针方向"
 
-#: templates/_sidebars.html:784
+#: templates/_sidebars.html:866
 msgid "Wedges"
 msgstr "扇区"
 
-#: templates/_sidebars.html:785
+#: templates/_sidebars.html:867
 msgid "Wedge names in order from the start, separated by commas"
 msgstr "从起点开始依次填写扇区名称，用逗号分隔"
 
-#: templates/_sidebars.html:794
+#: templates/_sidebars.html:876
 msgid ""
 "Each data point marks where a wedge starts; the wedge runs to the next "
 "point in the direction, so the wedges add up to 100%. Pie Wedges in "
 "Automatic Extraction finds them all."
 msgstr "每个数据点标记一个扇区的起点；扇区沿方向延伸到下一个点，因此所有扇区之和为 100%。自动提取中的“饼图扇区”可以找到全部扇区。"
 
-#: templates/_sidebars.html:798
+#: templates/_sidebars.html:880
 msgid "Radar Chart Calibration"
 msgstr "雷达图校准"
 
-#: templates/_sidebars.html:799
+#: templates/_sidebars.html:881
 msgid "Click the center, then the outer end of the first spoke."
 msgstr "单击中心，然后单击第一条辐条的外端。"
 
-#: templates/_sidebars.html:801
+#: templates/_sidebars.html:883
 msgid "Count the spokes and put the end on the first spoke's line"
 msgstr "数出辐条，并把外端放到第一条辐条的线上"
 
-#: templates/_sidebars.html:801
+#: templates/_sidebars.html:883
 msgid "Detect Spokes"
 msgstr "检测辐条"
 
-#: templates/_sidebars.html:806
+#: templates/_sidebars.html:888
 msgid "Spokes"
 msgstr "辐条"
 
-#: templates/_sidebars.html:819
+#: templates/_sidebars.html:901
 msgid "Center"
 msgstr "中心"
 
-#: templates/_sidebars.html:820
+#: templates/_sidebars.html:902
 msgid "The value at the center"
 msgstr "中心处的值"
 
-#: templates/_sidebars.html:824
+#: templates/_sidebars.html:906
 msgid "The value at the end of the spokes"
 msgstr "辐条外端处的值"
 
-#: templates/_sidebars.html:827
+#: templates/_sidebars.html:909
 msgid "Names"
 msgstr "名称"
 
-#: templates/_sidebars.html:828
+#: templates/_sidebars.html:910
 msgid "Spoke names in order from the first spoke, separated by commas"
 msgstr "从第一条辐条起按顺序排列的辐条名称，用逗号分隔"
 
-#: templates/_sidebars.html:831
+#: templates/_sidebars.html:913
 msgid "Ranges"
 msgstr "范围"
 
-#: templates/_sidebars.html:832
+#: templates/_sidebars.html:914
 msgid "optional: 0:100, 0:5"
 msgstr "可选：0:100, 0:5"
 
-#: templates/_sidebars.html:832
+#: templates/_sidebars.html:914
 msgid ""
 "Spokes with their own scale: center:end values in order from the first "
 "spoke (leave one empty for the common scale)"
 msgstr "有各自刻度的辐条：从第一条辐条起按顺序填写 中心:外端 的值（留空则用公共刻度）"
 
-#: templates/_sidebars.html:841
+#: templates/_sidebars.html:923
 msgid ""
 "A data point belongs to the nearest spoke; its value is how far out along"
 " the spoke it is. Radar Vertices in Automatic Extraction finds a series "
 "on every spoke."
 msgstr "数据点属于最近的辐条；它的值是它沿该辐条向外的距离。自动提取中的“雷达顶点”会在每条辐条上找到一个系列。"
 
-#: templates/_sidebars.html:845
+#: templates/_sidebars.html:927
 msgid "Polar Diagram Calibration"
 msgstr "极坐标图标定"
 
-#: templates/_sidebars.html:846
+#: templates/_sidebars.html:928
 msgid "Specify origin and two known points (P1, P2)"
 msgstr "指定原点和两个已知点（P1、P2）"
 
-#: templates/_sidebars.html:848
+#: templates/_sidebars.html:930
 msgid "Put the origin at the center of the grid circles"
 msgstr "将原点放在网格圆的圆心"
 
-#: templates/_sidebars.html:848
+#: templates/_sidebars.html:930
 msgid "Detect Origin"
 msgstr "检测原点"
 
-#: templates/_sidebars.html:852
+#: templates/_sidebars.html:934
 msgid "Radial"
 msgstr "径向"
 
-#: templates/_sidebars.html:876
+#: templates/_sidebars.html:958
 msgid "Angular"
 msgstr "角度"
 
-#: templates/_sidebars.html:880
+#: templates/_sidebars.html:962
 msgid "Unit"
 msgstr "单位"
 
-#: templates/_sidebars.html:883
+#: templates/_sidebars.html:965
 msgid "Degrees"
 msgstr "角度"
 
-#: templates/_sidebars.html:884
+#: templates/_sidebars.html:966
 msgid "Radians"
 msgstr "弧度"
 
-#: templates/_sidebars.html:889
+#: templates/_sidebars.html:971
 msgid "Orientation"
 msgstr "方向"
 
-#: templates/_sidebars.html:913
+#: templates/_sidebars.html:995
 msgid "Ternary Diagram Calibration"
 msgstr "三元图标定"
 
-#: templates/_sidebars.html:914
+#: templates/_sidebars.html:996
 msgid "Specify three points on corners of the ternary diagram (A, B, C)"
 msgstr "指定三元图三个顶角上的点（A、B、C）"
 
-#: templates/_sidebars.html:920
+#: templates/_sidebars.html:1002
 msgid "0 to 1"
 msgstr "0 到 1"
 
-#: templates/_sidebars.html:921
+#: templates/_sidebars.html:1003
 msgid "0 to 100"
 msgstr "0 到 100"
 
-#: templates/_sidebars.html:926
+#: templates/_sidebars.html:1008
 msgid "Normal"
 msgstr "正向"
 
-#: templates/_sidebars.html:932
+#: templates/_sidebars.html:1014
 msgid "Reverse"
 msgstr "反向"
 
-#: templates/_sidebars.html:945
+#: templates/_sidebars.html:1027
 msgid "Circular Chart Calibration"
 msgstr "圆形图表标定"
 
-#: templates/_sidebars.html:946
+#: templates/_sidebars.html:1028
 msgid ""
 "Specify 5 points: 3 at different values, but same time. 2 at different "
 "times, but same value as R2"
 msgstr "指定5个点：3个点在不同数值但相同时间，另外2个点在不同时间但与 R2 数值相同"
 
-#: templates/_sidebars.html:949
+#: templates/_sidebars.html:1031
 msgid "Time"
 msgstr "时间"
 
-#: templates/_sidebars.html:953
+#: templates/_sidebars.html:1035
 msgid "Chart Start Time (T_Start)"
 msgstr "图表开始时间（T_Start）"
 
-#: templates/_sidebars.html:957
+#: templates/_sidebars.html:1039
 msgid "Time (T_0)"
 msgstr "时间（T0）"
 
-#: templates/_sidebars.html:961
+#: templates/_sidebars.html:1043
 msgid "Rotation Time"
 msgstr "总旋转时间"
 
-#: templates/_sidebars.html:964
+#: templates/_sidebars.html:1046
 msgid "1 Week (7 days)"
 msgstr "1周（7天）"
 
-#: templates/_sidebars.html:965
+#: templates/_sidebars.html:1047
 msgid "1 Day (24 hours)"
 msgstr "1天（24小时）"
 
-#: templates/_sidebars.html:966
+#: templates/_sidebars.html:1048
 msgid "1 Month"
 msgstr "1个月"
 
-#: templates/_sidebars.html:971
+#: templates/_sidebars.html:1053
 msgid "Rotation Direction"
 msgstr "旋转方向"
 
-#: templates/_sidebars.html:983
+#: templates/_sidebars.html:1065
 msgid "Value Range"
 msgstr "数值范围"
 
@@ -3076,6 +3229,158 @@ msgid ""
 " it back."
 msgstr "已从此图像中移除网格。点击“检测”可更改，点击“重置”可恢复。"
 
+#: templates/_strings.html:269
+msgid "Tier 2: Global Thematic & Scientific"
+msgstr "第 2 级：全球专题与科学投影"
+
+#: templates/_strings.html:270
+msgid "Tier 3: Polar, Hemispheric & Specialized"
+msgstr "第 3 级：极地、半球与专用投影"
+
+#: templates/_strings.html:271
+msgid "Projection-Agnostic Fallback"
+msgstr "通用无投影配准"
+
+#: templates/_strings.html:291
+msgid "Thin-Plate Spline (Any)"
+msgstr "薄板样条（任意投影）"
+
+#: templates/_strings.html:292
+msgid "Flat Euclidean scale from two points on a scale bar."
+msgstr "通过比例尺上的两个点确定平面欧氏比例。"
+
+#: templates/_strings.html:293
+msgid "Straight orthogonal Lon/Lat grid; common in Matplotlib, MATLAB, R."
+msgstr "正交直线经纬网；常见于 Matplotlib、MATLAB、R。"
+
+#: templates/_strings.html:294
+msgid "Google Maps, OpenStreetMap, Leaflet & web map screenshots."
+msgstr "适用于 Google 地图、OpenStreetMap、Leaflet 等网页地图截图。"
+
+#: templates/_strings.html:295
+msgid "WGS84 ellipsoidal Mercator; nautical charts and GIS maps."
+msgstr "WGS84 椭球墨卡托；常用于海图和 GIS 地图。"
+
+#: templates/_strings.html:296
+msgid "Topographic, geological survey & national grid field maps."
+msgstr "地形图、地质调查图及国家格网野外地图。"
+
+#: templates/_strings.html:297
+msgid "Curved parallels & converging meridians; US/Europe weather & USGS maps."
+msgstr "弯曲纬线与汇聚经线；常见于欧美气象图和 USGS 地图。"
+
+#: templates/_strings.html:298
+msgid "Equal-area conic; thematic, ecology, census & land-use maps."
+msgstr "等面积圆锥投影；常用于专题、生态、人口普查和土地利用图。"
+
+#: templates/_strings.html:299
+msgid "Curved sides with flat poles; IPCC climate & world atlas maps."
+msgstr "侧边弯曲、极点平直；常见于 IPCC 气候图与世界地图集。"
+
+#: templates/_strings.html:300
+msgid "Elliptical equal-area world & astrophysics all-sky maps."
+msgstr "椭圆等面积世界地图与天体物理全天图。"
+
+#: templates/_strings.html:301
+msgid "Modern equal-area world projection in Cartopy, QGIS & R."
+msgstr "Cartopy、QGIS 与 R 中常用的现代等面积世界投影。"
+
+#: templates/_strings.html:302
+msgid "Curved parallels & poles; National Geographic world maps."
+msgstr "弯曲纬线与极线；国家地理标准世界地图投影。"
+
+#: templates/_strings.html:303
+msgid "Rounded compromise world map popular in D3 & Cartopy."
+msgstr "圆润折中世界投影，常用于 D3 和 Cartopy。"
+
+#: templates/_strings.html:304
+msgid "Pointed poles & straight parallels; MODIS satellite & global grids."
+msgstr "尖极点与直纬线；常用于 MODIS 卫星数据与全球格网。"
+
+#: templates/_strings.html:305
+msgid "Circular Arctic (EPSG:3413) & Antarctic (EPSG:3031) sea-ice/polar maps."
+msgstr "圆形北极 (EPSG:3413) 与南极 (EPSG:3031) 海冰/极地地图。"
+
+#: templates/_strings.html:306
+msgid "Equal-area azimuthal; EU thematic (EPSG:3035) & hemispheric grids."
+msgstr "等面积方位投影；欧盟专题图 (EPSG:3035) 与半球格网。"
+
+#: templates/_strings.html:307
+msgid "3D globe view; planetary science & atmospheric visuals."
+msgstr "三维地球仪视角；常用于行星科学与大气可视化。"
+
+#: templates/_strings.html:308
+msgid "True radial distances from center; polar, seismic & range maps."
+msgstr "中心放射距离真实；用于极地、地震与航程范围图。"
+
+#: templates/_strings.html:309
+msgid "Behrmann (30°) / Gall-Peters (45°) / Lambert (0°) equal-area rectangle."
+msgstr "Behrmann (30°) / Gall-Peters (45°) / Lambert (0°) 等面积矩形投影。"
+
+#: templates/_strings.html:310
+msgid "Tilted Mercator strip for elongated regions (Alaska, Chile, Alps)."
+msgstr "倾斜墨卡托条带，适用于狭长区域（阿拉斯加、智利、阿尔卑斯）。"
+
+#: templates/_strings.html:311
+msgid "Warps any unknown, custom, or scanned map using 4+ control points."
+msgstr "使用 4 个及以上控制点对任意未知、自定义或扫描地图进行配准。"
+
+#: templates/_strings.html:312
+msgid "Central Lon (°)"
+msgstr "中央经度 (°)"
+
+#: templates/_strings.html:313
+msgid "Center Lat (°)"
+msgstr "中心纬度 (°)"
+
+#: templates/_strings.html:314
+msgid "Std Parallel 1 (°)"
+msgstr "标准纬线 1 (°)"
+
+#: templates/_strings.html:315
+msgid "Std Parallel 2 (°)"
+msgstr "标准纬线 2 (°)"
+
+#: templates/_strings.html:316
+msgid "UTM Zone (1–60)"
+msgstr "UTM 分带 (1–60)"
+
+#: templates/_strings.html:317
+msgid "Hemisphere"
+msgstr "半球"
+
+#: templates/_strings.html:318
+msgid "Azimuth (°)"
+msgstr "方位角 (°)"
+
+#: templates/_strings.html:319
+msgid "North (Arctic)"
+msgstr "北半球（北极）"
+
+#: templates/_strings.html:320
+msgid "South (Antarctic)"
+msgstr "南半球（南极）"
+
+#: templates/_strings.html:321
+msgid "Click {n} more point(s) on the map."
+msgstr "请在地图上再点击 {n} 个点。"
+
+#: templates/_strings.html:322
+msgid "Enter Lon and Lat for each control point."
+msgstr "请为每个控制点输入经度和纬度。"
+
+#: templates/_strings.html:323
+msgid "Fit ready (RMS: {rms} px)"
+msgstr "拟合就绪（RMS：{rms} px）"
+
+#: templates/_strings.html:324
+msgid "High fit error (RMS: {rms} px) — check coords or projection."
+msgstr "拟合误差较大（RMS：{rms} px）— 请检查坐标或投影。"
+
+#: templates/_strings.html:325
+msgid "Could not fit projection — check control points and parameters."
+msgstr "无法拟合投影 — 请检查控制点和参数。"
+
 #: templates/_toolbars.html:22
 msgid "Load Image/PDF"
 msgstr "加载图像/PDF"
@@ -3676,4 +3981,10 @@ msgstr "支持 WPD"
 
 #~ msgid "with local changes"
 #~ msgstr "含本地修改"
+
+#~ msgid "Map (Scale Bar)"
+#~ msgstr "地图（比例尺）"
+
+#~ msgid "Click on the two ends of the scale bar on the map."
+#~ msgstr "点击地图上比例尺的两端。"
 

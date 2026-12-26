@@ -574,7 +574,7 @@
                 <li class="calibrate-axes-item" id="calibrate-axes-option-pie">{{ _("Pie / Donut Chart") }}</li>
                 <li class="calibrate-axes-item" id="calibrate-axes-option-radar">{{ _("Radar / Spider Chart") }}</li>
                 <li class="calibrate-axes-item" id="calibrate-axes-option-ternary">{{ _("Ternary Diagram") }}</li>
-                <li class="calibrate-axes-item" id="calibrate-axes-option-map">{{ _("Map (Scale Bar)") }}</li>
+                <li class="calibrate-axes-item" id="calibrate-axes-option-map">{{ _("Map / Geographic") }}</li>
                 <li class="calibrate-axes-item" id="calibrate-axes-option-image">{{ _("Image") }}</li>
                 <li class="calibrate-axes-item" id="calibrate-axes-option-circular-chart-recorder">{{ _("Circular Chart Recorder") }}</li>
             </ul>
@@ -608,8 +608,8 @@
             </div>
             <!-- MAP -->
             <div class="calibrate-axes-option-info" id="calibrate-axes-info-map">
-                <p align="center"><img src="images/map.png" /></p>
-                <p align="center">{{ _("Click on the two ends of the scale bar on the map.") }}</p>
+                <p align="center"><img src="images/map_projections.svg" width="350" style="margin-top: 12px;" /></p>
+                <p align="center">{{ _("Use a 2-point scale bar for flat maps, or choose a geographic map projection (18 projections + Thin-Plate Spline) and click known (Lon, Lat) control points.") }}</p>
             </div>
             <!-- TERNARY -->
             <div class="calibrate-axes-option-info" id="calibrate-axes-info-ternary">
@@ -648,6 +648,15 @@
             <input type="button" value="{{ _("Cancel") }}" onclick="wpd.calibrateAxesDialog.cancel();" />
         </p>
     </div>
+</div>
+
+<div id="map-projection-gallery-popup" class="popup" style="width: 720px;">
+    <div class="popupheading">{{ _("Select Map Projection") }}</div>
+    <p class="map-gallery-subtitle">{{ _("Match your map's grid shape below. Red markers show recommended control points.") }}</p>
+    <div id="map-projection-gallery-body" class="map-gallery-body"></div>
+    <p style="text-align: center; margin-top: 10px;">
+        <input type="button" value="{{ _("Close") }}" onclick="wpd.mapProjectionDiagrams.closeGallery();" />
+    </p>
 </div>
 
 <div id="custom-indeps-dialog" class="popup" style="width:400px;">

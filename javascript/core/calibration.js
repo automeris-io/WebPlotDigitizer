@@ -77,6 +77,18 @@ wpd.Calibration = class {
         this._py[index] = npy;
     }
 
+    removePoint(index) {
+        if (index < 0 || index >= this._px.length) {
+            return;
+        }
+        this._px.splice(index, 1);
+        this._py.splice(index, 1);
+        this._dp.splice(this._dimensions * index, this._dimensions);
+        this._selections = this._selections
+            .filter(i => i !== index)
+            .map(i => (i > index ? i - 1 : i));
+    }
+
     setDataAt(index, dxi, dyi, dzi) {
         if (index < 0 || index >= this._px.length)
             return;

@@ -276,6 +276,37 @@ wpd.alignAxes = (function() {
         }
     }
 
+    // the map sidebar: projection selection, visual gallery, extra GCPs & preview
+    function mapProjectionChanged() {
+        if (calibrator != null && typeof calibrator.projectionChanged === "function") {
+            calibrator.projectionChanged();
+        }
+    }
+
+    function openMapProjectionGallery() {
+        if (calibrator != null && typeof calibrator.openGallery === "function") {
+            calibrator.openGallery();
+        }
+    }
+
+    function addMapPoint() {
+        if (calibrator != null && typeof calibrator.addPoint === "function") {
+            calibrator.addPoint();
+        }
+    }
+
+    function estimateMapParams() {
+        if (calibrator != null && typeof calibrator.estimateParams === "function") {
+            calibrator.estimateParams();
+        }
+    }
+
+    function mapPreviewChanged() {
+        if (calibrator != null && typeof calibrator.updatePreview === "function") {
+            calibrator.updatePreview();
+        }
+    }
+
     function align() {
         wpd.graphicsWidget.removeTool();
         wpd.graphicsWidget.removeRepainter();
@@ -549,6 +580,11 @@ wpd.alignAxes = (function() {
         detectPolar: detectPolar,
         detectSpokes: detectSpokes,
         radarOptionsChanged: radarOptionsChanged,
+        mapProjectionChanged: mapProjectionChanged,
+        openMapProjectionGallery: openMapProjectionGallery,
+        addMapPoint: addMapPoint,
+        estimateMapParams: estimateMapParams,
+        mapPreviewChanged: mapPreviewChanged,
         align: align,
         editAlignment: editAlignment,
         reloadCalibrationForEditing: reloadCalibrationForEditing,

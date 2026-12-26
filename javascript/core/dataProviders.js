@@ -508,7 +508,9 @@ wpd.measurementDataProvider = (function() {
                 rawData[conni] = [];
                 rawData[conni][0] = 'Dist' + conni;
                 if (isMap) {
-                    rawData[conni][1] = axes.pixelToDataDistance(_ms.getDistance(conni));
+                    rawData[conni][1] = axes.isProjected() ?
+                        axes.measureDistance(_ms.getConnectionAt(conni)) :
+                        axes.pixelToDataDistance(_ms.getDistance(conni));
                 } else {
                     rawData[conni][1] = _ms.getDistance(conni);
                 }
@@ -534,8 +536,14 @@ wpd.measurementDataProvider = (function() {
                 rawData[conni] = [];
                 rawData[conni][0] = 'Poly' + conni;
                 if (isMap) {
-                    rawData[conni][1] = axes.pixelToDataArea(_ms.getArea(conni));
-                    rawData[conni][2] = axes.pixelToDataDistance(_ms.getPerimeter(conni));
+                    if (axes.isProjected()) {
+                        const conn = _ms.getConnectionAt(conni);
+                        rawData[conni][1] = axes.measureArea(conn);
+                        rawData[conni][2] = axes.measurePerimeter(conn);
+                    } else {
+                        rawData[conni][1] = axes.pixelToDataArea(_ms.getArea(conni));
+                        rawData[conni][2] = axes.pixelToDataDistance(_ms.getPerimeter(conni));
+                    }
                 } else {
                     rawData[conni][1] = _ms.getArea(conni);
                     rawData[conni][2] = _ms.getPerimeter(conni);

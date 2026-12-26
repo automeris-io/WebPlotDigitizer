@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 18:14-0800\n"
+"POT-Creation-Date: 2026-12-26 14:57-0500\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: de_DE\n"
@@ -137,7 +137,7 @@ msgstr "Benutzerhandbuch"
 msgid "Report Issues"
 msgstr "Probleme melden"
 
-#: templates/_menubar.html:56 templates/_popups.html:665
+#: templates/_menubar.html:56 templates/_popups.html:674
 msgid "Language"
 msgstr "Sprache"
 
@@ -149,7 +149,7 @@ msgstr "Ihr Konto"
 msgid "Account"
 msgstr "Konto"
 
-#: templates/_menubar.html:78 templates/_popups.html:663
+#: templates/_menubar.html:78 templates/_popups.html:672
 msgid "Preferences"
 msgstr "Einstellungen"
 
@@ -207,7 +207,7 @@ msgstr "Laden"
 #: templates/_popups.html:418 templates/_popups.html:430
 #: templates/_popups.html:480 templates/_popups.html:512
 #: templates/_popups.html:562 templates/_popups.html:648
-#: templates/_popups.html:674 templates/_strings.html:234
+#: templates/_popups.html:683 templates/_strings.html:234
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -305,7 +305,7 @@ msgstr "Aufnahme"
 
 #: templates/_popups.html:123 templates/_popups.html:320
 #: templates/_popups.html:333 templates/_popups.html:492
-#: templates/_popups.html:659 templates/_strings.html:233
+#: templates/_popups.html:668 templates/_strings.html:233
 msgid "OK"
 msgstr "OK"
 
@@ -347,7 +347,7 @@ msgid "Download"
 msgstr "Herunterladen"
 
 #: templates/_popups.html:159 templates/_popups.html:220
-#: templates/_popups.html:310
+#: templates/_popups.html:310 templates/_popups.html:658
 msgid "Close"
 msgstr "Schließen"
 
@@ -635,10 +635,10 @@ msgstr "Datensatz hinzufügen"
 #: templates/_popups.html:393 templates/_popups.html:405
 #: templates/_popups.html:416 templates/_popups.html:439
 #: templates/_sidebars.html:626 templates/_sidebars.html:690
-#: templates/_sidebars.html:730 templates/_sidebars.html:761
-#: templates/_sidebars.html:788 templates/_sidebars.html:835
-#: templates/_sidebars.html:906 templates/_sidebars.html:938
-#: templates/_sidebars.html:999
+#: templates/_sidebars.html:730 templates/_sidebars.html:843
+#: templates/_sidebars.html:870 templates/_sidebars.html:917
+#: templates/_sidebars.html:988 templates/_sidebars.html:1020
+#: templates/_sidebars.html:1081
 msgid "Name"
 msgstr "Name"
 
@@ -855,7 +855,7 @@ msgstr "Primäre Gruppe"
 msgid "Add New Group"
 msgstr "Neue Gruppe hinzufügen"
 
-#: templates/_popups.html:561 templates/_popups.html:674
+#: templates/_popups.html:561 templates/_popups.html:683
 msgid "Save"
 msgstr "Speichern"
 
@@ -888,8 +888,8 @@ msgid "Ternary Diagram"
 msgstr "Dreiecksdiagramm"
 
 #: templates/_popups.html:577
-msgid "Map (Scale Bar)"
-msgstr "Karte (Maßstabsleiste)"
+msgid "Map / Geographic"
+msgstr "Karte / Geografisch"
 
 #: templates/_popups.html:578 templates/_strings.html:158
 #: templates/_strings.html:197 templates/_strings.html:217
@@ -938,8 +938,11 @@ msgstr ""
 "Speiche (2). Speichen erkennen zählt die Speichen."
 
 #: templates/_popups.html:612
-msgid "Click on the two ends of the scale bar on the map."
-msgstr "Klicke die Endpunkte der Skala auf der Karte an."
+msgid ""
+"Use a 2-point scale bar for flat maps, or choose a geographic map "
+"projection (18 projections + Thin-Plate Spline) and click known (Lon, "
+"Lat) control points."
+msgstr "Verwenden Sie einen 2-Punkt-Maßstab für ebene Karten oder wählen Sie eine Kartenprojektion (18 Projektionen + Thin-Plate-Spline) und klicken Sie bekannte (Lon, Lat)-Passpunkte an."
 
 #: templates/_popups.html:617
 msgid "Click on the three corners in the order shown above."
@@ -973,35 +976,45 @@ msgstr ""
 
 #: templates/_popups.html:645 templates/_sidebars.html:628
 #: templates/_sidebars.html:692 templates/_sidebars.html:732
-#: templates/_sidebars.html:763 templates/_sidebars.html:790
-#: templates/_sidebars.html:837 templates/_sidebars.html:908
-#: templates/_sidebars.html:940 templates/_sidebars.html:1001
+#: templates/_sidebars.html:845 templates/_sidebars.html:872
+#: templates/_sidebars.html:919 templates/_sidebars.html:990
+#: templates/_sidebars.html:1022 templates/_sidebars.html:1083
 msgid "Calibrate"
 msgstr "Kalibrieren"
 
 #: templates/_popups.html:654
+msgid "Select Map Projection"
+msgstr "Kartenprojektion auswählen"
+
+#: templates/_popups.html:655
+msgid ""
+"Match your map's grid shape below. Red markers show recommended control "
+"points."
+msgstr "Wählen Sie unten die passende Gitterform Ihrer Karte. Rote Markierungen zeigen empfohlene Passpunkte."
+
+#: templates/_popups.html:663
 msgid "Custom X Values"
 msgstr "Benutzerdefinierte X-Werte"
 
-#: templates/_popups.html:655
+#: templates/_popups.html:664
 msgid "Specify X values for data extraction, for example"
 msgstr "X-Werte für die Datenextraktion angeben, zum Beispiel"
 
-#: templates/_popups.html:667
+#: templates/_popups.html:676
 msgid "English"
 msgstr "Englisch"
 
-#: templates/_popups.html:668
+#: templates/_popups.html:677
 msgid "Simplified Chinese"
 msgstr "Vereinfachtes Chinesisch"
 
-#: templates/_popups.html:672
+#: templates/_popups.html:681
 msgid "Note: You may need to hard-reload this page after saving changes"
 msgstr ""
 "Hinweis: Nach dem Speichern der Änderungen müssen Sie diese Seite "
 "möglicherweise vollständig neu laden"
 
-#: templates/_popups.html:672
+#: templates/_popups.html:681
 msgid "see how"
 msgstr "wie das geht"
 
@@ -1044,7 +1057,7 @@ msgstr "Wiederholen (Strg+Umschalt+Z)"
 msgid "Redo"
 msgstr "Wiederholen"
 
-#: templates/_sidebars.html:37
+#: templates/_sidebars.html:37 templates/_sidebars.html:813
 msgid "Add Point"
 msgstr "Punkt hinzufügen"
 
@@ -1103,7 +1116,7 @@ msgstr ""
 "finden"
 
 #: templates/_sidebars.html:54 templates/_sidebars.html:63
-#: templates/_sidebars.html:775 templates/_sidebars.html:810
+#: templates/_sidebars.html:857 templates/_sidebars.html:892
 msgid "Direction"
 msgstr "Richtung"
 
@@ -1271,7 +1284,7 @@ msgstr "Tick 2"
 msgid "Log color scale"
 msgstr "Logarithmische Farbskala"
 
-#: templates/_sidebars.html:130 templates/_sidebars.html:860
+#: templates/_sidebars.html:130 templates/_sidebars.html:942
 msgid "Log"
 msgstr "Log"
 
@@ -1367,8 +1380,8 @@ msgstr "Fläche und Umfang"
 msgid "Delete: click a measurement (D)"
 msgstr "Löschen: auf eine Messung klicken (D)"
 
-#: templates/_sidebars.html:202 templates/_sidebars.html:757
-#: templates/_sidebars.html:758
+#: templates/_sidebars.html:202 templates/_sidebars.html:796
+#: templates/_sidebars.html:797
 msgid "Units"
 msgstr "Einheiten"
 
@@ -1537,7 +1550,7 @@ msgstr "Pfeilspitzen"
 msgid "None"
 msgstr "Keine"
 
-#: templates/_sidebars.html:309 templates/_sidebars.html:823
+#: templates/_sidebars.html:309 templates/_sidebars.html:905
 msgid "End"
 msgstr "Ende"
 
@@ -1694,8 +1707,8 @@ msgstr ""
 "Drücken Sie die Eingabetaste zum Begradigen, Esc zum Abbrechen."
 
 #: templates/_sidebars.html:421 templates/_sidebars.html:703
-#: templates/_sidebars.html:753 templates/_sidebars.html:856
-#: templates/_sidebars.html:917
+#: templates/_sidebars.html:792 templates/_sidebars.html:938
+#: templates/_sidebars.html:999
 msgid "Scale"
 msgstr "Skala"
 
@@ -1877,7 +1890,7 @@ msgstr "X-Achse"
 
 #: templates/_sidebars.html:583 templates/_sidebars.html:605
 #: templates/_sidebars.html:675 templates/_sidebars.html:706
-#: templates/_sidebars.html:859
+#: templates/_sidebars.html:941
 msgid "Linear"
 msgstr "Linear"
 
@@ -1918,7 +1931,7 @@ msgid "Read values from tick labels"
 msgstr "Werte aus Achsenbeschriftungen lesen"
 
 #: templates/_sidebars.html:632 templates/_sidebars.html:736
-#: templates/_sidebars.html:1005
+#: templates/_sidebars.html:1087
 msgid ""
 "Refer to the expected <a href=\"/docs/digitize/#input-format-for-"
 "calibration-values\" target=\"_blank\">input format for calibration "
@@ -1998,8 +2011,8 @@ msgstr "Gedrehte Achsen (nicht exakt vertikal oder horizontal)"
 msgid "Categories"
 msgstr "Kategorien"
 
-#: templates/_sidebars.html:727 templates/_sidebars.html:785
-#: templates/_sidebars.html:828
+#: templates/_sidebars.html:727 templates/_sidebars.html:867
+#: templates/_sidebars.html:910
 msgid "optional: A, B, C"
 msgstr "optional: A, B, C"
 
@@ -2011,27 +2024,167 @@ msgstr "Balkenbeschriftungen der Reihe nach, durch Kommas getrennt"
 msgid "Map Calibration"
 msgstr "Kartenkalibrierung"
 
-#: templates/_sidebars.html:741
+#: templates/_sidebars.html:743 templates/_strings.html:267
+msgid "Flat Scale Bar"
+msgstr "Ebener Maßstab"
+
+#: templates/_sidebars.html:744 templates/_strings.html:272
+msgid "Scale Bar (Flat)"
+msgstr "Maßstab (Eben)"
+
+#: templates/_sidebars.html:746 templates/_strings.html:268
+msgid "Tier 1: Core Projections"
+msgstr "Stufe 1: Kernprojektionen"
+
+#: templates/_sidebars.html:747 templates/_strings.html:273
+msgid "Equirectangular / Plate Carrée"
+msgstr "Plattkarte (Equirectangular)"
+
+#: templates/_sidebars.html:748 templates/_strings.html:274
+msgid "Web Mercator (EPSG:3857)"
+msgstr "Web Mercator (EPSG:3857)"
+
+#: templates/_sidebars.html:749 templates/_strings.html:275
+msgid "Mercator (WGS84)"
+msgstr "Mercator (WGS84)"
+
+#: templates/_sidebars.html:750 templates/_strings.html:276
+msgid "Transverse Mercator / UTM"
+msgstr "Transverse Mercator / UTM"
+
+#: templates/_sidebars.html:751 templates/_strings.html:277
+msgid "Lambert Conformal Conic"
+msgstr "Lambertsche winkeltreue Kegelprojektion"
+
+#: templates/_sidebars.html:752 templates/_strings.html:278
+msgid "Albers Equal-Area Conic"
+msgstr "Albers flächentreue Kegelprojektion"
+
+#: templates/_sidebars.html:754
+msgid "Tier 2: Global Thematic"
+msgstr "Stufe 2: Globale Themenkarten"
+
+#: templates/_sidebars.html:755 templates/_strings.html:279
+msgid "Robinson"
+msgstr "Robinson"
+
+#: templates/_sidebars.html:756 templates/_strings.html:280
+msgid "Mollweide"
+msgstr "Mollweide"
+
+#: templates/_sidebars.html:757 templates/_strings.html:281
+msgid "Equal Earth"
+msgstr "Equal Earth"
+
+#: templates/_sidebars.html:758 templates/_strings.html:282
+msgid "Winkel Tripel"
+msgstr "Winkel-Tripel"
+
+#: templates/_sidebars.html:759 templates/_strings.html:283
+msgid "Natural Earth"
+msgstr "Natural Earth"
+
+#: templates/_sidebars.html:760 templates/_strings.html:284
+msgid "Sinusoidal"
+msgstr "Sinusoidal"
+
+#: templates/_sidebars.html:762
+msgid "Tier 3: Polar & Specialized"
+msgstr "Stufe 3: Polar & Spezial"
+
+#: templates/_sidebars.html:763 templates/_strings.html:285
+msgid "Polar Stereographic"
+msgstr "Polar-Stereografisch"
+
+#: templates/_sidebars.html:764 templates/_strings.html:286
+msgid "Lambert Azimuthal Equal-Area"
+msgstr "Lambertsche azimutale flächentreue Projektion"
+
+#: templates/_sidebars.html:765 templates/_strings.html:287
+msgid "Orthographic (Globe)"
+msgstr "Orthografisch (Globus)"
+
+#: templates/_sidebars.html:766 templates/_strings.html:288
+msgid "Azimuthal Equidistant"
+msgstr "Azimutal längentreu"
+
+#: templates/_sidebars.html:767 templates/_strings.html:289
+msgid "Cylindrical Equal-Area"
+msgstr "Flächentreue Zylinderprojektion"
+
+#: templates/_sidebars.html:768 templates/_strings.html:290
+msgid "Oblique Mercator"
+msgstr "Schiefe Mercatorprojektion"
+
+#: templates/_sidebars.html:770
+msgid "Unknown / Any Projection"
+msgstr "Unbekannte / Beliebige Projektion"
+
+#: templates/_sidebars.html:771
+msgid "Unknown / Any (Thin-Plate Spline)"
+msgstr "Unbekannt / Beliebig (Thin-Plate-Spline)"
+
+#: templates/_sidebars.html:774
+msgid "Browse projection diagrams"
+msgstr "Projektionsdiagramme durchsuchen"
+
+#: templates/_sidebars.html:780
 msgid "Specify two points on the scale bar/reference dimension (P1, P2)"
 msgstr "Geben Sie zwei Punkte auf der Maßstabsleiste/Referenzdimension an (P1, P2)"
 
-#: templates/_sidebars.html:744
+#: templates/_sidebars.html:783
 msgid "Origin"
 msgstr "Ursprung"
 
-#: templates/_sidebars.html:747
+#: templates/_sidebars.html:786
 msgid "Bottom Left"
 msgstr "Unten links"
 
-#: templates/_sidebars.html:748
+#: templates/_sidebars.html:787
 msgid "Top Left"
 msgstr "Oben links"
 
-#: templates/_sidebars.html:768
+#: templates/_sidebars.html:805
+msgid "Projection Parameters"
+msgstr "Projektionsparameter"
+
+#: templates/_sidebars.html:806
+msgid "Estimate central meridian and parallels from control points"
+msgstr "Mittelmeridian und Standardparallelen aus Passpunkten schätzen"
+
+#: templates/_sidebars.html:806
+msgid "Estimate"
+msgstr "Schätzen"
+
+#: templates/_sidebars.html:812
+msgid "Control Points"
+msgstr "Passpunkte"
+
+#: templates/_sidebars.html:819
+msgid "Lon"
+msgstr "Länge"
+
+#: templates/_sidebars.html:820
+msgid "Lat"
+msgstr "Breite"
+
+#: templates/_sidebars.html:826
+msgid "Accepts decimal degrees or DMS (e.g. -122.4, 37°46'N)"
+msgstr "Akzeptiert Dezimalgrad oder GMS (z. B. -122.4, 37°46'N)"
+
+#: templates/_sidebars.html:829
+msgid "Distance Units"
+msgstr "Entfernungseinheiten"
+
+#: templates/_sidebars.html:838
+msgid "Show graticule preview"
+msgstr "Gradnetz-Vorschau anzeigen"
+
+#: templates/_sidebars.html:850
 msgid "Pie / Donut Calibration"
 msgstr "Kalibrierung Kreis- / Ringdiagramm"
 
-#: templates/_sidebars.html:769
+#: templates/_sidebars.html:851
 msgid ""
 "Click the center, then a point on the rim where the angles start (e.g. at"
 " 12 o'clock)."
@@ -2039,35 +2192,35 @@ msgstr ""
 "Klicken Sie auf den Mittelpunkt, dann auf einen Punkt am Rand, an dem die"
 " Winkel beginnen (z. B. auf 12 Uhr)."
 
-#: templates/_sidebars.html:771
+#: templates/_sidebars.html:853
 msgid "Find the pie's center, rim and tilt (and a donut's hole)"
 msgstr ""
 "Mittelpunkt, Rand und Neigung des Diagramms finden (und das Loch eines "
 "Rings)"
 
-#: templates/_sidebars.html:771
+#: templates/_sidebars.html:853
 msgid "Detect Pie"
 msgstr "Kreis erkennen"
 
-#: templates/_sidebars.html:778 templates/_sidebars.html:813
-#: templates/_sidebars.html:893 templates/_sidebars.html:975
+#: templates/_sidebars.html:860 templates/_sidebars.html:895
+#: templates/_sidebars.html:975 templates/_sidebars.html:1057
 msgid "Clockwise"
 msgstr "Im Uhrzeigersinn"
 
-#: templates/_sidebars.html:779 templates/_sidebars.html:814
-#: templates/_sidebars.html:892 templates/_sidebars.html:974
+#: templates/_sidebars.html:861 templates/_sidebars.html:896
+#: templates/_sidebars.html:974 templates/_sidebars.html:1056
 msgid "Anti-Clockwise"
 msgstr "Gegen den Uhrzeigersinn"
 
-#: templates/_sidebars.html:784
+#: templates/_sidebars.html:866
 msgid "Wedges"
 msgstr "Segmente"
 
-#: templates/_sidebars.html:785
+#: templates/_sidebars.html:867
 msgid "Wedge names in order from the start, separated by commas"
 msgstr "Segmentnamen der Reihe nach ab dem Start, durch Kommas getrennt"
 
-#: templates/_sidebars.html:794
+#: templates/_sidebars.html:876
 msgid ""
 "Each data point marks where a wedge starts; the wedge runs to the next "
 "point in the direction, so the wedges add up to 100%. Pie Wedges in "
@@ -2078,59 +2231,59 @@ msgstr ""
 "zusammen 100 %. „Kreissegmente“ in der automatischen Extraktion findet "
 "sie alle."
 
-#: templates/_sidebars.html:798
+#: templates/_sidebars.html:880
 msgid "Radar Chart Calibration"
 msgstr "Kalibrierung des Radardiagramms"
 
-#: templates/_sidebars.html:799
+#: templates/_sidebars.html:881
 msgid "Click the center, then the outer end of the first spoke."
 msgstr ""
 "Klicken Sie auf den Mittelpunkt, dann auf das äußere Ende der ersten "
 "Speiche."
 
-#: templates/_sidebars.html:801
+#: templates/_sidebars.html:883
 msgid "Count the spokes and put the end on the first spoke's line"
 msgstr "Die Speichen zählen und das Ende auf die Linie der ersten Speiche setzen"
 
-#: templates/_sidebars.html:801
+#: templates/_sidebars.html:883
 msgid "Detect Spokes"
 msgstr "Speichen erkennen"
 
-#: templates/_sidebars.html:806
+#: templates/_sidebars.html:888
 msgid "Spokes"
 msgstr "Speichen"
 
-#: templates/_sidebars.html:819
+#: templates/_sidebars.html:901
 msgid "Center"
 msgstr "Mitte"
 
-#: templates/_sidebars.html:820
+#: templates/_sidebars.html:902
 msgid "The value at the center"
 msgstr "Der Wert im Mittelpunkt"
 
-#: templates/_sidebars.html:824
+#: templates/_sidebars.html:906
 msgid "The value at the end of the spokes"
 msgstr "Der Wert am Ende der Speichen"
 
-#: templates/_sidebars.html:827
+#: templates/_sidebars.html:909
 msgid "Names"
 msgstr "Namen"
 
-#: templates/_sidebars.html:828
+#: templates/_sidebars.html:910
 msgid "Spoke names in order from the first spoke, separated by commas"
 msgstr ""
 "Namen der Speichen in der Reihenfolge ab der ersten Speiche, durch Kommas"
 " getrennt"
 
-#: templates/_sidebars.html:831
+#: templates/_sidebars.html:913
 msgid "Ranges"
 msgstr "Bereiche"
 
-#: templates/_sidebars.html:832
+#: templates/_sidebars.html:914
 msgid "optional: 0:100, 0:5"
 msgstr "optional: 0:100, 0:5"
 
-#: templates/_sidebars.html:832
+#: templates/_sidebars.html:914
 msgid ""
 "Spokes with their own scale: center:end values in order from the first "
 "spoke (leave one empty for the common scale)"
@@ -2138,7 +2291,7 @@ msgstr ""
 "Speichen mit eigener Skala: Werte Mitte:Ende in der Reihenfolge ab der "
 "ersten Speiche (leer lassen für die gemeinsame Skala)"
 
-#: templates/_sidebars.html:841
+#: templates/_sidebars.html:923
 msgid ""
 "A data point belongs to the nearest spoke; its value is how far out along"
 " the spoke it is. Radar Vertices in Automatic Extraction finds a series "
@@ -2148,75 +2301,75 @@ msgstr ""
 "entlang der Speiche außen liegt. Radar-Eckpunkte in der automatischen "
 "Extraktion findet eine Datenreihe auf jeder Speiche."
 
-#: templates/_sidebars.html:845
+#: templates/_sidebars.html:927
 msgid "Polar Diagram Calibration"
 msgstr "Kalibrierung des Polardiagramms"
 
-#: templates/_sidebars.html:846
+#: templates/_sidebars.html:928
 msgid "Specify origin and two known points (P1, P2)"
 msgstr "Geben Sie den Ursprung und zwei bekannte Punkte an (P1, P2)"
 
-#: templates/_sidebars.html:848
+#: templates/_sidebars.html:930
 msgid "Put the origin at the center of the grid circles"
 msgstr "Ursprung in die Mitte der Gitterkreise setzen"
 
-#: templates/_sidebars.html:848
+#: templates/_sidebars.html:930
 msgid "Detect Origin"
 msgstr "Ursprung erkennen"
 
-#: templates/_sidebars.html:852
+#: templates/_sidebars.html:934
 msgid "Radial"
 msgstr "Radial"
 
-#: templates/_sidebars.html:876
+#: templates/_sidebars.html:958
 msgid "Angular"
 msgstr "Winkel"
 
-#: templates/_sidebars.html:880
+#: templates/_sidebars.html:962
 msgid "Unit"
 msgstr "Einheit"
 
-#: templates/_sidebars.html:883
+#: templates/_sidebars.html:965
 msgid "Degrees"
 msgstr "Grad"
 
-#: templates/_sidebars.html:884
+#: templates/_sidebars.html:966
 msgid "Radians"
 msgstr "Radianten"
 
-#: templates/_sidebars.html:889
+#: templates/_sidebars.html:971
 msgid "Orientation"
 msgstr "Ausrichtung"
 
-#: templates/_sidebars.html:913
+#: templates/_sidebars.html:995
 msgid "Ternary Diagram Calibration"
 msgstr "Kalibrierung des Dreiecksdiagramms"
 
-#: templates/_sidebars.html:914
+#: templates/_sidebars.html:996
 msgid "Specify three points on corners of the ternary diagram (A, B, C)"
 msgstr "Geben Sie drei Punkte an den Ecken des Dreiecksdiagramms an (A, B, C)"
 
-#: templates/_sidebars.html:920
+#: templates/_sidebars.html:1002
 msgid "0 to 1"
 msgstr "0 bis 1"
 
-#: templates/_sidebars.html:921
+#: templates/_sidebars.html:1003
 msgid "0 to 100"
 msgstr "0 bis 100"
 
-#: templates/_sidebars.html:926
+#: templates/_sidebars.html:1008
 msgid "Normal"
 msgstr "Normal"
 
-#: templates/_sidebars.html:932
+#: templates/_sidebars.html:1014
 msgid "Reverse"
 msgstr "Umgekehrt"
 
-#: templates/_sidebars.html:945
+#: templates/_sidebars.html:1027
 msgid "Circular Chart Calibration"
 msgstr "Kalibrierung des kreisförmigen Diagramms"
 
-#: templates/_sidebars.html:946
+#: templates/_sidebars.html:1028
 msgid ""
 "Specify 5 points: 3 at different values, but same time. 2 at different "
 "times, but same value as R2"
@@ -2224,39 +2377,39 @@ msgstr ""
 "Geben Sie 5 Punkte an: 3 bei unterschiedlichen Werten, aber gleicher "
 "Zeit. 2 bei unterschiedlichen Zeiten, aber gleichem Wert wie R2"
 
-#: templates/_sidebars.html:949
+#: templates/_sidebars.html:1031
 msgid "Time"
 msgstr "Zeit"
 
-#: templates/_sidebars.html:953
+#: templates/_sidebars.html:1035
 msgid "Chart Start Time (T_Start)"
 msgstr "Diagramm-Startzeit (T_Start)"
 
-#: templates/_sidebars.html:957
+#: templates/_sidebars.html:1039
 msgid "Time (T_0)"
 msgstr "Zeit (T_0)"
 
-#: templates/_sidebars.html:961
+#: templates/_sidebars.html:1043
 msgid "Rotation Time"
 msgstr "Umlaufzeit"
 
-#: templates/_sidebars.html:964
+#: templates/_sidebars.html:1046
 msgid "1 Week (7 days)"
 msgstr "1 Woche (7 Tage)"
 
-#: templates/_sidebars.html:965
+#: templates/_sidebars.html:1047
 msgid "1 Day (24 hours)"
 msgstr "1 Tag (24 Stunden)"
 
-#: templates/_sidebars.html:966
+#: templates/_sidebars.html:1048
 msgid "1 Month"
 msgstr "1 Monat"
 
-#: templates/_sidebars.html:971
+#: templates/_sidebars.html:1053
 msgid "Rotation Direction"
 msgstr "Drehrichtung"
 
-#: templates/_sidebars.html:983
+#: templates/_sidebars.html:1065
 msgid "Value Range"
 msgstr "Wertebereich"
 
@@ -3282,6 +3435,158 @@ msgstr ""
 "Das Gitter ist aus diesem Bild entfernt. Erkennen, um es zu ändern, oder "
 "Zurücksetzen, um es wiederherzustellen."
 
+#: templates/_strings.html:269
+msgid "Tier 2: Global Thematic & Scientific"
+msgstr "Stufe 2: Globale Themen- & Wissenschaftskarten"
+
+#: templates/_strings.html:270
+msgid "Tier 3: Polar, Hemispheric & Specialized"
+msgstr "Stufe 3: Polar, Hemisphärisch & Spezial"
+
+#: templates/_strings.html:271
+msgid "Projection-Agnostic Fallback"
+msgstr "Projektionsunabhängige Alternative"
+
+#: templates/_strings.html:291
+msgid "Thin-Plate Spline (Any)"
+msgstr "Thin-Plate-Spline (Beliebig)"
+
+#: templates/_strings.html:292
+msgid "Flat Euclidean scale from two points on a scale bar."
+msgstr "Ebener euklidischer Maßstab aus zwei Punkten auf einem Maßstabsbalken."
+
+#: templates/_strings.html:293
+msgid "Straight orthogonal Lon/Lat grid; common in Matplotlib, MATLAB, R."
+msgstr "Gerades orthogonales Lon/Lat-Gitter; üblich in Matplotlib, MATLAB, R."
+
+#: templates/_strings.html:294
+msgid "Google Maps, OpenStreetMap, Leaflet & web map screenshots."
+msgstr "Google Maps, OpenStreetMap, Leaflet & Webkarten-Screenshots."
+
+#: templates/_strings.html:295
+msgid "WGS84 ellipsoidal Mercator; nautical charts and GIS maps."
+msgstr "Ellipsoidische WGS84-Mercatorprojektion; Seekarten und GIS-Karten."
+
+#: templates/_strings.html:296
+msgid "Topographic, geological survey & national grid field maps."
+msgstr "Topografische, geologische und nationale Gitterkarten."
+
+#: templates/_strings.html:297
+msgid "Curved parallels & converging meridians; US/Europe weather & USGS maps."
+msgstr "Gekrümmte Breitenkreise & konvergierende Meridiane; Wetter- & USGS-Karten."
+
+#: templates/_strings.html:298
+msgid "Equal-area conic; thematic, ecology, census & land-use maps."
+msgstr "Flächentreue Kegelprojektion; Themen-, Ökologie- & Landnutzungskarten."
+
+#: templates/_strings.html:299
+msgid "Curved sides with flat poles; IPCC climate & world atlas maps."
+msgstr "Gekrümmte Seiten mit flachen Polen; IPCC-Klima- & Weltatlaskarten."
+
+#: templates/_strings.html:300
+msgid "Elliptical equal-area world & astrophysics all-sky maps."
+msgstr "Elliptische flächentreue Welt- & Astrophysik-Himmelskarten."
+
+#: templates/_strings.html:301
+msgid "Modern equal-area world projection in Cartopy, QGIS & R."
+msgstr "Moderne flächentreue Weltprojektion in Cartopy, QGIS & R."
+
+#: templates/_strings.html:302
+msgid "Curved parallels & poles; National Geographic world maps."
+msgstr "Gekrümmte Breitenkreise & Pole; National-Geographic-Weltkarten."
+
+#: templates/_strings.html:303
+msgid "Rounded compromise world map popular in D3 & Cartopy."
+msgstr "Abgerundete Kompromiss-Weltkarte, beliebt in D3 & Cartopy."
+
+#: templates/_strings.html:304
+msgid "Pointed poles & straight parallels; MODIS satellite & global grids."
+msgstr "Spitze Pole & gerade Breitenkreise; MODIS-Satelliten- & globale Gitter."
+
+#: templates/_strings.html:305
+msgid "Circular Arctic (EPSG:3413) & Antarctic (EPSG:3031) sea-ice/polar maps."
+msgstr "Kreisförmige Arktis- (EPSG:3413) & Antarktis- (EPSG:3031) Polarkarten."
+
+#: templates/_strings.html:306
+msgid "Equal-area azimuthal; EU thematic (EPSG:3035) & hemispheric grids."
+msgstr "Flächentreu azimutal; EU-Themenkarten (EPSG:3035) & Hemisphärengitter."
+
+#: templates/_strings.html:307
+msgid "3D globe view; planetary science & atmospheric visuals."
+msgstr "3D-Globusansicht; Planetenforschung & Atmosphärendarstellungen."
+
+#: templates/_strings.html:308
+msgid "True radial distances from center; polar, seismic & range maps."
+msgstr "Treue Radialentfernungen vom Zentrum; Polar-, Seismik- & Reichweitenkarten."
+
+#: templates/_strings.html:309
+msgid "Behrmann (30°) / Gall-Peters (45°) / Lambert (0°) equal-area rectangle."
+msgstr "Behrmann (30°) / Gall-Peters (45°) / Lambert (0°) flächentreues Rechteck."
+
+#: templates/_strings.html:310
+msgid "Tilted Mercator strip for elongated regions (Alaska, Chile, Alps)."
+msgstr "Geneigter Mercatorstreifen für längliche Regionen (Alaska, Chile, Alpen)."
+
+#: templates/_strings.html:311
+msgid "Warps any unknown, custom, or scanned map using 4+ control points."
+msgstr "Entzerrt jede unbekannte, eigene oder gescannte Karte ab 4 Passpunkten."
+
+#: templates/_strings.html:312
+msgid "Central Lon (°)"
+msgstr "Mittelmeridian (°)"
+
+#: templates/_strings.html:313
+msgid "Center Lat (°)"
+msgstr "Zentralbreite (°)"
+
+#: templates/_strings.html:314
+msgid "Std Parallel 1 (°)"
+msgstr "Standardparallel 1 (°)"
+
+#: templates/_strings.html:315
+msgid "Std Parallel 2 (°)"
+msgstr "Standardparallel 2 (°)"
+
+#: templates/_strings.html:316
+msgid "UTM Zone (1–60)"
+msgstr "UTM-Zone (1–60)"
+
+#: templates/_strings.html:317
+msgid "Hemisphere"
+msgstr "Hemisphäre"
+
+#: templates/_strings.html:318
+msgid "Azimuth (°)"
+msgstr "Azimut (°)"
+
+#: templates/_strings.html:319
+msgid "North (Arctic)"
+msgstr "Nord (Arktis)"
+
+#: templates/_strings.html:320
+msgid "South (Antarctic)"
+msgstr "Süd (Antarktis)"
+
+#: templates/_strings.html:321
+msgid "Click {n} more point(s) on the map."
+msgstr "Klicken Sie {n} weitere(n) Punkt(e) auf der Karte an."
+
+#: templates/_strings.html:322
+msgid "Enter Lon and Lat for each control point."
+msgstr "Geben Sie Länge und Breite für jeden Passpunkt ein."
+
+#: templates/_strings.html:323
+msgid "Fit ready (RMS: {rms} px)"
+msgstr "Anpassung bereit (RMS: {rms} px)"
+
+#: templates/_strings.html:324
+msgid "High fit error (RMS: {rms} px) — check coords or projection."
+msgstr "Hoher Anpassungsfehler (RMS: {rms} px) — Koordinaten oder Projektion prüfen."
+
+#: templates/_strings.html:325
+msgid "Could not fit projection — check control points and parameters."
+msgstr "Projektion konnte nicht angepasst werden — Passpunkte und Parameter prüfen."
+
 #: templates/_toolbars.html:22
 msgid "Load Image/PDF"
 msgstr "Bild/PDF laden"
@@ -3934,4 +4239,10 @@ msgstr "WPD unterstützen"
 
 #~ msgid "with local changes"
 #~ msgstr "mit lokalen Änderungen"
+
+#~ msgid "Map (Scale Bar)"
+#~ msgstr "Karte (Maßstabsleiste)"
+
+#~ msgid "Click on the two ends of the scale bar on the map."
+#~ msgstr "Klicke die Endpunkte der Skala auf der Karte an."
 

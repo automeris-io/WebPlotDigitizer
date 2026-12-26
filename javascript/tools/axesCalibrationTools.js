@@ -282,6 +282,22 @@ wpd.AlignmentCornersRepainter = class {
             }
         }
 
+        if (this._axesTypeString === "map") {
+            if (this._calibration.mapPreviewAxes != null && this._calibration.showMapGraticule !== false) {
+                this.drawMapGraticule(this._calibration.mapPreviewAxes);
+            } else if (this._calibration.getCount() === 2) {
+                let p1 = this._calibration.getPoint(0);
+                let p2 = this._calibration.getPoint(1);
+                wpd.graphicsHelper.drawLine({
+                    x: p1.px,
+                    y: p1.py
+                }, {
+                    x: p2.px,
+                    y: p2.py
+                }, "rgba(200,0,0,0.45)");
+            }
+        }
+
         if (this._axesTypeString === "ternary") {
             if (this._calibration.getCount() === 3) {
                 let a = this._calibration.getPoint(0);
@@ -309,6 +325,144 @@ wpd.AlignmentCornersRepainter = class {
                     y: a.py
                 }, "rgba(0,0,200,0.3)");
             }
+        }
+    }
+
+    drawMapGraticule(axes) {
+        let size;
+        try {
+            size = wpd.graphicsWidget.getImageSize();
+        } catch (e) {
+            return;
+        }
+        if (size == null || !(size.width > 0 && size.height > 0)) {
+            return;
+        }
+        const W = size.width,
+            H = size.height;
+        const maxJump = Math.max(W, H) * 0.35;
+        const margin = Math.max(W, H) * 0.15;
+
+        // Sample image grid + GCPs to determine visible geographic bounds
+        const lons = [],
+            lats = [];
+        for (let r = 0; r <= 6; r++) {
+            for (let c = 0; c <= 6; c++) {
+                const ll = axes.pixelToData(W * c / 6, H * r / 6);
+                if (Number.isFinite(ll[0]) && Number.isFinite(ll[1])) {
+                    lons.push(ll[0]);
+                    lats.push(ll[1]);
+                }
+            }
+        }
+        if (lons.length < 2) {
+            return;
+        }
+
+        // Circular mean for longitude unwrapping
+        let sc = 0,
+            ss = 0;
+        for (const lon of lons) {
+            sc += Math.cos(lon * Math.PI / 180);
+            ss += Math.sin(lon * Math.PI / 180);
+        }
+        const refLon = Math.atan2(ss, sc) * 180 / Math.PI;
+        let minLon = Infinity,
+            maxLon = -Infinity,
+            minLat = Infinity,
+            maxLat = -Infinity;
+        for (let i = 0; i < lons.length; i++) {
+            const uLon = refLon + wpd.mapProjections.wrapDeltaLon(lons[i] - refLon);
+            if (uLon < minLon) minLon = uLon;
+            if (uLon > maxLon) maxLon = uLon;
+            if (lats[i] < minLat) minLat = lats[i];
+            if (lats[i] > maxLat) maxLat = lats[i];
+        }
+        if (maxLon - minLon > 320) {
+            minLon = -180;
+            maxLon = 180;
+        }
+        minLat = Math.max(-88, minLat);
+        maxLat = Math.min(88, maxLat);
+
+        const pickStep = (span) => {
+            const steps = [0.01, 0.02, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 20, 30, 45];
+            for (const s of steps) {
+                if (span / s <= 10) {
+                    return s;
+                }
+            }
+            return 45;
+        };
+        const lonStep = pickStep(Math.max(0.05, maxLon - minLon));
+        const latStep = pickStep(Math.max(0.05, maxLat - minLat));
+        const fmtDeg = (v, pos, neg) => {
+            const a = Math.abs(v);
+            const s = a < 1 ? a.toFixed(2).replace(/0+$/, '').replace(/\.$/, '') :
+                (Math.abs(a - Math.round(a)) < 1e-6 ? String(Math.round(a)) : a.toFixed(1));
+            return a < 1e-6 ? '0°' : s + '°' + (v >= 0 ? pos : neg);
+        };
+
+        const strokeCurve = (samples, label) => {
+            let seg = [];
+            let labelPt = null;
+            const flush = () => {
+                if (seg.length >= 2) {
+                    wpd.graphicsHelper.drawPolyline(seg, 'rgba(0, 115, 230, 0.5)', 1.2, false);
+                }
+                seg = [];
+            };
+            for (const [lon, lat] of samples) {
+                const pt = axes.dataToPixel(lon, lat);
+                if (pt == null || !Number.isFinite(pt.x) || !Number.isFinite(pt.y) ||
+                    pt.x < -margin || pt.x > W + margin || pt.y < -margin || pt.y > H + margin) {
+                    flush();
+                    continue;
+                }
+                if (seg.length > 0) {
+                    const prev = seg[seg.length - 1];
+                    if (Math.hypot(pt.x - prev.x, pt.y - prev.y) > maxJump) {
+                        flush();
+                    }
+                }
+                seg.push(pt);
+                if (labelPt == null && pt.x > 16 && pt.x < W - 40 && pt.y > 16 && pt.y < H - 16) {
+                    labelPt = pt;
+                }
+            }
+            flush();
+            if (label != null && labelPt != null) {
+                wpd.graphicsHelper.drawLabel({
+                    x: labelPt.x + 4,
+                    y: labelPt.y - 4
+                }, label, 'rgba(0, 95, 200, 0.85)');
+            }
+        };
+
+        // Parallels
+        const latStart = Math.ceil(minLat / latStep) * latStep;
+        for (let lat = latStart; lat <= maxLat + 1e-6; lat += latStep) {
+            if (Math.abs(lat) > 89) continue;
+            const samples = [];
+            const steps = 48;
+            for (let k = 0; k <= steps; k++) {
+                const lon = wpd.mapProjections.wrapLonDeg(minLon + (maxLon - minLon) * (k / steps));
+                samples.push([lon, lat]);
+            }
+            strokeCurve(samples, fmtDeg(lat, 'N', 'S'));
+        }
+
+        // Meridians
+        const lonStart = Math.ceil(minLon / lonStep) * lonStep;
+        for (let uLon = lonStart; uLon <= maxLon + 1e-6; uLon += lonStep) {
+            const lon = wpd.mapProjections.wrapLonDeg(uLon);
+            const samples = [];
+            const steps = 48;
+            for (let k = 0; k <= steps; k++) {
+                const lat = minLat + (maxLat - minLat) * (k / steps);
+                samples.push([lon, lat]);
+            }
+            strokeCurve(samples, fmtDeg(lon, 'E', 'W'));
         }
     }
 };
