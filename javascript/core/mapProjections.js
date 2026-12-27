@@ -787,7 +787,7 @@ wpd.mapProjections = (function() {
             }
             const yc = clamp(y, -EE_YMAX, EE_YMAX);
             let theta = yc / EE_A1;
-            let deriv = EE_A1;
+            let deriv;
             for (let k = 0; k < 15; k++) {
                 const t2 = theta * theta,
                     t6 = t2 * t2 * t2;

@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -109,7 +109,7 @@ wpd.dataSeriesManagement = (function() {
             return;
         }
 
-        let ds = new wpd.Dataset();
+        const ds = new wpd.Dataset();
         ds.name = $singleDatasetName.value.trim();
         wpd.appData.addDataset(ds, getDefaultAxes());
         wpd.tree.refresh();
@@ -126,9 +126,9 @@ wpd.dataSeriesManagement = (function() {
             let i = 0;
             let firstNewDataset = null;
             while (i < dsCount) {
-                let dsName = prefix + idx;
+                const dsName = prefix + idx;
                 if (!datasetWithNameExists(dsName)) {
-                    let ds = new wpd.Dataset();
+                    const ds = new wpd.Dataset();
                     ds.name = dsName;
                     if (firstNewDataset == null) {
                         firstNewDataset = ds;

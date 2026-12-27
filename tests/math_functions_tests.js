@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -77,29 +77,29 @@ QUnit.test("mat - det2x2, inv2x2, mult2x2, mult2x2Vec, multVec2x2", function(ass
     assert.ok(Math.abs(wpd.mat.det2x2([1, 2, 2, 4])) < eps, "singular det = 0");
 
     // inv2x2: M * inv(M) = identity
-    let M = [2, 1, 5, 3];
-    let Minv = wpd.mat.inv2x2(M);
-    let prod = wpd.mat.mult2x2(M, Minv);
+    const M = [2, 1, 5, 3];
+    const Minv = wpd.mat.inv2x2(M);
+    const prod = wpd.mat.mult2x2(M, Minv);
     assert.ok(Math.abs(prod[0] - 1) < eps, "M*inv(M)[0,0]=1");
     assert.ok(Math.abs(prod[1]) < eps, "M*inv(M)[0,1]=0");
     assert.ok(Math.abs(prod[2]) < eps, "M*inv(M)[1,0]=0");
     assert.ok(Math.abs(prod[3] - 1) < eps, "M*inv(M)[1,1]=1");
 
     // mult2x2: identity * M = M
-    let I = [1, 0, 0, 1];
-    let IM = wpd.mat.mult2x2(I, M);
+    const I = [1, 0, 0, 1];
+    const IM = wpd.mat.mult2x2(I, M);
     assert.ok(Math.abs(IM[0] - M[0]) < eps && Math.abs(IM[3] - M[3]) < eps, "I*M=M");
 
     // mult2x2Vec: [1,0;0,1] * [3,4] = [3,4]
-    let v = wpd.mat.mult2x2Vec([1, 0, 0, 1], [3, 4]);
+    const v = wpd.mat.mult2x2Vec([1, 0, 0, 1], [3, 4]);
     assert.ok(Math.abs(v[0] - 3) < eps && Math.abs(v[1] - 4) < eps, "I*v=v");
 
     // multVec2x2: [3,4] * [1,0;0,1] = [3,4]
-    let v2 = wpd.mat.multVec2x2([3, 4], [1, 0, 0, 1]);
+    const v2 = wpd.mat.multVec2x2([3, 4], [1, 0, 0, 1]);
     assert.ok(Math.abs(v2[0] - 3) < eps && Math.abs(v2[1] - 4) < eps, "v*I=v");
 
     // known product: [[1,2],[3,4]] * [[0,1],[1,0]] = [[2,1],[4,3]]
-    let R = wpd.mat.mult2x2([1, 2, 3, 4], [0, 1, 1, 0]);
+    const R = wpd.mat.mult2x2([1, 2, 3, 4], [0, 1, 1, 0]);
     assert.ok(Math.abs(R[0] - 2) < eps, "mult [0] = 2");
     assert.ok(Math.abs(R[1] - 1) < eps, "mult [1] = 1");
     assert.ok(Math.abs(R[2] - 4) < eps, "mult [2] = 4");
@@ -113,9 +113,9 @@ QUnit.test("cspline and csplineInterp", function(assert) {
     assert.equal(wpd.cspline([0, 1], [0, 1]), null, "< 3 points returns null");
 
     // Linear function y=x: spline must interpolate exactly
-    let xs = [0, 1, 2, 3];
-    let ys = [0, 1, 2, 3];
-    let cs = wpd.cspline(xs, ys);
+    const xs = [0, 1, 2, 3];
+    const ys = [0, 1, 2, 3];
+    const cs = wpd.cspline(xs, ys);
     assert.ok(cs !== null, "cspline returns object for 4 points");
 
     // The cubic Hermite formula guarantees exact reproduction at knot boundaries (t=0 and t=1).
@@ -123,7 +123,7 @@ QUnit.test("cspline and csplineInterp", function(assert) {
     assert.ok(Math.abs(wpd.csplineInterp(cs, 1.0) - 1.0) < eps, "knot value x=1 → y=1");
     assert.ok(Math.abs(wpd.csplineInterp(cs, 2.0) - 2.0) < eps, "knot value x=2 → y=2");
     // Interior x returns a non-null number
-    let midVal = wpd.csplineInterp(cs, 0.5);
+    const midVal = wpd.csplineInterp(cs, 0.5);
     assert.ok(midVal !== null && typeof midVal === "number", "x=0.5 → non-null number");
 
     // Out-of-bounds → null
@@ -147,28 +147,28 @@ QUnit.test("normalizeAngleDeg", function(assert) {
 QUnit.test("getCircleFrom3Pts", function(assert) {
 
     // simple unit circle centered at origin
-    let pts = [
+    const pts = [
         [-1.0, 0.0],
         [1.0, 0.0],
         [0.0, 1.0]
     ];
-    let circ = wpd.getCircleFrom3Pts(pts);
+    const circ = wpd.getCircleFrom3Pts(pts);
     assert.equal(Math.abs(circ.radius - 1.0) < 1e-10, true, "radius check1");
     assert.equal(Math.abs(circ.x0) < 1e-10, true, "x0 check1");
     assert.equal(Math.abs(circ.y0) < 1e-10, true, "y0 check1");
 
     // arbitrary circle
-    let pts2 = [
+    const pts2 = [
         [718.7992007992008, 107.06493506493506],
         [775.076923076923, 183.47452547452542],
         [825.4065934065934, 456.1698301698301]
     ];
-    let expectedRes2 = {
+    const expectedRes2 = {
         "x0": 412.87524365401157,
         "y0": 391.3159976286414,
         "radius": 417.59805330481277
     };
-    let circ2 = wpd.getCircleFrom3Pts(pts2);
+    const circ2 = wpd.getCircleFrom3Pts(pts2);
     assert.equal(Math.abs(circ2.radius - expectedRes2.radius) < 1e-10, true, "radius check2");
     assert.equal(Math.abs(circ2.x0 - expectedRes2.x0) < 1e-10, true, "x0 check2");
     assert.equal(Math.abs(circ2.y0 - expectedRes2.y0) < 1e-10, true, "y0 check2");

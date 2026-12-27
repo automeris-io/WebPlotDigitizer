@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -36,7 +36,7 @@ wpd.TreeWidget = class {
         if (data == null)
             return;
 
-        let htmlStr = "";
+        let htmlStr;
 
         if (isInnerFolder) {
             htmlStr = "<ul class=\"tree-list\">";
@@ -45,13 +45,13 @@ wpd.TreeWidget = class {
         }
 
         for (let i = 0; i < data.length; i++) {
-            let item = data[i];
+            const item = data[i];
             this.itemCount++;
             if (typeof(item) === "string") {
-                let itemPath = basePath + "/" + item;
+                const itemPath = basePath + "/" + item;
                 htmlStr += "<li title=\"" + wpd.utils.escapeHTML(item) + "\">";
                 htmlStr += "<span class=\"tree-item\" id=\"tree-item-id-" + this.itemCount + "\">";
-                let itemColor = this.itemColors[itemPath];
+                const itemColor = this.itemColors[itemPath];
                 if (typeof(itemColor) !== 'undefined') {
                     htmlStr += "<div class=\"tree-item-icon\" style=\"background-color: " + itemColor.toRGBString() + ";\"></div>";
                 }
@@ -59,7 +59,7 @@ wpd.TreeWidget = class {
                 this.idmap[this.itemCount] = itemPath;
             } else if (typeof(item) === "object") {
                 htmlStr += "<li>";
-                let labelKey = Object.keys(item)[0];
+                const labelKey = Object.keys(item)[0];
                 htmlStr += "<span class=\"tree-folder\" id=\"tree-item-id-" + this.itemCount +
                     "\">" + wpd.utils.escapeHTML(labelKey) + "</span>";
                 this.idmap[this.itemCount] = basePath + "/" + labelKey;
@@ -115,7 +115,7 @@ wpd.TreeWidget = class {
             this._unselectAll();
             e.target.classList.add("tree-selected");
             if (this.itemSelectionCallback != null) {
-                let itemId = parseInt(e.target.id.replace("tree-item-id-", ""), 10);
+                const itemId = parseInt(e.target.id.replace("tree-item-id-", ""), 10);
                 if (!isNaN(itemId)) {
                     this.selectedPath = this.idmap[itemId];
                     this.itemSelectionCallback(e.target, this.idmap[itemId], false);
@@ -188,8 +188,8 @@ wpd.tree = (function() {
         if (treeWidget == null) {
             return;
         }
-        let treeData = [];
-        let itemColors = {};
+        const treeData = [];
+        const itemColors = {};
 
         const plotData = wpd.appData.getPlotData();
 
@@ -197,16 +197,16 @@ wpd.tree = (function() {
         treeData.push(wpd.gettext('image'));
 
         // Axes and datasets of the current image (and page)
-        let axesFolder = {};
+        const axesFolder = {};
         axesFolder[wpd.gettext("axes")] = wpd.appData.getCurrentAxes().map(ax => ax.name);
         treeData.push(axesFolder);
 
-        let datasetsFolder = {};
+        const datasetsFolder = {};
         datasetsFolder[wpd.gettext("datasets")] = wpd.appData.getCurrentDatasets().map(ds => ds.name);
         treeData.push(datasetsFolder);
 
         // Dataset colors
-        for (let ds of plotData.getDatasets()) {
+        for (const ds of plotData.getDatasets()) {
             if (ds.colorRGB != null) {
                 itemColors[paths.dataset(ds.name)] = ds.colorRGB;
             }
@@ -217,7 +217,7 @@ wpd.tree = (function() {
         const angleMeasures = wpd.appData.getCurrentMeasurements(wpd.AngleMeasurement);
         const areaMeasures = wpd.appData.getCurrentMeasurements(wpd.AreaMeasurement);
 
-        let measurementItems = [];
+        const measurementItems = [];
         if (areaMeasures.length > 0) {
             measurementItems.push(wpd.gettext("area"));
         }
@@ -227,7 +227,7 @@ wpd.tree = (function() {
         if (distMeasures.length > 0) {
             measurementItems.push(wpd.gettext("distance"));
         }
-        let measurementFolder = {};
+        const measurementFolder = {};
         measurementFolder[wpd.gettext("measurements")] = measurementItems;
         treeData.push(measurementFolder);
 
@@ -333,7 +333,7 @@ wpd.tree = (function() {
         if (activeDataset == null) {
             return;
         }
-        let $btn = document.getElementById("dataset-display-color-picker-button");
+        const $btn = document.getElementById("dataset-display-color-picker-button");
         $btn.style.backgroundColor = activeDataset.colorRGB.toRGBString();
     }
 
@@ -515,7 +515,7 @@ wpd.tree = (function() {
     function init() {
         const $treeElem = document.getElementById("tree-container");
         treeWidget = new wpd.TreeWidget($treeElem);
-        treeWidget.onItemSelection(onSelection)
+        treeWidget.onItemSelection(onSelection);
         treeWidget.onItemRename(onRename);
         buildTree();
     }

@@ -674,23 +674,17 @@ wpd.featureSnap = (function() {
             }
             const core = best.pix.filter(j => depth[j] >= edgeDepth + 2);
             if (core.length) {
-                let cx = 0,
-                    cy = 0,
-                    cx0 = w,
+                let cx0 = w,
                     cy0 = h,
                     cx1 = -1,
-                    cy1 = -1,
-                    top = 0;
+                    cy1 = -1;
                 for (const j of core) {
                     const jx = j % w,
                         jy = (j - jx) / w;
-                    cx += jx;
-                    cy += jy;
                     cx0 = Math.min(cx0, jx);
                     cy0 = Math.min(cy0, jy);
                     cx1 = Math.max(cx1, jx);
                     cy1 = Math.max(cy1, jy);
-                    top = Math.max(top, depth[j]);
                 }
                 const inner = cx0 > 1 && cy0 > 1 && cx1 < w - 2 && cy1 < h - 2;
                 if (inner && Math.max(cx1 - cx0, cy1 - cy0) + 1 <= 1.2 * A) {

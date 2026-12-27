@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -17,11 +17,11 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>
 */
 
-/* 
-    Multi-layered canvas widget to display plot, data, graphics etc. 
+/*
+    Multi-layered canvas widget to display plot, data, graphics etc.
 
     coordinate frames:
-        - screen: 
+        - screen:
             - x,y pixels on the screen (relative to top-left origin of the canvas)
             - mouse events are in this frame
         - canvas: x,y pixels on the canvas before rotation, but after scaling
@@ -103,7 +103,7 @@ wpd.graphicsWidget = (function() {
     let livePreviewScale = 1;
 
     function posn(ev) { // get screen pixel from event
-        let mainCanvasPosition = $mainCanvas.getBoundingClientRect();
+        const mainCanvasPosition = $mainCanvas.getBoundingClientRect();
         return {
             x: parseInt(ev.pageX - (mainCanvasPosition.left + window.scrollX), 10),
             y: parseInt(ev.pageY - (mainCanvasPosition.top + window.scrollY), 10)
@@ -139,13 +139,13 @@ wpd.graphicsWidget = (function() {
             return {
                 x: imageX * zoomRatio / dpRatio,
                 y: imageY * zoomRatio / dpRatio
-            }
+            };
         } else {
             const coords = getRotatedCoordinates(0, rotation, imageX, imageY);
             return {
                 x: coords.x * zoomRatio / dpRatio,
                 y: coords.y * zoomRatio / dpRatio
-            }
+            };
         }
     }
 
@@ -161,7 +161,7 @@ wpd.graphicsWidget = (function() {
             };
         } else {
             // divide by zoomRatio to end up into image scale. Then rotate to get into canvas orientation
-            let coords = getRotatedCoordinates(rotation, 0, dpRatio * screenX / (zoomRatio * livePreviewScale), dpRatio * screenY / (zoomRatio * livePreviewScale));
+            const coords = getRotatedCoordinates(rotation, 0, dpRatio * screenX / (zoomRatio * livePreviewScale), dpRatio * screenY / (zoomRatio * livePreviewScale));
 
             // scale with zoom ratio to get to canvas scale
             return {
@@ -219,8 +219,8 @@ wpd.graphicsWidget = (function() {
 
         // exactly one raster pixel per device pixel: a rounded CSS size
         // would squeeze the layers by a fraction of a pixel and blur them
-        let cssWidth = cwidth / dpRatio;
-        let cssHeight = cheight / dpRatio;
+        const cssWidth = cwidth / dpRatio;
+        const cssHeight = cheight / dpRatio;
 
         // $canvasDiv.style.width = cwidth + 'px';
         // $canvasDiv.style.height = cheight + 'px';
@@ -347,6 +347,7 @@ wpd.graphicsWidget = (function() {
     }
 
     function resetAllLayers() {
+        /* eslint-disable-next-line no-self-assign -- reset canvas backing store */
         $mainCanvas.width = $mainCanvas.width;
         // canvas content was just wiped - forget the cached raster size so
         // the next resizeMainCanvas() call always redraws, even if the new
@@ -364,6 +365,7 @@ wpd.graphicsWidget = (function() {
         if (typeof ctx.reset === 'function') {
             ctx.reset();
         } else {
+            /* eslint-disable-next-line no-self-assign -- reset canvas backing store */
             $c.width = $c.width;
         }
         if ($c === $dataCanvas || $c === $drawCanvas || $c === $hoverCanvas || $c === $topCanvas) {
@@ -523,7 +525,7 @@ wpd.graphicsWidget = (function() {
             xTranslation,
             yTranslation,
         ]);
-    };
+    }
 
     function rotateClockwise() {
         rotateAndResize(90);
@@ -729,10 +731,10 @@ wpd.graphicsWidget = (function() {
     }
 
     function zoomFit() {
-        let viewportSize = wpd.layoutManager.getGraphicsViewportSize();
+        const viewportSize = wpd.layoutManager.getGraphicsViewportSize();
         viewportSize.width *= dpRatio;
         viewportSize.height *= dpRatio;
-        let newAspectRatio = viewportSize.width / (viewportSize.height * 1.0);
+        const newAspectRatio = viewportSize.width / (viewportSize.height * 1.0);
 
         if (newAspectRatio > aspectRatio) {
             zoomRatio = viewportSize.height / (originalHeight * 1.0);
@@ -844,7 +846,7 @@ wpd.graphicsWidget = (function() {
 
     function resetHover() {
         // canvas could be rotated, so get max screenX and screenY
-        let canvasDims = imageToCanvasPx(originalWidth, originalHeight);
+        const canvasDims = imageToCanvasPx(originalWidth, originalHeight);
         hoverCtx.clearRect(0, 0, canvasDims.x, canvasDims.y);
     }
 
@@ -857,7 +859,7 @@ wpd.graphicsWidget = (function() {
 
     function toggleExtendedCrosshairBtn() { // called directly when toolbar button is hit
         extendedCrosshair = !(extendedCrosshair);
-        let $crosshairBtn = document.getElementById('extended-crosshair-btn');
+        const $crosshairBtn = document.getElementById('extended-crosshair-btn');
         if (extendedCrosshair) {
             $crosshairBtn.classList.add('pressed-button');
         } else {
@@ -875,10 +877,10 @@ wpd.graphicsWidget = (function() {
     }
 
     function hoverOverCanvas(ev) {
-        let pos = posn(ev);
-        let xpos = pos.x * dpRatio;
-        let ypos = pos.y * dpRatio;
-        let imagePos = screenToImagePx(pos.x, pos.y);
+        const pos = posn(ev);
+        const xpos = pos.x * dpRatio;
+        const ypos = pos.y * dpRatio;
+        const imagePos = screenToImagePx(pos.x, pos.y);
 
         if (extendedCrosshair) {
             // in the layer's pixels (no rotation); the layer keeps its size
@@ -1056,7 +1058,7 @@ wpd.graphicsWidget = (function() {
             wpd.appData.reset();
             wpd.imageManager.loadFromFile(allDrop[0]);
         } else {
-            wpd.messagePopup.show(title = "Drag & Drop", msg = "Only one image can be dragged and dropped into the UI at a time");
+            wpd.messagePopup.show("Drag & Drop", "Only one image can be dragged and dropped into the UI at a time");
             wpd.busyNote.close();
         }
     }
@@ -1238,7 +1240,7 @@ wpd.graphicsWidget = (function() {
 
     // run an external operation on the image data. this would normally mean a reset.
     function runImageOp(operFn) {
-        let opResult = operFn(originalImageData, originalWidth, originalHeight);
+        const opResult = operFn(originalImageData, originalWidth, originalHeight);
         loadImageFromData(opResult.imageData, opResult.width, opResult.height, opResult.keepZoom);
     }
 

@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -32,13 +32,13 @@ wpd.initApp = function() { // This is run when the page loads.
 wpd.loadDefaultImage = function(showLoadPopup = true) {
     // Need to initialize file manager alongside loading image.
     // TODO: clean up file manager initialization!
-    let loadImage = async function() {
-        let response = await fetch("start.png");
-        let data = await response.blob();
-        let metadata = {
+    const loadImage = async function() {
+        const response = await fetch("start.png");
+        const data = await response.blob();
+        const metadata = {
             type: "image/png"
         };
-        let file = new File([data], "start.png", metadata);
+        const file = new File([data], "start.png", metadata);
         // a new canvas replaces the start image (see canvasDocs)
         file.wpdStartImage = true;
         wpd.imageManager.initializeFileManager([file]);
@@ -49,7 +49,7 @@ wpd.loadDefaultImage = function(showLoadPopup = true) {
         }
     };
     loadImage();
-}
+};
 
 wpd.handleLaunchArgs = function() {
     const params = new URLSearchParams(window.location.search);
@@ -84,4 +84,4 @@ wpd.exit = function() {
     if (window.wpdDesktop) {
         window.wpdDesktop.exit();
     }
-}
+};

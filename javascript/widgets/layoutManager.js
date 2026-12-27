@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -25,8 +25,8 @@ wpd.layoutManager = (function() {
 
     // Redo layout when window is resized
     function adjustLayout() {
-        let windowWidth = parseInt(document.body.offsetWidth, 10);
-        let windowHeight = parseInt(document.body.offsetHeight, 10);
+        const windowWidth = parseInt(document.body.offsetWidth, 10);
+        const windowHeight = parseInt(document.body.offsetHeight, 10);
 
         $sidebarContainer.style.height = windowHeight + 'px';
         $sidebarControlsContainer.style.height = windowHeight - wpd.zoomView.reservedHeight() + 'px';

@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -28,7 +28,7 @@ wpd.zoomView = (function() {
     let zWindowWidth = 250;
     let zWindowHeight = 250;
     let $mPosn = null;
-    let pix = [];
+    const pix = [];
     let zoomRatio = 5;
     let crosshairColorText = 'black';
     let showTicks = true;
@@ -67,6 +67,7 @@ wpd.zoomView = (function() {
         if (zCrossHair == null) {
             return;
         }
+        /* eslint-disable-next-line no-self-assign -- reset canvas backing store */
         zCrossHair.width = zCrossHair.width;
         if (crosshairColorText === 'black') {
             zchCtx.strokeStyle = "rgba(0,0,0,1)";
@@ -144,6 +145,7 @@ wpd.zoomView = (function() {
         tempCanvas.width = zwidth / zoomRatio;
         tempCanvas.height = zheight / zoomRatio;
         tctx.putImageData(imgData, 0, 0);
+        /* eslint-disable-next-line no-self-assign -- reset canvas backing store */
         zCanvas.width = zCanvas.width;
         // rotate zoom canvas after reset (setting width resets)
         zctx.setTransform(matrix);

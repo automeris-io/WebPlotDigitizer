@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -68,7 +68,7 @@ wpd.Dataset = class {
     }
 
     addPixel(pxi, pyi, mdata) {
-        let dlen = this._dataPoints.length;
+        const dlen = this._dataPoints.length;
         this._dataPoints[dlen] = {
             x: pxi,
             y: pyi,
@@ -295,7 +295,7 @@ wpd.Dataset = class {
     }
 
     removeLastPixel() {
-        let pIndex = this._dataPoints.length - 1;
+        const pIndex = this._dataPoints.length - 1;
         this.removePixelAtIndex(pIndex);
         return pIndex;
     }
@@ -305,7 +305,7 @@ wpd.Dataset = class {
         let minDist = 0,
             minIndex = -1;
         for (let i = 0; i < this._dataPoints.length; i++) {
-            let dist = Math.sqrt((x - this._dataPoints[i].x) * (x - this._dataPoints[i].x) +
+            const dist = Math.sqrt((x - this._dataPoints[i].x) * (x - this._dataPoints[i].x) +
                 (y - this._dataPoints[i].y) * (y - this._dataPoints[i].y));
             if ((minIndex < 0 && dist <= threshold) || (minIndex >= 0 && dist < minDist)) {
                 minIndex = i;
@@ -316,7 +316,7 @@ wpd.Dataset = class {
     }
 
     removeNearestPixel(x, y, threshold) {
-        let minIndex = this.findNearestPixel(x, y, threshold);
+        const minIndex = this.findNearestPixel(x, y, threshold);
         if (minIndex >= 0) {
             this.removePixelAtIndex(minIndex);
         }
@@ -376,7 +376,7 @@ wpd.Dataset = class {
         const yDirection = (p1.y - p2.y) > 0 ? 1 : -1;
 
         // pick tester function based on relationship between p1 and p2
-        let direction = null;
+        let direction;
         if (yDirection > 0) { // south
             if (xDirection > 0) { // east
                 direction = 'se';
@@ -401,7 +401,7 @@ wpd.Dataset = class {
     }
 
     selectNearestPixel(x, y, threshold) {
-        let minIndex = this.findNearestPixel(x, y, threshold);
+        const minIndex = this.findNearestPixel(x, y, threshold);
         if (minIndex >= 0) {
             this.selectPixel(minIndex);
         }

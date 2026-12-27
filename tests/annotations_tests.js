@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -262,7 +262,6 @@ function box(x, y, w, h) {
 }
 
 const boxX = (o) => o.p[0][0];
-const boxY = (o) => o.p[0][1];
 
 QUnit.test("multi-select: toggle, delete, duplicate, reorder, restyle", function(assert) {
     const A = wpd.annotations;

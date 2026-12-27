@@ -7,8 +7,11 @@
         "prebuild": "./build.sh",
         "build": "uglifyjs combined.js -cm -o wpd.min.js",
         "format": "./format.sh",
+        "lint": "eslint . && node scripts/namingLint.js",
+        "lint:js": "eslint .",
+        "lint:naming": "node scripts/namingLint.js",
         "lint:i18n": "node scripts/i18nLint.js",
-    "format:check": "./format.sh > /dev/null && git diff --exit-code --stat -- javascript tests scripts templates styles server.js karma.conf.js playwright.config.js",
+        "format:check": "./format.sh > /dev/null && git diff --exit-code --stat -- javascript tests scripts templates styles server.js karma.conf.js playwright.config.js eslint.config.mjs",
         "test": "./node_modules/karma/bin/karma start",
         "start": "node server.js --open",
         "start:writable": "node server.js --open --allow-project-writes",
@@ -16,7 +19,10 @@
         "test:e2e": "playwright test"
     },
     "devDependencies": {
+        "@eslint/js": "^10.0.1",
         "@playwright/test": "^1.66.0",
+        "eslint": "^10.17.0",
+        "globals": "^17.15.1",
         "js-beautify": ">=1.15.4",
         "karma": ">=6.4.4",
         "karma-chrome-launcher": ">=3.2.0",

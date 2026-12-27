@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -62,14 +62,14 @@ wpd.algoManager = (function() {
     }
 
     function getAutoDetectionData() {
-        let ds = wpd.tree.getActiveDataset();
+        const ds = wpd.tree.getActiveDataset();
         return wpd.appData.getPlotData().getAutoDetectionDataForDataset(ds);
     }
 
     function applyAlgoSelection() {
-        let $algoOptions = document.getElementById('auto-extract-algo-name');
-        let selectedValue = $algoOptions.value;
-        let autoDetector = getAutoDetectionData();
+        const $algoOptions = document.getElementById('auto-extract-algo-name');
+        const selectedValue = $algoOptions.value;
+        const autoDetector = getAutoDetectionData();
 
         autoDetector.algorithm = wpd.extractionAlgorithms.create(selectedValue) || new wpd.AveragingWindowAlgo();
 
@@ -77,13 +77,13 @@ wpd.algoManager = (function() {
     }
 
     function renderParameters(algo) {
-        let $paramContainer = document.getElementById('algo-parameter-container');
-        let algoParams = algo.getParamList(axes);
-        let algoParamKeys = Object.keys(algoParams);
+        const $paramContainer = document.getElementById('algo-parameter-container');
+        const algoParams = algo.getParamList(axes);
+        const algoParamKeys = Object.keys(algoParams);
         let tableString = "<table>";
 
         for (let pi = 0; pi < algoParamKeys.length; pi++) {
-            let algoParam = algoParams[algoParamKeys[pi]];
+            const algoParam = algoParams[algoParamKeys[pi]];
             tableString += '<tr><td>' + algoParam[0] +
                 // (wide enough for a word such as a marker shape)
                 '</td><td><input type="text" size=' + Math.min(14, Math.max(3, String(algoParam[2]).length)) +
@@ -94,14 +94,14 @@ wpd.algoManager = (function() {
 
         tableString += "</table>";
         $paramContainer.innerHTML = tableString;
-        let autoDetector = getAutoDetectionData();
+        const autoDetector = getAutoDetectionData();
         renderSpecialControls(autoDetector.algorithm);
     }
 
     function renderSpecialControls(algo) {
         // hide all custom controls first
         const $algoControls = document.querySelectorAll('.algo-controls');
-        for (let $ctrl of $algoControls) {
+        for (const $ctrl of $algoControls) {
             $ctrl.style.display = 'none';
         }
 
@@ -129,7 +129,6 @@ wpd.algoManager = (function() {
         const autoDetector = getAutoDetectionData();
         const algo = autoDetector.algorithm;
         if (algo instanceof wpd.TemplateMatcherAlgo) {
-            const ctx = wpd.graphicsWidget.getAllContexts();
             const imageSize = wpd.graphicsWidget.getImageSize();
             const imageData = autoDetector.imageFor(wpd.graphicsWidget.getImageData());
             autoDetector.imageWidth = imageSize.width;
@@ -146,24 +145,23 @@ wpd.algoManager = (function() {
     function run() {
         wpd.busyNote.show();
         document.getElementById('algo-run-btn').disabled = true;
-        let autoDetector = getAutoDetectionData();
-        let algo = autoDetector.algorithm;
-        let repainter = new wpd.DataPointsRepainter(axes, dataset);
-        let $paramFields = document.getElementsByClassName('algo-params');
-        let ctx = wpd.graphicsWidget.getAllContexts();
-        let imageSize = wpd.graphicsWidget.getImageSize();
+        const autoDetector = getAutoDetectionData();
+        const algo = autoDetector.algorithm;
+        const repainter = new wpd.DataPointsRepainter(axes, dataset);
+        const $paramFields = document.getElementsByClassName('algo-params');
+        const imageSize = wpd.graphicsWidget.getImageSize();
 
-        let algoParams = {};
+        const algoParams = {};
         for (let pi = 0; pi < $paramFields.length; pi++) {
-            let paramId = $paramFields[pi].id;
-            let paramVar = paramId.replace('algo-param-', '');
+            const paramId = $paramFields[pi].id;
+            const paramVar = paramId.replace('algo-param-', '');
             algoParams[paramVar] = $paramFields[pi].value;
         }
         algo.setParams(algoParams, axes);
 
         wpd.graphicsWidget.removeTool();
 
-        let imageData = autoDetector.imageFor(wpd.graphicsWidget.getImageData());
+        const imageData = autoDetector.imageFor(wpd.graphicsWidget.getImageData());
         autoDetector.imageWidth = imageSize.width;
         autoDetector.imageHeight = imageSize.height;
         autoDetector.generateBinaryData(imageData);
@@ -250,8 +248,8 @@ wpd.algoManager = (function() {
     }
 
     function getCustomXValues() {
-        let autoDetector = getAutoDetectionData();
-        let algo = autoDetector.algorithm;
+        const autoDetector = getAutoDetectionData();
+        const algo = autoDetector.algorithm;
         if (!(algo instanceof wpd.CustomIndependents)) {
             console.error("incorrect algo type!");
             return;
@@ -263,8 +261,8 @@ wpd.algoManager = (function() {
 
     function setCustomXValues() {
         const $x = document.getElementById('custom-indeps-x-input');
-        let autoDetector = getAutoDetectionData();
-        let algo = autoDetector.algorithm;
+        const autoDetector = getAutoDetectionData();
+        const algo = autoDetector.algorithm;
         if (!(algo instanceof wpd.CustomIndependents)) {
             console.error("incorrect algo type!");
             return;

@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -73,7 +73,7 @@ wpd.CustomIndependents = class extends wpd.ExtractionAlgo {
     // the X range and Y range from the calibration
     setAxesDefaults(axes) {
         if (axes instanceof wpd.XYAxes) {
-            let bounds = axes.getBounds();
+            const bounds = axes.getBounds();
             this._xvals = "[" + bounds.x1 + ", " + bounds.x2 + "]";
             this._ymin = bounds.y3;
             this._ymax = bounds.y4;
@@ -105,18 +105,18 @@ wpd.CustomIndependents = class extends wpd.ExtractionAlgo {
         this._wasRun = true;
         dataSeries.clearAll();
 
-        let inputParser = new wpd.InputParser();
-        let parsedVals = inputParser.parse(this._xvals);
+        const inputParser = new wpd.InputParser();
+        const parsedVals = inputParser.parse(this._xvals);
         if (parsedVals == null || !inputParser.isArray) {
             return;
         }
-        let isXDate = inputParser.isDate;
-        let isLogX = axes.isLogX();
-        let isLogY = axes.isLogY();
-        let isLogXNegative = axes.isLogXNegative();
-        let isLogYNegative = axes.isLogYNegative();
-        let logXFactor = isLogXNegative ? -1.0 : 1.0;
-        let logYFactor = isLogYNegative ? -1.0 : 1.0;
+        const isXDate = inputParser.isDate;
+        const isLogX = axes.isLogX();
+        const isLogY = axes.isLogY();
+        const isLogXNegative = axes.isLogXNegative();
+        const isLogYNegative = axes.isLogYNegative();
+        const logXFactor = isLogXNegative ? -1.0 : 1.0;
+        const logYFactor = isLogYNegative ? -1.0 : 1.0;
         if (isLogXNegative) {
             parsedVals.sort((a, b) => {
                 return b - a;
@@ -126,10 +126,10 @@ wpd.CustomIndependents = class extends wpd.ExtractionAlgo {
                 return a - b;
             });
         }
-        let xmin = isXDate ? wpd.dateConverter.parse(parsedVals[0]) : parsedVals[0];
-        let xmax = isXDate ? wpd.dateConverter.parse(parsedVals[parsedVals.length - 1]) : parsedVals[parsedVals.length - 1];
-        let ymin = this._ymin;
-        let ymax = this._ymax;
+        const xmin = isXDate ? wpd.dateConverter.parse(parsedVals[0]) : parsedVals[0];
+        const xmax = isXDate ? wpd.dateConverter.parse(parsedVals[parsedVals.length - 1]) : parsedVals[parsedVals.length - 1];
+        const ymin = this._ymin;
+        const ymax = this._ymax;
 
         let scaledXmin = xmin;
         let scaledXmax = xmax;
@@ -146,23 +146,23 @@ wpd.CustomIndependents = class extends wpd.ExtractionAlgo {
         }
 
         // pixel distance between xmin and xmax, ymin and ymax:
-        let xminYminPx = axes.dataToPixel(xmin, this._ymin);
-        let xmaxYminPx = axes.dataToPixel(xmax, this._ymin);
-        let xminYmaxPx = axes.dataToPixel(xmin, this._ymax);
-        let distX = Math.sqrt((xminYminPx.x - xmaxYminPx.x) * (xminYminPx.x - xmaxYminPx.x) + (xminYminPx.y - xmaxYminPx.y) * (xminYminPx.y - xmaxYminPx.y));
-        let distY = Math.sqrt((xminYminPx.x - xminYmaxPx.x) * (xminYminPx.x - xminYmaxPx.x) + (xminYminPx.y - xminYmaxPx.y) * (xminYminPx.y - xminYmaxPx.y));
+        const xminYminPx = axes.dataToPixel(xmin, this._ymin);
+        const xmaxYminPx = axes.dataToPixel(xmax, this._ymin);
+        const xminYmaxPx = axes.dataToPixel(xmin, this._ymax);
+        const distX = Math.sqrt((xminYminPx.x - xmaxYminPx.x) * (xminYminPx.x - xmaxYminPx.x) + (xminYminPx.y - xmaxYminPx.y) * (xminYminPx.y - xmaxYminPx.y));
+        const distY = Math.sqrt((xminYminPx.x - xminYmaxPx.x) * (xminYminPx.x - xminYmaxPx.x) + (xminYminPx.y - xminYmaxPx.y) * (xminYminPx.y - xminYmaxPx.y));
 
         // change in axes units per pixel:
-        let delX = (scaledXmax - scaledXmin) / distX;
-        let delY = (scaledYmax - scaledYmin) / distY;
+        const delX = (scaledXmax - scaledXmin) / distX;
+        const delY = (scaledYmax - scaledYmin) / distY;
 
         const sampler = new wpd.XColumnSampler(autoDetector, axes, {
             logScaled: true
         });
-        let xpoints = [];
-        let ypoints = [];
+        const xpoints = [];
+        const ypoints = [];
 
-        let overflowPixels = this._curveWidth > 2.0 ? this._curveWidth : 2.0;
+        const overflowPixels = this._curveWidth > 2.0 ? this._curveWidth : 2.0;
         for (let xi = scaledXmin - overflowPixels * delX; xi <= scaledXmax + overflowPixels * delX; xi += delX) {
             let meanYi = 0;
             let yCount = 0;
@@ -196,9 +196,9 @@ wpd.CustomIndependents = class extends wpd.ExtractionAlgo {
                 let meanX = 0;
                 let meanY = 0;
                 let neighborCount = 0;
-                let currPx = sampler.toPixel(xpoints[ptIdx], ypoints[ptIdx]);
+                const currPx = sampler.toPixel(xpoints[ptIdx], ypoints[ptIdx]);
                 for (let nIdx = 0; nIdx < xpoints.length; nIdx++) {
-                    let nPx = sampler.toPixel(xpoints[nIdx], ypoints[nIdx]);
+                    const nPx = sampler.toPixel(xpoints[nIdx], ypoints[nIdx]);
                     if (Math.abs(currPx.x - nPx.x) < this._curveWidth && Math.abs(currPx.y - nPx.y) < this._curveWidth) {
                         meanX += xpoints[nIdx];
                         meanY += ypoints[nIdx];
@@ -216,13 +216,13 @@ wpd.CustomIndependents = class extends wpd.ExtractionAlgo {
         }
 
         // Cubic spline
-        let cs = wpd.cspline(xpointsMean, ypointsMean);
+        const cs = wpd.cspline(xpointsMean, ypointsMean);
         if (cs == null) {
             return;
         }
 
         for (let ptIdx = 0; ptIdx < parsedVals.length; ptIdx++) {
-            let pVal = isXDate ? wpd.dateConverter.parse(parsedVals[ptIdx]) : parsedVals[ptIdx];
+            const pVal = isXDate ? wpd.dateConverter.parse(parsedVals[ptIdx]) : parsedVals[ptIdx];
             if (isNaN(pVal)) {
                 continue;
             }
@@ -240,7 +240,7 @@ wpd.CustomIndependents = class extends wpd.ExtractionAlgo {
                 }
             }
 
-            let px = axes.dataToPixel(pVal, isLogY ? logYFactor * Math.pow(10, yinterp) : yinterp);
+            const px = axes.dataToPixel(pVal, isLogY ? logYFactor * Math.pow(10, yinterp) : yinterp);
             dataSeries.addPixel(px.x, px.y);
         }
     }

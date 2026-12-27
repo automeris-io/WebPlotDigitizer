@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+> **Coding Style, Naming, and Formatting Rules**: Always follow [AGENTS.md](./AGENTS.md) (`@AGENTS.md`). Run `npm run format`, `npm run lint`, and `npm run lint:i18n` before committing.
+
 ## Project Overview
 
 WebPlotDigitizer (WPD) is a computer vision-assisted tool for extracting numerical data from images of charts and graphs. It's a browser-based application (v5.6) written primarily in vanilla JavaScript, with a Python build system and an optional Electron-based desktop app.

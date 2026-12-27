@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -25,10 +25,10 @@ wpd.rle = {};
 // wpd.rle.encode - Encode a sorted array of integers
 wpd.rle.encode = function(sortedArray) {
     // return an array as [[pos, count], [pos, count], ... ]
-    let ret = [];
+    const ret = [];
     let prevVal = null;
     let item = [0, 0];
-    for (let val of sortedArray) {
+    for (const val of sortedArray) {
         if (prevVal == null) { // first item
             item = [val, 1];
         } else if (val == prevVal + 1) { // continued item
@@ -49,10 +49,10 @@ wpd.rle.encode = function(sortedArray) {
 
 // wpd.rle.decode - Decode RLE array with data as [[pos, count], [pos, count], ... ] etc.
 wpd.rle.decode = function(rleArray) {
-    let ret = [];
-    for (let item of rleArray) {
-        let val = item[0];
-        let count = item[1];
+    const ret = [];
+    for (const item of rleArray) {
+        const val = item[0];
+        const count = item[1];
         for (let i = 0; i < count; ++i) {
             ret.push(val + i);
         }

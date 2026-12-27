@@ -152,7 +152,7 @@ wpd.inkCheck = (function() {
             }
             // explained ink, and what is left
             let covered = 0,
-                explained = 1;
+                explained;
             const left = new wpd.Mask(W, H);
             ink.forEach((i) => {
                 if (redraw.has(i)) {
@@ -419,7 +419,7 @@ wpd.inkCheck = (function() {
         // ink left out next to the points on the curve is a part of it they
         // missed; elsewhere it is something else of the color
         const good = pts.filter((p, i) => !offInk.has(i)).sort((a, b) => a[0] - b[0]);
-        let missed = [],
+        let missed,
             other = [];
         if (res.kind === 'markers') {
             missed = res.unexplained.map((u) => ({

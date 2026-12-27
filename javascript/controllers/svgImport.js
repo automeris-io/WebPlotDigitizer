@@ -419,7 +419,7 @@ wpd.svgImport = (function() {
                 if (!text) {
                     return [];
                 }
-                let bb = null;
+                let bb;
                 try {
                     bb = el.getBBox();
                 } catch (e) {
@@ -585,7 +585,6 @@ wpd.svgImport = (function() {
     // inside it, event handler attributes, links other than to its own
     // elements or to picture data.
     const ACTIVE = 'script, foreignObject, iframe, object, embed, handler, listener';
-    const XLINK = 'http://www.w3.org/1999/xlink';
 
     function removeActive(svg) {
         for (const el of Array.from(svg.querySelectorAll(ACTIVE))) {

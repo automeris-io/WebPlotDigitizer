@@ -31,7 +31,7 @@ wpd.extractionAdvice = (function() {
     // image and the calibration points (the panel holding them), so it is
     // found once per image (getImageData gives the same object until the
     // image changes) and calibration, not on every color pick and run.
-    let areas = new WeakMap(); // imageData -> Map(calibration key -> area)
+    const areas = new WeakMap(); // imageData -> Map(calibration key -> area)
 
     function calibrationKey() {
         const axes = wpd.appData.getPlotData().getAxesForDataset(wpd.tree.getActiveDataset());

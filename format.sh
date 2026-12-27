@@ -8,7 +8,7 @@ echo "Formatting..."
 
 echo " - Javascript files"
 find javascript tests scripts -name "*.js" -exec js-beautify -n -r {} \;
-js-beautify -n -r server.js karma.conf.js playwright.config.js
+js-beautify -n -r server.js karma.conf.js playwright.config.js eslint.config.mjs
 
 echo " - HTML templates"
 find templates -name "*.html" -exec js-beautify -n -r {} \;

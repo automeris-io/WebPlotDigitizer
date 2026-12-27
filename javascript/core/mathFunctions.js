@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -142,21 +142,21 @@ wpd.csplineInterp = function(cs, x) {
 
 // Get circle center and radius from three 2D points
 wpd.getCircleFrom3Pts = function(pts) {
-    let Ax = pts[0][0];
-    let Bx = pts[1][0];
-    let Cx = pts[2][0];
-    let Ay = pts[0][1];
-    let By = pts[1][1];
-    let Cy = pts[2][1];
-    let a = wpd.dist2d(Cx, Cy, Bx, By);
-    let b = wpd.dist2d(Ax, Ay, Cx, Cy);
-    let c = wpd.dist2d(Bx, By, Ax, Ay);
-    let s = (a + b + c) / 2.0;
-    let R = (a * b * c) / 4.0 / Math.sqrt(s * (s - a) * (s - b) * (s - c));
-    let b1 = a * a * (b * b + c * c - a * a);
-    let b2 = b * b * (a * a + c * c - b * b);
-    let b3 = c * c * (a * a + b * b - c * c);
-    let X = [
+    const Ax = pts[0][0];
+    const Bx = pts[1][0];
+    const Cx = pts[2][0];
+    const Ay = pts[0][1];
+    const By = pts[1][1];
+    const Cy = pts[2][1];
+    const a = wpd.dist2d(Cx, Cy, Bx, By);
+    const b = wpd.dist2d(Ax, Ay, Cx, Cy);
+    const c = wpd.dist2d(Bx, By, Ax, Ay);
+    const s = (a + b + c) / 2.0;
+    const R = (a * b * c) / 4.0 / Math.sqrt(s * (s - a) * (s - b) * (s - c));
+    const b1 = a * a * (b * b + c * c - a * a);
+    const b2 = b * b * (a * a + c * c - b * b);
+    const b3 = c * c * (a * a + b * b - c * c);
+    const X = [
         (Ax * b1 + Bx * b2 + Cx * b3) / (b1 + b2 + b3),
         (Ay * b1 + By * b2 + Cy * b3) / (b1 + b2 + b3)
     ];

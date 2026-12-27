@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -40,7 +40,7 @@ wpd.AveragingWindowAlgo = class extends wpd.ExtractionAlgo {
 
     run(autoDetector, dataSeries, axes, imageData) {
         this._wasRun = true;
-        let algoCore = new wpd.AveragingWindowCore(
+        const algoCore = new wpd.AveragingWindowCore(
             autoDetector.binaryData, autoDetector.imageHeight, autoDetector.imageWidth, this._xStep,
             this._yStep, dataSeries);
         algoCore.run();

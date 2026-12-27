@@ -92,7 +92,6 @@ test('multi-panel figure: one axes per panel, calibrated in turn', async ({
         // the panel is in view, zoomed in
         const view = await page.evaluate(([x0, y0, x1, y1]) => {
             const c = document.getElementById('graphics-container');
-            const r = c.getBoundingClientRect();
             const a = wpd.graphicsWidget.imageToScreenPx(x0, y0),
                 b = wpd.graphicsWidget.imageToScreenPx(x1, y1);
             return {

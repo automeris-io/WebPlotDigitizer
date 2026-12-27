@@ -36,7 +36,7 @@ wpd.BoxMaskTool = class extends wpd.Tool {
         if (this.isDrawing === false) {
             return;
         }
-        let ctx = wpd.graphicsWidget.getAllContexts();
+        const ctx = wpd.graphicsWidget.getAllContexts();
         wpd.graphicsWidget.resetHover();
         ctx.hoverCtx.strokeStyle = "rgb(0,0,0)";
         ctx.hoverCtx.strokeRect(this.topScreenCorner.x, this.topScreenCorner.y,
@@ -49,13 +49,13 @@ wpd.BoxMaskTool = class extends wpd.Tool {
             return;
         }
         clearTimeout(this.moveTimer);
-        let ctx = wpd.graphicsWidget.getAllContexts();
+        const ctx = wpd.graphicsWidget.getAllContexts();
         this.isDrawing = false;
         wpd.graphicsWidget.resetHover();
         ctx.dataCtx.globalCompositeOperation = "xor";
         ctx.oriDataCtx.globalCompositeOperation = "xor";
         ctx.dataCtx.fillStyle = "rgba(255,255,0,0.5)";
-        let canvasPos = wpd.graphicsWidget.imageToCanvasPx(imagePos.x, imagePos.y);
+        const canvasPos = wpd.graphicsWidget.imageToCanvasPx(imagePos.x, imagePos.y);
         ctx.dataCtx.fillRect(this.topScreenCorner.x, this.topScreenCorner.y,
             canvasPos.x - this.topScreenCorner.x, canvasPos.y - this.topScreenCorner.y);
         ctx.oriDataCtx.fillStyle = "rgba(255,255,0,0.5)";

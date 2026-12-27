@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -49,21 +49,21 @@ wpd.CircularChartRecorderAxes = class extends wpd.AxesBase {
 
     calibrate(calib, startTimeInput, rotationTime, rotationDirection) {
 
-        let cp0 = calib.getPoint(0);
-        let cp1 = calib.getPoint(1);
-        let cp2 = calib.getPoint(2);
-        let cp3 = calib.getPoint(3);
-        let cp4 = calib.getPoint(4);
+        const cp0 = calib.getPoint(0);
+        const cp1 = calib.getPoint(1);
+        const cp2 = calib.getPoint(2);
+        const cp3 = calib.getPoint(3);
+        const cp4 = calib.getPoint(4);
 
-        let ip = new wpd.InputParser();
-        let t0 = cp0.dx;
+        const ip = new wpd.InputParser();
+        const t0 = cp0.dx;
         this.time0 = ip.parse(t0);
         if (ip.isDate) {
             this.timeFormat = ip.formatting;
         }
-        let date0 = new Date(this.time0);
+        const date0 = new Date(this.time0);
         this.tStart = ip.parse(startTimeInput);
-        let dateEnd = new Date(this.tStart);
+        const dateEnd = new Date(this.tStart);
 
         if (rotationTime === "week") {
             this.timeMax = parseFloat(date0.setDate(date0.getDate() + 7));
@@ -73,22 +73,22 @@ wpd.CircularChartRecorderAxes = class extends wpd.AxesBase {
             this.tEnd = parseFloat(dateEnd.setHours(dateEnd.getHours() + 24));
         }
 
-        let r0 = cp0.dy;
-        let r2 = cp2.dy;
+        const r0 = cp0.dy;
+        const r2 = cp2.dy;
 
-        let penArcPts = [
+        const penArcPts = [
             [cp0.px, cp0.py],
             [cp1.px, cp1.py],
             [cp2.px, cp2.py],
         ];
-        let penCircle = wpd.getCircleFrom3Pts(penArcPts);
+        const penCircle = wpd.getCircleFrom3Pts(penArcPts);
 
-        let chartArcPts = [
+        const chartArcPts = [
             [cp2.px, cp2.py],
             [cp3.px, cp3.py],
             [cp4.px, cp4.py],
         ];
-        let chartCircle = wpd.getCircleFrom3Pts(chartArcPts);
+        const chartCircle = wpd.getCircleFrom3Pts(chartArcPts);
 
         this.thetac0 = wpd.taninverse(penCircle.y0 - chartCircle.y0, penCircle.x0 - chartCircle.x0) * 180.0 / Math.PI;
 
@@ -119,15 +119,15 @@ wpd.CircularChartRecorderAxes = class extends wpd.AxesBase {
     }
 
     pixelToData(pxi, pyi) {
-        let data = [0, 1];
+        const data = [0, 1];
 
-        let rPx = wpd.dist2d(pxi, pyi, this.xChart, this.yChart);
+        const rPx = wpd.dist2d(pxi, pyi, this.xChart, this.yChart);
 
         // calc range
-        let r = (this.rMax - this.rMin) * (rPx - this.rMinPx) / (this.rMaxPx - this.rMinPx) + this.rMin;
+        const r = (this.rMax - this.rMin) * (rPx - this.rMinPx) / (this.rMaxPx - this.rMinPx) + this.rMin;
 
         // calc time angle
-        let thetap = wpd.taninverse(pyi - this.yChart, pxi - this.xChart);
+        const thetap = wpd.taninverse(pyi - this.yChart, pxi - this.xChart);
         // the angle at the chart's center between the pen's pivot and where
         // the pen's arc crosses this radius (a point just out of its reach,
         // e.g. by rounding, is taken as at its end)
@@ -161,11 +161,11 @@ wpd.CircularChartRecorderAxes = class extends wpd.AxesBase {
     }
 
     pixelToLiveString(pxi, pyi) {
-        let dataVal = this.pixelToData(pxi, pyi);
+        const dataVal = this.pixelToData(pxi, pyi);
         if (this.timeFormat == null) {
             return "calibration error!";
         }
-        let timeStr = wpd.dateConverter.formatDateNumber(dataVal[0], this.timeFormat);
+        const timeStr = wpd.dateConverter.formatDateNumber(dataVal[0], this.timeFormat);
         return timeStr + ', ' + dataVal[1].toExponential(4);
     }
 

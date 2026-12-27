@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -450,14 +450,14 @@ wpd.dataPointValueOverrideEditor = (function() {
             // if metadata on the pixel exists, display saved override values
             // if not, display current values
             let overrides = {};
-            if (pixel.metadata != null && pixel.metadata.hasOwnProperty('overrides')) {
+            if (pixel.metadata != null && Object.hasOwn(pixel.metadata, 'overrides')) {
                 overrides = pixel.metadata.overrides;
             }
 
             // for each original calculated value, if there exists an override, display
             // the override value instead of the original value
             axLabels.forEach(label => {
-                if (!overrides.hasOwnProperty(label)) {
+                if (!Object.hasOwn(overrides, label)) {
                     // no override value, use original calculated value
                     displayValues[label] = originals[label];
 
@@ -526,7 +526,7 @@ wpd.dataPointValueOverrideEditor = (function() {
                 if (pixel.metadata != null) {
                     metadata = pixel.metadata;
 
-                    if (pixel.metadata.hasOwnProperty('overrides')) {
+                    if (Object.hasOwn(pixel.metadata, 'overrides')) {
                         overrides = metadata.overrides;
                     }
                 }
@@ -559,7 +559,7 @@ wpd.dataPointValueOverrideEditor = (function() {
                                 ds.setMetadataKeys([...metadataKeys, 'overrides']);
                             }
                         } else {
-                            if (overrides.hasOwnProperty(label)) {
+                            if (Object.hasOwn(overrides, label)) {
                                 hasChanges = true;
 
                                 // preserve previous override value if it exists
@@ -615,7 +615,7 @@ wpd.dataPointValueOverrideEditor = (function() {
 
             // process each field
             axLabels.forEach(label => {
-                let $field = document.getElementById(fieldBaseID + label);
+                const $field = document.getElementById(fieldBaseID + label);
                 let value;
 
                 // different behavior when multiple points are selected
@@ -658,7 +658,7 @@ wpd.dataPointValueOverrideEditor = (function() {
 
             // check if there are any overrides
             const hasOverrides = ds.getAllPixels().some(pixel => {
-                if (pixel.metadata && pixel.metadata.hasOwnProperty('overrides')) {
+                if (pixel.metadata && Object.hasOwn(pixel.metadata, 'overrides')) {
                     return true;
                 }
                 return false;

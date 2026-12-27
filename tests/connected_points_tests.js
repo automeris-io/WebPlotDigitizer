@@ -27,7 +27,7 @@ QUnit.module("ConnectedPoints tests", {
 });
 
 QUnit.test("ConnectedPoints - add, count, get, delete connections", function(assert) {
-    let cp = new wpd.ConnectedPoints(2);
+    const cp = new wpd.ConnectedPoints(2);
     assert.equal(cp.connectionCount(), 0, "initially empty");
 
     cp.addConnection([0, 0, 10, 10]);
@@ -46,37 +46,37 @@ QUnit.test("ConnectedPoints - add, count, get, delete connections", function(ass
 });
 
 QUnit.test("ConnectedPoints - setPointAt and getPointAt", function(assert) {
-    let cp = new wpd.ConnectedPoints(2);
+    const cp = new wpd.ConnectedPoints(2);
     cp.addConnection([0, 0, 10, 20]);
-    let p0 = cp.getPointAt(0, 0);
+    const p0 = cp.getPointAt(0, 0);
     assert.equal(p0.x, 0, "p0.x = 0");
     assert.equal(p0.y, 0, "p0.y = 0");
-    let p1 = cp.getPointAt(0, 1);
+    const p1 = cp.getPointAt(0, 1);
     assert.equal(p1.x, 10, "p1.x = 10");
     assert.equal(p1.y, 20, "p1.y = 20");
 
     cp.setPointAt(0, 0, 99, 88);
-    let updated = cp.getPointAt(0, 0);
+    const updated = cp.getPointAt(0, 0);
     assert.equal(updated.x, 99, "updated x");
     assert.equal(updated.y, 88, "updated y");
 });
 
 QUnit.test("ConnectedPoints - findNearestPointAndConnection", function(assert) {
-    let cp = new wpd.ConnectedPoints(2);
+    const cp = new wpd.ConnectedPoints(2);
     cp.addConnection([10, 10, 50, 50]);
     cp.addConnection([100, 100, 200, 200]);
 
-    let result = cp.findNearestPointAndConnection(12, 11);
+    const result = cp.findNearestPointAndConnection(12, 11);
     assert.equal(result.connectionIndex, 0, "nearest to (12,11) is connection 0");
     assert.equal(result.pointIndex, 0, "nearest point is index 0 in connection 0");
 
-    let result2 = cp.findNearestPointAndConnection(110, 105);
+    const result2 = cp.findNearestPointAndConnection(110, 105);
     assert.equal(result2.connectionIndex, 1, "nearest to (110,105) is connection 1");
     assert.equal(result2.pointIndex, 0, "nearest point is index 0 in connection 1");
 });
 
 QUnit.test("ConnectedPoints - selectNearestPoint and isPointSelected", function(assert) {
-    let cp = new wpd.ConnectedPoints(2);
+    const cp = new wpd.ConnectedPoints(2);
     cp.addConnection([10, 10, 50, 50]);
     cp.selectNearestPoint(11, 11);
     assert.true(cp.isPointSelected(0, 0), "point (connIdx=0, ptIdx=0) is selected");
@@ -88,7 +88,7 @@ QUnit.test("ConnectedPoints - selectNearestPoint and isPointSelected", function(
 
 QUnit.test("DistanceMeasurement - getDistance", function(assert) {
     const eps = 1e-10;
-    let dm = new wpd.DistanceMeasurement();
+    const dm = new wpd.DistanceMeasurement();
 
     // 3-4-5 right triangle → distance = 5
     dm.addConnection([0, 0, 3, 4]);
@@ -105,7 +105,7 @@ QUnit.test("DistanceMeasurement - getDistance", function(assert) {
 
 QUnit.test("AngleMeasurement - getAngle", function(assert) {
     const eps = 1e-6;
-    let am = new wpd.AngleMeasurement();
+    const am = new wpd.AngleMeasurement();
 
     // 90° angle: center=(50,50), p0=(100,50) [right], p1=(50,0) [up in screen coords]
     // ang2 = taninverse(-(50-50), 100-50) = taninverse(0,50) = 0
@@ -129,7 +129,7 @@ QUnit.test("AngleMeasurement - getAngle", function(assert) {
 
 QUnit.test("AreaMeasurement - getArea", function(assert) {
     const eps = 1e-10;
-    let area = new wpd.AreaMeasurement();
+    const area = new wpd.AreaMeasurement();
 
     // Unit square vertices (0,0),(1,0),(1,1),(0,1): area = 1 by Shoelace
     area.addConnection([0, 0, 1, 0, 1, 1, 0, 1]);
@@ -149,7 +149,7 @@ QUnit.test("AreaMeasurement - getArea", function(assert) {
 
 QUnit.test("AreaMeasurement - getPerimeter", function(assert) {
     const eps = 1e-6;
-    let area = new wpd.AreaMeasurement();
+    const area = new wpd.AreaMeasurement();
 
     // Unit square: perimeter = 4
     area.addConnection([0, 0, 1, 0, 1, 1, 0, 1]);

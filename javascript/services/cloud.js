@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -68,7 +68,7 @@ wpd.CloudProject = class {
 
     async _processFileList(fileList) {
         if (fileList == null) {
-            throw "This project is empty!";
+            throw new Error("This project is empty!");
         }
         await Promise.all(fileList.map(async (fileItem) => {
             const blob = await this._downloadFileByPath(fileItem.filePath);
@@ -97,7 +97,7 @@ wpd.CloudProject = class {
     async getProjectJSON() {
         const item = this.projectFileList.find((entry) => entry.fileName.includes("wpd.json"));
         if (!item) {
-            throw "project json not found";
+            throw new Error("project json not found");
         }
         const data = await item.fileData.text();
         return JSON.parse(data);

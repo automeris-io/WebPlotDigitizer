@@ -922,7 +922,6 @@ wpd.imagePipeline = (function() {
                 confidence: 0
             };
         }
-        const thr = (paper + ink) / 2;
         // ink pixels, weighted by darkness (keeps anti-aliasing information)
         const xs = [],
             ys = [],

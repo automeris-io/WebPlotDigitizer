@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -27,11 +27,11 @@ wpd.measurementModes = (function() {
         return wpd.appData.getCurrentMeasurements(cls)[0];
     }
 
-    function create(cls, withAxes) {
-        if (current(cls) != null) {
+    function create(Cls, withAxes) {
+        if (current(Cls) != null) {
             return;
         }
-        wpd.appData.addMeasurement(new cls(), withAxes ? wpd.measurementModes.defaultAxes() : null);
+        wpd.appData.addMeasurement(new Cls(), withAxes ? wpd.measurementModes.defaultAxes() : null);
     }
 
     function mode(name, cls, connectivity, withAxes, icon) {
@@ -310,7 +310,7 @@ wpd.measurement = (function() {
         if ($sel == null) {
             return;
         }
-        let choices = [];
+        let choices;
         try {
             choices = M().scaleAxesChoices();
         } catch (e) {

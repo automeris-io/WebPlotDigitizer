@@ -20,14 +20,14 @@
 QUnit.module("Calibration tests");
 
 QUnit.test("2D - addPoint, getCount, getPoint", function(assert) {
-    let cal = new wpd.Calibration(2);
+    const cal = new wpd.Calibration(2);
     assert.equal(cal.getCount(), 0, "initially empty");
     assert.equal(cal.getDimensions(), 2, "2D dimensions");
 
     cal.addPoint(10, 20, 1.0, 2.0);
     assert.equal(cal.getCount(), 1, "count = 1 after addPoint");
 
-    let pt = cal.getPoint(0);
+    const pt = cal.getPoint(0);
     assert.equal(pt.px, 10, "px = 10");
     assert.equal(pt.py, 20, "py = 20");
     assert.equal(pt.dx, 1.0, "dx = 1.0");
@@ -36,13 +36,13 @@ QUnit.test("2D - addPoint, getCount, getPoint", function(assert) {
 
     cal.addPoint(30, 40, 5.0, 6.0);
     assert.equal(cal.getCount(), 2, "count = 2");
-    let pt2 = cal.getPoint(1);
+    const pt2 = cal.getPoint(1);
     assert.equal(pt2.px, 30, "second point px");
     assert.equal(pt2.dx, 5.0, "second point dx");
 });
 
 QUnit.test("2D - changePointPx and setDataAt", function(assert) {
-    let cal = new wpd.Calibration(2);
+    const cal = new wpd.Calibration(2);
     cal.addPoint(10, 20, 1.0, 2.0);
 
     cal.changePointPx(0, 50, 60);
@@ -58,18 +58,18 @@ QUnit.test("2D - changePointPx and setDataAt", function(assert) {
 });
 
 QUnit.test("3D - addPoint stores dz", function(assert) {
-    let cal = new wpd.Calibration(3);
+    const cal = new wpd.Calibration(3);
     assert.equal(cal.getDimensions(), 3, "3D dimensions");
 
     cal.addPoint(5, 10, 1.0, 2.0, 3.0);
-    let pt = cal.getPoint(0);
+    const pt = cal.getPoint(0);
     assert.equal(pt.dz, 3.0, "dz = 3.0 in 3D");
     assert.equal(pt.dx, 1.0, "dx = 1.0");
     assert.equal(pt.dy, 2.0, "dy = 2.0");
 });
 
 QUnit.test("getPoint - out-of-bounds returns null", function(assert) {
-    let cal = new wpd.Calibration(2);
+    const cal = new wpd.Calibration(2);
     cal.addPoint(0, 0, 0, 0);
     assert.equal(cal.getPoint(-1), null, "index -1 → null");
     assert.equal(cal.getPoint(1), null, "index 1 (out of range) → null");
@@ -77,7 +77,7 @@ QUnit.test("getPoint - out-of-bounds returns null", function(assert) {
 });
 
 QUnit.test("findNearestPoint - returns correct index within threshold", function(assert) {
-    let cal = new wpd.Calibration(2);
+    const cal = new wpd.Calibration(2);
     cal.addPoint(10, 10, 0, 0);
     cal.addPoint(50, 50, 1, 1);
     cal.addPoint(90, 90, 2, 2);
@@ -88,7 +88,7 @@ QUnit.test("findNearestPoint - returns correct index within threshold", function
 });
 
 QUnit.test("findNearestPoint - returns -1 when all outside threshold", function(assert) {
-    let cal = new wpd.Calibration(2);
+    const cal = new wpd.Calibration(2);
     cal.addPoint(10, 10, 0, 0);
     // default threshold is 50; point at (200, 200) is far away
     assert.equal(cal.findNearestPoint(200, 200), -1, "far point → -1");
@@ -99,7 +99,7 @@ QUnit.test("findNearestPoint - returns -1 when all outside threshold", function(
 });
 
 QUnit.test("selectPoint, isPointSelected, getSelectedPoints, unselectAll", function(assert) {
-    let cal = new wpd.Calibration(2);
+    const cal = new wpd.Calibration(2);
     cal.addPoint(0, 0, 0, 0);
     cal.addPoint(10, 10, 1, 1);
     cal.addPoint(20, 20, 2, 2);
@@ -113,7 +113,7 @@ QUnit.test("selectPoint, isPointSelected, getSelectedPoints, unselectAll", funct
 
     cal.selectPoint(2);
     assert.true(cal.isPointSelected(2), "index 2 selected");
-    let sel = cal.getSelectedPoints();
+    const sel = cal.getSelectedPoints();
     assert.ok(sel.indexOf(1) >= 0 && sel.indexOf(2) >= 0, "both 1 and 2 in selection");
 
     // selecting same index twice does not duplicate
@@ -126,7 +126,7 @@ QUnit.test("selectPoint, isPointSelected, getSelectedPoints, unselectAll", funct
 });
 
 QUnit.test("selectNearestPoint", function(assert) {
-    let cal = new wpd.Calibration(2);
+    const cal = new wpd.Calibration(2);
     cal.addPoint(10, 10, 0, 0);
     cal.addPoint(80, 80, 1, 1);
 

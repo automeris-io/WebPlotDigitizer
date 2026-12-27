@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -127,7 +127,7 @@ wpd.BlobDetectorAlgo = class extends wpd.ExtractionAlgo {
             }
         }
     }
-}
+};
 
 wpd.extractionAlgorithms.register({
     key: 'blobDetector',

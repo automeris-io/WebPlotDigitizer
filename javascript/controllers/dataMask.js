@@ -23,18 +23,18 @@ var wpd = wpd || {};
 // (box, pen, erase, Plot Area, Legend/Text).
 wpd.dataMask = (function() {
     function getAutoDetectionData() {
-        let ds = wpd.tree.getActiveDataset();
+        const ds = wpd.tree.getActiveDataset();
         return wpd.appData.getPlotData().getAutoDetectionDataForDataset(ds);
     }
 
     function grabMask() {
         // Mask is just a list of pixels with the yellow color in the data layer
-        let ctx = wpd.graphicsWidget.getAllContexts();
-        let imageSize = wpd.graphicsWidget.getImageSize();
-        let maskDataPx = ctx.oriDataCtx.getImageData(0, 0, imageSize.width, imageSize.height);
+        const ctx = wpd.graphicsWidget.getAllContexts();
+        const imageSize = wpd.graphicsWidget.getImageSize();
+        const maskDataPx = ctx.oriDataCtx.getImageData(0, 0, imageSize.width, imageSize.height);
         const px = maskDataPx.data;
         const marked = new Uint8Array(imageSize.width * imageSize.height);
-        let autoDetector = getAutoDetectionData();
+        const autoDetector = getAutoDetectionData();
 
         for (let i = 0, j = 0; i < px.length; i += 4, j++) {
             if (px[i] === 255 && px[i + 1] === 255 && px[i + 2] === 0) {
@@ -46,22 +46,22 @@ wpd.dataMask = (function() {
     }
 
     function markBox() {
-        let tool = new wpd.BoxMaskTool();
+        const tool = new wpd.BoxMaskTool();
         wpd.graphicsWidget.setTool(tool);
     }
 
     function markPen() {
-        let tool = new wpd.PenMaskTool();
+        const tool = new wpd.PenMaskTool();
         wpd.graphicsWidget.setTool(tool);
     }
 
     function eraseMarks() {
-        let tool = new wpd.EraseMaskTool();
+        const tool = new wpd.EraseMaskTool();
         wpd.graphicsWidget.setTool(tool);
     }
 
     function viewMask() {
-        let tool = new wpd.ViewMaskTool();
+        const tool = new wpd.ViewMaskTool();
         wpd.graphicsWidget.setTool(tool);
     }
 

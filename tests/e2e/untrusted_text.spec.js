@@ -24,7 +24,6 @@ const {
     test,
     expect,
     openApp,
-    closeStartPopup,
     loadImage,
     makeChart,
     calibrateXY,

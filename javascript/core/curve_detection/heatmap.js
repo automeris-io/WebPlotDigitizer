@@ -136,7 +136,7 @@ wpd.HeatmapAlgo = class extends wpd.ExtractionAlgo {
             return;
         }
         const W = imageData.width;
-        let box = null;
+        let box;
         const mask = autoDetector.mask;
         if (mask != null && mask.size > 0) {
             let x0 = Infinity,

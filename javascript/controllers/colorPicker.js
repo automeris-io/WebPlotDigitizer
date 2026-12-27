@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -46,7 +46,7 @@ wpd.colorSelectionWidget = (function() {
         document.getElementById('color-picker-green').value = color[1];
         document.getElementById('color-picker-blue').value = color[2];
 
-        let $triggerBtn = document.getElementById(triggerElementId);
+        const $triggerBtn = document.getElementById(triggerElementId);
         $triggerBtn.style.backgroundColor =
             'rgb(' + color[0] + ',' + color[1] + ',' + color[2] + ')';
         if (color[0] + color[1] + color[2] < 3 * 120) {
@@ -136,7 +136,7 @@ wpd.colorSelectionWidget = (function() {
     }
 
     function pickColor() {
-        let tool = new wpd.ColorPickerTool();
+        const tool = new wpd.ColorPickerTool();
         tool.onComplete = function(col) {
             // snap to the palette color it belongs to, with that color's
             // distance; a color not in the palette gets distance 60
@@ -148,7 +148,6 @@ wpd.colorSelectionWidget = (function() {
             }
         };
         tool.onRemove = () => {
-            const $parent = document.getElementById(parentElementId);
             $colorPickerWidget.style.display = 'none';
             isOpen = false;
         };
@@ -156,7 +155,7 @@ wpd.colorSelectionWidget = (function() {
     }
 
     function setColor() {
-        let guiColor = [];
+        const guiColor = [];
         guiColor[0] = parseInt(document.getElementById('color-picker-red').value, 10);
         guiColor[1] = parseInt(document.getElementById('color-picker-green').value, 10);
         guiColor[2] = parseInt(document.getElementById('color-picker-blue').value, 10);
@@ -173,15 +172,15 @@ wpd.colorSelectionWidget = (function() {
     }
 
     function paintFilteredColor(binaryData, maskPixels) {
-        let ctx = wpd.graphicsWidget.getAllContexts();
+        const ctx = wpd.graphicsWidget.getAllContexts();
         const imageSize = wpd.graphicsWidget.getImageSize();
-        let dataLayer = ctx.oriDataCtx.getImageData(0, 0, imageSize.width, imageSize.height);
+        const dataLayer = ctx.oriDataCtx.getImageData(0, 0, imageSize.width, imageSize.height);
 
         if (maskPixels == null || maskPixels.size === 0) {
             return;
         }
 
-        for (let imgIndex of maskPixels) {
+        for (const imgIndex of maskPixels) {
 
             if (binaryData.has(imgIndex)) {
                 dataLayer.data[imgIndex * 4] = 255;
@@ -214,12 +213,12 @@ wpd.colorSelectionWidget = (function() {
 
 wpd.colorPicker = (function() {
     function getAutoDetectionData() {
-        let ds = wpd.tree.getActiveDataset();
+        const ds = wpd.tree.getActiveDataset();
         return wpd.appData.getPlotData().getAutoDetectionDataForDataset(ds);
     }
 
     function getFGPickerParams() {
-        let ad = getAutoDetectionData();
+        const ad = getAutoDetectionData();
         return {
             color: ad.fgColor,
             triggerElementId: 'color-button',
@@ -234,7 +233,7 @@ wpd.colorPicker = (function() {
     }
 
     function getBGPickerParams() {
-        let ad = getAutoDetectionData();
+        const ad = getAutoDetectionData();
         return {
             color: ad.bgColor,
             triggerElementId: 'color-button',
@@ -247,18 +246,12 @@ wpd.colorPicker = (function() {
     }
 
     function init() {
-        let $colorBtn = document.getElementById('color-button');
-        let $colorDistance = document.getElementById('color-distance-value');
-        let autoDetector = getAutoDetectionData();
-        let $modeSelector = document.getElementById('color-detection-mode-select');
-        let color = null;
-
-        if (autoDetector.colorDetectionMode === 'fg') {
-            color = autoDetector.fgColor;
-        } else {
-            color = autoDetector.bgColor;
-        }
-        let colorDist = autoDetector.colorDistance;
+        const $colorBtn = document.getElementById('color-button');
+        const $colorDistance = document.getElementById('color-distance-value');
+        const autoDetector = getAutoDetectionData();
+        const $modeSelector = document.getElementById('color-detection-mode-select');
+        const color = autoDetector.colorDetectionMode === 'fg' ? autoDetector.fgColor : autoDetector.bgColor;
+        const colorDist = autoDetector.colorDistance;
 
         $colorBtn.style.backgroundColor = 'rgb(' + color[0] + ',' + color[1] + ',' + color[2] + ')';
         $colorBtn.style.color = (color[0] + color[1] + color[2] < 3 * 120) ? "rgb(255,255,255)" : "rgb(0,0,0)";
@@ -283,7 +276,7 @@ wpd.colorPicker = (function() {
     }
 
     function changeColorDistance() {
-        let colorDist = parseFloat(document.getElementById('color-distance-value').value);
+        const colorDist = parseFloat(document.getElementById('color-distance-value').value);
         getAutoDetectionData().colorDistance = colorDist;
     }
 
@@ -292,11 +285,9 @@ wpd.colorPicker = (function() {
         wpd.graphicsWidget.removeRepainter();
         wpd.graphicsWidget.resetData();
 
-        let ctx = wpd.graphicsWidget.getAllContexts();
-        let autoDetector = getAutoDetectionData();
-        let imageSize = wpd.graphicsWidget.getImageSize();
+        const autoDetector = getAutoDetectionData();
 
-        let imageData = autoDetector.imageFor(wpd.graphicsWidget.getImageData());
+        const imageData = autoDetector.imageFor(wpd.graphicsWidget.getImageData());
         autoDetector.generateBinaryData(imageData);
         wpd.graphicsWidget.setRepainter(new wpd.ColorFilterRepainter());
     }
@@ -314,7 +305,7 @@ wpd.colorPicker = (function() {
     }
 
     function changeDetectionMode() {
-        let $modeSelector = document.getElementById('color-detection-mode-select');
+        const $modeSelector = document.getElementById('color-detection-mode-select');
         getAutoDetectionData().colorDetectionMode = $modeSelector.value;
         init();
         startPicker();

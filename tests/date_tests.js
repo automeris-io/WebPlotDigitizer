@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -45,7 +45,7 @@ QUnit.test("Date format", function(assert) {
 });
 
 QUnit.test("Date value", function(assert) {
-    let val = wpd.dateConverter.parse("2017/10/12 5:11:55.41");
+    const val = wpd.dateConverter.parse("2017/10/12 5:11:55.41");
 
     let dateStr = wpd.dateConverter.formatDateNumber(val, "yyyy");
     assert.equal(dateStr, "2017", "yyyy ok");
@@ -79,7 +79,7 @@ QUnit.test("Date value", function(assert) {
 });
 
 QUnit.test("Date input parser", function(assert) {
-    let ip = new wpd.InputParser();
+    const ip = new wpd.InputParser();
     ip.parse("2017/10/11 5:10:16");
     assert.equal(ip.isValid, true, "isValid with date ok");
     assert.equal(ip.isDate, true, "isDate with date ok");
@@ -91,7 +91,7 @@ QUnit.test("Date input parser", function(assert) {
 });
 
 QUnit.test("Date array", function(assert) {
-    let ip = new wpd.InputParser();
+    const ip = new wpd.InputParser();
     ip.parse("[2010/1/1, 2011/1/1]");
     assert.equal(ip.isArray, true, "isArray ok");
     assert.equal(ip.isDate, true, "isDate ok");
@@ -99,8 +99,8 @@ QUnit.test("Date array", function(assert) {
 
 
 QUnit.test("Parse array", function(assert) {
-    let ip = new wpd.InputParser();
-    let vals = ip.parse("[1, 2, 3]");
+    const ip = new wpd.InputParser();
+    const vals = ip.parse("[1, 2, 3]");
     assert.equal(ip.isArray, true, "isArray ok");
     assert.equal(ip.isDate, false, "isDate ok");
     assert.equal(vals[0], 1, "array value ok");

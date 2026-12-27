@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -21,7 +21,7 @@ var wpd = wpd || {};
 wpd.sidebar = (function() {
     function show(sbid) { // Shows a specific sidebar
         clear();
-        let sb = document.getElementById(sbid);
+        const sb = document.getElementById(sbid);
         sb.style.display = "inline-block";
         sb.style.height = parseInt(document.body.offsetHeight, 10) - wpd.zoomView.reservedHeight() + 'px';
     }
@@ -36,7 +36,7 @@ wpd.sidebar = (function() {
 
     function resize() {
 
-        let sidebarList = document.getElementsByClassName('sidebar');
+        const sidebarList = document.getElementsByClassName('sidebar');
         for (let ii = 0; ii < sidebarList.length; ii++) {
             if (sidebarList[ii].style.display === "inline-block") {
                 sidebarList[ii].style.height =

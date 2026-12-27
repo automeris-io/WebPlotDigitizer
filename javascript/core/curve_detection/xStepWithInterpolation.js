@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -58,7 +58,7 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
     // X and Y ranges from the calibration, 50 steps over X
     setAxesDefaults(axes) {
         if (axes instanceof wpd.XYAxes) {
-            let bounds = axes.getBounds();
+            const bounds = axes.getBounds();
             this._xmin = bounds.x1;
             this._xmax = bounds.x2;
             if (axes.isLogX() && bounds.x1 !== 0 && bounds.x2 / bounds.x1 > 0) {
@@ -77,26 +77,25 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
     run(autoDetector, dataSeries, axes, imageData) {
         this._wasRun = true;
         this.alignToAxes(axes);
-        let pointsPicked = 0,
-            sampler = new wpd.XColumnSampler(autoDetector, axes, {
-                logScaled: true
-            }),
-            xi,
-            distYPx, distXPx, ii, jj, meanYi, yCount, pdata, pdata0, pdata1, xpoints = [],
+        const sampler = new wpd.XColumnSampler(autoDetector, axes, {
+            logScaled: true
+        });
+        const xpoints = [],
             ypoints = [],
-            xpointsMean = [],
-            ypointsMean = [],
-            meanX, meanY, delx, dely, xinterp,
-            yinterp, paramWidth = Math.abs(this._delx * (this._smoothing / 100.0)),
-            cs,
+            paramWidth = Math.abs(this._delx * (this._smoothing / 100.0)),
             isLogX = axes.isLogX(),
             isLogY = axes.isLogY(),
             isLogXNegative = axes.isLogXNegative(),
             isLogYNegative = axes.isLogYNegative(),
             logXFactor = isLogXNegative ? -1.0 : 1.0,
-            logYFactor = isLogYNegative ? -1.0 : 1.0,
-            isDateX = axes.isDate(0),
-            isDateY = axes.isDate(1),
+            logYFactor = isLogYNegative ? -1.0 : 1.0;
+        let pointsPicked = 0,
+            xi,
+            distYPx, distXPx, ii, meanYi, yCount, pdata, pdata1,
+            xpointsMean,
+            ypointsMean,
+            meanX, meanY,
+            yinterp,
             scaledParamXmin = this._xmin,
             scaledParamXmax = this._xmax,
             scaledParamYmin = this._ymin,
@@ -118,7 +117,7 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
         }
 
         // Calculate pixel distance between y_min and y_max:
-        pdata0 = axes.dataToPixel(this._xmin, this._ymin);
+        const pdata0 = axes.dataToPixel(this._xmin, this._ymin);
         pdata1 = axes.dataToPixel(this._xmin, this._ymax);
         distYPx = Math.sqrt((pdata0.x - pdata1.x) * (pdata0.x - pdata1.x) +
             (pdata0.y - pdata1.y) * (pdata0.y - pdata1.y));
@@ -127,7 +126,7 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
             return;
         }
         distYPx = Math.min(distYPx, maxScanPx);
-        dely = (scaledParamYmax - scaledParamYmin) / distYPx;
+        const dely = (scaledParamYmax - scaledParamYmin) / distYPx;
 
         // Calculate pixel distance between x_min and x_max:
         pdata1 = axes.dataToPixel(this._xmax, this._ymin);
@@ -137,7 +136,7 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
             return;
         }
         distXPx = Math.min(distXPx, maxScanPx);
-        delx = (scaledParamXmax - scaledParamXmin) / distXPx;
+        const delx = (scaledParamXmax - scaledParamXmin) / distXPx;
         if (!isFinite(delx) || delx === 0 || !isFinite(dely) || dely === 0) {
             return;
         }
@@ -218,7 +217,7 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
             return;
         }
 
-        xinterp = [];
+        const xinterp = [];
         ii = 0;
         xi = scaledParamXmin;
 
@@ -244,7 +243,7 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
         }
 
         // Cubic spline interpolation:
-        cs = wpd.cspline(xpointsMean, ypointsMean);
+        const cs = wpd.cspline(xpointsMean, ypointsMean);
         if (cs != null) {
             yinterp = [];
             for (ii = 0; ii < xinterp.length; ++ii) {

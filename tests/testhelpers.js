@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -45,13 +45,13 @@ wpdtest.loadPlotData = async function(filename) {
     // First, just deserialize JSON data from the file
     const plotData = new wpd.PlotData();
     if (!plotData.deserialize(data)) {
-        throw "error deserializing data!";
+        throw new Error("error deserializing data!");
     }
 
     // Second, serialize then deserialize the same data. This helps testing if we're serializing the same information we're deserializing.
     const plotData2 = new wpd.PlotData();
     if (!plotData2.deserialize(plotData.serialize())) {
-        throw "error deserializing data!";
+        throw new Error("error deserializing data!");
     }
     return {
         plotData,
@@ -66,8 +66,8 @@ wpdtest.matCompare = function(mat1, mat2, eps) {
     if (mat1.length != mat2.length) {
         return false;
     }
-    let rows = mat1.length;
-    let cols = mat2.length;
+    const rows = mat1.length;
+    const cols = mat2.length;
     for (let rowIdx = 0; rowIdx < rows; rowIdx++) {
 
         if (mat1[rowIdx].length != mat2[rowIdx].length) {

@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -62,11 +62,11 @@ wpd.appData = (function() {
 
     function getUndoManager() {
         if (isMultipage()) {
-            let currentPage = _pageManager.currentPage();
+            const currentPage = _pageManager.currentPage();
             if (_undoManager === null) {
                 _undoManager = {};
             }
-            if (!_undoManager.hasOwnProperty(currentPage)) {
+            if (!Object.hasOwn(_undoManager, currentPage)) {
                 _undoManager[currentPage] = new wpd.UndoManager();
             }
             return _undoManager[currentPage];

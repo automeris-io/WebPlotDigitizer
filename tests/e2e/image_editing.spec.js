@@ -30,7 +30,6 @@ const {
     makeChart,
     loadImage,
     dragImage,
-    clickImage,
     selectTree,
     calibrateAxesDialogButton,
     calibrateXY,

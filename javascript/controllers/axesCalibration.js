@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -339,15 +339,15 @@ wpd.alignAxes = (function() {
             wpd.tree.selectPath(path);
             return;
         }
-        let dsNameColl = getCurrentDatasetNames();
+        const dsNameColl = getCurrentDatasetNames();
         if (dsNameColl.length > 0) {
-            let dsName = dsNameColl[0];
+            const dsName = dsNameColl[0];
             wpd.tree.selectDataset(dsName);
         }
     }
 
     function editAlignment() {
-        let hasAlignment = wpd.appData.isAligned() && calibrator != null;
+        const hasAlignment = wpd.appData.isAligned() && calibrator != null;
         if (hasAlignment) {
             wpd.popup.show('edit-or-reset-calibration-popup');
         } else {

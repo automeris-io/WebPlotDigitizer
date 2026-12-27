@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -54,7 +54,7 @@ wpd.PageManager = class {
         const values = wpd.utils.integerRange(this.maxPage, this.minPage);
         const selected = this.curPage;
         this.getPageLabels().then(fileLabels => {
-            let labels = [];
+            const labels = [];
 
             // loop through page range
             values.forEach(page => {
@@ -64,7 +64,7 @@ wpd.PageManager = class {
                 //   1. custom page labels
                 //   2. file page labels
                 //   3. page number
-                if (this.customLabelsByPage.hasOwnProperty(page)) {
+                if (Object.hasOwn(this.customLabelsByPage, page)) {
                     label = this.customLabelsByPage[page] + ' (page ' + page + ' within file)';
                 } else if (fileLabels !== null) {
                     label = fileLabels[index] + ' (page ' + page + ' within file)';
@@ -105,7 +105,7 @@ wpd.PageManager = class {
         this.$pageRelabelSetButton.disabled = true;
         if (Object.keys(this.customLabelsByPage).length) {
             this.$pageRelabelDeleteAllButton.disabled = false;
-            if (this.customLabelsByPage.hasOwnProperty(this.curPage)) {
+            if (Object.hasOwn(this.customLabelsByPage, this.curPage)) {
                 this.$pageRelabelDeleteButton.disabled = false;
             } else {
                 this.$pageRelabelDeleteButton.disabled = true;

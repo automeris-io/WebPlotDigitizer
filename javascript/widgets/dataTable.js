@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -83,21 +83,21 @@ wpd.dataTable = (function() {
 
     function setupControls() {
 
-        let $datasetList = document.getElementById('data-table-dataset-list');
-        let $sortingVariables = document.getElementById('data-sort-variables');
-        let $variableNames = document.getElementById('data-variables');
-        let $dateFormattingContainer = document.getElementById('data-date-formatting-container');
-        let $dateFormatting = document.getElementById('data-date-formatting');
+        const $datasetList = document.getElementById('data-table-dataset-list');
+        const $sortingVariables = document.getElementById('data-sort-variables');
+        const $variableNames = document.getElementById('data-variables');
+        const $dateFormattingContainer = document.getElementById('data-date-formatting-container');
+        const $dateFormatting = document.getElementById('data-date-formatting');
         let datasetHTML = '';
         let sortingHTML = '';
         let dateFormattingHTML = '';
         let isAnyVariableDate = false;
-        let showDatasets = selectedDataset != null;
-        let showMeasurements = selectedMeasurement != null;
+        const showDatasets = selectedDataset != null;
+        const showMeasurements = selectedMeasurement != null;
 
         // gather names
         if (showDatasets) {
-            let datasetNames = wpd.appData.getPlotData().getDatasetNames();
+            const datasetNames = wpd.appData.getPlotData().getDatasetNames();
             datasetNames.forEach((name) => {
                 const escapedName = wpd.utils.escapeHTML(name);
                 datasetHTML += "<option value=\"" + escapedName + "\">" + escapedName + "</option>";

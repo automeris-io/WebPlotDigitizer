@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -29,7 +29,7 @@ wpd.tooltip = (function() {
         if (tip != null && tip != "" && $tooltip != null) {
             const rect = $e.getBoundingClientRect();
             let x = rect.x + 5;
-            let y = rect.bottom + 5;
+            const y = rect.bottom + 5;
             $tooltip.style.display = 'inline-block';
             $tooltip.innerHTML = tip;
             if ($tooltip.clientWidth + x > window.innerWidth) {
@@ -53,7 +53,7 @@ wpd.tooltip = (function() {
     function init() {
         $tooltip = document.getElementById('wpd-tooltip');
         const $elems = document.querySelectorAll(".has-tooltip");
-        for (let $e of $elems) {
+        for (const $e of $elems) {
             attach($e);
         }
     }

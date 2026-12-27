@@ -325,7 +325,7 @@ wpd.pieFinder = (function() {
             }, p.x, p.y);
             return (Math.hypot(u.u, u.v) - 1) * Math.sqrt(q[2] * q[3]);
         };
-        let use = pts;
+        let use;
         for (let it = 0; it < 12; it++) {
             // keep the residuals within 3 robust sigmas of the fit
             const r = pts.map((p) => resid(par, p));

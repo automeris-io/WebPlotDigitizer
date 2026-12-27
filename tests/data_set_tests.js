@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -99,11 +99,11 @@ QUnit.test("Remove last pixel", (assert) => {
     dataset._dataPoints = [a, b, c];
 
     // remove last pixel 1
-    let index = dataset.removeLastPixel();
+    dataset.removeLastPixel();
     assert.deepEqual(dataset._dataPoints, [a, b], "Removed last pixel once");
 
     // remove last pixel 2
-    index = dataset.removeLastPixel();
+    dataset.removeLastPixel();
     assert.deepEqual(dataset._dataPoints, [a], "Removed last pixel twice");
 });
 

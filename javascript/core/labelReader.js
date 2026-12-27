@@ -54,7 +54,7 @@ wpd.labelReader = (function() {
         if (!set) {
             return decoded;
         }
-        const bin = (typeof atob === 'function') ? atob(set.data) : Buffer.from(set.data, 'base64').toString('binary');
+        const bin = (typeof atob === 'function') ? atob(set.data) : globalThis.Buffer.from(set.data, 'base64').toString('binary');
         const cells = set.grid * set.grid;
         const per = 4 + cells / 2;
         for (let k = 0; k * per < bin.length; k++) {
@@ -209,7 +209,7 @@ wpd.labelReader = (function() {
                 label: label
             }));
         }
-        let gs = cc.components.filter((k) => k.bbox.x0 > 0 && k.bbox.y0 > 0 && k.bbox.x1 < w - 1 && k.bbox.y1 < h - 1)
+        const gs = cc.components.filter((k) => k.bbox.x0 > 0 && k.bbox.y0 > 0 && k.bbox.x1 < w - 1 && k.bbox.y1 < h - 1)
             .map((k) => ({
                 x0: k.bbox.x0,
                 y0: k.bbox.y0,
@@ -537,7 +537,7 @@ wpd.labelReader = (function() {
         // the glyphs in the box, and those beside it up and right (a
         // superscript) when they follow on from the box's last glyph
         const inBox = (g) => g.x1 + c.x0 >= box[0] && g.x0 + c.x0 < box[2] && g.y1 + c.y0 >= box[1] && g.y0 + c.y0 < box[3];
-        let gs = seg.glyphs.filter(inBox);
+        const gs = seg.glyphs.filter(inBox);
         if (!gs.length) {
             return empty;
         }
@@ -810,7 +810,7 @@ wpd.labelReader = (function() {
             const groups = digits.split(/[.,]/);
             const last = groups[groups.length - 1];
             const kinds = new Set(seps);
-            let dec = null; // the decimal separator
+            let dec; // the decimal separator
             if (kinds.size === 2) {
                 dec = seps[seps.length - 1];
             } else if (seps.length >= 2) {
@@ -922,7 +922,6 @@ wpd.labelReader = (function() {
     // The fit of read labels to their positions (see readAxis).
     function checkAxis(positions, reads, opts) {
         opts = opts || {};
-        const n = positions.length;
         const values = reads.map((r) => r && r.value != null ? r.value : null);
         const confs = reads.map((r) => r && r.value != null ? r.confidence : 0);
         const gaps = positions.slice(1).map((p, k) => Math.abs(p - positions[k]));

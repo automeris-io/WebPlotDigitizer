@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -34,13 +34,13 @@ wpd.scriptInjector = (function() {
         if ($scriptFileInput.files.length === 1) {
             const fileReader = new FileReader();
             fileReader.onload = () => {
-                if (typeof wpdscript !== "undefined") {
-                    wpdscript = null;
+                if (typeof window.wpdscript !== "undefined") {
+                    window.wpdscript = null;
                 }
+                /* eslint-disable-next-line no-eval -- user-selected script injection feature */
                 eval(fileReader.result);
-                if (typeof wpdscript !== "wpdscript") {
-                    window["wpdscript"] = wpdscript;
-                    wpdscript.run();
+                if (typeof window.wpdscript !== "undefined" && window.wpdscript != null) {
+                    window.wpdscript.run();
                 }
             };
             fileReader.readAsText($scriptFileInput.files[0]);

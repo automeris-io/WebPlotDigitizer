@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -73,7 +73,7 @@ wpd.BoundingBoxTool = class extends wpd.Tool {
             this._topImageCorner = imagePos;
             this._topScreenCorner = pos;
         } else {
-            let hotspot = this._getHotspot(pos);
+            const hotspot = this._getHotspot(pos);
             if (hotspot != null) {
                 // initiate resize/move action
                 this._isResizing = true;
@@ -96,7 +96,7 @@ wpd.BoundingBoxTool = class extends wpd.Tool {
             }, 2);
         } else if (this._hasCropBox) {
             // reposition selected point (and others to match)
-            let hotspot = this._isResizing ? this._resizingHotspot : this._getHotspot(pos);
+            const hotspot = this._isResizing ? this._resizingHotspot : this._getHotspot(pos);
 
             // set the appropriate cursor on hover or resize
             if (hotspot != null) {
@@ -119,7 +119,7 @@ wpd.BoundingBoxTool = class extends wpd.Tool {
 
             // resize or move based on hotspot
             if (this._isResizing) {
-                let posDiff = {
+                const posDiff = {
                     x: pos.x - this._resizeStartCoords.x,
                     y: pos.y - this._resizeStartCoords.y
                 };
@@ -168,9 +168,9 @@ wpd.BoundingBoxTool = class extends wpd.Tool {
 
     _drawCropBox() {
         wpd.graphicsWidget.resetHover();
-        let ctx = this._ctx.hoverCtx;
-        let topCanvasCorner = wpd.graphicsWidget.screenToCanvasPx(this._topScreenCorner.x, this._topScreenCorner.y);
-        let canvasPos = wpd.graphicsWidget.screenToCanvasPx(this._screenPos.x, this._screenPos.y);
+        const ctx = this._ctx.hoverCtx;
+        const topCanvasCorner = wpd.graphicsWidget.screenToCanvasPx(this._topScreenCorner.x, this._topScreenCorner.y);
+        const canvasPos = wpd.graphicsWidget.screenToCanvasPx(this._screenPos.x, this._screenPos.y);
 
         ctx.strokeStyle = "rgb(0,0,0)";
         ctx.lineWidth = this._dpr;
@@ -182,9 +182,9 @@ wpd.BoundingBoxTool = class extends wpd.Tool {
 
         ctx.fillStyle = "rgb(255,0,0)";
         ctx.strokeStyle = "rgb(255,255,255)";
-        for (let pt of this._hotspotCoords) {
+        for (const pt of this._hotspotCoords) {
             ctx.beginPath();
-            let canvasPt = wpd.graphicsWidget.screenToCanvasPx(pt.x, pt.y);
+            const canvasPt = wpd.graphicsWidget.screenToCanvasPx(pt.x, pt.y);
             ctx.arc(canvasPt.x, canvasPt.y, 4 * this._dpr, 0, 2 * Math.PI, true);
             ctx.fill();
             ctx.stroke();
@@ -192,8 +192,8 @@ wpd.BoundingBoxTool = class extends wpd.Tool {
 
         if (this._showCenterPoint) {
             wpd.graphicsWidget.clearData();
-            let oriDataCtx = this._ctx.oriDataCtx;
-            let imagePt = {
+            const oriDataCtx = this._ctx.oriDataCtx;
+            const imagePt = {
                 x: (this._topImageCorner.x + this._imagePos.x) / 2,
                 y: (this._topImageCorner.y + this._imagePos.y) / 2,
             };
@@ -267,12 +267,12 @@ wpd.BoundingBoxTool = class extends wpd.Tool {
 
     // is the screenPos on an active hotspot? if yes, then return the type
     _getHotspot(screenPos) {
-        let hotspots = ['nw', 'ne', 'se', 'sw', 'n', 'e', 's', 'w', 'c'];
-        let radius = 8; // distance from the center
-        let pointCoords = this._hotspotCoords;
+        const hotspots = ['nw', 'ne', 'se', 'sw', 'n', 'e', 's', 'w', 'c'];
+        const radius = 8; // distance from the center
+        const pointCoords = this._hotspotCoords;
         for (let ptIdx = 0; ptIdx < pointCoords.length; ptIdx++) {
-            let pt = pointCoords[ptIdx];
-            let dist2 = (pt.x - screenPos.x) * (pt.x - screenPos.x) +
+            const pt = pointCoords[ptIdx];
+            const dist2 = (pt.x - screenPos.x) * (pt.x - screenPos.x) +
                 (pt.y - screenPos.y) * (pt.y - screenPos.y);
             if (dist2 < radius * radius) {
                 return hotspots[ptIdx];
@@ -298,4 +298,4 @@ wpd.BoundingBoxTool = class extends wpd.Tool {
             this._drawCropBox();
         }
     }
-}
+};
