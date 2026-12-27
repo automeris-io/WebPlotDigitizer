@@ -653,3 +653,50 @@ QUnit.test("Time X axes: the same values whatever the day, projects saved on ano
         assert.equal(algo.getParams().xmin, 13.5 * H, "saved again as the time of day");
     }
 });
+
+QUnit.test("X step and X step w/ interpolation bound extreme step counts and set wide numeric defaults (#499)", function(assert) {
+    const calib = new wpd.Calibration(2);
+    calib.addPoint(0, 99, "0", "0");
+    calib.addPoint(99, 99, "10000", "0");
+    calib.addPoint(0, 99, "0", "0");
+    calib.addPoint(0, 0, "0", "10");
+    const axes = new wpd.XYAxes();
+    axes.calibrate(calib, false, false);
+
+    const ad = new wpd.AutoDetectionData();
+    ad.imageWidth = 100;
+    ad.imageHeight = 100;
+    ad.binaryData = new Set();
+    for (let px = 0; px < 100; px++) {
+        ad.binaryData.add(50 * 100 + px);
+    }
+
+    const xstep = new wpd.AveragingWindowWithStepSizeAlgo();
+    const list = xstep.getParamList(axes);
+    assert.equal(list.delx[2], 200, "X Step scales default ΔX to 1/50 of wide numeric X range");
+
+    // Tiny ΔX does not hang in either algorithm
+    const ds = new wpd.Dataset();
+    xstep.setParams({
+        xmin: 0,
+        delx: 1e-6,
+        xmax: 10000,
+        ymin: 0,
+        ymax: 10,
+        lineWidth: 10
+    });
+    xstep.run(ad, ds, axes);
+    assert.equal(ds.getCount(), 0, "X Step rejects excessive step count");
+
+    const interp = new wpd.XStepWithInterpolationAlgo();
+    interp.setParams({
+        xmin: 0,
+        delx: 1e-6,
+        xmax: 10000,
+        ymin: 0,
+        ymax: 10,
+        smoothing: 5
+    });
+    interp.run(ad, ds, axes);
+    assert.equal(ds.getCount(), 0, "X Step w/ Interpolation rejects excessive step count");
+});

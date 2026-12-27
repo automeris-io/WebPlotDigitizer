@@ -506,8 +506,11 @@ wpd.vision = (function() {
         // neighbours p2..p9: N, NE, E, SE, S, SW, W, NW
         const off = [-w, -w + 1, 1, w + 1, w, w - 1, -1, -w - 1];
         const del = new Int32Array(n);
+        const maxPasses = opts.maxPasses != null ? opts.maxPasses : 200;
         let changed = true;
-        while (changed) {
+        let iter = 0;
+        while (changed && iter < maxPasses) {
+            iter++;
             changed = false;
             for (let pass = 0; pass < 2; pass++) {
                 let nd = 0;

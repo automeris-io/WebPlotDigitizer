@@ -130,3 +130,45 @@ QUnit.test("dataset is cleared before run", function(assert) {
     let pt = ds.getPixel(0);
     assert.ok(Math.abs(pt.x - 2.5) < 1e-10, "new point is at x=2.5");
 });
+
+QUnit.test("non-positive step sizes and dense masks stay fast (#499)", function(assert) {
+    const W = 200,
+        H = 200;
+    const m = new wpd.Mask(W, H);
+    for (let i = 0; i < W * H; i++) {
+        m.add(i);
+    }
+    const ds = new wpd.Dataset();
+    const t0 = performance.now();
+    new wpd.AveragingWindowCore(m, H, W, 0, 0, ds).run();
+    const ms = performance.now() - t0;
+    assert.ok(ds.getCount() > 0, "non-positive dx/dy falls back cleanly");
+    assert.ok(ms < 500, `dense 200x200 mask finished in ${Math.round(ms)} ms`);
+
+    // BlobDetectorAlgo on a filled 100x100 square computes exact area, centroid and moment
+    const bW = 100,
+        bH = 100;
+    const bm = new wpd.Mask(bW, bH);
+    for (let y = 10; y < 20; y++) {
+        for (let x = 30; x < 40; x++) {
+            bm.add(y * bW + x);
+        }
+    }
+    const ad = new wpd.AutoDetectionData();
+    ad.imageWidth = bW;
+    ad.imageHeight = bH;
+    ad.binaryData = bm;
+    const bds = new wpd.Dataset();
+    const blobAlgo = new wpd.BlobDetectorAlgo();
+    blobAlgo.setParams({
+        minDia: 0,
+        maxDia: 5000
+    });
+    blobAlgo.run(ad, bds, new wpd.ImageAxes());
+    assert.equal(bds.getCount(), 1, "one 10x10 blob");
+    const bpt = bds.getPixel(0);
+    assert.ok(Math.abs(bpt.x - 35) < 1e-6 && Math.abs(bpt.y - 15) < 1e-6, "centroid at (35, 15)");
+    assert.equal(bpt.metadata.area, 100, "area = 100");
+    // sum of (x - 34.5)^2 + (y - 14.5)^2 over 10x10 grid = 2 * 10 * (10*(10^2-1)/12) = 1650
+    assert.ok(Math.abs(bpt.metadata.moment - 1650) < 1e-6, "moment = 1650");
+});

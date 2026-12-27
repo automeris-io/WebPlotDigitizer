@@ -392,7 +392,16 @@ wpd.curveTracker = (function() {
         const out = [];
         for (const g of groups) {
             const T = g.tracks;
-            if (T.length > 6) {
+            let states = 1;
+            if (T.length <= 6) {
+                for (const t of T) {
+                    states *= (byTrack.get(t).length + 1);
+                    if (states > 4096) {
+                        break;
+                    }
+                }
+            }
+            if (T.length > 6 || states > 4096) {
                 // nearest first
                 const used = new Set();
                 const all = [];
@@ -577,21 +586,43 @@ wpd.curveTracker = (function() {
         let pieces = tracks.filter((t) => t.pts.length >= 3);
         pieces.sort((a, b) => a.pts[0][0] - b.pts[0][0]);
         const joinGap = Math.max(4 * maxGap, 40);
+        const fitCache = new Map();
+        const fitOf = (p) => {
+            if (!fitCache.has(p)) {
+                fitCache.set(p, fit(p.pts, hist));
+            }
+            return fitCache.get(p);
+        };
+        const lowerByStartX = (x) => {
+            let lo = 0,
+                hi = pieces.length;
+            while (lo < hi) {
+                const mid = (lo + hi) >> 1;
+                if (pieces[mid].pts[0][0] <= x) {
+                    lo = mid + 1;
+                } else {
+                    hi = mid;
+                }
+            }
+            return lo;
+        };
         let joined = true;
         while (joined) {
             joined = false;
             let best = null;
             for (const a of pieces) {
                 const end = a.pts[a.pts.length - 1];
-                const fa = fit(a.pts, hist);
-                for (const b of pieces) {
+                const fa = fitOf(a);
+                const startIdx = lowerByStartX(end[0]);
+                for (let bi = startIdx; bi < pieces.length; bi++) {
+                    const b = pieces[bi];
                     if (a === b) {
                         continue;
                     }
                     const start = b.pts[0];
                     const gap = start[0] - end[0];
-                    if (gap <= 0 || gap > joinGap) {
-                        continue;
+                    if (gap > joinGap) {
+                        break;
                     }
                     const off = Math.abs(fa.at(start[0]) - start[1]);
                     const gate = 3 + 0.15 * gap;
@@ -607,6 +638,8 @@ wpd.curveTracker = (function() {
             if (best) {
                 // b must not have a better predecessor ending later
                 best.a.pts = best.a.pts.concat(best.b.pts);
+                fitCache.delete(best.a);
+                fitCache.delete(best.b);
                 pieces = pieces.filter((p) => p !== best.b);
                 joined = true;
             }

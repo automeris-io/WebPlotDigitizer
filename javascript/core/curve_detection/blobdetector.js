@@ -42,12 +42,8 @@ wpd.BlobDetectorAlgo = class extends wpd.ExtractionAlgo {
 
     run(autoDetector, dataSeries, axes, imageData) {
         this._wasRun = true;
-        let dw = autoDetector.imageWidth,
-            dh = autoDetector.imageHeight,
-            pixelVisited = [],
-            blobCount = 0,
-            blobs = [],
-            xi, yi, blobPtIndex, bIndex, nxi, nyi, bxi, byi, pcount, dia;
+        const dw = autoDetector.imageWidth;
+        const dh = autoDetector.imageHeight;
 
         if (dw <= 0 || dh <= 0 || autoDetector.binaryData == null ||
             autoDetector.binaryData.size === 0) {
@@ -57,86 +53,77 @@ wpd.BlobDetectorAlgo = class extends wpd.ExtractionAlgo {
         dataSeries.clearAll();
         dataSeries.setMetadataKeys(["area", "moment"]);
 
-        for (xi = 0; xi < dw; xi++) {
-            for (yi = 0; yi < dh; yi++) {
-                if (autoDetector.binaryData.has(yi * dw + xi) &&
-                    !(pixelVisited[yi * dw + xi] === true)) {
+        const bytes = autoDetector.binaryData instanceof wpd.Mask &&
+            autoDetector.binaryData.data.length === dw * dh ?
+            autoDetector.binaryData.data : null;
+        const has = bytes ? (idx) => bytes[idx] === 1 : (idx) => autoDetector.binaryData.has(idx);
 
-                    pixelVisited[yi * dw + xi] = true;
+        const total = dw * dh;
+        const pixelVisited = new Uint8Array(total);
+        const queue = new Int32Array(Math.min(total, autoDetector.binaryData.size + 1));
 
-                    bIndex = blobs.length;
+        for (let xi = 0; xi < dw; xi++) {
+            for (let yi = 0; yi < dh; yi++) {
+                const startIdx = yi * dw + xi;
+                if (!pixelVisited[startIdx] && has(startIdx)) {
+                    pixelVisited[startIdx] = 1;
+                    let head = 0;
+                    let tail = 0;
+                    queue[tail++] = startIdx;
 
-                    blobs[bIndex] = {
-                        pixels: [{
-                            x: xi,
-                            y: yi
-                        }],
-                        centroid: {
-                            x: xi,
-                            y: yi
-                        },
-                        area: 1.0,
-                        moment: 0.0
-                    };
+                    // accumulate shifted sums relative to (xi, yi) for numerical stability
+                    let sx = 0;
+                    let sy = 0;
+                    let sxx = 0;
+                    let syy = 0;
+                    let count = 1;
 
-                    blobPtIndex = 0;
-                    while (blobPtIndex < blobs[bIndex].pixels.length) {
-                        bxi = blobs[bIndex].pixels[blobPtIndex].x;
-                        byi = blobs[bIndex].pixels[blobPtIndex].y;
+                    while (head < tail) {
+                        const cur = queue[head++];
+                        const bxi = cur % dw;
+                        const byi = (cur - bxi) / dw;
 
-                        for (nxi = bxi - 1; nxi <= bxi + 1; nxi++) {
-                            for (nyi = byi - 1; nyi <= byi + 1; nyi++) {
-                                if (nxi >= 0 && nyi >= 0 && nxi < dw && nyi < dh) {
-                                    if (!(pixelVisited[nyi * dw + nxi] === true) &&
-                                        autoDetector.binaryData.has(nyi * dw + nxi)) {
-
-                                        pixelVisited[nyi * dw + nxi] = true;
-
-                                        pcount = blobs[bIndex].pixels.length;
-
-                                        blobs[bIndex].pixels[pcount] = {
-                                            x: nxi,
-                                            y: nyi
-                                        };
-
-                                        blobs[bIndex].centroid.x =
-                                            (blobs[bIndex].centroid.x * pcount + nxi) /
-                                            (pcount + 1.0);
-                                        blobs[bIndex].centroid.y =
-                                            (blobs[bIndex].centroid.y * pcount + nyi) /
-                                            (pcount + 1.0);
-                                        blobs[bIndex].area = blobs[bIndex].area + 1.0;
-                                    }
+                        for (let nxi = bxi - 1; nxi <= bxi + 1; nxi++) {
+                            if (nxi < 0 || nxi >= dw) {
+                                continue;
+                            }
+                            for (let nyi = byi - 1; nyi <= byi + 1; nyi++) {
+                                if (nyi < 0 || nyi >= dh) {
+                                    continue;
+                                }
+                                const nIdx = nyi * dw + nxi;
+                                if (!pixelVisited[nIdx] && has(nIdx)) {
+                                    pixelVisited[nIdx] = 1;
+                                    queue[tail++] = nIdx;
+                                    const dx = nxi - xi;
+                                    const dy = nyi - yi;
+                                    sx += dx;
+                                    sy += dy;
+                                    sxx += dx * dx;
+                                    syy += dy * dy;
+                                    count++;
                                 }
                             }
                         }
-                        blobPtIndex = blobPtIndex + 1;
+                    }
+
+                    const centroidX = xi + sx / count;
+                    const centroidY = yi + sy / count;
+                    const moment = Math.max(0, (sxx - sx * sx / count) + (syy - sy * sy / count));
+                    let area = count;
+                    if (axes instanceof wpd.MapAxes) {
+                        area = axes.pixelToDataArea(area);
+                    }
+
+                    const dia = 2.0 * Math.sqrt(area / Math.PI);
+                    if (dia <= this._maxDia && dia >= this._minDia) {
+                        // add 0.5 pixel offset to shift to the center of the pixels.
+                        dataSeries.addPixel(centroidX + 0.5, centroidY + 0.5, {
+                            "area": area,
+                            "moment": moment
+                        });
                     }
                 }
-            }
-        }
-
-        for (bIndex = 0; bIndex < blobs.length; bIndex++) {
-            blobs[bIndex].moment = 0;
-            for (blobPtIndex = 0; blobPtIndex < blobs[bIndex].pixels.length; blobPtIndex++) {
-                blobs[bIndex].moment =
-                    blobs[bIndex].moment +
-                    (blobs[bIndex].pixels[blobPtIndex].x - blobs[bIndex].centroid.x) *
-                    (blobs[bIndex].pixels[blobPtIndex].x - blobs[bIndex].centroid.x) +
-                    (blobs[bIndex].pixels[blobPtIndex].y - blobs[bIndex].centroid.y) *
-                    (blobs[bIndex].pixels[blobPtIndex].y - blobs[bIndex].centroid.y);
-            }
-            if (axes instanceof wpd.MapAxes) {
-                blobs[bIndex].area = axes.pixelToDataArea(blobs[bIndex].area);
-            }
-
-            dia = 2.0 * Math.sqrt(blobs[bIndex].area / Math.PI);
-            if (dia <= this._maxDia && dia >= this._minDia) {
-                // add 0.5 pixel offset to shift to the center of the pixels.
-                dataSeries.addPixel(blobs[bIndex].centroid.x + 0.5, blobs[bIndex].centroid.y + 0.5, {
-                    "area": blobs[bIndex].area,
-                    "moment": blobs[bIndex].moment
-                });
             }
         }
     }

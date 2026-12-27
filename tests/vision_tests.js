@@ -701,3 +701,40 @@ QUnit.test("dilateDisc is the distance transform within r, and its complement er
         }
     }
 });
+
+QUnit.test("template matcher squeezeTemplate and extractTemplate do not hang on 1-px or empty regions (#499)", function(assert) {
+    const W = 100,
+        H = 100;
+    const ad = new wpd.AutoDetectionData();
+    ad.imageWidth = W;
+    ad.imageHeight = H;
+    // single 1-px-wide vertical stroke: previously triggered an infinite loop in squeezeTemplate
+    ad.binaryData = wpd.Mask.fromSet([40 * W + 50, 41 * W + 50, 42 * W + 50], W, H);
+    const algo = new wpd.TemplateMatcherAlgo();
+    algo.setSeedPixel({
+        x: 50,
+        y: 41
+    });
+    const templ = algo.extractTemplate(ad);
+    assert.ok(templ != null && templ.data.size === 3, "1-px-wide feature extracted cleanly");
+
+    // empty bbox in squeezeTemplate returns null instead of looping forever
+    algo.imageWidth = W;
+    algo.imageHeight = H;
+    algo.binaryData = new wpd.Mask(W, H);
+    assert.strictEqual(algo.squeezeTemplate({
+        xmin: 10,
+        xmax: 20,
+        ymin: 10,
+        ymax: 20
+    }), null, "empty bbox returns null");
+
+    // skeleton respects maxPasses on a large solid mask
+    const solid = maskFromRects(100, 100, [
+        [2, 2, 98, 98]
+    ]);
+    const partial = wpd.vision.skeleton(solid, {
+        maxPasses: 3
+    });
+    assert.ok(partial.size > 0 && partial.size < solid.size, "skeleton stops cleanly at maxPasses");
+});

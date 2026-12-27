@@ -165,12 +165,25 @@ wpd.strokeClass = (function() {
             c.elong = Math.sqrt(l1 / l2);
             c.length = Math.max(c.w, c.h);
         }
-        const box = opts.box || {
-            x0: Math.min(...comps.map(c => c.bbox.x0)),
-            x1: Math.max(...comps.map(c => c.bbox.x1)) + 1,
-            y0: Math.min(...comps.map(c => c.bbox.y0)),
-            y1: Math.max(...comps.map(c => c.bbox.y1)) + 1
-        };
+        let box = opts.box;
+        if (!box) {
+            let x0 = Infinity,
+                x1 = -Infinity,
+                y0 = Infinity,
+                y1 = -Infinity;
+            for (const c of comps) {
+                if (c.bbox.x0 < x0) x0 = c.bbox.x0;
+                if (c.bbox.x1 > x1) x1 = c.bbox.x1;
+                if (c.bbox.y0 < y0) y0 = c.bbox.y0;
+                if (c.bbox.y1 > y1) y1 = c.bbox.y1;
+            }
+            box = {
+                x0: x0,
+                x1: x1 + 1,
+                y0: y0,
+                y1: y1 + 1
+            };
+        }
         const bw = Math.max(1, box.x1 - box.x0);
         // coverage along x
         const cols = new Uint8Array(width);
@@ -221,12 +234,35 @@ wpd.strokeClass = (function() {
         if (rects.length >= 2 && share(rects) >= 0.7) {
             const alike = (v) => v.filter(x => Math.abs(x - median(v)) <= 2).length >= 0.8 * v.length;
             const common = (v) => v.filter(x => Math.abs(x - median(v)) <= 3).length >= 0.7 * rects.length;
-            const edges = (a, b) => {
-                // the base: the edge value shared by most rectangles
-                const all = rects.map(a).concat(rects.map(b));
-                let best = 0;
-                for (const e of all) {
-                    best = Math.max(best, rects.filter(c => Math.abs(a(c) - e) <= 3 || Math.abs(b(c) - e) <= 3).length);
+            const edges = (a, b, maxCoord) => {
+                // the base: the edge value shared by most rectangles (within ±3 px),
+                // computed in O(R + maxCoord) via a difference array
+                const len = Math.max(1, maxCoord) + 8;
+                const diff = new Int32Array(len);
+                for (const c of rects) {
+                    const u = Math.round(a(c)),
+                        v = Math.round(b(c));
+                    const lo1 = Math.max(0, Math.min(u, v) - 3),
+                        hi1 = Math.min(len - 2, Math.min(u, v) + 3);
+                    const lo2 = Math.max(0, Math.max(u, v) - 3),
+                        hi2 = Math.min(len - 2, Math.max(u, v) + 3);
+                    if (lo2 <= hi1 + 1) {
+                        diff[lo1]++;
+                        diff[hi2 + 1]--;
+                    } else {
+                        diff[lo1]++;
+                        diff[hi1 + 1]--;
+                        diff[lo2]++;
+                        diff[hi2 + 1]--;
+                    }
+                }
+                let best = 0,
+                    cur = 0;
+                for (let e = 0; e < len; e++) {
+                    cur += diff[e];
+                    if (cur > best) {
+                        best = cur;
+                    }
                 }
                 return best >= 0.7 * rects.length;
             };
@@ -236,7 +272,7 @@ wpd.strokeClass = (function() {
             const markers = rects.filter(c => c.length <= 24 && Math.abs(c.w - c.h) <= 0.35 * c.length).length >=
                 0.7 * rects.length && alike(rects.map(c => c.w)) && alike(rects.map(c => c.h));
             if (!dashes && !markers && (alike(rects.map(c => c.w)) || alike(rects.map(c => c.h)) ||
-                    edges(c => c.bbox.y0, c => c.bbox.y1) || edges(c => c.bbox.x0, c => c.bbox.x1) ||
+                    edges(c => c.bbox.y0, c => c.bbox.y1, height) || edges(c => c.bbox.x0, c => c.bbox.x1, width) ||
                     common(rects.map(c => c.bbox.y1)))) {
                 out.kind = 'bars';
                 return out;
@@ -300,9 +336,16 @@ wpd.strokeClass = (function() {
                     }
                 }
             }
+            // very dense masks (e.g. background color selected) are not lines;
+            // avoid thinning millions of pixels
+            if (lm.size > 0.35 * width * height) {
+                out.kind = 'mixed';
+                return out;
+            }
             const skel = wpd.vision.skeleton(lm, {
                 width: width,
-                height: height
+                height: height,
+                maxPasses: 40
             });
             out.strokeWidth = +strokeWidth(lm, width, height).toFixed(1);
             // thick spots along the skeleton: markers on the line. The
@@ -310,10 +353,20 @@ wpd.strokeClass = (function() {
             // over their box and a pixel more each way: the nearest pixel off
             // the lines is always in there (the box's border is off them), so
             // the distances are the same as over the whole image.
-            const bx0 = Math.max(0, Math.min(...long.map(c => c.bbox.x0)) - 1),
-                by0 = Math.max(0, Math.min(...long.map(c => c.bbox.y0)) - 1),
-                bx1 = Math.min(width - 1, Math.max(...long.map(c => c.bbox.x1)) + 1),
-                by1 = Math.min(height - 1, Math.max(...long.map(c => c.bbox.y1)) + 1);
+            let minX = width,
+                minY = height,
+                maxX = -1,
+                maxY = -1;
+            for (const c of long) {
+                if (c.bbox.x0 < minX) minX = c.bbox.x0;
+                if (c.bbox.y0 < minY) minY = c.bbox.y0;
+                if (c.bbox.x1 > maxX) maxX = c.bbox.x1;
+                if (c.bbox.y1 > maxY) maxY = c.bbox.y1;
+            }
+            const bx0 = Math.max(0, minX - 1),
+                by0 = Math.max(0, minY - 1),
+                bx1 = Math.min(width - 1, maxX + 1),
+                by1 = Math.min(height - 1, maxY + 1);
             const cw = bx1 - bx0 + 1,
                 ch = by1 - by0 + 1;
             const crop = new Uint8Array(cw * ch);
@@ -361,19 +414,54 @@ wpd.strokeClass = (function() {
         // many small pieces
         // dots close together along a path (scattered small dots are markers)
         const dots = comps.filter(c => c.length <= 4 && c.area <= 12);
-        const nearest = (list) => median(list.slice(0, 2000).map((a, i) => {
-            let best = Infinity;
-            list.forEach((b, j) => {
-                if (i !== j) {
-                    best = Math.min(best, Math.hypot(a.centroid[0] - b.centroid[0], a.centroid[1] - b.centroid[1]));
+        const nearestWithin = (list, limit) => {
+            const cell = Math.max(4, limit);
+            const grid = new Map();
+            for (let i = 0; i < list.length; i++) {
+                const gx = Math.floor(list[i].centroid[0] / cell);
+                const gy = Math.floor(list[i].centroid[1] / cell);
+                const key = gx + ',' + gy;
+                let bucket = grid.get(key);
+                if (!bucket) {
+                    bucket = [];
+                    grid.set(key, bucket);
                 }
-            });
-            return best;
-        }));
-        if (dots.length >= 8 && share(dots) >= 0.6 && nearest(dots) <= 4 * median(dots.map(c => c.length)) + 2) {
-            out.kind = 'dotted';
-            out.dashes = dots.length;
-            return out;
+                bucket.push(i);
+            }
+            const step = Math.max(1, Math.floor(list.length / 2000));
+            const dists = [];
+            for (let i = 0; i < list.length; i += step) {
+                const a = list[i];
+                const gx = Math.floor(a.centroid[0] / cell);
+                const gy = Math.floor(a.centroid[1] / cell);
+                let best = Infinity;
+                for (let dy = -1; dy <= 1; dy++) {
+                    for (let dx = -1; dx <= 1; dx++) {
+                        const bucket = grid.get((gx + dx) + ',' + (gy + dy));
+                        if (!bucket) {
+                            continue;
+                        }
+                        for (const j of bucket) {
+                            if (j !== i) {
+                                const d = Math.hypot(a.centroid[0] - list[j].centroid[0], a.centroid[1] - list[j].centroid[1]);
+                                if (d < best) {
+                                    best = d;
+                                }
+                            }
+                        }
+                    }
+                }
+                dists.push(best);
+            }
+            return median(dists);
+        };
+        if (dots.length >= 8 && share(dots) >= 0.6) {
+            const dotLimit = 4 * median(dots.map(c => c.length)) + 2;
+            if (nearestWithin(dots, dotLimit) <= dotLimit) {
+                out.kind = 'dotted';
+                out.dashes = dots.length;
+                return out;
+            }
         }
         const dashes = comps.filter(c => c.elong >= 2.5 && c.length >= 4 && c.length <= Math.max(40, 0.15 * bw));
         if (dashes.length >= 5 && share(dashes) >= 0.6 && spread(dashes.map(c => c.length)) <= 0.4) {

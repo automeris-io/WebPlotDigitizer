@@ -65,6 +65,8 @@ wpd.AveragingWindowWithStepSizeAlgo = class extends wpd.ExtractionAlgo {
             // dates are in milliseconds: a step of 0.1 would take forever
             if (axes.isDate(0)) {
                 this._delx = wpd.ExtractionAlgo.dates.niceStep(bounds.x1, bounds.x2, 100);
+            } else if (isFinite(bounds.x1) && isFinite(bounds.x2) && bounds.x2 !== bounds.x1) {
+                this._delx = Math.abs(bounds.x2 - bounds.x1) / 50.0;
             }
         }
     }
@@ -84,10 +86,15 @@ wpd.AveragingWindowWithStepSizeAlgo = class extends wpd.ExtractionAlgo {
 
         // a step that is zero, negative or too small to reach X_max in a
         // reasonable number of iterations would hang the browser
-        if (!(this._delx > 0) || !isFinite(this._delx) ||
-            (this._xmax - this._xmin) / this._delx > 1e6) {
+        const maxSteps = 100000;
+        const steps = (this._xmax - this._xmin) / this._delx;
+        if (!(this._delx > 0) || !isFinite(this._delx) || !isFinite(steps) ||
+            steps < 0 || steps > maxSteps) {
             return;
         }
+        const maxDpix = Math.max(autoDetector.imageWidth, autoDetector.imageHeight, 1000) * 4;
+        let totalSamples = 0;
+        const maxTotalSamples = 2e7;
 
         for (xi = this._xmin; xi <= this._xmax; xi += this._delx) {
             stepPix = 1;
@@ -102,6 +109,16 @@ wpd.AveragingWindowWithStepSizeAlgo = class extends wpd.ExtractionAlgo {
 
             dpix = Math.sqrt((ymaxPix - yminPix) * (ymaxPix - yminPix) +
                 (xmaxPix - xminPix) * (xmaxPix - xminPix));
+            if (!isFinite(dpix) || dpix <= 0) {
+                continue;
+            }
+            if (dpix > maxDpix) {
+                dpix = maxDpix;
+            }
+            totalSamples += dpix + 1;
+            if (totalSamples > maxTotalSamples) {
+                break;
+            }
             rUnitPerPix = (this._ymax - this._ymin) / dpix;
 
             blobActive = false;

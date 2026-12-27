@@ -68,7 +68,31 @@ wpd.markerFinder = (function() {
             const near = comps.filter(c => c.compact && Math.abs(c.extent - opts.size) <= Math.max(1.5, 0.25 * opts.size));
             area = near.length ? median(near.map(c => c.area)) : Math.PI * opts.size * opts.size / 4;
         } else {
-            const countNear = (a) => comps.filter(d => d.compact && Math.abs(d.area - a) <= 0.25 * a).length;
+            const compactAreas = comps.filter(c => c.compact).map(c => c.area).sort((a, b) => a - b);
+            const countNear = (a) => {
+                const tol = 0.25 * a;
+                let lo = 0,
+                    hi = compactAreas.length;
+                while (lo < hi) {
+                    const mid = (lo + hi) >> 1;
+                    if (compactAreas[mid] < a - tol) {
+                        lo = mid + 1;
+                    } else {
+                        hi = mid;
+                    }
+                }
+                let lo2 = lo,
+                    hi2 = compactAreas.length;
+                while (lo2 < hi2) {
+                    const mid = (lo2 + hi2) >> 1;
+                    if (compactAreas[mid] <= a + tol) {
+                        lo2 = mid + 1;
+                    } else {
+                        hi2 = mid;
+                    }
+                }
+                return lo2 - lo;
+            };
             let best = 0;
             for (const c of comps) {
                 if (!c.compact) {
@@ -148,7 +172,13 @@ wpd.markerFinder = (function() {
             }
             return [sx / n, sy / n];
         };
-        const r = Math.ceil((drawn ? drawn.size : Math.max(...singles.map(c => c.extent))) / 2) + 1;
+        let maxSingleExtent = 0;
+        for (const c of singles) {
+            if (c.extent > maxSingleExtent) {
+                maxSingleExtent = c.extent;
+            }
+        }
+        const r = Math.ceil((drawn ? drawn.size : maxSingleExtent) / 2) + 1;
         const tw = 2 * r + 1;
         const T = new Float32Array(tw * tw);
         if (drawn) {
@@ -225,6 +255,7 @@ wpd.markerFinder = (function() {
         const markers = [];
         // (explainAway: the pixels of a piece already under a placed template)
         let explained = null;
+        let posToQ = null;
         // likeness of the ink around (cx, cy) to the template (cosine)
         const likeness = (cx, cy, only) => {
             let tp = 0,
@@ -276,10 +307,17 @@ wpd.markerFinder = (function() {
         // a larger piece: templates placed where they cover unexplained ink
         // of the piece and little background, best first
         function explainAway(c) {
+            // giant filled/background blobs are not overlapping markers
+            if (c.area > Math.min(250000, 0.35 * W * H)) {
+                return;
+            }
             const placed = [];
             const L = c.label;
             if (explained == null) {
                 explained = new Uint8Array(W * H);
+            }
+            if (posToQ == null) {
+                posToQ = new Int32Array(W * H).fill(-1);
             }
             // the piece's pixels: those labeled L (all in its box)
             const inPiece = (j) => labels[j] === L;
@@ -287,6 +325,7 @@ wpd.markerFinder = (function() {
             for (let y = c.bbox.y0; y <= c.bbox.y1; y++) {
                 for (let x = c.bbox.x0; x <= c.bbox.x1; x++) {
                     if (labels[y * W + x] === L) {
+                        posToQ[y * W + x] = centers.length;
                         centers.push(y * W + x);
                     }
                 }
@@ -361,18 +400,23 @@ wpd.markerFinder = (function() {
                     }
                 }
                 // scores change only near the placed template
-                for (let q = 0; q < nC; q++) {
-                    if (!alive[q]) {
-                        continue;
-                    }
-                    const i = centers[q],
-                        x = i % W,
-                        y = (i - x) / W;
-                    if (Math.abs(x - bx) <= 2 * r && Math.abs(y - by) <= 2 * r) {
-                        scores[q] = score(i);
+                const uy0 = Math.max(c.bbox.y0, by - 2 * r),
+                    uy1 = Math.min(c.bbox.y1, by + 2 * r),
+                    ux0 = Math.max(c.bbox.x0, bx - 2 * r),
+                    ux1 = Math.min(c.bbox.x1, bx + 2 * r);
+                for (let y = uy0; y <= uy1; y++) {
+                    const row = y * W;
+                    for (let x = ux0; x <= ux1; x++) {
+                        const q = posToQ[row + x];
+                        if (q >= 0 && alive[q]) {
+                            scores[q] = score(row + x);
+                        }
                     }
                 }
                 alive[bq] = 0;
+            }
+            for (let q = 0; q < nC; q++) {
+                posToQ[centers[q]] = -1;
             }
             // each center again with the others in place: the ink they
             // explain left out (twice, nearest neighbors first)

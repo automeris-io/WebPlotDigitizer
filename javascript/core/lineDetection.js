@@ -91,7 +91,8 @@ wpd.lineDetection = (function() {
             const uc = (u0 + u1) / 2;
 
             // vote: for each small angle, how many ink pixels fall on each
-            // line v = b + (u - uc) * slope (1 px bins)
+            // line v = b + (u - uc) * slope (1 px bins); subsample on very
+            // dense/large images so voting stays fast
             const pts = [];
             for (let v = v0; v < v1; v++) {
                 for (let u = u0; u < u1; u++) {
@@ -100,6 +101,8 @@ wpd.lineDetection = (function() {
                     }
                 }
             }
+            const stridePts = Math.max(1, Math.floor((pts.length / 2) / 80000));
+            const stepIdx = stridePts * 2;
             const nBins = v1 - v0 + 2 * Math.ceil((u1 - u0) * Math.tan(maxAngle * Math.PI / 180)) + 4;
             const shift = Math.ceil((u1 - u0) * Math.tan(maxAngle * Math.PI / 180)) + 2 - v0;
             const best = new Float64Array(nBins);
@@ -109,7 +112,7 @@ wpd.lineDetection = (function() {
             for (let k = -steps; k <= steps; k++) {
                 const slope = Math.tan(k * 0.05 * Math.PI / 180);
                 acc.fill(0);
-                for (let i = 0; i < pts.length; i += 2) {
+                for (let i = 0; i < pts.length; i += stepIdx) {
                     const b = Math.round(pts[i + 1] - (pts[i] - uc) * slope) + shift;
                     if (b >= 0 && b < nBins) {
                         acc[b]++;
@@ -125,13 +128,14 @@ wpd.lineDetection = (function() {
             }
 
             // candidate lines: bins with enough votes that are local maxima
+            const minVotes = minRun / stridePts;
             const cands = [];
             for (let b = 0; b < nBins; b++) {
-                if (best[b] >= minRun && (b === 0 || best[b] >= best[b - 1]) && (b === nBins - 1 || best[b] > best[b + 1])) {
+                if (best[b] >= minVotes && (b === 0 || best[b] >= best[b - 1]) && (b === nBins - 1 || best[b] > best[b + 1])) {
                     cands.push({
                         b: b - shift,
                         slope: bestSlope[b],
-                        votes: best[b]
+                        votes: best[b] * stridePts
                     });
                 }
             }

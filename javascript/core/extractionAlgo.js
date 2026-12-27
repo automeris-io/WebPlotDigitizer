@@ -257,8 +257,12 @@ wpd.XColumnSampler = class {
     // while it has not passed `to` (none for a step of 0 or NaN)
     column(x, from, step, to) {
         const hits = [];
+        if (!isFinite(step) || step === 0 || !isFinite(from) || !isFinite(to)) {
+            return hits;
+        }
+        const maxSteps = Math.max(this._width, this._height, 1000) * 8;
         let y = from;
-        while ((step > 0 && y <= to) || (step < 0 && y >= to)) {
+        for (let k = 0; k < maxSteps && ((step > 0 && y <= to) || (step < 0 && y >= to)); k++) {
             const p = this.toPixel(x, y);
             if (this.contains(p) && this.isInk(p)) {
                 hits.push(y);
