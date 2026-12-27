@@ -27,7 +27,7 @@ wpd.plotDataProvider = (function() {
     }
 
     function getData() {
-        var axes = wpd.appData.getPlotData().getAxesForDataset(_ds);
+        const axes = wpd.appData.getPlotData().getAxesForDataset(_ds);
 
         if (axes instanceof wpd.BarAxes) {
             return getBarAxesData(_ds, axes);
@@ -494,14 +494,14 @@ wpd.measurementDataProvider = (function() {
     }
 
     function getData() {
-        var fields = [],
-            fieldDateFormat = [],
-            rawData = [],
-            isFieldSortable = [],
-            plotData = wpd.appData.getPlotData(),
-            axes = plotData.getAxesForMeasurement(_ms),
-            isMap = axes != null && (axes instanceof wpd.MapAxes),
-            conni;
+        let fields = [];
+        const fieldDateFormat = [];
+        const rawData = [];
+        let isFieldSortable = [];
+        const plotData = wpd.appData.getPlotData();
+        const axes = plotData.getAxesForMeasurement(_ms);
+        const isMap = axes != null && (axes instanceof wpd.MapAxes);
+        let conni;
 
         if (_ms instanceof wpd.DistanceMeasurement) {
             for (conni = 0; conni < _ms.connectionCount(); conni++) {

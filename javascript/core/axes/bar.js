@@ -19,173 +19,172 @@
 
 var wpd = wpd || {};
 
-wpd.BarAxes = (function() {
-    var AxesObj = function() {
+wpd.BarAxes = class extends wpd.AxesBase {
+    constructor() {
+        super();
         // Throughout this code, it is assumed that "y" is the continuous axes and "x" is
         // the discrete axes. In practice, this shouldn't matter even if the orientation
         // is different.
-        var isCalibrated = false,
-            isLogScale = false,
-            isRotatedAxes = false,
-            x1, y1, x2, y2, p1, p2,
-            orientation;
-
-        this.isCalibrated = function() {
-            return isCalibrated;
-        };
+        this._isCalibrated = false;
+        this._isLogScale = false;
+        this._isRotatedAxes = false;
+        this._x1 = 0;
+        this._y1 = 0;
+        this._x2 = 0;
+        this._y2 = 0;
+        this._p1 = 0;
+        this._p2 = 0;
+        this._orientation = null;
 
         this.calibration = null;
+        this.dataPointsHaveLabels = true;
+        this.dataPointsLabelPrefix = 'Bar';
+        this.name = "Bar";
+    }
 
-        this.calibrate = function(calibration, isLog, isRotated) {
-            this.calibration = calibration;
-            isCalibrated = false;
-            const cp1 = calibration.getPoint(0),
-                cp2 = calibration.getPoint(1);
+    isCalibrated() {
+        return this._isCalibrated;
+    }
 
-            x1 = cp1.px;
-            y1 = cp1.py;
-            x2 = cp2.px;
-            y2 = cp2.py;
-            p1 = parseFloat(cp1.dy);
-            p2 = parseFloat(cp2.dy);
+    calibrate(calibration, isLog, isRotated) {
+        this.calibration = calibration;
+        this._isCalibrated = false;
+        const cp1 = calibration.getPoint(0);
+        const cp2 = calibration.getPoint(1);
 
-            if (isNaN(p1) || isNaN(p2)) {
-                return false;
-            }
+        this._x1 = cp1.px;
+        this._y1 = cp1.py;
+        this._x2 = cp2.px;
+        this._y2 = cp2.py;
+        this._p1 = parseFloat(cp1.dy);
+        this._p2 = parseFloat(cp2.dy);
 
-            if (isLog) {
-                if (!(p1 > 0 && p2 > 0)) {
-                    // log scale needs positive calibration values
-                    return false;
-                }
-                isLogScale = true;
-                p1 = Math.log(p1) / Math.log(10);
-                p2 = Math.log(p2) / Math.log(10);
-            } else {
-                isLogScale = false;
-            }
-
-            orientation = this.calculateOrientation();
-            isRotatedAxes = isRotated;
-
-            if (!isRotated) {
-                // ignore rotation and assume axes is precisely vertical or horizontal
-                if (orientation.axes == 'Y') {
-                    x2 = x1;
-                } else {
-                    y2 = y1;
-                }
-                // recalculate orientation:
-                orientation = this.calculateOrientation();
-            }
-
-            isCalibrated = true;
-            return true;
-        };
-
-        this.pixelToData = function(pxi, pyi) {
-            let data = [],
-                cC2 = ((pyi - y1) * (y2 - y1) + (x2 - x1) * (pxi - x1)) /
-                ((y2 - y1) * (y2 - y1) + (x2 - x1) * (x2 - x1));
-            // We could return X pixel value (or Y, depending on orientation) but that's not very
-            // useful. For now, just return the bar value. That's it.
-            data[0] = (p2 - p1) * cC2 + p1;
-            if (isLogScale) {
-                data[0] = Math.pow(10, data[0]);
-            }
-            return data;
-        };
-
-        this.dataToPixel = function(x, y) {
-            // not implemented yet
-            return {
-                x: 0,
-                y: 0
-            };
-        };
-
-        this.pixelToLiveString = function(pxi, pyi) {
-            const dataVal = this.pixelToData(pxi, pyi);
-            return dataVal[0].toExponential(4);
-        };
-
-        this.isLog = function() {
-            return isLogScale;
-        };
-
-        this.isRotated = function() {
-            return isRotatedAxes;
+        if (Number.isNaN(this._p1) || Number.isNaN(this._p2)) {
+            return false;
         }
 
-        this.dataPointsHaveLabels = true;
-
-        this.dataPointsLabelPrefix = 'Bar';
-
-        this.calculateOrientation = function() { // Used by auto-extract algo to switch orientation.
-            let orientationAngle = wpd.taninverse(-(y2 - y1), x2 - x1) * 180 / Math.PI,
-                orientation = {
-                    axes: 'Y',
-                    direction: 'increasing',
-                    angle: orientationAngle
-                },
-                tol = 30; // degrees.
-
-            if (Math.abs(orientationAngle - 90) < tol) {
-                orientation.axes = 'Y';
-                orientation.direction = 'increasing';
-            } else if (Math.abs(orientationAngle - 270) < tol) {
-                orientation.axes = 'Y';
-                orientation.direction = 'decreasing';
-            } else if (Math.abs(orientationAngle - 0) < tol ||
-                Math.abs(orientationAngle - 360) < tol) {
-                orientation.axes = 'X';
-                orientation.direction = 'increasing';
-            } else if (Math.abs(orientationAngle - 180) < tol) {
-                orientation.axes = 'X';
-                orientation.direction = 'decreasing';
+        if (isLog) {
+            if (!(this._p1 > 0 && this._p2 > 0)) {
+                // log scale needs positive calibration values
+                return false;
             }
+            this._isLogScale = true;
+            this._p1 = Math.log10(this._p1);
+            this._p2 = Math.log10(this._p2);
+        } else {
+            this._isLogScale = false;
+        }
 
-            return orientation;
+        this._orientation = this.calculateOrientation();
+        this._isRotatedAxes = isRotated;
 
+        if (!isRotated) {
+            // ignore rotation and assume axes is precisely vertical or horizontal
+            if (this._orientation.axes === 'Y') {
+                this._x2 = this._x1;
+            } else {
+                this._y2 = this._y1;
+            }
+            // recalculate orientation:
+            this._orientation = this.calculateOrientation();
+        }
+
+        this._isCalibrated = true;
+        return true;
+    }
+
+    pixelToData(pxi, pyi) {
+        const dx = this._x2 - this._x1;
+        const dy = this._y2 - this._y1;
+        const cC2 = ((pyi - this._y1) * dy + dx * (pxi - this._x1)) / (dy * dy + dx * dx);
+        // We could return X pixel value (or Y, depending on orientation) but that's not very
+        // useful. For now, just return the bar value. That's it.
+        let val = (this._p2 - this._p1) * cC2 + this._p1;
+        if (this._isLogScale) {
+            val = Math.pow(10, val);
+        }
+        return [val];
+    }
+
+    dataToPixel() {
+        // not implemented yet
+        return {
+            x: 0,
+            y: 0
         };
+    }
 
-        this.getOrientation = function() {
-            return orientation;
+    pixelToLiveString(pxi, pyi) {
+        const dataVal = this.pixelToData(pxi, pyi);
+        return dataVal[0].toExponential(4);
+    }
+
+    isLog() {
+        return this._isLogScale;
+    }
+
+    isRotated() {
+        return this._isRotatedAxes;
+    }
+
+    calculateOrientation() { // Used by auto-extract algo to switch orientation.
+        const orientationAngle = wpd.taninverse(-(this._y2 - this._y1), this._x2 - this._x1) * 180 / Math.PI;
+        const orientation = {
+            axes: 'Y',
+            direction: 'increasing',
+            angle: orientationAngle
         };
+        const tol = 30; // degrees.
 
+        if (Math.abs(orientationAngle - 90) < tol) {
+            orientation.axes = 'Y';
+            orientation.direction = 'increasing';
+        } else if (Math.abs(orientationAngle - 270) < tol) {
+            orientation.axes = 'Y';
+            orientation.direction = 'decreasing';
+        } else if (Math.abs(orientationAngle - 0) < tol ||
+            Math.abs(orientationAngle - 360) < tol) {
+            orientation.axes = 'X';
+            orientation.direction = 'increasing';
+        } else if (Math.abs(orientationAngle - 180) < tol) {
+            orientation.axes = 'X';
+            orientation.direction = 'decreasing';
+        }
 
-        this.name = "Bar";
-    };
+        return orientation;
+    }
 
-    AxesObj.prototype.numCalibrationPointsRequired = function() {
+    getOrientation() {
+        return this._orientation;
+    }
+
+    numCalibrationPointsRequired() {
         return 2;
-    };
+    }
 
-    AxesObj.prototype.getDimensions = function() {
+    getDimensions() {
         return 2;
-    };
+    }
 
-    AxesObj.prototype.getAxesLabels = function() {
+    getAxesLabels() {
         return ['Label', 'Y'];
-    };
+    }
 
-    wpd.axesTypes.register(AxesObj, 'BarAxes', {
-        dimensions: 2,
-        labels: ['P1', 'P2'],
-        labelPositions: ['S', 'S'],
-        maxPointCount: 2
-    });
-
-    AxesObj.prototype.getSettings = function() {
+    getSettings() {
         return {
             isLog: this.isLog(),
             isRotated: this.isRotated()
         };
-    };
+    }
 
-    AxesObj.prototype.calibrateWithSettings = function(calibration, settings) {
+    calibrateWithSettings(calibration, settings) {
         return this.calibrate(calibration, settings.isLog, settings.isRotated == null ? false : settings.isRotated);
-    };
+    }
+};
 
-    return AxesObj;
-})();
+wpd.axesTypes.register(wpd.BarAxes, 'BarAxes', {
+    dimensions: 2,
+    labels: ['P1', 'P2'],
+    labelPositions: ['S', 'S'],
+    maxPointCount: 2
+});

@@ -21,7 +21,7 @@ var wpd = wpd || {};
 
 wpd.dataTable = (function() {
     const controlPrefix = 'data-number-format';
-    var dataProvider, dataCache, sortedData, tableText, selectedDataset, selectedMeasurement;
+    let dataProvider, dataCache, sortedData, tableText, selectedDataset, selectedMeasurement;
 
 
     function showPlotData() {
@@ -166,7 +166,7 @@ wpd.dataTable = (function() {
     }
 
     function changeDataset() {
-        var $datasetList = document.getElementById('data-table-dataset-list');
+        const $datasetList = document.getElementById('data-table-dataset-list');
         if (selectedDataset != null) {
             selectedDataset = wpd.appData.getPlotData().getDatasets()[$datasetList.selectedIndex];
             dataProvider.setDataSource(selectedDataset);
@@ -187,10 +187,10 @@ wpd.dataTable = (function() {
     }
 
     function updateSortingControls() {
-        var sortingKey = document.getElementById('data-sort-variables').value,
-            $sortingOrder = document.getElementById('data-sort-order'),
-            isConnectivity = sortingKey === 'NearestNeighbor',
-            isRaw = sortingKey === 'raw';
+        const sortingKey = document.getElementById('data-sort-variables').value;
+        const $sortingOrder = document.getElementById('data-sort-order');
+        const isConnectivity = sortingKey === 'NearestNeighbor';
+        const isRaw = sortingKey === 'raw';
 
         if (isConnectivity || isRaw) {
             $sortingOrder.setAttribute('disabled', true);
@@ -212,24 +212,22 @@ wpd.dataTable = (function() {
         }
 
         sortedData = dataCache.rawData.slice(0);
-        var sortingKey = document.getElementById('data-sort-variables').value,
-            sortingOrder = document.getElementById('data-sort-order').value,
-            isAscending = sortingOrder === 'ascending',
-            isRaw = sortingKey === 'raw',
-            isConnectivity = sortingKey === 'NearestNeighbor',
-            dataIndex,
-            fieldCount = dataCache.fields.length;
+        const sortingKey = document.getElementById('data-sort-variables').value;
+        const sortingOrder = document.getElementById('data-sort-order').value;
+        const isAscending = sortingOrder === 'ascending';
+        const isRaw = sortingKey === 'raw';
+        const isConnectivity = sortingKey === 'NearestNeighbor';
 
         if (isRaw) {
             return;
         }
 
         if (!isConnectivity) {
-            dataIndex = dataCache.fields.indexOf(sortingKey);
+            const dataIndex = dataCache.fields.indexOf(sortingKey);
             if (dataIndex < 0) {
                 return;
             }
-            sortedData.sort(function(a, b) {
+            sortedData.sort((a, b) => {
                 if (a[dataIndex] > b[dataIndex]) {
                     return isAscending ? 1 : -1;
                 } else if (a[dataIndex] < b[dataIndex]) {
@@ -241,34 +239,32 @@ wpd.dataTable = (function() {
         }
 
         if (isConnectivity) {
-            var mindist, compdist, minindex, rowi, rowcompi,
-                rowCount = sortedData.length,
-                connFieldIndices = dataCache.connectivityFieldIndices,
-                fi, cfi, swp;
+            const rowCount = sortedData.length;
+            const connFieldIndices = dataCache.connectivityFieldIndices;
 
-            for (rowi = 0; rowi < rowCount - 1; rowi++) {
-                minindex = -1;
+            for (let rowi = 0; rowi < rowCount - 1; rowi++) {
+                let minindex = -1;
+                let mindist = Infinity;
 
                 // loop through all other points and find the nearest next neighbor
-                for (rowcompi = rowi + 1; rowcompi < rowCount; rowcompi++) {
-                    compdist = 0;
-                    for (fi = 0; fi < connFieldIndices.length; fi++) {
-                        cfi = connFieldIndices[fi];
-                        compdist += (sortedData[rowi][cfi] - sortedData[rowcompi][cfi]) *
-                            (sortedData[rowi][cfi] - sortedData[rowcompi][cfi]);
+                for (let rowcompi = rowi + 1; rowcompi < rowCount; rowcompi++) {
+                    let compdist = 0;
+                    for (const cfi of connFieldIndices) {
+                        const diff = sortedData[rowi][cfi] - sortedData[rowcompi][cfi];
+                        compdist += diff * diff;
                     }
 
-                    if ((compdist < mindist) || (minindex === -1)) {
+                    if (compdist < mindist || minindex === -1) {
                         mindist = compdist;
                         minindex = rowcompi;
                     }
                 }
 
                 // swap (minindex) and (rowi+1) rows
-                for (fi = 0; fi < dataCache.fields.length; fi++) {
-                    swp = sortedData[minindex][fi];
-                    sortedData[minindex][fi] = sortedData[rowi + 1][fi];
-                    sortedData[rowi + 1][fi] = swp;
+                for (let fi = 0; fi < dataCache.fields.length; fi++) {
+                    [sortedData[minindex][fi], sortedData[rowi + 1][fi]] = [
+                        sortedData[rowi + 1][fi], sortedData[minindex][fi]
+                    ];
                 }
             }
         }
@@ -315,12 +311,12 @@ wpd.dataTable = (function() {
         const rows = formatDates(sortedData).map(row => row.map(value =>
             wpd.numberFormat.roundNumber(value, settings.style, digits)));
 
-        var datasetName = tableName();
+        const datasetName = tableName();
 
         return {
             name: datasetName,
             headers: dataCache.fields,
-            rows: rows
+            rows
         };
     }
 
@@ -339,14 +335,14 @@ wpd.dataTable = (function() {
     }
 
     function download() {
-        var format = document.getElementById('data-table-download-format').value;
+        const format = document.getElementById('data-table-download-format').value;
 
         if (format === 'csv') {
             generateCSV();
             return;
         }
 
-        var table = buildExportTable();
+        const table = buildExportTable();
         if (table == null) {
             return;
         }
@@ -354,7 +350,7 @@ wpd.dataTable = (function() {
     }
 
     function copyToClipboard() {
-        var $digitizedDataTable = document.getElementById('digitized-data-table');
+        const $digitizedDataTable = document.getElementById('digitized-data-table');
         $digitizedDataTable.focus();
         $digitizedDataTable.select();
         try {
@@ -365,8 +361,8 @@ wpd.dataTable = (function() {
     }
 
     function generateCSV() {
-        var datasetName = tableName();
-        wpd.download.csv(tableText, datasetName + ".csv");
+        const datasetName = tableName();
+        wpd.download.csv(tableText, `${datasetName}.csv`);
     }
 
     return {

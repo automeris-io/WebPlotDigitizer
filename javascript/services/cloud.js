@@ -48,102 +48,59 @@ wpd.CloudProject = class {
         // if there's a projectId, but no file id for some file, then upload new fileId else update existing file on the cloud
     }
 
-    _fetchProjectFileList() {
-        return new Promise((resolve, reject) => {
-            fetch("/api/files?projectId=" + encodeURIComponent(this.projectId), {
-                method: "get",
-                credentials: "include"
-            }).then((response) => {
-                if (response.ok) {
-                    return response.json();
-                } else {
-                    throw new Error("Can not fetch project with ID " + this.projectId);
-                }
-            }).then((projectFileList) => {
-                resolve(projectFileList);
-            }).catch((err) => {
-                reject(err);
+    async _fetchProjectFileList() {
+        const response = await fetch("/api/files?projectId=" + encodeURIComponent(this.projectId), {
+            method: "get",
+            credentials: "include"
+        });
+        if (!response.ok) {
+            throw new Error("Can not fetch project with ID " + this.projectId);
+        }
+        return response.json();
+    }
+
+    async _downloadFileByPath(filePath) {
+        const res = await fetch("/download/" + filePath, {
+            credentials: "include"
+        });
+        return res.blob();
+    }
+
+    async _processFileList(fileList) {
+        if (fileList == null) {
+            throw "This project is empty!";
+        }
+        await Promise.all(fileList.map(async (fileItem) => {
+            const blob = await this._downloadFileByPath(fileItem.filePath);
+            blob.name = fileItem.fileName;
+            this.projectFileList.push({
+                fileName: fileItem.fileName,
+                fileId: fileItem.fileId,
+                filePath: fileItem.filePath,
+                fileData: blob
             });
-        });
+        }));
+        return fileList;
     }
 
-    _downloadFileByPath(filePath) {
-        return new Promise((resolve, reject) => {
-            fetch("/download/" + filePath, {
-                credentials: "include"
-            }).then(
-                (res) => res.blob()
-            ).then(
-                (blob) => resolve(blob)
-            ).catch(err => reject(err));
-        });
-    }
-
-    _processFileList(fileList) {
-        return new Promise((resolve, reject) => {
-            if (fileList == null) {
-                reject("This project is empty!");
-            } else {
-                let downloadedCount = 0;
-                for (let fileItem of fileList) {
-                    this._downloadFileByPath(fileItem.filePath).then((blob) => {
-                        blob.name = fileItem.fileName;
-                        this.projectFileList.push({
-                            "fileName": fileItem.fileName,
-                            "fileId": fileItem.fileId,
-                            "filePath": fileItem.filePath,
-                            "fileData": blob
-                        });
-                        downloadedCount++;
-                        console.log(fileList);
-                        if (downloadedCount == fileList.length) {
-                            console.log(downloadedCount);
-                            resolve(fileList);
-                        }
-                    }, (err) => reject(err));
-                }
-            }
-        });
-    }
-
-    download() {
-        return new Promise((resolve, reject) => {
-            this._fetchProjectFileList(this.projectId).then(
-                (fileList) => this._processFileList(fileList),
-                (err) => reject(err)
-            ).then((fileList) => {
-                resolve(fileList);
-            }, (err) => reject(err));
-
-        });
+    async download() {
+        const fileList = await this._fetchProjectFileList(this.projectId);
+        return this._processFileList(fileList);
     }
 
     getAllProjectImages() {
-        let res = [];
-        for (let item of this.projectFileList) {
-            if (!item.fileName.includes("json")) {
-                res.push(item.fileData);
-            }
-        }
-        return res;
+        return this.projectFileList
+            .filter((item) => !item.fileName.includes("json"))
+            .map((item) => item.fileData);
     }
 
-    getProjectJSON() {
-        return new Promise((resolve, reject) => {
-            let found = false;
-            for (let item of this.projectFileList) {
-                if (item.fileName.includes("wpd.json")) {
-                    found = true;
-                    item.fileData.text().then((data) => {
-                        let parsedData = JSON.parse(data);
-                        resolve(parsedData);
-                    }).catch(err => reject(err));
-                }
-            }
-            if (!found) {
-                reject("project json not found");
-            }
-        });
+    async getProjectJSON() {
+        const item = this.projectFileList.find((entry) => entry.fileName.includes("wpd.json"));
+        if (!item) {
+            throw "project json not found";
+        }
+        const data = await item.fileData.text();
+        return JSON.parse(data);
     }
 };
 

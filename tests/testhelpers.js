@@ -29,43 +29,34 @@ QUnit.done(() => {
     window.onbeforeunload = null;
 });
 
-wpdtest.fetchBlob = function(filename) {
-    return new Promise((resolve, reject) => {
-        fetch(filename).then(resp => resp.blob()).then((blob) => {
-            resolve(blob);
-        });
-    });
+wpdtest.fetchBlob = async function(filename) {
+    const resp = await fetch(filename);
+    return resp.blob();
 };
 
-wpdtest.fetchJSON = function(filename) {
-    return new Promise((resolve, reject) => {
-        fetch(filename).then(resp => resp.json()).then(data => {
-            resolve(data);
-        });
-    });
+wpdtest.fetchJSON = async function(filename) {
+    const resp = await fetch(filename);
+    return resp.json();
 };
 
-wpdtest.loadPlotData = function(filename) {
-    return new Promise((resolve, reject) => {
-        fetch(filename).then(resp => resp.json()).then(data => {
-            // First, just deserialize JSON data from the file
-            let plotData = new wpd.PlotData();
-            if (!plotData.deserialize(data)) {
-                reject("error deserializing data!");
-            }
+wpdtest.loadPlotData = async function(filename) {
+    const resp = await fetch(filename);
+    const data = await resp.json();
+    // First, just deserialize JSON data from the file
+    const plotData = new wpd.PlotData();
+    if (!plotData.deserialize(data)) {
+        throw "error deserializing data!";
+    }
 
-            // Second, serialize then deserialize the same data. This helps testing if we're serializing the same information we're deserializing.
-            let plotData2 = new wpd.PlotData();
-            if (plotData2.deserialize(plotData.serialize())) {
-                resolve({
-                    plotData: plotData,
-                    plotData2: plotData2
-                });
-            } else {
-                reject("error deserializing data!");
-            }
-        });
-    });
+    // Second, serialize then deserialize the same data. This helps testing if we're serializing the same information we're deserializing.
+    const plotData2 = new wpd.PlotData();
+    if (!plotData2.deserialize(plotData.serialize())) {
+        throw "error deserializing data!";
+    }
+    return {
+        plotData,
+        plotData2
+    };
 };
 
 wpdtest.matCompare = function(mat1, mat2, eps) {

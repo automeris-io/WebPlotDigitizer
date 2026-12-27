@@ -26,8 +26,8 @@ var wpd = wpd || {};
 
 wpd.compression = (function() {
 
-    var deflateRawSupported = null;
-    var gzipSupported = null;
+    let deflateRawSupported = null;
+    let gzipSupported = null;
 
     function formatIsSupported(format) {
         if (typeof CompressionStream === 'undefined' || typeof DecompressionStream === 'undefined') {
@@ -58,15 +58,15 @@ wpd.compression = (function() {
     }
 
     function concatUint8Arrays(chunks) {
-        var total = 0;
-        for (var i = 0; i < chunks.length; i++) {
-            total += chunks[i].length;
+        let total = 0;
+        for (const chunk of chunks) {
+            total += chunk.length;
         }
-        var out = new Uint8Array(total);
-        var offset = 0;
-        for (i = 0; i < chunks.length; i++) {
-            out.set(chunks[i], offset);
-            offset += chunks[i].length;
+        const out = new Uint8Array(total);
+        let offset = 0;
+        for (const chunk of chunks) {
+            out.set(chunk, offset);
+            offset += chunk.length;
         }
         return out;
     }
@@ -79,19 +79,22 @@ wpd.compression = (function() {
             const out = new Response(new Blob([bytes]).stream().pipeThrough(new streamCtor(format)));
             return new Uint8Array(await out.arrayBuffer());
         }
-        var stream = new streamCtor(format);
-        var writer = stream.writable.getWriter();
+        const stream = new streamCtor(format);
+        const writer = stream.writable.getWriter();
         writer.write(bytes);
         writer.close();
 
-        var reader = stream.readable.getReader();
-        var chunks = [];
+        const reader = stream.readable.getReader();
+        const chunks = [];
         while (true) {
-            var result = await reader.read();
-            if (result.done) {
+            const {
+                done,
+                value
+            } = await reader.read();
+            if (done) {
                 break;
             }
-            chunks.push(result.value);
+            chunks.push(value);
         }
         return concatUint8Arrays(chunks);
     }
@@ -118,12 +121,12 @@ wpd.compression = (function() {
     }
 
     return {
-        supportsDeflateRaw: supportsDeflateRaw,
-        supportsGzip: supportsGzip,
-        gzip: gzip,
-        gunzip: gunzip,
-        deflateRaw: deflateRaw,
-        inflateRaw: inflateRaw,
-        isGzip: isGzip
+        supportsDeflateRaw,
+        supportsGzip,
+        gzip,
+        gunzip,
+        deflateRaw,
+        inflateRaw,
+        isGzip
     };
 })();

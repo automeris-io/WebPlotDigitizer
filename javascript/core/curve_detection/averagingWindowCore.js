@@ -31,7 +31,7 @@ wpd.AveragingWindowCore = class {
     }
 
     run() {
-        var xPoints = [],
+        let xPoints = [],
             xPointsPicked = 0,
             pointsPicked = 0,
             dw = this._imageWidth,

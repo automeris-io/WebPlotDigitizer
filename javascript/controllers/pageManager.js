@@ -320,33 +320,29 @@ wpd.PDFManager = class extends wpd.PageManager {
         return this.handle.numPages;
     }
 
-    _pageRenderer(page, resolve, reject) {
-        const self = this;
-        let scale = 3;
-        let viewport = page.getViewport({
-            scale: scale
+    async _pageRenderer(page, resolve, reject) {
+        const scale = 3;
+        const viewport = page.getViewport({
+            scale
         });
-        let $canvas = document.createElement('canvas');
-        let ctx = $canvas.getContext('2d');
+        const $canvas = document.createElement('canvas');
+        const ctx = $canvas.getContext('2d');
         $canvas.width = viewport.width;
         $canvas.height = viewport.height;
-        page.render({
+        try {
+            await page.render({
                 canvasContext: ctx,
-                viewport: viewport
-            })
-            .promise.then(
-                function() {
-                    // the canvas itself (no PNG encode and decode)
-                    wpd.imageManager.loadFromCanvas($canvas, true).then(() => {
-                        wpd.graphicsWidget.setRotation(self.getRotation());
-                        wpd.graphicsWidget.rotateAndResize();
-                        resolve();
-                    });
-                },
-                function(err) {
-                    console.log(err);
-                    wpd.busyNote.close();
-                    reject(err);
-                });
+                viewport
+            }).promise;
+            // the canvas itself (no PNG encode and decode)
+            await wpd.imageManager.loadFromCanvas($canvas, true);
+            wpd.graphicsWidget.setRotation(this.getRotation());
+            wpd.graphicsWidget.rotateAndResize();
+            resolve();
+        } catch (err) {
+            console.log(err);
+            wpd.busyNote.close();
+            reject(err);
+        }
     }
 };

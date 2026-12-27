@@ -19,46 +19,43 @@
 
 var wpd = wpd || {};
 
-wpd.ColorGroup = (function() {
-    var CGroup = function(tolerance) {
-        var totalPixelCount = 0,
-            averageColor = {
-                r: 0,
-                g: 0,
-                b: 0
-            };
-
-        tolerance = tolerance == null ? 100 : tolerance;
-
-        this.getPixelCount = function() {
-            return totalPixelCount;
+wpd.ColorGroup = class {
+    constructor(tolerance = 100) {
+        this._totalPixelCount = 0;
+        this._averageColor = {
+            r: 0,
+            g: 0,
+            b: 0
         };
+        this._tolerance = tolerance == null ? 100 : tolerance;
+    }
 
-        this.getAverageColor = function() {
-            return averageColor;
-        };
+    getPixelCount() {
+        return this._totalPixelCount;
+    }
 
-        this.isColorInGroup = function(r, g, b) {
-            if (totalPixelCount === 0) {
-                return true;
-            }
+    getAverageColor() {
+        return this._averageColor;
+    }
 
-            var dist = (averageColor.r - r) * (averageColor.r - r) +
-                (averageColor.g - g) * (averageColor.g - g) +
-                (averageColor.b - b) * (averageColor.b - b);
+    isColorInGroup(r, g, b) {
+        if (this._totalPixelCount === 0) {
+            return true;
+        }
+        const dr = this._averageColor.r - r;
+        const dg = this._averageColor.g - g;
+        const db = this._averageColor.b - b;
+        return dr * dr + dg * dg + db * db <= this._tolerance * this._tolerance;
+    }
 
-            return (dist <= tolerance * tolerance);
-        };
-
-        this.addPixel = function(r, g, b) {
-            averageColor.r = (averageColor.r * totalPixelCount + r) / (totalPixelCount + 1.0);
-            averageColor.g = (averageColor.g * totalPixelCount + g) / (totalPixelCount + 1.0);
-            averageColor.b = (averageColor.b * totalPixelCount + b) / (totalPixelCount + 1.0);
-            totalPixelCount = totalPixelCount + 1;
-        };
-    };
-    return CGroup;
-})();
+    addPixel(r, g, b) {
+        const n = this._totalPixelCount;
+        this._averageColor.r = (this._averageColor.r * n + r) / (n + 1.0);
+        this._averageColor.g = (this._averageColor.g * n + g) / (n + 1.0);
+        this._averageColor.b = (this._averageColor.b * n + b) / (n + 1.0);
+        this._totalPixelCount = n + 1;
+    }
+};
 
 // Series color discovery: the colors that make up a chart, as the color
 // picker's chips and the digitize tool's `colors` list.

@@ -86,14 +86,15 @@ wpd.ConnectedPoints = class {
     }
 
     findNearestPointAndConnection(x, y) {
-        var minConnIndex = -1,
-            minPointIndex = -1,
-            minDist, dist, ci, pi;
+        let minConnIndex = -1;
+        let minPointIndex = -1;
+        let minDist = Infinity;
 
-        for (ci = 0; ci < this._connections.length; ci++) {
-            for (pi = 0; pi < this._connections[ci].length; pi += 2) {
-                dist = (this._connections[ci][pi] - x) * (this._connections[ci][pi] - x) +
-                    (this._connections[ci][pi + 1] - y) * (this._connections[ci][pi + 1] - y);
+        for (let ci = 0; ci < this._connections.length; ci++) {
+            for (let pi = 0; pi < this._connections[ci].length; pi += 2) {
+                const dx = this._connections[ci][pi] - x;
+                const dy = this._connections[ci][pi + 1] - y;
+                const dist = dx * dx + dy * dy;
                 if (minPointIndex === -1 || dist < minDist) {
                     minConnIndex = ci;
                     minPointIndex = pi / 2;
@@ -109,7 +110,7 @@ wpd.ConnectedPoints = class {
     }
 
     selectNearestPoint(x, y) {
-        var nearestPt = this.findNearestPointAndConnection(x, y);
+        const nearestPt = this.findNearestPointAndConnection(x, y);
         if (nearestPt.connectionIndex >= 0) {
             this._selectedConnectionIndex = nearestPt.connectionIndex;
             this._selectedPointIndex = nearestPt.pointIndex;
@@ -117,7 +118,7 @@ wpd.ConnectedPoints = class {
     }
 
     deleteNearestConnection(x, y) {
-        var nearestPt = this.findNearestPointAndConnection(x, y);
+        const nearestPt = this.findNearestPointAndConnection(x, y);
         if (nearestPt.connectionIndex >= 0) {
             this.deleteConnectionAt(nearestPt.connectionIndex);
         }
@@ -163,11 +164,10 @@ wpd.DistanceMeasurement = class extends wpd.ConnectedPoints {
 
     getDistance(index) {
         if (index < this._connections.length && this._connectivity === 2) {
-            var dist = Math.sqrt((this._connections[index][0] - this._connections[index][2]) *
-                (this._connections[index][0] - this._connections[index][2]) +
-                (this._connections[index][1] - this._connections[index][3]) *
-                (this._connections[index][1] - this._connections[index][3]));
-            return dist; // this is in pixels!
+            return Math.hypot(
+                this._connections[index][0] - this._connections[index][2],
+                this._connections[index][1] - this._connections[index][3]
+            ); // this is in pixels!
         }
     }
 };
@@ -179,14 +179,11 @@ wpd.AngleMeasurement = class extends wpd.ConnectedPoints {
 
     getAngle(index) {
         if (index < this._connections.length && this._connectivity === 3) {
-
-            var ang1 = wpd.taninverse(-(this._connections[index][5] - this._connections[index][3]),
-                    this._connections[index][4] - this._connections[index][2]),
-                ang2 = wpd.taninverse(-(this._connections[index][1] - this._connections[index][3]),
-                    this._connections[index][0] - this._connections[index][2]),
-                ang = ang1 - ang2;
-
-            ang = 180.0 * ang / Math.PI;
+            const ang1 = wpd.taninverse(-(this._connections[index][5] - this._connections[index][3]),
+                this._connections[index][4] - this._connections[index][2]);
+            const ang2 = wpd.taninverse(-(this._connections[index][1] - this._connections[index][3]),
+                this._connections[index][0] - this._connections[index][2]);
+            let ang = 180.0 * (ang1 - ang2) / Math.PI;
             ang = ang < 0 ? ang + 360 : ang;
             return ang;
         }

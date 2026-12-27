@@ -23,14 +23,10 @@
 var wpd = wpd || {};
 
 wpd.taninverse = function(y, x) {
-    var invAns;
-    if (y > 0) // I & II
-        invAns = Math.atan2(y, x);
-    else if (y <= 0) // III & IV
-        invAns = Math.atan2(y, x) + 2 * Math.PI;
-
-    if (invAns >= 2 * Math.PI)
+    let invAns = y > 0 ? Math.atan2(y, x) : Math.atan2(y, x) + 2 * Math.PI;
+    if (invAns >= 2 * Math.PI) {
         invAns = 0.0;
+    }
     return invAns;
 };
 
@@ -59,7 +55,7 @@ wpd.mat = (function() {
     }
 
     function inv2x2(m) {
-        var det = det2x2(m);
+        const det = det2x2(m);
         return [m[3] / det, -m[1] / det, -m[2] / det, m[0] / det];
     }
 
@@ -87,65 +83,61 @@ wpd.mat = (function() {
     };
 })();
 
-wpd.cspline =
-    function(x, y) {
-        var len = x.length,
-            cs = {
-                x: x,
-                y: y,
-                len: len,
-                d: []
-            },
-            l = [],
-            b = [],
-            i;
-
-        /* TODO: when len = 1, return the same value. For len = 2, do a linear interpolation */
-        if (len < 3) {
-            return null;
-        }
-
-        b[0] = 2.0;
-        l[0] = 3.0 * (y[1] - y[0]);
-        for (i = 1; i < len - 1; ++i) {
-            b[i] = 4.0 - 1.0 / b[i - 1];
-            l[i] = 3.0 * (y[i + 1] - y[i - 1]) - l[i - 1] / b[i - 1];
-        }
-
-        b[len - 1] = 2.0 - 1.0 / b[len - 2];
-        l[len - 1] = 3.0 * (y[len - 1] - y[len - 2]) - l[len - 2] / b[len - 1];
-
-        i = len - 1;
-        cs.d[i] = l[i] / b[i];
-        while (i > 0) {
-            --i;
-            cs.d[i] = (l[i] - cs.d[i + 1]) / b[i];
-        }
-
-        return cs;
+wpd.cspline = function(x, y) {
+    const len = x.length;
+    const cs = {
+        x,
+        y,
+        len,
+        d: []
     };
+    const l = [];
+    const b = [];
 
-wpd.csplineInterp =
-    function(cs, x) {
-        var i = 0,
-            t, a, b, c, d;
-        if (x >= cs.x[cs.len - 1] || x < cs.x[0]) {
-            return null;
-        }
+    /* TODO: when len = 1, return the same value. For len = 2, do a linear interpolation */
+    if (len < 3) {
+        return null;
+    }
 
-        /* linear search to find the index */
-        while (x > cs.x[i]) {
-            i++;
-        }
+    b[0] = 2.0;
+    l[0] = 3.0 * (y[1] - y[0]);
+    for (let i = 1; i < len - 1; ++i) {
+        b[i] = 4.0 - 1.0 / b[i - 1];
+        l[i] = 3.0 * (y[i + 1] - y[i - 1]) - l[i - 1] / b[i - 1];
+    }
 
-        i = (i > 0) ? i - 1 : 0;
-        t = (x - cs.x[i]) / (cs.x[i + 1] - cs.x[i]);
-        a = cs.y[i];
-        b = cs.d[i];
-        c = 3.0 * (cs.y[i + 1] - cs.y[i]) - 2.0 * cs.d[i] - cs.d[i + 1];
-        d = 2.0 * (cs.y[i] - cs.y[i + 1]) + cs.d[i] + cs.d[i + 1];
-        return a + b * t + c * t * t + d * t * t * t;
-    };
+    b[len - 1] = 2.0 - 1.0 / b[len - 2];
+    l[len - 1] = 3.0 * (y[len - 1] - y[len - 2]) - l[len - 2] / b[len - 1];
+
+    let i = len - 1;
+    cs.d[i] = l[i] / b[i];
+    while (i > 0) {
+        --i;
+        cs.d[i] = (l[i] - cs.d[i + 1]) / b[i];
+    }
+
+    return cs;
+};
+
+wpd.csplineInterp = function(cs, x) {
+    if (x >= cs.x[cs.len - 1] || x < cs.x[0]) {
+        return null;
+    }
+
+    /* linear search to find the index */
+    let i = 0;
+    while (x > cs.x[i]) {
+        i++;
+    }
+
+    i = i > 0 ? i - 1 : 0;
+    const t = (x - cs.x[i]) / (cs.x[i + 1] - cs.x[i]);
+    const a = cs.y[i];
+    const b = cs.d[i];
+    const c = 3.0 * (cs.y[i + 1] - cs.y[i]) - 2.0 * cs.d[i] - cs.d[i + 1];
+    const d = 2.0 * (cs.y[i] - cs.y[i + 1]) + cs.d[i] + cs.d[i + 1];
+    return a + b * t + c * t * t + d * t * t * t;
+};
 
 
 // Get circle center and radius from three 2D points

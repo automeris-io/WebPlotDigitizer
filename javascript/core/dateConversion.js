@@ -27,7 +27,7 @@ wpd.dateConverter = (function() {
         }
 
         if (typeof input === "string") {
-            if (input.indexOf('/') < 0 && input.indexOf(':') < 0) {
+            if (!input.includes('/') && !input.includes(':')) {
                 return null;
             }
         }
@@ -37,10 +37,9 @@ wpd.dateConverter = (function() {
 
     function toJD(dateString) {
         dateString = dateString.toString();
-        var dateParts = dateString.split(/[/ :]/),
-            hasDatePart = dateString.indexOf('/') >= 0,
-            year,
-            month, date, hour, min, sec, msec, timeIdxOffset, tempDate, rtnValue;
+        const dateParts = dateString.split(/[/ :]/);
+        const hasDatePart = dateString.includes('/');
+        let year, month, date, sec, msec, timeIdxOffset;
 
         if (dateParts.length <= 0 || dateParts.length > 6) {
             return null;
@@ -60,15 +59,15 @@ wpd.dateConverter = (function() {
             date = 1;
             timeIdxOffset = 0;
         }
-        hour = parseInt(dateParts[timeIdxOffset] === undefined ? 0 : dateParts[timeIdxOffset], 10);
-        min = parseInt(
+        const hour = parseInt(dateParts[timeIdxOffset] === undefined ? 0 : dateParts[timeIdxOffset], 10);
+        const min = parseInt(
             dateParts[timeIdxOffset + 1] === undefined ? 0 : dateParts[timeIdxOffset + 1], 10);
 
-        let hasSec = (dateParts[timeIdxOffset + 2] != undefined);
+        const hasSec = dateParts[timeIdxOffset + 2] !== undefined;
         if (hasSec) {
-            let fval = parseFloat(dateParts[timeIdxOffset + 2]);
+            const fval = parseFloat(dateParts[timeIdxOffset + 2]);
             sec = parseInt(fval, 10);
-            if (fval - sec >= 0.001 && dateParts[timeIdxOffset + 2].indexOf('.') >= 0) {
+            if (fval - sec >= 0.001 && dateParts[timeIdxOffset + 2].includes('.')) {
                 msec = parseInt(parseFloat('.' + dateParts[timeIdxOffset + 2].split(".")[1]) * 1000, 10);
             } else {
                 msec = 0;
@@ -78,7 +77,8 @@ wpd.dateConverter = (function() {
             msec = 0;
         }
 
-        if (isNaN(year) || isNaN(month) || isNaN(date) || isNaN(hour) || isNaN(min) || isNaN(sec)) {
+        if (Number.isNaN(year) || Number.isNaN(month) || Number.isNaN(date) ||
+            Number.isNaN(hour) || Number.isNaN(min) || Number.isNaN(sec)) {
             return null;
         }
 
@@ -111,15 +111,15 @@ wpd.dateConverter = (function() {
         // day-of-month doesn't exist in the target month (e.g. on
         // the 31st, setting February gives March 3rd). Date.UTC() is avoided
         // because it maps years 0-99 to 1900-1999.
-        tempDate = new Date(0);
+        const tempDate = new Date(0);
         tempDate.setUTCFullYear(year, month - 1, date);
         tempDate.setUTCHours(hour, min, sec, msec);
         if (tempDate.getUTCMonth() !== month - 1) {
             // day doesn't exist in this month (e.g. 2021/02/30)
             return null;
         }
-        rtnValue = parseFloat(tempDate.getTime());
-        if (!isNaN(rtnValue)) {
+        const rtnValue = parseFloat(tempDate.getTime());
+        if (!Number.isNaN(rtnValue)) {
             return rtnValue;
         }
         return null;
@@ -127,34 +127,34 @@ wpd.dateConverter = (function() {
 
     function formatDateNumber(dateNumber, formatString) {
         // round to smallest time unit
-        var coeff = 1;
+        let coeff = 1;
 
-        if (formatString.indexOf('frac') >= 0)
+        if (formatString.includes('frac')) {
             coeff = 1.0;
-        else if (formatString.indexOf('s') >= 0)
+        } else if (formatString.includes('s')) {
             coeff = 1000;
-        else if (formatString.indexOf('i') >= 0)
+        } else if (formatString.includes('i')) {
             coeff = 1000 * 60;
-        else if (formatString.indexOf('h') >= 0)
+        } else if (formatString.includes('h')) {
             coeff = 1000 * 60 * 60;
-        else if (formatString.indexOf('d') >= 0)
+        } else if (formatString.includes('d')) {
             coeff = 1000 * 60 * 60 * 24;
-        else if (formatString.indexOf('m') >= 0)
+        } else if (formatString.includes('m')) {
             coeff = 1.0;
-        else if (formatString.indexOf('y') >= 0)
+        } else if (formatString.includes('y')) {
             coeff = 1.0;
+        }
 
         return formatDate(new Date(Math.round(new Date(dateNumber).getTime() / coeff) * coeff),
             formatString);
     }
 
     function formatDate(dateObject, formatString) {
+        const longMonths = [];
+        const shortMonths = [];
+        const tmpDate = new Date('1/1/2021');
 
-        var longMonths = [],
-            shortMonths = [],
-            tmpDate = new Date('1/1/2021');
-
-        for (var i = 0; i < 12; i++) {
+        for (let i = 0; i < 12; i++) {
             tmpDate.setUTCMonth(i);
             longMonths.push(tmpDate.toLocaleString(undefined, {
                 month: "long"
@@ -164,7 +164,7 @@ wpd.dateConverter = (function() {
             }));
         }
 
-        var outputString = formatString;
+        let outputString = formatString;
 
         outputString = outputString.replace("YYYY", "yyyy");
         outputString = outputString.replace("YY", "yy");
@@ -179,30 +179,28 @@ wpd.dateConverter = (function() {
 
         outputString = outputString.replace("yyyy", dateObject.getUTCFullYear());
 
-        var twoDigitYear = dateObject.getUTCFullYear() % 100;
-        twoDigitYear = twoDigitYear < 10 ? '0' + twoDigitYear : twoDigitYear;
-
+        const twoDigitYear = String(dateObject.getUTCFullYear() % 100).padStart(2, '0');
         outputString = outputString.replace("yy", twoDigitYear);
 
         outputString = outputString.replace("mmmm", longMonths[dateObject.getUTCMonth()]);
         outputString = outputString.replace("mmm", shortMonths[dateObject.getUTCMonth()]);
-        outputString = outputString.replace("mm", ("0" + (dateObject.getUTCMonth() + 1)).slice(-2));
-        outputString = outputString.replace("dd", ("0" + dateObject.getUTCDate()).slice(-2));
+        outputString = outputString.replace("mm", String(dateObject.getUTCMonth() + 1).padStart(2, '0'));
+        outputString = outputString.replace("dd", String(dateObject.getUTCDate()).padStart(2, '0'));
 
-        outputString = outputString.replace("hh", ("0" + dateObject.getUTCHours()).slice(-2));
-        outputString = outputString.replace("ii", ("0" + dateObject.getUTCMinutes()).slice(-2));
-        let secStr = ("0" + dateObject.getUTCSeconds()).slice(-2);
-        let milliStr = ("00" + dateObject.getUTCMilliseconds()).slice(-3);
-        outputString = outputString.replace("ss.frac", secStr + "." + milliStr);
+        outputString = outputString.replace("hh", String(dateObject.getUTCHours()).padStart(2, '0'));
+        outputString = outputString.replace("ii", String(dateObject.getUTCMinutes()).padStart(2, '0'));
+        const secStr = String(dateObject.getUTCSeconds()).padStart(2, '0');
+        const milliStr = String(dateObject.getUTCMilliseconds()).padStart(3, '0');
+        outputString = outputString.replace("ss.frac", `${secStr}.${milliStr}`);
         outputString = outputString.replace("ss", secStr);
 
         return outputString;
     }
 
     function getFormatString(dateString) {
-        var dateParts = dateString.split(/[/ :]/),
-            hasDatePart = dateString.indexOf('/') >= 0,
-            formatString = 'yyyy/mm/dd hh:ii:ss';
+        const dateParts = dateString.split(/[/ :]/);
+        const hasDatePart = dateString.includes('/');
+        let formatString = 'yyyy/mm/dd hh:ii:ss';
 
         if (dateParts.length >= 1) {
             formatString = hasDatePart ? 'yyyy' : 'hh';
@@ -232,8 +230,8 @@ wpd.dateConverter = (function() {
     }
 
     return {
-        parse: parse,
-        getFormatString: getFormatString,
-        formatDateNumber: formatDateNumber
+        parse,
+        getFormatString,
+        formatDateNumber
     };
 })();

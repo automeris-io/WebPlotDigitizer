@@ -20,10 +20,10 @@
 var wpd = wpd || {};
 
 wpd.webcamCapture = (function() {
-    var cameraStream;
+    let cameraStream;
 
     function isSupported() {
-        return !(getUserMedia() == null);
+        return getUserMedia() != null;
     }
 
     function unsupportedBrowser() {
@@ -41,39 +41,36 @@ wpd.webcamCapture = (function() {
             return;
         }
         wpd.popup.show('webcam-capture');
-        var $camVideo = document.getElementById('webcam-video');
+        const $camVideo = document.getElementById('webcam-video');
         navigator.getUserMedia = getUserMedia();
         navigator.getUserMedia({
                 video: true
             },
-            function(stream) {
+            (stream) => {
                 cameraStream = stream;
                 $camVideo.src = window.URL.createObjectURL(stream);
             },
-            function() {});
+            () => {});
     }
 
     function capture() {
-        var $webcamCanvas = document.createElement('canvas'),
-            $camVideo = document.getElementById('webcam-video'),
-            webcamCtx = $webcamCanvas.getContext('2d'),
-            imageData;
+        const $webcamCanvas = document.createElement('canvas');
+        const $camVideo = document.getElementById('webcam-video');
+        const webcamCtx = $webcamCanvas.getContext('2d');
         $webcamCanvas.width = $camVideo.videoWidth;
         $webcamCanvas.height = $camVideo.videoHeight;
         webcamCtx.drawImage($camVideo, 0, 0);
-        imageData = webcamCtx.getImageData(0, 0, $webcamCanvas.width, $webcamCanvas.height);
+        const imageData = webcamCtx.getImageData(0, 0, $webcamCanvas.width, $webcamCanvas.height);
         cameraOff();
-        wpd.graphicsWidget.runImageOp(function() {
-            return {
-                imageData: imageData,
-                width: $webcamCanvas.width,
-                height: $webcamCanvas.height
-            };
-        });
+        wpd.graphicsWidget.runImageOp(() => ({
+            imageData,
+            width: $webcamCanvas.width,
+            height: $webcamCanvas.height
+        }));
     }
 
     function cameraOff() {
-        if (cameraStream != undefined) {
+        if (cameraStream !== undefined) {
             cameraStream.stop();
         }
         wpd.popup.close('webcam-capture');
@@ -84,8 +81,8 @@ wpd.webcamCapture = (function() {
     }
 
     return {
-        start: start,
-        cancel: cancel,
-        capture: capture
+        start,
+        cancel,
+        capture
     };
 })();

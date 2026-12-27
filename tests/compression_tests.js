@@ -19,7 +19,7 @@
 
 QUnit.module("Compression tests");
 
-QUnit.test("capability detection matches the test browser", function(assert) {
+QUnit.test("capability detection matches the test browser", (assert) => {
     // This suite runs in ChromeHeadless, which has supported the
     // Compression Streams API (including deflate-raw) for a long time; a
     // false result here would mean the feature-detection itself is broken.
@@ -27,29 +27,29 @@ QUnit.test("capability detection matches the test browser", function(assert) {
     assert.ok(wpd.compression.supportsDeflateRaw(), 'deflate-raw format detected as supported');
 });
 
-QUnit.test("gzip/gunzip round-trips arbitrary bytes", async function(assert) {
-    var original = new TextEncoder().encode('WebPlotDigitizer '.repeat(200));
+QUnit.test("gzip/gunzip round-trips arbitrary bytes", async (assert) => {
+    const original = new TextEncoder().encode('WebPlotDigitizer '.repeat(200));
 
-    var compressed = await wpd.compression.gzip(original);
+    const compressed = await wpd.compression.gzip(original);
     assert.ok(wpd.compression.isGzip(compressed), 'compressed output has the gzip magic number');
     assert.ok(compressed.length < original.length, 'repetitive input actually shrinks');
 
-    var restored = await wpd.compression.gunzip(compressed);
+    const restored = await wpd.compression.gunzip(compressed);
     assert.deepEqual(Array.from(restored), Array.from(original), 'round-trip is byte-identical');
 });
 
-QUnit.test("deflateRaw/inflateRaw round-trips arbitrary bytes", async function(assert) {
-    var original = new TextEncoder().encode(JSON.stringify({
+QUnit.test("deflateRaw/inflateRaw round-trips arbitrary bytes", async (assert) => {
+    const original = new TextEncoder().encode(JSON.stringify({
         hello: 'world',
         values: [1, 2, 3, 4, 5]
     }));
 
-    var compressed = await wpd.compression.deflateRaw(original);
-    var restored = await wpd.compression.inflateRaw(compressed);
+    const compressed = await wpd.compression.deflateRaw(original);
+    const restored = await wpd.compression.inflateRaw(compressed);
     assert.deepEqual(Array.from(restored), Array.from(original), 'round-trip is byte-identical');
 });
 
-QUnit.test("isGzip only matches the gzip magic number", function(assert) {
+QUnit.test("isGzip only matches the gzip magic number", (assert) => {
     assert.ok(wpd.compression.isGzip(new Uint8Array([0x1f, 0x8b, 0x08, 0x00])), 'true positive');
     assert.notOk(wpd.compression.isGzip(new Uint8Array([0x50, 0x4b, 0x03, 0x04])),
         'zip magic number is not gzip');

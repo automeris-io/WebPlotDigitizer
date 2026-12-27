@@ -19,178 +19,160 @@
 
 var wpd = wpd || {};
 
-wpd.PolarAxes = (function() {
-    var AxesObj = function() {
-        var isCalibrated = false,
-            isDegrees = false,
-            isClockwise = false,
-            isLog = false,
-
-
-            x0, y0, x1, y1, x2, y2, r1, theta1, r2, theta2, dist10, dist20, dist12, phi0, alpha0;
-
-        let processCalibration = function(cal, inDegrees, clockwise, isLogR) {
-            const cp0 = cal.getPoint(0),
-                cp1 = cal.getPoint(1),
-                cp2 = cal.getPoint(2);
-            x0 = cp0.px;
-            y0 = cp0.py;
-            x1 = cp1.px;
-            y1 = cp1.py;
-            x2 = cp2.px;
-            y2 = cp2.py;
-
-            r1 = cp1.dx;
-            theta1 = cp1.dy;
-
-            r2 = cp2.dx;
-            theta2 = cp2.dy;
-
-            isDegrees = inDegrees;
-            isClockwise = clockwise;
-
-            if (isDegrees === true) { // if degrees
-                theta1 = (Math.PI / 180.0) * theta1;
-                theta2 = (Math.PI / 180.0) * theta2;
-            }
-
-            if (isLogR) {
-                if (!(parseFloat(r1) > 0 && parseFloat(r2) > 0)) {
-                    // log scale needs positive radii
-                    return false;
-                }
-                isLog = true;
-                r1 = Math.log(r1) / Math.log(10);
-                r2 = Math.log(r2) / Math.log(10);
-            } else {
-                isLog = false;
-            }
-
-            // Distance between 1 and 0.
-            dist10 = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
-
-            // Distance between 2 and 0
-            dist20 = Math.sqrt((x2 - x0) * (x2 - x0) + (y2 - y0) * (y2 - y0));
-
-            // Radial Distance between 1 and 2.
-            dist12 = dist20 - dist10;
-
-            phi0 = wpd.taninverse(-(y1 - y0), x1 - x0);
-
-            if (isClockwise) {
-                alpha0 = phi0 + theta1;
-            } else {
-                alpha0 = phi0 - theta1;
-            }
-
-            return true;
-        };
+wpd.PolarAxes = class extends wpd.AxesBase {
+    constructor() {
+        super();
+        this._isCalibrated = false;
+        this._isDegrees = false;
+        this._isClockwise = false;
+        this._isLog = false;
+        this._x0 = 0;
+        this._y0 = 0;
+        this._r1 = 0;
+        this._r2 = 0;
+        this._dist10 = 0;
+        this._dist12 = 0;
+        this._alpha0 = 0;
 
         this.calibration = null;
-
-        this.isCalibrated = function() {
-            return isCalibrated;
-        };
-
-        this.calibrate = function(calib, inDegrees, clockwise, isLogR) {
-            this.calibration = calib;
-            isCalibrated = processCalibration(calib, inDegrees, clockwise, isLogR);
-            return isCalibrated;
-        };
-
-        this.isThetaDegrees = function() {
-            return isDegrees;
-        };
-
-        this.isThetaClockwise = function() {
-            return isClockwise;
-        };
-
-        this.isRadialLog = function() {
-            return isLog;
-        };
-
-        this.pixelToData = function(pxi, pyi) {
-            let data = [],
-                rp, thetap;
-
-            let xp = parseFloat(pxi);
-            let yp = parseFloat(pyi);
-
-            rp = ((r2 - r1) / dist12) *
-                (Math.sqrt((xp - x0) * (xp - x0) + (yp - y0) * (yp - y0)) - dist10) +
-                r1;
-
-            if (isClockwise) {
-                thetap = alpha0 - wpd.taninverse(-(yp - y0), xp - x0);
-            } else {
-                thetap = wpd.taninverse(-(yp - y0), xp - x0) - alpha0;
-            }
-
-            if (thetap < 0) {
-                thetap = thetap + 2 * Math.PI;
-            }
-
-            if (isDegrees === true) {
-                thetap = 180.0 * thetap / Math.PI;
-            }
-
-            if (isLog) {
-                rp = Math.pow(10, rp);
-            }
-
-            data[0] = rp;
-            data[1] = thetap;
-
-            return data;
-        };
-
-        this.dataToPixel = function(r, theta) {
-            return {
-                x: 0,
-                y: 0
-            };
-        };
-
-        this.pixelToLiveString = function(pxi, pyi) {
-            const dataVal = this.pixelToData(pxi, pyi);
-            return dataVal[0].toExponential(4) + ', ' + dataVal[1].toExponential(4);
-        };
-
-
         this.name = "Polar";
-    };
+    }
 
-    AxesObj.prototype.numCalibrationPointsRequired = function() {
+    _processCalibration(cal, inDegrees, clockwise, isLogR) {
+        const cp0 = cal.getPoint(0);
+        const cp1 = cal.getPoint(1);
+        const cp2 = cal.getPoint(2);
+        this._x0 = cp0.px;
+        this._y0 = cp0.py;
+
+        let r1 = cp1.dx;
+        let theta1 = cp1.dy;
+        let r2 = cp2.dx;
+
+        this._isDegrees = inDegrees;
+        this._isClockwise = clockwise;
+
+        if (this._isDegrees === true) { // if degrees
+            theta1 = (Math.PI / 180.0) * theta1;
+        }
+
+        if (isLogR) {
+            if (!(parseFloat(r1) > 0 && parseFloat(r2) > 0)) {
+                // log scale needs positive radii
+                return false;
+            }
+            this._isLog = true;
+            r1 = Math.log10(r1);
+            r2 = Math.log10(r2);
+        } else {
+            this._isLog = false;
+        }
+
+        this._r1 = r1;
+        this._r2 = r2;
+
+        // Distance between 1 and 0, and 2 and 0.
+        this._dist10 = Math.hypot(cp1.px - this._x0, cp1.py - this._y0);
+        const dist20 = Math.hypot(cp2.px - this._x0, cp2.py - this._y0);
+
+        // Radial Distance between 1 and 2.
+        this._dist12 = dist20 - this._dist10;
+
+        const phi0 = wpd.taninverse(-(cp1.py - this._y0), cp1.px - this._x0);
+        this._alpha0 = this._isClockwise ? phi0 + theta1 : phi0 - theta1;
+
+        return true;
+    }
+
+    isCalibrated() {
+        return this._isCalibrated;
+    }
+
+    calibrate(calib, inDegrees, clockwise, isLogR) {
+        this.calibration = calib;
+        this._isCalibrated = this._processCalibration(calib, inDegrees, clockwise, isLogR);
+        return this._isCalibrated;
+    }
+
+    isThetaDegrees() {
+        return this._isDegrees;
+    }
+
+    isThetaClockwise() {
+        return this._isClockwise;
+    }
+
+    isRadialLog() {
+        return this._isLog;
+    }
+
+    pixelToData(pxi, pyi) {
+        const xp = parseFloat(pxi);
+        const yp = parseFloat(pyi);
+
+        let rp = ((this._r2 - this._r1) / this._dist12) *
+            (Math.hypot(xp - this._x0, yp - this._y0) - this._dist10) +
+            this._r1;
+
+        let thetap = this._isClockwise ?
+            this._alpha0 - wpd.taninverse(-(yp - this._y0), xp - this._x0) :
+            wpd.taninverse(-(yp - this._y0), xp - this._x0) - this._alpha0;
+
+        if (thetap < 0) {
+            thetap += 2 * Math.PI;
+        }
+
+        if (this._isDegrees === true) {
+            thetap = 180.0 * thetap / Math.PI;
+        }
+
+        if (this._isLog) {
+            rp = Math.pow(10, rp);
+        }
+
+        return [rp, thetap];
+    }
+
+    dataToPixel() {
+        return {
+            x: 0,
+            y: 0
+        };
+    }
+
+    pixelToLiveString(pxi, pyi) {
+        const dataVal = this.pixelToData(pxi, pyi);
+        return `${dataVal[0].toExponential(4)}, ${dataVal[1].toExponential(4)}`;
+    }
+
+    numCalibrationPointsRequired() {
         return 3;
-    };
+    }
 
-    AxesObj.prototype.getDimensions = function() {
+    getDimensions() {
         return 2;
-    };
+    }
 
-    AxesObj.prototype.getAxesLabels = function() {
+    getAxesLabels() {
         return ['r', 'θ'];
-    };
+    }
 
-    wpd.axesTypes.register(AxesObj, 'PolarAxes', {
-        dimensions: 2,
-        labels: ['Origin', 'P1', 'P2'],
-        labelPositions: ['E', 'S', 'S'],
-        maxPointCount: 3
-    });
-
-    AxesObj.prototype.getSettings = function() {
+    getSettings() {
         return {
             isDegrees: this.isThetaDegrees(),
             isClockwise: this.isThetaClockwise(),
             isLog: this.isRadialLog()
         };
-    };
+    }
 
-    AxesObj.prototype.calibrateWithSettings = function(calibration, settings) {
+    calibrateWithSettings(calibration, settings) {
         return this.calibrate(calibration, settings.isDegrees, settings.isClockwise, settings.isLog);
-    };
+    }
+};
 
-    return AxesObj;
-})();
+wpd.axesTypes.register(wpd.PolarAxes, 'PolarAxes', {
+    dimensions: 2,
+    labels: ['Origin', 'P1', 'P2'],
+    labelPositions: ['E', 'S', 'S'],
+    maxPointCount: 3
+});
