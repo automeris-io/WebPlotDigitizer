@@ -136,7 +136,7 @@ wpd.annotations = (function() {
 
     // Show the objects plus `draft` (a shape being drawn), no selection.
     function showDraft(draft) {
-        let axes = [];
+        let axes;
         try {
             axes = scaleAxes();
         } catch (e) {
@@ -381,7 +381,7 @@ wpd.annotations = (function() {
                 img.onerror = reject;
                 img.onload = () => {
                     let url = reader.result;
-                    let w = img.naturalWidth,
+                    const w = img.naturalWidth,
                         h = img.naturalHeight;
                     if (Math.max(w, h) > MAX) {
                         const s = MAX / Math.max(w, h);
@@ -637,7 +637,7 @@ wpd.annotations = (function() {
         if (!show) {
             return;
         }
-        let axes = [];
+        let axes;
         try {
             axes = scaleAxes();
         } catch (e) {
@@ -747,7 +747,7 @@ wpd.annotations = (function() {
     // background instead of the image.
     function buildSVG(scale, withData) {
         const size = wpd.graphicsWidget.getImageSize();
-        let axes = [];
+        let axes;
         try {
             axes = scaleAxes();
         } catch (e) {

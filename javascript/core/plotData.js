@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -58,7 +58,7 @@ wpd.PlotData = class {
     }
 
     getAxesNames() {
-        let names = [];
+        const names = [];
         this._axesColl.forEach((ax) => {
             names.push(ax.name);
         });
@@ -66,7 +66,7 @@ wpd.PlotData = class {
     }
 
     deleteAxes(ax) {
-        let axIdx = this._axesColl.indexOf(ax);
+        const axIdx = this._axesColl.indexOf(ax);
         if (axIdx >= 0) {
             this._axesColl.splice(axIdx, 1);
 
@@ -92,7 +92,7 @@ wpd.PlotData = class {
     }
 
     getDatasetNames() {
-        let names = [];
+        const names = [];
         this._datasetColl.forEach((ds) => {
             names.push(ds.name);
         });
@@ -122,7 +122,7 @@ wpd.PlotData = class {
     }
 
     getMeasurementsByType(mtype) {
-        let mcoll = [];
+        const mcoll = [];
         this._measurementColl.forEach(m => {
             if (m instanceof mtype) {
                 mcoll.push(m);
@@ -191,7 +191,7 @@ wpd.PlotData = class {
 
     _deserializeVersion4(data) {
         // collect page data if it exists
-        let documentMetadata = {};
+        const documentMetadata = {};
 
         const collectMetadata = (group, type, key, object) => {
             if (!documentMetadata[group])
@@ -247,7 +247,7 @@ wpd.PlotData = class {
 
                 // autodetector
                 if (dsData.autoDetectionData != null) {
-                    let autoDetectionData = new wpd.AutoDetectionData();
+                    const autoDetectionData = new wpd.AutoDetectionData();
                     autoDetectionData.deserialize(dsData.autoDetectionData);
                     this.setAutoDetectionDataForDataset(ds, autoDetectionData);
                 }
@@ -301,7 +301,7 @@ wpd.PlotData = class {
     }
 
     serialize(documentMetadata) {
-        let data = {};
+        const data = {};
         data.version = wpd.projectMigrations.CURRENT.slice();
         data.axesColl = [];
         data.datasetColl = [];

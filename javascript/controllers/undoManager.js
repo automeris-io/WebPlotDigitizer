@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -40,7 +40,7 @@ wpd.UndoManager = class {
             return;
         }
         this._actionIndex--;
-        let action = this._actions[this._actionIndex];
+        const action = this._actions[this._actionIndex];
         action.undo();
         this.updateUI();
     }
@@ -53,7 +53,7 @@ wpd.UndoManager = class {
         if (!this.canRedo()) {
             return;
         }
-        let action = this._actions[this._actionIndex];
+        const action = this._actions[this._actionIndex];
         action.execute();
         this._actionIndex++;
         this.updateUI();

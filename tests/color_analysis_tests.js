@@ -20,13 +20,13 @@
 QUnit.module("ColorGroup tests");
 
 QUnit.test("isColorInGroup - empty group always accepts", function(assert) {
-    let g = new wpd.ColorGroup(100);
+    const g = new wpd.ColorGroup(100);
     assert.true(g.isColorInGroup(255, 0, 0), "empty group accepts any color");
     assert.true(g.isColorInGroup(0, 0, 0), "empty group accepts black");
 });
 
 QUnit.test("isColorInGroup - within and outside tolerance", function(assert) {
-    let g = new wpd.ColorGroup(50);
+    const g = new wpd.ColorGroup(50);
     g.addPixel(100, 100, 100); // avg = (100, 100, 100), count = 1
 
     // Same color → dist=0, in group
@@ -42,7 +42,7 @@ QUnit.test("isColorInGroup - within and outside tolerance", function(assert) {
 
 QUnit.test("addPixel - running average and count", function(assert) {
     const eps = 1e-6;
-    let g = new wpd.ColorGroup(200);
+    const g = new wpd.ColorGroup(200);
     g.addPixel(100, 0, 0);
     assert.equal(g.getPixelCount(), 1, "count = 1");
     let avg = g.getAverageColor();
@@ -63,18 +63,18 @@ QUnit.module("colorAnalyzer tests");
 
 QUnit.test("getTopColors - all-red image", function(assert) {
     // 4 red pixels: RGBA = [255,0,0,255] each
-    let data = new Uint8ClampedArray([
+    const data = new Uint8ClampedArray([
         255, 0, 0, 255,
         255, 0, 0, 255,
         255, 0, 0, 255,
         255, 0, 0, 255
     ]);
-    let imageData = {
+    const imageData = {
         data: data,
         width: 2,
         height: 2
     };
-    let colors = wpd.colorAnalyzer.getTopColors(imageData);
+    const colors = wpd.colorAnalyzer.getTopColors(imageData);
     assert.ok(colors.length >= 1, "at least one color group");
     assert.equal(colors[0].r, 255, "top color is red (r=255)");
     assert.equal(colors[0].g, 0, "top color is red (g=0)");
@@ -84,18 +84,18 @@ QUnit.test("getTopColors - all-red image", function(assert) {
 
 QUnit.test("getTopColors - two distinct color groups, sorted by count", function(assert) {
     // 3 red pixels + 1 blue pixel; red should sort first
-    let data = new Uint8ClampedArray([
+    const data = new Uint8ClampedArray([
         255, 0, 0, 255, // red
         255, 0, 0, 255, // red
         255, 0, 0, 255, // red
         0, 0, 255, 255 // blue
     ]);
-    let imageData = {
+    const imageData = {
         data: data,
         width: 2,
         height: 2
     };
-    let colors = wpd.colorAnalyzer.getTopColors(imageData);
+    const colors = wpd.colorAnalyzer.getTopColors(imageData);
     assert.ok(colors.length >= 2, "at least two color groups");
     assert.ok(colors[0].pixels >= colors[1].pixels, "sorted by descending pixel count");
     assert.equal(colors[0].pixels, 3, "dominant group has 3 pixels");
@@ -103,16 +103,16 @@ QUnit.test("getTopColors - two distinct color groups, sorted by count", function
 
 QUnit.test("getTopColors - transparent pixels treated as white", function(assert) {
     // 2 transparent pixels (a=0) should count as white (255,255,255)
-    let data = new Uint8ClampedArray([
+    const data = new Uint8ClampedArray([
         0, 0, 0, 0, // transparent → treated as white
         0, 0, 0, 0 // transparent → treated as white
     ]);
-    let imageData = {
+    const imageData = {
         data: data,
         width: 1,
         height: 2
     };
-    let colors = wpd.colorAnalyzer.getTopColors(imageData);
+    const colors = wpd.colorAnalyzer.getTopColors(imageData);
     assert.ok(colors.length >= 1, "at least one group");
     assert.equal(colors[0].r, 255, "transparent → white r=255");
     assert.equal(colors[0].g, 255, "transparent → white g=255");

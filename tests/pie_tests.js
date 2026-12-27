@@ -78,7 +78,7 @@ QUnit.module("Pie charts", {
             for (const b of found) {
                 let m = Infinity;
                 for (const t of truth) {
-                    let d = Math.abs(((b - t) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
+                    const d = Math.abs(((b - t) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
                     m = Math.min(m, d);
                 }
                 w = Math.max(w, m);

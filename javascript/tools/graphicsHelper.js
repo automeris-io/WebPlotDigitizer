@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -117,8 +117,7 @@ wpd.graphicsHelper = (function() {
         const canvasPx = wpd.graphicsWidget.imageToCanvasPx(imagePx.x, imagePx.y);
         const ctx = wpd.graphicsWidget.getAllContexts();
         const dpr = window.devicePixelRatio;
-        let labelWidth = 1;
-        let imageHeight = wpd.graphicsWidget.getImageSize().height;
+        let labelWidth;
 
         if (label != null) {
             // Display Data Canvas Layer

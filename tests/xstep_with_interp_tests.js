@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -20,33 +20,33 @@
 QUnit.module("X step with interpolation tests");
 QUnit.test("Linear XY axes", function(assert) {
     // Given linearly aligned axes
-    let calib = new wpd.Calibration(2);
+    const calib = new wpd.Calibration(2);
     calib.addPoint(0, 99, "0", "0"); // X1 = 0 at (0, 99)px
     calib.addPoint(99, 99, "100", "0"); // X2 = 100 at (99, 99)px
     calib.addPoint(0, 99, "0", "0"); // Y1 = 0 at (0, 99)px
     calib.addPoint(0, 0, "0", "10"); // Y2 = 10 at (0, 0)px
 
-    let xyaxes = new wpd.XYAxes();
+    const xyaxes = new wpd.XYAxes();
     xyaxes.calibrate(calib, false, false);
 
     // Given autodetection object with some pre-defined data using a function
-    let dataFn = function(x) {
+    const dataFn = function(x) {
         return Math.sin(x) + 2;
     };
-    let autodetection = new wpd.AutoDetectionData();
+    const autodetection = new wpd.AutoDetectionData();
     autodetection.imageHeight = 100;
     autodetection.imageWidth = 100;
     autodetection.binaryData = new Set();
 
     for (let x = 0; x <= 100; x += 1) { // jump pixels as this algo can interpolate
-        let y = dataFn(x);
-        let pix = xyaxes.dataToPixel(x, y);
-        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        const y = dataFn(x);
+        const pix = xyaxes.dataToPixel(x, y);
+        const imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
         autodetection.binaryData.add(imgIndex);
     }
 
     // X step w/ Interpolation
-    let algo = new wpd.XStepWithInterpolationAlgo();
+    const algo = new wpd.XStepWithInterpolationAlgo();
     algo.setParams({
         xmin: 0,
         delx: 1,
@@ -56,12 +56,12 @@ QUnit.test("Linear XY axes", function(assert) {
         smoothing: 0
     });
 
-    let ds = new wpd.Dataset();
+    const ds = new wpd.Dataset();
 
     algo.run(autodetection, ds, xyaxes);
     assert.equal(ds.getCount(), 101, "Simple Linear XY");
 
-    // Apply on just a small window    
+    // Apply on just a small window
     algo.setParams({
         xmin: 10,
         delx: 2,
@@ -77,9 +77,9 @@ QUnit.test("Linear XY axes", function(assert) {
     // discontinuous sin(x) in a window with custom step size
     autodetection.binaryData = new Set();
     for (let x = 9; x <= 41; x += 2) { // jump pixels as this algo can interpolate, also make sure end point have data
-        let y = dataFn(x);
-        let pix = xyaxes.dataToPixel(x, y);
-        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        const y = dataFn(x);
+        const pix = xyaxes.dataToPixel(x, y);
+        const imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
         autodetection.binaryData.add(imgIndex);
     }
 
@@ -97,33 +97,33 @@ QUnit.test("Linear XY axes", function(assert) {
 
 QUnit.test("Linear negative XY axes", function(assert) {
     // Given linearly aligned axes
-    let calib = new wpd.Calibration(2);
+    const calib = new wpd.Calibration(2);
     calib.addPoint(99, 0, "0", "0"); // X1 = 0 at (99,0)px
     calib.addPoint(0, 0, "-100", "0"); // X2 = -100 at (0, 0)px
     calib.addPoint(99, 0, "0", "0"); // Y1 = 0 at (99,0)px
     calib.addPoint(99, 99, "0", "-10"); // Y2 = -10 at (99, 99)px
 
-    let xyaxes = new wpd.XYAxes();
+    const xyaxes = new wpd.XYAxes();
     xyaxes.calibrate(calib, false, false);
 
     // Given autodetection object with some pre-defined data using a function
-    let dataFn = function(x) {
+    const dataFn = function(x) {
         return Math.sin(x) - 3;
     };
-    let autodetection = new wpd.AutoDetectionData();
+    const autodetection = new wpd.AutoDetectionData();
     autodetection.imageHeight = 100;
     autodetection.imageWidth = 100;
     autodetection.binaryData = new Set();
 
     for (let x = -100; x <= 0; x += 1) { // jump pixels as this algo can interpolate
-        let y = dataFn(x);
-        let pix = xyaxes.dataToPixel(x, y);
-        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        const y = dataFn(x);
+        const pix = xyaxes.dataToPixel(x, y);
+        const imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
         autodetection.binaryData.add(imgIndex);
     }
 
     // X step w/ Interpolation
-    let algo = new wpd.XStepWithInterpolationAlgo();
+    const algo = new wpd.XStepWithInterpolationAlgo();
     algo.setParams({
         xmin: -100,
         delx: 1,
@@ -133,12 +133,12 @@ QUnit.test("Linear negative XY axes", function(assert) {
         smoothing: 0
     });
 
-    let ds = new wpd.Dataset();
+    const ds = new wpd.Dataset();
 
     algo.run(autodetection, ds, xyaxes);
     assert.equal(ds.getCount(), 101, "Simple Linear XY");
 
-    // Apply on just a small window    
+    // Apply on just a small window
     algo.setParams({
         xmin: -40,
         delx: 2,
@@ -153,9 +153,9 @@ QUnit.test("Linear negative XY axes", function(assert) {
     // discontinuous sin(x) in a window with custom step size
     autodetection.binaryData = new Set();
     for (let x = -41; x <= -9; x += 2) { // jump pixels as this algo can interpolate, also make sure end point have data
-        let y = dataFn(x);
-        let pix = xyaxes.dataToPixel(x, y);
-        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        const y = dataFn(x);
+        const pix = xyaxes.dataToPixel(x, y);
+        const imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
         autodetection.binaryData.add(imgIndex);
     }
 
@@ -174,34 +174,34 @@ QUnit.test("Linear negative XY axes", function(assert) {
 // log scale
 QUnit.test("Log scale in X direction", function(assert) {
     // Given linearly aligned axes
-    let calib = new wpd.Calibration(2);
+    const calib = new wpd.Calibration(2);
     calib.addPoint(0, 99, "1e-5", "0"); // X1 = 1e-5 at (0, 99)px
     calib.addPoint(99, 99, "10", "0"); // X2 = 10 at (99, 99)px
     calib.addPoint(0, 99, "0", "0"); // Y1 = 0 at (0, 99)px
     calib.addPoint(0, 0, "0", "10"); // Y2 = 10 at (0, 0)px
 
-    let xyaxes = new wpd.XYAxes();
+    const xyaxes = new wpd.XYAxes();
     xyaxes.calibrate(calib, true, false);
 
     // Given autodetection object with some pre-defined data using a function
-    let dataFn = function(x) {
+    const dataFn = function(x) {
         return 5;
     };
 
-    let autodetection = new wpd.AutoDetectionData();
+    const autodetection = new wpd.AutoDetectionData();
     autodetection.imageHeight = 100;
     autodetection.imageWidth = 100;
     autodetection.binaryData = new Set();
 
     for (let x = 1e-5; x <= 10; x *= 10) { // jump pixels as this algo can interpolate
-        let y = dataFn(x);
-        let pix = xyaxes.dataToPixel(x, y);
-        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        const y = dataFn(x);
+        const pix = xyaxes.dataToPixel(x, y);
+        const imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
         autodetection.binaryData.add(imgIndex);
     }
 
     // X step w/ Interpolation
-    let algo = new wpd.XStepWithInterpolationAlgo();
+    const algo = new wpd.XStepWithInterpolationAlgo();
     algo.setParams({
         xmin: 1e-5,
         delx: 10,
@@ -211,7 +211,7 @@ QUnit.test("Log scale in X direction", function(assert) {
         smoothing: 0
     });
 
-    let ds = new wpd.Dataset();
+    const ds = new wpd.Dataset();
 
     algo.run(autodetection, ds, xyaxes);
     assert.equal(ds.getCount(), 7, "Simple log scale in X direction");
@@ -220,34 +220,34 @@ QUnit.test("Log scale in X direction", function(assert) {
 // log scale
 QUnit.test("Log scale in negative X direction", function(assert) {
     // Given linearly aligned axes
-    let calib = new wpd.Calibration(2);
+    const calib = new wpd.Calibration(2);
     calib.addPoint(0, 99, "-1e-5", "0"); // X1 = 1e-5 at (0, 99)px
     calib.addPoint(99, 99, "-10", "0"); // X2 = 10 at (99, 99)px
     calib.addPoint(0, 99, "0", "0"); // Y1 = 0 at (0, 99)px
     calib.addPoint(0, 0, "0", "10"); // Y2 = 10 at (0, 0)px
 
-    let xyaxes = new wpd.XYAxes();
+    const xyaxes = new wpd.XYAxes();
     xyaxes.calibrate(calib, true, false);
 
     // Given autodetection object with some pre-defined data using a function
-    let dataFn = function(x) {
+    const dataFn = function(x) {
         return 5;
     };
 
-    let autodetection = new wpd.AutoDetectionData();
+    const autodetection = new wpd.AutoDetectionData();
     autodetection.imageHeight = 100;
     autodetection.imageWidth = 100;
     autodetection.binaryData = new Set();
 
     for (let x = -1e-5; x >= -10; x *= 10) { // jump pixels as this algo can interpolate
-        let y = dataFn(x);
-        let pix = xyaxes.dataToPixel(x, y);
-        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        const y = dataFn(x);
+        const pix = xyaxes.dataToPixel(x, y);
+        const imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
         autodetection.binaryData.add(imgIndex);
     }
 
     // X step w/ Interpolation
-    let algo = new wpd.XStepWithInterpolationAlgo();
+    const algo = new wpd.XStepWithInterpolationAlgo();
     algo.setParams({
         xmin: -10,
         delx: -10,
@@ -257,7 +257,7 @@ QUnit.test("Log scale in negative X direction", function(assert) {
         smoothing: 0
     });
 
-    let ds = new wpd.Dataset();
+    const ds = new wpd.Dataset();
 
     algo.run(autodetection, ds, xyaxes);
     assert.equal(ds.getCount(), 4, "Simple log scale in negative X direction");
@@ -265,34 +265,34 @@ QUnit.test("Log scale in negative X direction", function(assert) {
 
 QUnit.test("Log scale in Y direction", function(assert) {
     // Given linearly aligned axes
-    let calib = new wpd.Calibration(2);
+    const calib = new wpd.Calibration(2);
     calib.addPoint(0, 99, "0", "0"); // X1 = 0 at (0, 99)px
     calib.addPoint(99, 99, "100", "0"); // X2 = 100 at (99, 99)px
     calib.addPoint(0, 99, "0", "1e-5"); // Y1 = 1e-5 at (0, 99)px
     calib.addPoint(0, 0, "0", "1000"); // Y2 = 1000 at (0, 0)px
 
-    let xyaxes = new wpd.XYAxes();
+    const xyaxes = new wpd.XYAxes();
     xyaxes.calibrate(calib, false, true);
 
     // Given autodetection object with some pre-defined data using a function
-    let dataFn = function(x) {
+    const dataFn = function(x) {
         return Math.pow(10, 2 * Math.sin(x));
     };
 
-    let autodetection = new wpd.AutoDetectionData();
+    const autodetection = new wpd.AutoDetectionData();
     autodetection.imageHeight = 100;
     autodetection.imageWidth = 100;
     autodetection.binaryData = new Set();
 
     for (let x = 0; x <= 100; x += 1) { // jump pixels as this algo can interpolate
-        let y = dataFn(x);
-        let pix = xyaxes.dataToPixel(x, y);
-        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        const y = dataFn(x);
+        const pix = xyaxes.dataToPixel(x, y);
+        const imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
         autodetection.binaryData.add(imgIndex);
     }
 
     // X step w/ Interpolation
-    let algo = new wpd.XStepWithInterpolationAlgo();
+    const algo = new wpd.XStepWithInterpolationAlgo();
     algo.setParams({
         xmin: 0,
         delx: 1,
@@ -302,7 +302,7 @@ QUnit.test("Log scale in Y direction", function(assert) {
         smoothing: 0
     });
 
-    let ds = new wpd.Dataset();
+    const ds = new wpd.Dataset();
 
     algo.run(autodetection, ds, xyaxes);
     assert.equal(ds.getCount(), 101, "Simple log scale in Y direction");
@@ -310,34 +310,34 @@ QUnit.test("Log scale in Y direction", function(assert) {
 
 QUnit.test("Log scale in negative Y direction", function(assert) {
     // Given linearly aligned axes
-    let calib = new wpd.Calibration(2);
+    const calib = new wpd.Calibration(2);
     calib.addPoint(0, 99, "0", "0"); // X1 = 0 at (0, 99)px
     calib.addPoint(99, 99, "100", "0"); // X2 = 100 at (99, 99)px
     calib.addPoint(0, 99, "0", "-1e-5"); // Y1 = -1e-5 at (0, 99)px
     calib.addPoint(0, 0, "0", "-1000"); // Y2 = -1000 at (0, 0)px
 
-    let xyaxes = new wpd.XYAxes();
+    const xyaxes = new wpd.XYAxes();
     xyaxes.calibrate(calib, false, true);
 
     // Given autodetection object with some pre-defined data using a function
-    let dataFn = function(x) {
+    const dataFn = function(x) {
         return -Math.pow(10, 2 * Math.sin(x));
     };
 
-    let autodetection = new wpd.AutoDetectionData();
+    const autodetection = new wpd.AutoDetectionData();
     autodetection.imageHeight = 100;
     autodetection.imageWidth = 100;
     autodetection.binaryData = new Set();
 
     for (let x = 0; x <= 100; x += 1) { // jump pixels as this algo can interpolate
-        let y = dataFn(x);
-        let pix = xyaxes.dataToPixel(x, y);
-        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        const y = dataFn(x);
+        const pix = xyaxes.dataToPixel(x, y);
+        const imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
         autodetection.binaryData.add(imgIndex);
     }
 
     // X step w/ Interpolation
-    let algo = new wpd.XStepWithInterpolationAlgo();
+    const algo = new wpd.XStepWithInterpolationAlgo();
     algo.setParams({
         xmin: 0,
         delx: 1,
@@ -347,7 +347,7 @@ QUnit.test("Log scale in negative Y direction", function(assert) {
         smoothing: 0
     });
 
-    let ds = new wpd.Dataset();
+    const ds = new wpd.Dataset();
 
     algo.run(autodetection, ds, xyaxes);
     assert.equal(ds.getCount(), 101, "Simple log scale in negative Y direction");
@@ -355,34 +355,34 @@ QUnit.test("Log scale in negative Y direction", function(assert) {
 
 QUnit.test("Log scale in Y direction, base 2", function(assert) {
     // Given linearly aligned axes
-    let calib = new wpd.Calibration(2);
+    const calib = new wpd.Calibration(2);
     calib.addPoint(0, 99, "0", "0"); // X1 = 0 at (0, 99)px
     calib.addPoint(99, 99, "100", "0"); // X2 = 100 at (99, 99)px
     calib.addPoint(0, 99, "0", Math.pow(2, -5).toString()); // Y1 = 2^-5 at (0, 99)px
     calib.addPoint(0, 0, "0", Math.pow(2, 3).toString()); // Y2 = 2^3 at (0, 0)px
 
-    let xyaxes = new wpd.XYAxes();
+    const xyaxes = new wpd.XYAxes();
     xyaxes.calibrate(calib, false, true);
 
     // Given autodetection object with some pre-defined data using a function
-    let dataFn = function(x) {
+    const dataFn = function(x) {
         return Math.pow(2, 2 * Math.sin(x));
     };
 
-    let autodetection = new wpd.AutoDetectionData();
+    const autodetection = new wpd.AutoDetectionData();
     autodetection.imageHeight = 100;
     autodetection.imageWidth = 100;
     autodetection.binaryData = new Set();
 
     for (let x = 0; x <= 100; x += 1) { // jump pixels as this algo can interpolate
-        let y = dataFn(x);
-        let pix = xyaxes.dataToPixel(x, y);
-        let imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
+        const y = dataFn(x);
+        const pix = xyaxes.dataToPixel(x, y);
+        const imgIndex = parseInt(pix.y, 10) * 100 + parseInt(pix.x, 10);
         autodetection.binaryData.add(imgIndex);
     }
 
     // X step w/ Interpolation
-    let algo = new wpd.XStepWithInterpolationAlgo();
+    const algo = new wpd.XStepWithInterpolationAlgo();
     algo.setParams({
         xmin: 0,
         delx: 1,
@@ -392,32 +392,32 @@ QUnit.test("Log scale in Y direction, base 2", function(assert) {
         smoothing: 0
     });
 
-    let ds = new wpd.Dataset();
+    const ds = new wpd.Dataset();
 
     algo.run(autodetection, ds, xyaxes);
     assert.equal(ds.getCount(), 101, "Simple log scale in Y direction");
 
     let totError = 0;
     for (let pi = 0; pi < ds.getCount(); pi++) {
-        let px = ds.getPixel(pi);
-        let data = xyaxes.pixelToData(px.x, px.y);
+        const px = ds.getPixel(pi);
+        const data = xyaxes.pixelToData(px.x, px.y);
         totError += Math.abs(dataFn(data[0]) - data[1]);
     }
     totError /= ds.getCount();
-    assert.ok(totError < 1, "total error less than 1")
+    assert.ok(totError < 1, "total error less than 1");
 });
 
 QUnit.test("Log X axis: ΔX is a ratio and ΔX <= 1 does not hang (#317)", function(assert) {
     // log X from 1 to 1000 over 99 px, linear Y from 0 to 10
-    let calib = new wpd.Calibration(2);
+    const calib = new wpd.Calibration(2);
     calib.addPoint(0, 99, "1", "0");
     calib.addPoint(99, 99, "1000", "0");
     calib.addPoint(0, 99, "0", "0");
     calib.addPoint(0, 0, "0", "10");
-    let xyaxes = new wpd.XYAxes();
+    const xyaxes = new wpd.XYAxes();
     assert.ok(xyaxes.calibrate(calib, true, false), "calibrated");
 
-    let autodetection = new wpd.AutoDetectionData();
+    const autodetection = new wpd.AutoDetectionData();
     autodetection.imageHeight = 100;
     autodetection.imageWidth = 100;
     autodetection.binaryData = new Set();
@@ -425,8 +425,8 @@ QUnit.test("Log X axis: ΔX is a ratio and ΔX <= 1 does not hang (#317)", funct
         autodetection.binaryData.add(50 * 100 + px); // horizontal line at y = 50px
     }
 
-    let algo = new wpd.XStepWithInterpolationAlgo();
-    let ds = new wpd.Dataset();
+    const algo = new wpd.XStepWithInterpolationAlgo();
+    const ds = new wpd.Dataset();
 
     algo.setParams({
         xmin: 1,
@@ -463,21 +463,21 @@ QUnit.test("Log X axis: ΔX is a ratio and ΔX <= 1 does not hang (#317)", funct
 });
 
 QUnit.test("X step: non-positive ΔX does not hang (#317)", function(assert) {
-    let calib = new wpd.Calibration(2);
+    const calib = new wpd.Calibration(2);
     calib.addPoint(0, 99, "0", "0");
     calib.addPoint(99, 99, "100", "0");
     calib.addPoint(0, 99, "0", "0");
     calib.addPoint(0, 0, "0", "10");
-    let xyaxes = new wpd.XYAxes();
+    const xyaxes = new wpd.XYAxes();
     xyaxes.calibrate(calib, false, false);
-    let autodetection = new wpd.AutoDetectionData();
+    const autodetection = new wpd.AutoDetectionData();
     autodetection.imageHeight = 100;
     autodetection.imageWidth = 100;
     autodetection.binaryData = new Set([50 * 100 + 50]);
 
-    let algo = new wpd.AveragingWindowWithStepSizeAlgo();
-    let ds = new wpd.Dataset();
-    for (let delx of [0, -1]) {
+    const algo = new wpd.AveragingWindowWithStepSizeAlgo();
+    const ds = new wpd.Dataset();
+    for (const delx of [0, -1]) {
         algo.setParams({
             xmin: 0,
             delx: delx,

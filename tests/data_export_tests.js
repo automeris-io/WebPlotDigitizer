@@ -84,10 +84,10 @@ QUnit.test("bar labels survive loading a project file", async (assert) => {
 });
 
 function makeXYDataset(name) {
-    let plotData = wpd.appData.getPlotData();
+    const plotData = wpd.appData.getPlotData();
     let axes = plotData.getAxesColl()[0];
     if (axes == null) {
-        let calib = new wpd.Calibration(2);
+        const calib = new wpd.Calibration(2);
         calib.addPoint(0, 100, "0", "0");
         calib.addPoint(100, 100, "10", "0");
         calib.addPoint(0, 100, "0", "0");

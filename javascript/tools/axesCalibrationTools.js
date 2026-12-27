@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -149,8 +149,8 @@ wpd.AlignmentCornersRepainter = class {
         this.drawAxes();
 
         for (let i = 0; i < this._calibration.getCount(); i++) {
-            let imagePos = this._calibration.getPoint(i);
-            let imagePx = {
+            const imagePos = this._calibration.getPoint(i);
+            const imagePx = {
                 x: imagePos.px,
                 y: imagePos.py
             };
@@ -209,10 +209,10 @@ wpd.AlignmentCornersRepainter = class {
         }
         if (this._axesTypeString === "xy") {
             if (this._calibration.getCount() === 4) {
-                let x1 = this._calibration.getPoint(0);
-                let x2 = this._calibration.getPoint(1);
-                let y1 = this._calibration.getPoint(2);
-                let y2 = this._calibration.getPoint(3);
+                const x1 = this._calibration.getPoint(0);
+                const x2 = this._calibration.getPoint(1);
+                const y1 = this._calibration.getPoint(2);
+                const y2 = this._calibration.getPoint(3);
                 wpd.graphicsHelper.drawLine({
                     x: x1.px,
                     y: x1.py
@@ -232,8 +232,8 @@ wpd.AlignmentCornersRepainter = class {
 
         if (this._axesTypeString === "bar") {
             if (this._calibration.getCount() === 2) {
-                let p1 = this._calibration.getPoint(0);
-                let p2 = this._calibration.getPoint(1);
+                const p1 = this._calibration.getPoint(0);
+                const p2 = this._calibration.getPoint(1);
                 wpd.graphicsHelper.drawLine({
                     x: p1.px,
                     y: p1.py
@@ -286,8 +286,8 @@ wpd.AlignmentCornersRepainter = class {
             if (this._calibration.mapPreviewAxes != null && this._calibration.showMapGraticule !== false) {
                 this.drawMapGraticule(this._calibration.mapPreviewAxes);
             } else if (this._calibration.getCount() === 2) {
-                let p1 = this._calibration.getPoint(0);
-                let p2 = this._calibration.getPoint(1);
+                const p1 = this._calibration.getPoint(0);
+                const p2 = this._calibration.getPoint(1);
                 wpd.graphicsHelper.drawLine({
                     x: p1.px,
                     y: p1.py
@@ -300,9 +300,9 @@ wpd.AlignmentCornersRepainter = class {
 
         if (this._axesTypeString === "ternary") {
             if (this._calibration.getCount() === 3) {
-                let a = this._calibration.getPoint(0);
-                let b = this._calibration.getPoint(1);
-                let c = this._calibration.getPoint(2);
+                const a = this._calibration.getPoint(0);
+                const b = this._calibration.getPoint(1);
+                const c = this._calibration.getPoint(2);
                 wpd.graphicsHelper.drawLine({
                     x: a.px,
                     y: a.py
@@ -485,8 +485,8 @@ wpd.CircularChartRecorderAlignmentRepainter = class {
             return;
         }
         for (let i = 0; i < this._calibration.getCount(); i++) {
-            let imagePos = this._calibration.getPoint(i);
-            let imagePx = {
+            const imagePos = this._calibration.getPoint(i);
+            const imagePx = {
                 x: imagePos.px,
                 y: imagePos.py
             };
@@ -500,22 +500,22 @@ wpd.CircularChartRecorderAlignmentRepainter = class {
 
         // draw chart and pen circles
         if (this._calibration.getCount() == 5) {
-            let cp = [];
+            const cp = [];
             for (let i = 0; i < 5; i++) {
                 cp.push(this._calibration.getPoint(i));
             }
-            let penArcPts = [
+            const penArcPts = [
                 [cp[0].px, cp[0].py],
                 [cp[1].px, cp[1].py],
                 [cp[2].px, cp[2].py]
             ];
-            let chartPts = [
+            const chartPts = [
                 [cp[2].px, cp[2].py],
                 [cp[3].px, cp[3].py],
                 [cp[4].px, cp[4].py]
             ];
-            let penCircle = wpd.getCircleFrom3Pts(penArcPts);
-            let chartCircle = wpd.getCircleFrom3Pts(chartPts);
+            const penCircle = wpd.getCircleFrom3Pts(penArcPts);
+            const chartCircle = wpd.getCircleFrom3Pts(chartPts);
             wpd.graphicsHelper.drawCircle(penCircle, "rgba(0,200,0,0.5)");
             wpd.graphicsHelper.drawCircle(chartCircle, "rgba(200,0,0,1)");
         }

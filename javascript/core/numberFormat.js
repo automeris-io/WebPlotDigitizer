@@ -126,7 +126,7 @@ wpd.numberFormat = (function() {
     }
 
     function loadSettings() {
-        let saved = {};
+        let saved;
         try {
             saved = JSON.parse(window.localStorage.getItem(storageKey)) || {};
         } catch (e) {

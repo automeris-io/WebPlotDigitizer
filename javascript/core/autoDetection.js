@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -51,12 +51,12 @@ wpd.AutoDetectionData = class {
         if (this.algorithm == null) {
             return null;
         }
-        let algoData = this.algorithm.serialize();
+        const algoData = this.algorithm.serialize();
         if (algoData == null) {
             return null;
         }
 
-        let compressedMask = wpd.rle.encodeMask(this.mask);
+        const compressedMask = wpd.rle.encodeMask(this.mask);
 
         return {
             fgColor: this.fgColor,

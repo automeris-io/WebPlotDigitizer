@@ -36,7 +36,7 @@ wpd.analysis = (function() {
 
     // {pxPerUnit, unit} of the image's scale, or null
     function scale() {
-        let axes = [];
+        let axes;
         try {
             axes = wpd.annotations.scaleAxes();
         } catch (e) {

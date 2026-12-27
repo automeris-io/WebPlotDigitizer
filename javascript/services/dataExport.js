@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -148,7 +148,7 @@ wpd.dataExport = (function() {
             wpd.numberFormat.formatRow(headerRow, settings)
         ];
         for (let rowi = 0; rowi < rowCount; rowi++) {
-            let values = [];
+            const values = [];
             tables.forEach(table => {
                 const row = table.rows[rowi] || [];
                 for (let coli = 0; coli < table.headers.length; coli++) {

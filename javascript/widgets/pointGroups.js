@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -21,7 +21,6 @@ var wpd = wpd || {};
 
 wpd.pointGroups = (function() {
     const settingsPopupID = "point-group-settings-popup";
-    const deleteTuplePopupID = "point-tuple-delete-popup";
 
     const tableSelector = "#point-group-table";
     const controlsSelector = "#point-groups-controls";
@@ -34,13 +33,12 @@ wpd.pointGroups = (function() {
     let currentTupleIndex = null;
     let currentGroupIndex = 0;
 
-    let datasetSelectHandler = null;
     window.onload = () => {
         // attach listener on dataset select
-        datasetSelectHandler = wpd.events.addListener("wpd.dataset.select", payload => {
+        wpd.events.addListener("wpd.dataset.select", payload => {
             // hide edit point groups button if dataset is associated with a map axes
             const $editPointGroupsButton = document.querySelector(editPointGroupsButtonSelector);
-            let axes = wpd.appData.getPlotData().getAxesForDataset(payload.dataset);
+            const axes = wpd.appData.getPlotData().getAxesForDataset(payload.dataset);
             if (axes != null) {
                 $editPointGroupsButton.hidden = (axes instanceof wpd.MapAxes);
             }
@@ -257,7 +255,7 @@ wpd.pointGroups = (function() {
 
         let tuple = currentTupleIndex;
         if (currentTupleIndex === null) {
-            tuple = `(${wpd.gettext("point-group-new-tuple")})`
+            tuple = `(${wpd.gettext("point-group-new-tuple")})`;
         }
 
         document.querySelector(displayGroupSelector).innerText = name;

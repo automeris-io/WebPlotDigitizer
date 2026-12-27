@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -47,13 +47,13 @@ wpd.TemplateMatcherBoxTool = class extends wpd.BoundingBoxTool {
         if (this._topImageCorner == null) {
             return;
         }
-        let bbox = {
+        const bbox = {
             xmin: this._topImageCorner.x,
             ymin: this._topImageCorner.y,
             xmax: this._imagePos.x,
             ymax: this._imagePos.y
         };
-        let tmpl = this._algo.extractTemplateFromBBox(this._autoDetector, bbox);
+        const tmpl = this._algo.extractTemplateFromBBox(this._autoDetector, bbox);
         console.log(tmpl);
     }
 };

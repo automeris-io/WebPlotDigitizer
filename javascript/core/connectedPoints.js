@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -202,11 +202,11 @@ wpd.AreaMeasurement = class extends wpd.ConnectedPoints {
                 let totalArea = 0.0;
                 for (let pi = 0; pi < this._connections[index].length; pi += 2) {
 
-                    let px1 = this._connections[index][pi];
-                    let py1 = this._connections[index][pi + 1];
+                    const px1 = this._connections[index][pi];
+                    const py1 = this._connections[index][pi + 1];
 
-                    let px2 = 0.0;
-                    let py2 = 0.0;
+                    let px2;
+                    let py2;
                     if (pi <= this._connections[index].length - 4) {
                         px2 = this._connections[index][pi + 2];
                         py2 = this._connections[index][pi + 3];
@@ -229,8 +229,8 @@ wpd.AreaMeasurement = class extends wpd.ConnectedPoints {
             let pxPrev = 0.0;
             let pyPrev = 0.0;
             for (let pi = 0; pi < this._connections[index].length; pi += 2) {
-                let px = this._connections[index][pi];
-                let py = this._connections[index][pi + 1];
+                const px = this._connections[index][pi];
+                const py = this._connections[index][pi + 1];
                 if (pi >= 2) {
                     totalDist += Math.sqrt((px - pxPrev) * (px - pxPrev) +
                         (py - pyPrev) * (py - pyPrev));
@@ -238,8 +238,8 @@ wpd.AreaMeasurement = class extends wpd.ConnectedPoints {
                 // include the connection between the last and first point in the set (only when >=
                 // 2 sides in the polygon):
                 if (pi == this._connections[index].length - 2 && pi >= 4) {
-                    let px0 = this._connections[index][0];
-                    let py0 = this._connections[index][1];
+                    const px0 = this._connections[index][0];
+                    const py0 = this._connections[index][1];
                     totalDist += Math.sqrt((px - px0) * (px - px0) + (py - py0) * (py - py0));
                 }
                 pxPrev = px;

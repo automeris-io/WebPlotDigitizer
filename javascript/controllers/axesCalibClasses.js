@@ -995,7 +995,7 @@ wpd.PieAxesCalibrator = class extends wpd.AxesCalibrator {
     }
 
     pickCorners() {
-        let tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
+        const tool = new wpd.AxesCornersTool(this._calibration, this._isEditing);
         wpd.graphicsWidget.setTool(tool);
         wpd.sidebar.show("pie-axes-sidebar");
         const $direction = document.getElementById('pie-axes-direction');
@@ -1065,7 +1065,7 @@ wpd.PieAxesCalibrator = class extends wpd.AxesCalibrator {
 
     align() {
         const isClockwise = document.getElementById('pie-axes-direction').value !== "anticlockwise";
-        let axes = this._isEditing ? wpd.tree.getActiveAxes() : new wpd.PieAxes();
+        const axes = this._isEditing ? wpd.tree.getActiveAxes() : new wpd.PieAxes();
         if (!axes.calibrate(this._calibration, isClockwise, this._calibration.pieShape)) {
             return this.finish(axes, false);
         }

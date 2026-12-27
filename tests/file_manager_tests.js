@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -551,7 +551,7 @@ QUnit.test("Load metadata from JSON", async (assert) => {
     let currentAxes = [];
     let currentDatasets = [];
     let currentMeasurements = [];
-    const getPlotDataStub = sinon.stub(wpd.appData, "getPlotData").callsFake(() => {
+    sinon.stub(wpd.appData, "getPlotData").callsFake(() => {
         return {
             getAxesColl: () => currentAxes,
             getDatasets: () => currentDatasets,
@@ -568,21 +568,22 @@ QUnit.test("Load metadata from JSON", async (assert) => {
         }),
     };
     // stub appData getPageManager
-    const getPageManagerStub = sinon.stub(wpd.appData, "getPageManager").returns({
+    sinon.stub(wpd.appData, "getPageManager").returns({
         loadPageData: sinon.spy(),
         refreshInput: () => {}
     });
     // stub tree refresh for ending assertions
     const treeRefreshStub = sinon.stub(wpd.tree, "refresh");
     // stub PDF manager initialization
-    const pdfManagerStub = sinon.stub(wpd.imageManager, "initializePDFManager").returns({
+    sinon.stub(wpd.imageManager, "initializePDFManager").returns({
         loadPageData: sinon.spy(),
         refreshInput: () => {}
     });
 
     // single file, single page case
     let metadata = {};
-    let expected = {};
+    let expected1;
+    let expected2;
     fileManager.set([png]);
     // ends test by calling functionDone
     treeRefreshStub.callsFake(() => {
@@ -613,7 +614,7 @@ QUnit.test("Load metadata from JSON", async (assert) => {
             }
         }
     };
-    expected = metadata.page;
+    const expected = metadata.page;
     fileManager.set([pdf]);
     // ends test by calling functionDone
     treeRefreshStub.callsFake(function() {

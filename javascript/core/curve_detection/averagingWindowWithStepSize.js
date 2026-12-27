@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -57,7 +57,7 @@ wpd.AveragingWindowWithStepSizeAlgo = class extends wpd.ExtractionAlgo {
     // X and Y ranges from the calibration
     setAxesDefaults(axes) {
         if (axes instanceof wpd.XYAxes) {
-            let bounds = axes.getBounds();
+            const bounds = axes.getBounds();
             this._xmin = bounds.x1;
             this._xmax = bounds.x2;
             this._ymin = bounds.y3;
@@ -74,10 +74,8 @@ wpd.AveragingWindowWithStepSizeAlgo = class extends wpd.ExtractionAlgo {
     run(autoDetector, dataSeries, axes, imageData) {
         this._wasRun = true;
         this.alignToAxes(axes);
+        const sampler = new wpd.XColumnSampler(autoDetector, axes);
         let pointsPicked = 0,
-            sampler = new wpd.XColumnSampler(autoDetector, axes),
-            blobx = [],
-            bloby = [],
             xi, xminPix, xmaxPix, yminPix, ymaxPix, dpix,
             rUnitPerPix, stepPix, blobActive, blobEntry, blobExit, blobExitLocked, ii, yi,
             meanIi, meanYi, pdata;
@@ -176,7 +174,7 @@ wpd.AveragingWindowWithStepSizeAlgo = class extends wpd.ExtractionAlgo {
             }
         }
     }
-}
+};
 
 wpd.extractionAlgorithms.register({
     key: 'XStep',

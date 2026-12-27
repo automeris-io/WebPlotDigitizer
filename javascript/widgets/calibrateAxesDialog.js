@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -32,14 +32,14 @@ wpd.calibrateAxesDialog = (function() {
             return;
         }
         $selectionItems = document.querySelectorAll("#calibrate-axes-options .calibrate-axes-item");
-        for (let $item of $selectionItems) {
+        for (const $item of $selectionItems) {
             $item.addEventListener("click", _onSelect);
         }
         isInitialized = true;
     }
 
     function _unselectAll() {
-        for (let $item of $selectionItems) {
+        for (const $item of $selectionItems) {
             $item.classList.remove(selectedClass);
             const $infoItem = _getInfoElement($item.id);
             $infoItem.style.display = "none";
@@ -59,7 +59,7 @@ wpd.calibrateAxesDialog = (function() {
 
     function _onSelect(ev) {
         _unselectAll();
-        let $item = ev.target;
+        const $item = ev.target;
         $item.classList.add(selectedClass);
         const $infoItem = _getInfoElement($item.id);
         $infoItem.style.display = "inline";

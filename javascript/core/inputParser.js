@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -46,7 +46,7 @@ wpd.InputParser = class {
             }
         }
 
-        let parsedDate = wpd.dateConverter.parse(input);
+        const parsedDate = wpd.dateConverter.parse(input);
         if (parsedDate != null) {
             this.isValid = true;
             this.isDate = true;
@@ -54,7 +54,7 @@ wpd.InputParser = class {
             return parsedDate;
         }
 
-        let parsedArray = this._parseArray(input);
+        const parsedArray = this._parseArray(input);
         if (parsedArray != null) {
             this.isValid = true;
             this.isArray = true;
@@ -66,7 +66,7 @@ wpd.InputParser = class {
             return parsedArray;
         }
 
-        let parsedFloat = parseFloat(input);
+        const parsedFloat = parseFloat(input);
         if (!isNaN(parsedFloat)) {
             this.isValid = true;
             return parsedFloat;
@@ -90,13 +90,13 @@ wpd.InputParser = class {
         }
 
         if (this._hasDates(input)) {
-            let valArray = input.replace("[", "").replace("]", "").split(",").map(v => v.trim());
+            const valArray = input.replace("[", "").replace("]", "").split(",").map(v => v.trim());
             if (valArray.length == 0) {
                 return null;
             }
             return valArray;
         } else { // no dates, return an array of floats
-            let valArray = input.replace("[", "").replace("]", "").split(",").map(v => parseFloat(v)).filter(v => !isNaN(v));
+            const valArray = input.replace("[", "").replace("]", "").split(",").map(v => parseFloat(v)).filter(v => !isNaN(v));
             if (valArray.length == 0) {
                 return null;
             }

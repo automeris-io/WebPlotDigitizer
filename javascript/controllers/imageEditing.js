@@ -100,7 +100,7 @@ wpd.imageEdits = (function() {
 
     // the top colors of an image (the same image after an undo or a
     // re-render: not counted again)
-    let _topColors = new WeakMap();
+    const _topColors = new WeakMap();
 
     function topColorsOf(img) {
         let colors = _topColors.get(img);
@@ -505,12 +505,12 @@ wpd.imageEditing = (function() {
     let _clean = null; // cleaning op being previewed
 
     function showImageInfo() {
-        let $imageDimensions = document.getElementById('image-info-dimensions');
-        let imageInfo = wpd.imageManager.getImageInfo();
+        const $imageDimensions = document.getElementById('image-info-dimensions');
+        const imageInfo = wpd.imageManager.getImageInfo();
         $imageDimensions.innerHTML = '(' + imageInfo.width + 'x' + imageInfo.height + ')';
 
         if (wpd.appData.isMultipage()) {
-            let $imagePages = document.getElementById('image-info-pages');
+            const $imagePages = document.getElementById('image-info-pages');
             $imagePages.innerHTML = wpd.appData.getPageManager().pageCount();
         }
         wpd.popup.show('image-info-popup');

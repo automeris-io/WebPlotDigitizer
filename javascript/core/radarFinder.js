@@ -219,7 +219,7 @@ wpd.radarFinder = (function() {
             } : null;
         };
         const miss = (L, p) => Math.abs((p.x - L.px) * -L.dy + (p.y - L.py) * L.dx);
-        let good = [];
+        let good;
         for (let iter = 0; iter < 2; iter++) {
             const lines = [];
             for (let k = 0; k < n; k++) {

@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -26,16 +26,16 @@ wpd.popup = (function() {
     function show(popupid) {
 
         // Dim lights to make it obvious that these are modal dialog boxes.
-        let shadowDiv = document.getElementById('shadow');
+        const shadowDiv = document.getElementById('shadow');
         shadowDiv.style.visibility = "visible";
 
         // Display the popup
-        let pWindow = document.getElementById(popupid);
-        let screenWidth = parseInt(window.innerWidth, 10);
-        let screenHeight = parseInt(window.innerHeight, 10);
-        let pWidth = parseInt(pWindow.offsetWidth, 10);
-        let pHeight = parseInt(pWindow.offsetHeight, 10);
-        let xPos = (screenWidth - pWidth) / 2;
+        const pWindow = document.getElementById(popupid);
+        const screenWidth = parseInt(window.innerWidth, 10);
+        const screenHeight = parseInt(window.innerHeight, 10);
+        const pWidth = parseInt(pWindow.offsetWidth, 10);
+        const pHeight = parseInt(pWindow.offsetHeight, 10);
+        const xPos = (screenWidth - pWidth) / 2;
         let yPos = (screenHeight - pHeight) / 2;
         yPos = yPos > 60 ? 60 : yPos;
         pWindow.style.left = xPos + 'px';
@@ -55,7 +55,7 @@ wpd.popup = (function() {
         $activeWindow = pWindow;
 
         // set focus to first input field
-        let inputs = pWindow.getElementsByTagName("input");
+        const inputs = pWindow.getElementsByTagName("input");
         if (inputs.length > 0) {
             inputs[0].focus();
         }
@@ -63,10 +63,10 @@ wpd.popup = (function() {
 
     function close(popupid) {
 
-        let shadowDiv = document.getElementById('shadow');
+        const shadowDiv = document.getElementById('shadow');
         shadowDiv.style.visibility = "hidden";
 
-        let pWindow = document.getElementById(popupid);
+        const pWindow = document.getElementById(popupid);
         pWindow.style.visibility = "hidden";
 
         // a hidden button or field keeping the focus would swallow the keys
@@ -83,7 +83,7 @@ wpd.popup = (function() {
 
     function startDragging(ev) {
         // Create a drag mask that will react to mouse action after this point
-        let $dragMask = document.createElement('div');
+        const $dragMask = document.createElement('div');
         $dragMask.className = 'popup-drag-mask';
         $dragMask.style.display = 'inline-block';
         $dragMask.addEventListener('mousemove', dragMouseMove, false);
@@ -117,12 +117,12 @@ wpd.popup = (function() {
     }
 
     function moveWindow(ev) {
-        let newWindowX = (dragInfo.initialWindowX + ev.pageX - dragInfo.initialMouseX);
-        let newWindowY = (dragInfo.initialWindowY + ev.pageY - dragInfo.initialMouseY);
-        let appWidth = parseInt(document.body.offsetWidth, 10);
-        let appHeight = parseInt(document.body.offsetHeight, 10);
-        let windowWidth = parseInt($activeWindow.offsetWidth, 10);
-        let windowHeight = parseInt($activeWindow.offsetHeight, 10);
+        const newWindowX = (dragInfo.initialWindowX + ev.pageX - dragInfo.initialMouseX);
+        const newWindowY = (dragInfo.initialWindowY + ev.pageY - dragInfo.initialMouseY);
+        const appWidth = parseInt(document.body.offsetWidth, 10);
+        const appHeight = parseInt(document.body.offsetHeight, 10);
+        const windowWidth = parseInt($activeWindow.offsetWidth, 10);
+        const windowHeight = parseInt($activeWindow.offsetHeight, 10);
 
         // move only up to a reasonable bound:
         if (newWindowX + 0.7 * windowWidth < appWidth && newWindowX > 0 && newWindowY > 0 &&

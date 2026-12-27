@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -133,8 +133,7 @@ wpd.plotDataProvider = (function() {
         const boxCols = boxColumns(dataSeries, axes);
         const fieldDateFormat = [],
             rawData = [],
-            isFieldSortable = [false, true],
-            hasMetadata = dataSeries.hasMetadata();
+            isFieldSortable = [false, true];
 
         let fields = ['Label', 'Value'],
             // remove label from metadata
@@ -193,7 +192,7 @@ wpd.plotDataProvider = (function() {
                         groupName = wpd.gettext("point-group-primary-group");
                     } else {
                         // unnamed non-primary group
-                        groupName = `${wpd.gettext("point-group-group")} ${groupIdx}`
+                        groupName = `${wpd.gettext("point-group-group")} ${groupIdx}`;
                     }
                 }
                 rawData[rowi].push(tupleIdx);
@@ -333,11 +332,11 @@ wpd.plotDataProvider = (function() {
             boxColumns(dataSeries, axes) : null;
         const rawData = [],
             isFieldSortable = [],
+            fieldDateFormat = [],
+            connectivityFieldIndices = [],
             hasMetadata = dataSeries.hasMetadata();
 
         let fields = axes.getAxesLabels(),
-            fieldDateFormat = [],
-            connectivityFieldIndices = [],
             metaKeys = dataSeries.getMetadataKeys(),
             metaKeyCount = hasMetadata === true ? metaKeys.length : 0;
 
@@ -365,7 +364,7 @@ wpd.plotDataProvider = (function() {
 
             // point groups
             if (hasPointGroups) {
-                const tuplei = dataSeries.getTupleIndex(rowi)
+                const tuplei = dataSeries.getTupleIndex(rowi);
                 const groupi = dataSeries.getPointGroupIndexInTuple(tuplei, rowi);
                 let groupName = pointGroupNames[groupi];
                 if (!groupName) {
@@ -377,7 +376,7 @@ wpd.plotDataProvider = (function() {
                         groupName = wpd.gettext("point-group-primary-group");
                     } else {
                         // unnamed non-primary group
-                        groupName = `${wpd.gettext("point-group-group")} ${groupi}`
+                        groupName = `${wpd.gettext("point-group-group")} ${groupi}`;
                     }
                 }
                 rawData[rowi].push(tuplei);

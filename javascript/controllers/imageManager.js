@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -28,7 +28,7 @@ wpd.imageManager = (function() {
     }
 
     function load() {
-        let $input = document.getElementById('file-load-box');
+        const $input = document.getElementById('file-load-box');
         if ($input.files.length > 0) {
             _newLoad = true;
             initializeFileManager($input.files);

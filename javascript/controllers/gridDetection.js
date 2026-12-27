@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -289,12 +289,12 @@ wpd.gridDetection = (function() {
 
     function grabMask() {
         // Mask is just a list of pixels with the yellow color in the data layer
-        let ctx = wpd.graphicsWidget.getAllContexts();
-        let imageSize = wpd.graphicsWidget.getImageSize();
-        let maskDataPx = ctx.oriDataCtx.getImageData(0, 0, imageSize.width, imageSize.height);
-        let maskData = new Set();
+        const ctx = wpd.graphicsWidget.getAllContexts();
+        const imageSize = wpd.graphicsWidget.getImageSize();
+        const maskDataPx = ctx.oriDataCtx.getImageData(0, 0, imageSize.width, imageSize.height);
+        const maskData = new Set();
         let mi = 0;
-        let gd = gridData();
+        const gd = gridData();
 
         for (let i = 0; i < maskDataPx.data.length; i += 4) {
             if (maskDataPx.data[i] === 255 && maskDataPx.data[i + 1] === 255 &&
@@ -303,8 +303,8 @@ wpd.gridDetection = (function() {
                 maskData.add(i / 4);
                 mi++;
 
-                let x = parseInt((i / 4) % imageSize.width, 10);
-                let y = parseInt((i / 4) / imageSize.width, 10);
+                const x = parseInt((i / 4) % imageSize.width, 10);
+                const y = parseInt((i / 4) / imageSize.width, 10);
 
                 if (mi === 1) {
                     gd.gridMask.xmin = x;

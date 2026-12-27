@@ -376,15 +376,6 @@ window.wpdAgent = (function() {
 
     // ------------------------------------------------------ pixel analysis
 
-    function pixelAt(data, width, x, y) {
-        const i = (y * width + x) * 4;
-        return [data[i], data[i + 1], data[i + 2]];
-    }
-
-    function dist(a, b) {
-        return Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2);
-    }
-
     // The colors in a region (WPD's palette: modes in CIELAB with the
     // anti-aliased edge pixels folded into their color), the background left
     // out: series colors first, then gray/black, each with the share of its
@@ -428,8 +419,6 @@ window.wpdAgent = (function() {
         minLength = 0.25
     } = {}) {
         const im = await decode(b64);
-        const W = im.width,
-            H = im.height;
         const frame = wpd.plotFrame.detect(im.imageData, {
             minLength: minLength
         });
@@ -2104,7 +2093,7 @@ window.wpdAgent = (function() {
             }
             return tag ? `Series ${tag}` : `Series ${k + 1}`;
         };
-        let axesName = 'Plot';
+        const axesName = 'Plot';
         if (!ax.x) {
             out.errors = ['no plot frame with bottom and left lines: calibrate by hand (calibrate.md)'];
             return out;
@@ -2620,7 +2609,7 @@ window.wpdAgent = (function() {
             scale: v.scale || 3,
             box: v.box || null
         });
-        let s = null;
+        let s;
         const list = (ss) => ss.map((q) => `${q.index} ${q.kind} ${q.stroke ? q.stroke.color : q.fill}`).join('; ');
         if (v.series != null) {
             s = res.series.find((q) => q.index === v.series);
@@ -3663,7 +3652,7 @@ window.wpdAgent = (function() {
     // plot frame's).
     function extractBoxes(ds, axes, im, ex) {
         const dir = ex.dir ? (ex.dir === 'x' ? 'x' : 'y') : wpd.ErrorBarTool.defaultDirection(axes);
-        let area = null;
+        let area;
         if (Array.isArray(ex.box)) {
             area = {
                 x0: ex.box[0],

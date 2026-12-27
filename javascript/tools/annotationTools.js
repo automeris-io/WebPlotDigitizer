@@ -789,7 +789,6 @@ wpd.AnnotationSelectTool = class extends wpd.Tool {
             };
             return;
         }
-        const hit = objects[index];
         if (additive) {
             A.toggleSelect(index);
             if (A.getSelection().indexOf(index) < 0) {

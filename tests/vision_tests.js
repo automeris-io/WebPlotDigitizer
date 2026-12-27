@@ -11,14 +11,14 @@ function oldInBounds(x, y, imageWidth, imageHeight) {
 }
 
 function oldGetBBoxData(bbox, binaryData, imageWidth, imageHeight) {
-    let data = new Set();
-    let w = bbox.xmax - bbox.xmin;
+    const data = new Set();
+    const w = bbox.xmax - bbox.xmin;
     for (let y = bbox.ymin; y < bbox.ymax; y++) {
         for (let x = bbox.xmin; x < bbox.xmax; x++) {
             if (oldInBounds(x, y, imageWidth, imageHeight)) {
-                let i = y * imageWidth + x;
+                const i = y * imageWidth + x;
                 if (binaryData.has(i)) {
-                    let bi = (y - bbox.ymin) * w + (x - bbox.xmin);
+                    const bi = (y - bbox.ymin) * w + (x - bbox.xmin);
                     data.add(bi);
                 }
             }
@@ -28,7 +28,7 @@ function oldGetBBoxData(bbox, binaryData, imageWidth, imageHeight) {
 }
 
 function oldGetMatchScore(templData, sampleData, w, h, stride) {
-    /* 
+    /*
         Normalized cross-correlation (TM_CCORR_NORMED in OpenCV) on binary
         masks: R = t1/sqrt(t2*t3), 1 for a perfect match
             t1 = sum(T_ij*I_ij)
@@ -40,16 +40,16 @@ function oldGetMatchScore(templData, sampleData, w, h, stride) {
     let t3 = 0.0;
     for (let x = 0; x < w; x += stride) {
         for (let y = 0; y < h; y += stride) {
-            let idx = y * w + x;
-            let Tij = templData.has(idx) ? 1.0 : 0.0;
-            let Iij = sampleData.has(idx) ? 1.0 : 0.0;
+            const idx = y * w + x;
+            const Tij = templData.has(idx) ? 1.0 : 0.0;
+            const Iij = sampleData.has(idx) ? 1.0 : 0.0;
 
             t1 += Tij * Iij;
             t2 += Tij ** 2;
             t3 += Iij ** 2;
         }
     }
-    let score = (t2 == 0.0 || t3 == 0.0) ? 0.0 : t1 / Math.sqrt(t2 * t3);
+    const score = (t2 == 0.0 || t3 == 0.0) ? 0.0 : t1 / Math.sqrt(t2 * t3);
     return score;
 }
 
@@ -58,13 +58,13 @@ function oldMatchTemplate(templ, matchThreshold, binaryData, imageWidth, imageHe
     if (templData == null) {
         return null;
     }
-    let w = templ.boundingBox.xmax - templ.boundingBox.xmin;
-    let h = templ.boundingBox.ymax - templ.boundingBox.ymin;
+    const w = templ.boundingBox.xmax - templ.boundingBox.xmin;
+    const h = templ.boundingBox.ymax - templ.boundingBox.ymin;
     if (w <= 0 || h <= 0) {
         return null;
     }
 
-    let matches = [];
+    const matches = [];
 
     let matchStride = 1;
     let imageStride = 1;
@@ -83,17 +83,17 @@ function oldMatchTemplate(templ, matchThreshold, binaryData, imageWidth, imageHe
 
     for (let x = 0; x < imageWidth; x += imageStride) {
         for (let y = 0; y < imageHeight; y += imageStride) {
-            let sampleBbox = {
+            const sampleBbox = {
                 xmin: x,
                 ymin: y,
                 xmax: x + w,
                 ymax: y + h
             };
-            let sampleData = oldGetBBoxData(sampleBbox, binaryData, imageWidth, imageHeight);
+            const sampleData = oldGetBBoxData(sampleBbox, binaryData, imageWidth, imageHeight);
             if (sampleData.size === 0 || sampleData.size < templData.size / 2) {
                 continue;
             }
-            let score = oldGetMatchScore(templData, sampleData, w, h, matchStride);
+            const score = oldGetMatchScore(templData, sampleData, w, h, matchStride);
             if (score > matchThreshold) {
                 matches.push([x + w / 2, y + h / 2, score, false]);
             }
@@ -106,22 +106,22 @@ function oldMatchTemplate(templ, matchThreshold, binaryData, imageWidth, imageHe
     }
 
     // filter matches - find the largest score in (w,h)
-    let filteredMatches = [];
-    let filteredSet = new Set();
-    for (let m of matches) {
+    const filteredMatches = [];
+    const filteredSet = new Set();
+    for (const m of matches) {
         if (m[3] === true) { // point was already considered
             continue;
         }
-        let x = m[0];
-        let y = m[1];
+        const x = m[0];
+        const y = m[1];
         let maxScore = m[2];
         m[3] = true;
         let xf = x;
         let yf = y;
-        for (let mtest of matches) {
-            let xt = mtest[0];
-            let yt = mtest[1];
-            let scoret = mtest[2];
+        for (const mtest of matches) {
+            const xt = mtest[0];
+            const yt = mtest[1];
+            const scoret = mtest[2];
             if (Math.abs(x - xt) < w / 2 && (Math.abs(y - yt) < h / 2)) {
                 if (scoret > maxScore) {
                     maxScore = scoret;
@@ -132,7 +132,7 @@ function oldMatchTemplate(templ, matchThreshold, binaryData, imageWidth, imageHe
             }
         }
         // add to filtered list only if it's never been added
-        let i = yf * imageWidth + xf;
+        const i = yf * imageWidth + xf;
         if (!filteredSet.has(i)) {
             filteredSet.add(i);
             filteredMatches.push([xf, yf, maxScore]);
@@ -164,7 +164,7 @@ QUnit.test("Mask works where a Set of indices did", function(assert) {
     assert.equal(m.size, 1);
     const n = wpd.Mask.fromSet(new Set([0, 11]), 4, 3);
     assert.deepEqual(Array.from(n.toSet()), [0, 11]);
-    let seen = [];
+    const seen = [];
     n.forEach(i => seen.push(i));
     assert.deepEqual(seen, [0, 11]);
 });

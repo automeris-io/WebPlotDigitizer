@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -21,18 +21,18 @@ QUnit.module("Bar extraction algorithm tests");
 QUnit.test("Linear axis, vertical", function(assert) {
 
     // calibrate bar axes
-    let calib = new wpd.Calibration(2);
+    const calib = new wpd.Calibration(2);
     calib.addPoint(0, 89, "0", "0"); // P1
     calib.addPoint(0, 0, "0", "20"); // P2
-    let barAxes = new wpd.BarAxes();
+    const barAxes = new wpd.BarAxes();
     barAxes.calibrate(calib, false, false);
-    let orientation = barAxes.getOrientation();
+    const orientation = barAxes.getOrientation();
     assert.equal(orientation.axes, "Y", "Orientation axes");
     assert.equal(orientation.direction, "increasing", "Orientation direction");
     assert.equal(orientation.angle, 90, "Orientation angle");
 
     // create dummy data
-    let autodetection = new wpd.AutoDetectionData();
+    const autodetection = new wpd.AutoDetectionData();
     autodetection.imageHeight = 100;
     autodetection.imageWidth = 100;
     autodetection.binaryData = new Set();
@@ -40,43 +40,43 @@ QUnit.test("Linear axis, vertical", function(assert) {
     // three bars, two positive, one negative
     for (let x = 10; x < 20; x++) {
         for (let y = 89; y >= 12; y--) {
-            let index = y * 100 + x;
+            const index = y * 100 + x;
             autodetection.binaryData.add(index);
         }
     }
 
     for (let x = 30; x < 50; x++) {
         for (let y = 97; y >= 88; y--) {
-            let index = y * 100 + x;
+            const index = y * 100 + x;
             autodetection.binaryData.add(index);
         }
     }
 
     for (let x = 60; x < 80; x++) {
         for (let y = 79; y >= 20; y--) {
-            let index = y * 100 + x;
+            const index = y * 100 + x;
             autodetection.binaryData.add(index);
         }
     }
 
-    let algo = new wpd.BarExtractionAlgo();
+    const algo = new wpd.BarExtractionAlgo();
     algo.setParams({
         delVal: 1
     });
-    let ds = new wpd.Dataset();
+    const ds = new wpd.Dataset();
     algo.run(autodetection, ds, barAxes);
     assert.equal(ds.getCount(), 3, "Dataset size");
-    let pt1 = ds.getPixel(0);
+    const pt1 = ds.getPixel(0);
     assert.equal(pt1.metadata["label"], "Bar0", "pt1 label");
     assert.equal(pt1.x, 15, "pt1 x");
     assert.equal(pt1.y, 12, "pt1 y: the bar's top edge");
 
-    let pt2 = ds.getPixel(1);
+    const pt2 = ds.getPixel(1);
     assert.equal(pt2.metadata["label"], "Bar1", "pt2 label");
     assert.equal(pt2.x, 40, "pt2 x");
     assert.equal(pt2.y, 98, "pt2 y: the bottom edge of the bar below zero");
 
-    let pt3 = ds.getPixel(2);
+    const pt3 = ds.getPixel(2);
     assert.equal(pt3.metadata["label"], "Bar2", "pt3 label");
     assert.equal(pt3.x, 70, "pt3 x");
     assert.equal(pt3.y, 20, "pt3 y");
@@ -86,18 +86,18 @@ QUnit.test("Linear axis, vertical", function(assert) {
 QUnit.test("Linear axis, horizontal", function(assert) {
 
     // calibrate bar axes
-    let calib = new wpd.Calibration(2);
+    const calib = new wpd.Calibration(2);
     calib.addPoint(10, 5, "0", "0"); // P1
     calib.addPoint(99, 5, "0", "20"); // P2
-    let barAxes = new wpd.BarAxes();
+    const barAxes = new wpd.BarAxes();
     barAxes.calibrate(calib, false, false);
-    let orientation = barAxes.getOrientation();
+    const orientation = barAxes.getOrientation();
     assert.equal(orientation.axes, "X", "Orientation axes");
     assert.equal(orientation.direction, "increasing", "Orientation direction");
     assert.equal(orientation.angle, 0, "Orientation angle");
 
     // create dummy data
-    let autodetection = new wpd.AutoDetectionData();
+    const autodetection = new wpd.AutoDetectionData();
     autodetection.imageHeight = 100;
     autodetection.imageWidth = 100;
     autodetection.binaryData = new Set();
@@ -105,31 +105,31 @@ QUnit.test("Linear axis, horizontal", function(assert) {
     // two bars, one positive, one negative
     for (let y = 10; y < 20; y++) {
         for (let x = 5; x <= 12; x++) {
-            let index = y * 100 + x;
+            const index = y * 100 + x;
             autodetection.binaryData.add(index);
         }
     }
 
     for (let y = 30; y < 50; y++) {
         for (let x = 11; x <= 56; x++) {
-            let index = y * 100 + x;
+            const index = y * 100 + x;
             autodetection.binaryData.add(index);
         }
     }
 
-    let algo = new wpd.BarExtractionAlgo();
+    const algo = new wpd.BarExtractionAlgo();
     algo.setParams({
         delVal: 1
     });
-    let ds = new wpd.Dataset();
+    const ds = new wpd.Dataset();
     algo.run(autodetection, ds, barAxes);
     assert.equal(ds.getCount(), 2, "Dataset size");
-    let pt1 = ds.getPixel(0);
+    const pt1 = ds.getPixel(0);
     assert.equal(pt1.metadata["label"], "Bar0", "pt1 label");
     assert.equal(pt1.x, 5, "pt1 x");
     assert.equal(pt1.y, 15, "pt1 y");
 
-    let pt2 = ds.getPixel(1);
+    const pt2 = ds.getPixel(1);
     assert.equal(pt2.metadata["label"], "Bar1", "pt2 label");
     assert.equal(pt2.x, 57, "pt2 x");
     assert.equal(pt2.y, 40, "pt2 y");

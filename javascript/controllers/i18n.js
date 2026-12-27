@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -40,7 +40,7 @@ wpd.switchLanguage = function(lang) {
 };
 
 wpd.gettext = function(stringId) {
-    let $str = document.getElementById('i18n-string-' + stringId);
+    const $str = document.getElementById('i18n-string-' + stringId);
     if ($str) {
         return $str.innerHTML;
     }

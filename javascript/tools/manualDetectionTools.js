@@ -266,14 +266,14 @@ wpd.MultipleDatasetRepainter = class {
 
         // TODO: for each dataset, create a separate DataPointsRepainter
         this._datasetRepainters = [];
-        for (let [dsIdx, ds] of datasetList.entries()) {
-            let dsAxes = axesList[dsIdx];
+        for (const [dsIdx, ds] of datasetList.entries()) {
+            const dsAxes = axesList[dsIdx];
             this._datasetRepainters.push(new wpd.DataPointsRepainter(dsAxes, ds));
         }
     }
 
     drawPoints() {
-        for (let dsRepainter of this._datasetRepainters) {
+        for (const dsRepainter of this._datasetRepainters) {
             dsRepainter.drawPoints();
         }
     }
@@ -303,7 +303,7 @@ wpd.DataPointsRepainter = class {
     }
 
     drawPoints() {
-        let mkeys = this._dataset.getMetadataKeys();
+        const mkeys = this._dataset.getMetadataKeys();
         let hasLabels = false;
         if (this._axes == null) {
             return; // this can happen when removing widgets when a new file is loaded:
@@ -339,10 +339,10 @@ wpd.DataPointsRepainter = class {
         const color = this._dataset.colorRGB.toRGBString();
         const places = hasLabels && this._dataset.hasPointGroups() ? this._dataset.getTuplePlaces() : null;
         for (let dindex = 0; dindex < this._dataset.getCount(); dindex++) {
-            let imagePos = this._dataset.getPixel(dindex);
-            let isSelected = selected.has(dindex);
+            const imagePos = this._dataset.getPixel(dindex);
+            const isSelected = selected.has(dindex);
 
-            let fillStyle = isSelected ? "rgb(0,200,0)" : color;
+            const fillStyle = isSelected ? "rgb(0,200,0)" : color;
 
             if (hasLabels) {
                 let pointLabel = null;
@@ -838,7 +838,7 @@ wpd.AdjustDataPointTool = class extends wpd.Tool {
                 const pixel = this._dataset.getPixel(index);
                 if (pixel.metadata) {
                     let threshold = 1;
-                    if (pixel.metadata.hasOwnProperty('label')) {
+                    if (Object.hasOwn(pixel.metadata, 'label')) {
                         threshold += 1;
                     }
                     if (Object.keys(pixel.metadata).length >= threshold) {
@@ -913,7 +913,7 @@ wpd.EditLabelsTool = class extends wpd.Tool {
 
 wpd.dataPointCounter = {
     setCount: function(count) {
-        let $counters = document.getElementsByClassName('data-point-counter');
+        const $counters = document.getElementsByClassName('data-point-counter');
         for (let ci = 0; ci < $counters.length; ci++) {
             $counters[ci].innerHTML = count;
         }

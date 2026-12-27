@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -26,8 +26,8 @@ wpd.CropTool = class extends wpd.BoundingBoxTool {
     }
 
     onKeyDown(e) {
-        let isEsc = wpd.keyCodes.isEsc(e.keyCode);
-        let isEnter = wpd.keyCodes.isEnter(e.keyCode);
+        const isEsc = wpd.keyCodes.isEsc(e.keyCode);
+        const isEnter = wpd.keyCodes.isEnter(e.keyCode);
         if (isEsc || isEnter) {
             this._isDrawing = false;
             wpd.graphicsWidget.resetHover();

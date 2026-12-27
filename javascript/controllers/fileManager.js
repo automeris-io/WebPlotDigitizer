@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -155,7 +155,7 @@ wpd.FileManager = class {
     }
 
     _saveUndoManager() {
-        let undoManager = null;
+        let undoManager;
 
         // checks for empty undo managers; if so don't save them to avoid unnecessary
         // use of memory
@@ -281,11 +281,11 @@ wpd.FileManager = class {
         if (Object.keys(this.pageManagers).length > 0) {
             // setting axes name maps and dataset name maps to start with an empty object
             // for ease of calling Object.assign later
-            let axesNameMaps = [{}];
-            let datasetNameMaps = [{}];
-            let measurementPageMaps = []; // measurements do not have unique names
-            let pageLabelMaps = {};
-            let rotationMaps = {};
+            const axesNameMaps = [{}];
+            const datasetNameMaps = [{}];
+            const measurementPageMaps = []; // measurements do not have unique names
+            const pageLabelMaps = {};
+            const rotationMaps = {};
 
             // collect metadata from all page managers
             for (const index in this.pageManagers) {
@@ -335,7 +335,7 @@ wpd.FileManager = class {
 
     // for use when loading wpd json
     loadMetadata(metadata) {
-        let fileManager = this;
+        const fileManager = this;
 
         // load file metadata
         if (metadata.file) {
@@ -350,9 +350,9 @@ wpd.FileManager = class {
             fileManager.measurementsByFile['0'] = wpd.appData.getPlotData().getMeasurementColl().slice();
         }
 
-        let files = [];
+        const files = [];
         for (let index = 0; index < fileManager.files.length; index++) {
-            let filePromise = null
+            let filePromise = null;
             if (fileManager.files[index].type === 'application/pdf') {
                 // if the first file is a pdf, it has already been loaded with a page manager
                 // save the page manager
@@ -367,7 +367,7 @@ wpd.FileManager = class {
 
         return Promise.all(files).then(files => {
             for (let index = 0; index < files.length; index++) {
-                let pageData = {};
+                const pageData = {};
 
                 // only supporting pages in pdf files for now, this should include tiff files
                 // in the future
@@ -382,9 +382,9 @@ wpd.FileManager = class {
 
                     // load page metadata
                     if (metadata.page) {
-                        let pageAxes = {};
-                        let pageDatasets = {};
-                        let pageMeasurements = {};
+                        const pageAxes = {};
+                        const pageDatasets = {};
+                        const pageMeasurements = {};
 
                         for (const page in metadata.page.axes) {
                             pageAxes[page] = metadata.page.axes[page].filter(ax => {
@@ -417,7 +417,7 @@ wpd.FileManager = class {
                 if (metadata.misc) {
                     // load page labels
                     if (metadata.misc.pageLabel) {
-                        if (fileManager.pageManagers.hasOwnProperty(index)) {
+                        if (Object.hasOwn(fileManager.pageManagers, index)) {
                             Object.assign(pageData, {
                                 pageLabels: metadata.misc.pageLabel[index]
                             });
@@ -426,7 +426,7 @@ wpd.FileManager = class {
 
                     // load page rotations
                     if (metadata.misc.rotation) {
-                        if (fileManager.pageManagers.hasOwnProperty(index)) {
+                        if (Object.hasOwn(fileManager.pageManagers, index)) {
                             Object.assign(pageData, {
                                 rotations: metadata.misc.rotation[index]
                             });
@@ -435,7 +435,7 @@ wpd.FileManager = class {
                 }
 
                 // load page data into page manager
-                if (fileManager.pageManagers.hasOwnProperty(index)) {
+                if (Object.hasOwn(fileManager.pageManagers, index)) {
                     if (Object.keys(pageData).length) {
                         fileManager.pageManagers[index].loadPageData(pageData);
                     }

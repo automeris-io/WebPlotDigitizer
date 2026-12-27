@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -21,7 +21,7 @@ var wpd = wpd || {};
 wpd.toolbar = (function() {
     function show(tbid) { // Shows a specific toolbar
         clear();
-        let tb = document.getElementById(tbid);
+        const tb = document.getElementById(tbid);
         tb.style.display = "inline-block";
     }
 

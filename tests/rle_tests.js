@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -20,8 +20,8 @@
 QUnit.module("RLE tests");
 
 QUnit.test("Encode array", function(assert) {
-    let array = [1, 2, 3, 6, 10, 11, 12, 13, 30, 31];
-    let rleArray = wpd.rle.encode(array);
+    const array = [1, 2, 3, 6, 10, 11, 12, 13, 30, 31];
+    const rleArray = wpd.rle.encode(array);
     assert.deepEqual(rleArray, [
         [1, 3],
         [6, 1],
@@ -31,13 +31,13 @@ QUnit.test("Encode array", function(assert) {
 });
 
 QUnit.test("Decode RLE array", function(assert) {
-    let rleArray = [
+    const rleArray = [
         [1, 3],
         [6, 1],
         [10, 4],
         [30, 2]
     ];
-    let array = wpd.rle.decode(rleArray);
+    const array = wpd.rle.decode(rleArray);
     assert.deepEqual(array, [1, 2, 3, 6, 10, 11, 12, 13, 30, 31], "decoded RLE array");
 });
 

@@ -1,5 +1,26 @@
 # Contributing
 
+## Coding Style, Naming, and Workflow
+
+All contributors (human and AI) should follow the rules in [AGENTS.md](./AGENTS.md):
+
+- **Modern ES6+ JavaScript**: use `const`/`let` (never `var` except top-level `var wpd = wpd || {};`), ES6 `class` syntax, and `Object.hasOwn`.
+- **Naming**: `camelCase` for JS variables/functions, `PascalCase` for classes, `UPPER_SNAKE_CASE` for constants, `$`-prefixed names for DOM elements, and `kebab-case` for HTML IDs and CSS classes/selectors.
+- **Formatting**: 4-space indentation, LF line endings, semicolons, and no trailing whitespace (see `.editorconfig` and `format.sh`).
+
+Before opening a pull request, run:
+
+```bash
+npm run format        # Auto-format JS, HTML templates, and CSS
+npm run lint          # Run ESLint and HTML/CSS naming checks
+npm run lint:i18n     # Verify translation keys
+npm run build         # Rebuild bundle and localized HTML pages
+npm test              # Run unit tests
+npm run test:e2e      # Run Playwright end-to-end tests
+```
+
+## Contributor License Agreement
+
 By submitting a Contribution this Project (terms defined below), you agree to the following Contributor License Agreement:
 
 The following terms are used throughout this agreement:

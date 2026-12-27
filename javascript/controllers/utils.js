@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -42,7 +42,7 @@ wpd.utils = (function() {
     }
 
     function invertObject(object) {
-        let map = {};
+        const map = {};
         Object.entries(object).forEach(([index, collection]) => {
             collection.forEach(item => map[item.name] = parseInt(index, 10));
         });

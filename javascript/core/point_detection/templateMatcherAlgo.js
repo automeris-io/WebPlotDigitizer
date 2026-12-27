@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -170,12 +170,9 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
         }
 
         // extract template based on seed pixel or bounding box
-        let templ = null;
-        if (this._lastTemplate != null) {
-            templ = this.extractTemplateFromBBox(autoDetector, this._lastTemplate.originalBoundingBox);
-        } else {
-            templ = this.extractTemplate(autoDetector);
-        }
+        const templ = this._lastTemplate != null ?
+            this.extractTemplateFromBBox(autoDetector, this._lastTemplate.originalBoundingBox) :
+            this.extractTemplate(autoDetector);
         if (templ == null) {
             console.log("empty search template!");
             return;
@@ -200,7 +197,7 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
             }
             if (matches.length > 0) {
                 let matchIdx = 0;
-                for (let match of matches) {
+                for (const match of matches) {
                     if (axes.dataPointsHaveLabels) {
                         dataSeries.addPixel(match[0] + xOffset, match[1] + yOffset, {
                             "label": "Bar" + matchIdx
@@ -214,7 +211,7 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
             if (this._oncompleteCallback != null) {
                 this._oncompleteCallback();
             }
-        }
+        };
     }
 
     cancel() {
@@ -236,13 +233,13 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
 
     hasBoundary(seedPx, searchPx) {
         for (let x = seedPx.x - searchPx; x < seedPx.x + searchPx; x++) {
-            let ymin = seedPx.y - searchPx;
+            const ymin = seedPx.y - searchPx;
             if (this.inBounds(x, ymin)) {
                 if (this.binaryData.has(this.xy2idx(x, ymin))) {
                     return false;
                 }
             }
-            let ymax = seedPx.y + searchPx;
+            const ymax = seedPx.y + searchPx;
             if (this.inBounds(x, ymax)) {
                 if (this.binaryData.has(this.xy2idx(x, ymax))) {
                     return false;
@@ -251,13 +248,13 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
         }
 
         for (let y = seedPx.y - searchPx; y < seedPx.y + searchPx; y++) {
-            let xmin = seedPx.x - searchPx;
+            const xmin = seedPx.x - searchPx;
             if (this.inBounds(xmin, y)) {
                 if (this.binaryData.has(this.xy2idx(xmin, y))) {
                     return false;
                 }
             }
-            let xmax = seedPx.x + searchPx;
+            const xmax = seedPx.x + searchPx;
             if (this.inBounds(xmax, y)) {
                 if (this.binaryData.has(this.xy2idx(xmax, y))) {
                     return false;
@@ -305,14 +302,14 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
     }
 
     getBBoxData(bbox) {
-        let data = new Set();
-        let w = bbox.xmax - bbox.xmin;
+        const data = new Set();
+        const w = bbox.xmax - bbox.xmin;
         for (let y = bbox.ymin; y < bbox.ymax; y++) {
             for (let x = bbox.xmin; x < bbox.xmax; x++) {
                 if (this.inBounds(x, y)) {
-                    let i = y * this.imageWidth + x;
+                    const i = y * this.imageWidth + x;
                     if (this.binaryData.has(i)) {
-                        let bi = (y - bbox.ymin) * w + (x - bbox.xmin);
+                        const bi = (y - bbox.ymin) * w + (x - bbox.xmin);
                         data.add(bi);
                     }
                 }
@@ -322,7 +319,7 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
     }
 
     squeezeTemplate(bbox) {
-        let newBBox = {
+        const newBBox = {
             xmin: bbox.xmin,
             xmax: bbox.xmax,
             ymin: bbox.ymin,
@@ -433,15 +430,15 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
         }
         if (foundTemplateBounds) {
             // todo: squeeze template
-            let bbox = {
+            const bbox = {
                 xmin: this._seedPixel.x - maxBound,
                 xmax: this._seedPixel.x + maxBound,
                 ymin: this._seedPixel.y - maxBound,
                 ymax: this._seedPixel.y + maxBound
             };
-            let newBbox = this.squeezeTemplate(bbox);
+            const newBbox = this.squeezeTemplate(bbox);
             if (newBbox == null) {
-                console.log("template bounds not found!")
+                console.log("template bounds not found!");
                 return null;
             }
             // add some breathing room
@@ -451,13 +448,13 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
             newBbox.ymin -= templBuffer;
             newBbox.ymax += templBuffer;
 
-            let origBBox = {
+            const origBBox = {
                 xmin: newBbox.xmin + 0.5,
                 ymin: newBbox.ymin + 0.5,
                 xmax: newBbox.xmax - 0.5,
                 ymax: newBbox.ymax - 0.5,
-            }
-            let templ = {
+            };
+            const templ = {
                 seedPixel: this._seedPixel,
                 boundingBox: newBbox,
                 originalBoundingBox: origBBox,
@@ -466,7 +463,7 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
             this._lastTemplate = templ;
             return templ;
         } else {
-            console.log("template bounds not found!")
+            console.log("template bounds not found!");
             return null;
         }
     }
@@ -486,7 +483,7 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
             xmax: parseInt(bbox.xmax + 1, 10),
             ymax: parseInt(bbox.ymax + 1, 10),
         };
-        let templ = {
+        const templ = {
             seedPixel: this._seedPixel,
             boundingBox: intBbox,
             originalBoundingBox: bbox,
@@ -499,7 +496,7 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
     getLastTemplate() {
         return this._lastTemplate;
     }
-}
+};
 
 wpd.extractionAlgorithms.register({
     key: 'templateMatcher',

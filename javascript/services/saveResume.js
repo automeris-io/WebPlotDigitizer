@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -21,7 +21,7 @@ var wpd = wpd || {};
 
 wpd.saveResume = (function() {
 
-    let gcloudProject = null;
+    const gcloudProject = null;
 
     function save() {
         wpd.popup.show('export-json-window');
@@ -87,12 +87,12 @@ wpd.saveResume = (function() {
     }
 
     function stripIllegalCharacters(filename) {
-        return filename.replace(/[^a-zA-Z\d+\.\-_\s]/g, "_");
+        return filename.replace(/[^a-zA-Z\d+.\-_\s]/g, "_");
     }
 
     function downloadJSON() {
         // get project name
-        let projectName =
+        const projectName =
             stripIllegalCharacters(document.getElementById("project-name-input").value) + ".json";
 
         wpd.download.json(generateJSON(), projectName);
@@ -109,7 +109,7 @@ wpd.saveResume = (function() {
 
         // projectInfo: its version is the project file's layout (4.0); the
         // data in wpd.json has its own (wpd.projectMigrations.CURRENT)
-        let projectInfo =
+        const projectInfo =
             JSON.stringify({
                 'version': [4, 0],
                 'json': 'wpd.json',
@@ -117,7 +117,7 @@ wpd.saveResume = (function() {
             });
 
         // generate project file
-        let tarWriter = new tarball.TarWriter();
+        const tarWriter = new tarball.TarWriter();
         tarWriter.addFolder(projectName + '/');
         tarWriter.addTextFile(projectName + '/info.json', projectInfo);
         tarWriter.addTextFile(projectName + '/wpd.json', json);
@@ -225,16 +225,11 @@ wpd.saveResume = (function() {
         if (infoIndex >= 0) {
             const projectName = fileInfo[infoIndex].name.replace('/info.json', '');
 
-            let wpdimages = [];
+            const wpdimages = [];
             fileInfo.filter((info) => {
                 return info.type === 'file' && !info.name.endsWith('.json');
             }).forEach((info) => {
-                let mimeType = '';
-                if (info.name.endsWith('.pdf')) {
-                    mimeType = 'application/pdf';
-                } else {
-                    mimeType = 'image/png';
-                }
+                const mimeType = info.name.endsWith('.pdf') ? 'application/pdf' : 'image/png';
                 const nameRegexp = new RegExp(projectName + '/', 'i');
                 const wpdimage = tarReader.getFileBlob(info.name, mimeType);
                 wpdimage.name = info.name.replace(nameRegexp, '');
@@ -281,7 +276,7 @@ wpd.saveResume = (function() {
         const $fileInput = document.getElementById('import-json-file');
         wpd.popup.close('import-json-window');
         if ($fileInput.files.length === 1) {
-            let file = $fileInput.files[0];
+            const file = $fileInput.files[0];
             // Browsers report inconsistent (or empty) MIME types for
             // .tar/.tar.gz/.tgz uploads, so route by extension instead;
             // readProjectFile() itself sniffs the gzip magic number to
@@ -299,11 +294,11 @@ wpd.saveResume = (function() {
     }
 
     function loadCloudProject(projectId) {
-        let cloudProject = new wpd.CloudProject(projectId);
+        const cloudProject = new wpd.CloudProject(projectId);
         let fetchFailed = false;
         cloudProject.download().then(
             (projectFiles) => {
-                let wpdimages = cloudProject.getAllProjectImages();
+                const wpdimages = cloudProject.getAllProjectImages();
                 wpd.imageManager.initializeFileManager(wpdimages);
                 return wpd.imageManager.loadFromFile(wpdimages[0], true);
             },

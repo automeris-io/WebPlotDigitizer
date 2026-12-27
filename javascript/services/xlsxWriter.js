@@ -47,7 +47,7 @@ wpd.xlsxWriter = (function() {
     // Excel worksheet names: <=31 chars, no \ / ? * [ ] : , not blank,
     // can't start/end with an apostrophe, must be unique (case-insensitive).
     function sanitizeSheetName(name, usedNames) {
-        let cleaned = String(name || 'Sheet').replace(/[\\\/\?\*\[\]:]/g, '_');
+        let cleaned = String(name || 'Sheet').replace(/[\\/?*[\]:]/g, '_');
         cleaned = cleaned.replace(/^'+|'+$/g, '_');
         if (cleaned.length === 0) {
             cleaned = 'Sheet';

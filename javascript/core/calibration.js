@@ -1,6 +1,6 @@
 /*
     WebPlotDigitizer - web based chart data extraction software (and more)
-    
+
     Copyright (C) 2026 Ankit Rohatgi
 
     This program is free software: you can redistribute it and/or modify
@@ -45,8 +45,8 @@ wpd.Calibration = class {
     }
 
     addPoint(pxi, pyi, dxi, dyi, dzi) {
-        let plen = this._px.length;
-        let dlen = this._dp.length;
+        const plen = this._px.length;
+        const dlen = this._dp.length;
         this._px[plen] = pxi;
         this._py[plen] = pyi;
         this._dp[dlen] = dxi;

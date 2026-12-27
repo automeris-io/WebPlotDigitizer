@@ -28,7 +28,6 @@ var wpd = wpd || {};
 wpd.errorBarFinder = (function() {
 
     const INK = 20; // ΔE from paper: ink
-    const STEM_COLOR = 28; // ΔE from the stem's color: stem
 
     // pixel access along the stem: `along` is the coordinate the stem runs
     // in (y for vertical error bars), `across` the other one
