@@ -56,7 +56,9 @@ wpd.plotFrame = (function() {
 
         let frames = [];
         // closed boxes: top/bottom spanning the left/right lines, and the
-        // left/right lines spanning top/bottom, the sides covering 80%
+        // left/right lines spanning top/bottom, the sides covering 80%.
+        // Pre-filter left and right sides per (top, bottom) pair so this
+        // stays O(|H|^2 * |V|) instead of quartic O(|H|^2 * |V|^2).
         const H2 = hs.filter(dark),
             V2 = vs.filter(dark);
         for (let i = 0; i < H2.length; i++) {
@@ -66,21 +68,32 @@ wpd.plotFrame = (function() {
                 if (b.y - t.y < 0.1 * H) {
                     continue;
                 }
+                const reaches = (v) => v.y0 <= yAt(t, v.x) + tol && v.y1 >= yAt(b, v.x) - tol &&
+                    (Math.min(v.y1, b.y) - Math.max(v.y0, t.y)) >= 0.8 * (b.y - t.y);
+                const ls = [],
+                    rs = [];
                 for (let k = 0; k < V2.length; k++) {
-                    for (let m = 0; m < V2.length; m++) {
-                        const l = V2[k],
-                            r = V2[m];
+                    const v = V2[k];
+                    if (Math.abs(v.y0 - t.y) > tol + 25 || !reaches(v)) {
+                        continue;
+                    }
+                    if (Math.abs(t.x0 - v.x) <= tol + 25) {
+                        ls.push(v);
+                    }
+                    if (Math.abs(t.x1 - v.x) <= tol + 25) {
+                        rs.push(v);
+                    }
+                }
+                for (let k = 0; k < ls.length; k++) {
+                    const l = ls[k];
+                    for (let m = 0; m < rs.length; m++) {
+                        const r = rs[m];
                         if (r.x - l.x < 0.1 * W) {
                             continue;
                         }
                         const spans = (h) => h.x0 <= xAt(l, h.y) + tol && h.x1 >= xAt(r, h.y) - tol &&
                             (Math.min(h.x1, r.x) - Math.max(h.x0, l.x)) >= 0.8 * (r.x - l.x);
-                        const reaches = (v) => v.y0 <= yAt(t, v.x) + tol && v.y1 >= yAt(b, v.x) - tol &&
-                            (Math.min(v.y1, b.y) - Math.max(v.y0, t.y)) >= 0.8 * (b.y - t.y);
-                        // the corners: the sides end near the other lines
-                        const meets = Math.abs(l.y0 - t.y) <= tol + 25 && Math.abs(r.y0 - t.y) <= tol + 25 &&
-                            Math.abs(t.x0 - l.x) <= tol + 25 && Math.abs(t.x1 - r.x) <= tol + 25;
-                        if (spans(t) && spans(b) && reaches(l) && reaches(r) && meets) {
+                        if (spans(t) && spans(b)) {
                             frames.push({
                                 kind: 'box',
                                 top: t,
@@ -326,8 +339,26 @@ wpd.plotFrame = (function() {
                 if (b.y - t.y < minSize * H) {
                     continue;
                 }
-                for (const l of vs) {
-                    for (const r of vs) {
+                const maxNear = Math.min(25, tol + 0.05 * (b.y - t.y));
+                const ls = [],
+                    rs = [];
+                for (const v of vs) {
+                    const yt = yAt(t, v.x),
+                        yb = yAt(b, v.x);
+                    if (v.y0 > yt + tol || v.y1 < yb - tol ||
+                        v.y0 < yt - maxNear - tol || v.y1 > yb + maxNear + tol) {
+                        continue;
+                    }
+                    const xt = xAt(v, t.y);
+                    if (t.x0 <= xt + tol && t.x0 >= xt - maxNear - tol) {
+                        ls.push(v);
+                    }
+                    if (t.x1 >= xt - tol && t.x1 <= xt + maxNear + tol) {
+                        rs.push(v);
+                    }
+                }
+                for (const l of ls) {
+                    for (const r of rs) {
                         if (r.x - l.x < minSize * W) {
                             continue;
                         }
@@ -374,13 +405,19 @@ wpd.plotFrame = (function() {
             };
             c.area = (c.rect.x1 - c.rect.x0) * (c.rect.y1 - c.rect.y0);
         }
+        // bound candidates on dense grids/tables before pairwise nesting checks
+        if (cands.length > 400) {
+            cands.sort((a, b) => (b.kind === 'box') - (a.kind === 'box') || b.area - a.area);
+            cands.length = 400;
+        }
         const inter = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) *
             Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
         const inside = (a, b) => a.x0 >= b.x0 - tol && a.x1 <= b.x1 + tol && a.y0 >= b.y0 - tol && a.y1 <= b.y1 + tol;
         const lines = (c) => [c.top, c.bottom, c.left, c.right].filter(Boolean);
         const shares = (a, b) => lines(a).some(l => lines(b).indexOf(l) >= 0);
         // the axes of a box (its own bottom and left lines) go with the box
-        cands = cands.filter(c => c.kind === 'box' || !cands.some(o => o.kind === 'box' &&
+        const boxes = cands.filter(c => c.kind === 'box');
+        cands = cands.filter(c => c.kind === 'box' || !boxes.some(o =>
             inter(o.rect, c.rect) > 0.5 * c.area && (shares(o, c) || inside(c.rect, o.rect))));
         // an image border hugging the image
         const m = Math.max(8, 0.015 * Math.min(W, H));
@@ -391,9 +428,27 @@ wpd.plotFrame = (function() {
         const drop = new Set();
         for (const c of cands) {
             const kids = cands.filter(o => o !== c && o.area < c.area && inside(o.rect, c.rect) && !shares(o, c));
-            const separate = kids.filter(o => kids.every(p => p === o || inter(o.rect, p.rect) < 0.2 * Math.min(o.area, p.area)));
-            const big = kids.filter(o => o.area >= 0.5 * c.area);
-            if (separate.length >= 2 || big.length > 0) {
+            if (kids.length === 0) {
+                continue;
+            }
+            const hasBig = kids.some(o => o.area >= 0.5 * c.area);
+            let sepCount = 0;
+            if (!hasBig && kids.length >= 2) {
+                for (let i = 0; i < kids.length && sepCount < 2; i++) {
+                    const o = kids[i];
+                    let isolated = true;
+                    for (let j = 0; j < kids.length; j++) {
+                        if (i !== j && inter(o.rect, kids[j].rect) >= 0.2 * Math.min(o.area, kids[j].area)) {
+                            isolated = false;
+                            break;
+                        }
+                    }
+                    if (isolated) {
+                        sepCount++;
+                    }
+                }
+            }
+            if (sepCount >= 2 || hasBig) {
                 drop.add(c);
             } else {
                 kids.forEach(o => drop.add(o));

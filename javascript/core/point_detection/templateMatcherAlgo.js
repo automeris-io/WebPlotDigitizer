@@ -280,6 +280,30 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
         return true;
     }
 
+    hasRingInk(seedPx, searchPx) {
+        const xmin = seedPx.x - searchPx;
+        const xmax = seedPx.x + searchPx - 1;
+        const ymin = seedPx.y - searchPx;
+        const ymax = seedPx.y + searchPx - 1;
+        for (let x = xmin; x <= xmax; x++) {
+            if (this.inBounds(x, ymin) && this.binaryData.has(this.xy2idx(x, ymin))) {
+                return true;
+            }
+            if (this.inBounds(x, ymax) && this.binaryData.has(this.xy2idx(x, ymax))) {
+                return true;
+            }
+        }
+        for (let y = ymin + 1; y < ymax; y++) {
+            if (this.inBounds(xmin, y) && this.binaryData.has(this.xy2idx(xmin, y))) {
+                return true;
+            }
+            if (this.inBounds(xmax, y) && this.binaryData.has(this.xy2idx(xmax, y))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     getBBoxData(bbox) {
         let data = new Set();
         let w = bbox.xmax - bbox.xmin;
@@ -307,7 +331,7 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
 
         // find xmin
         let hit = false;
-        while (!hit) {
+        while (!hit && newBBox.xmin <= newBBox.xmax) {
             for (let y = bbox.ymin; y < bbox.ymax; y++) {
                 if (this.inBounds(newBBox.xmin, y)) {
                     if (this.binaryData.has(this.xy2idx(newBBox.xmin, y))) {
@@ -320,10 +344,13 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
                 newBBox.xmin += 1;
             }
         }
+        if (!hit) {
+            return null;
+        }
 
         // find xmax
         hit = false;
-        while (!hit) {
+        while (!hit && newBBox.xmax >= newBBox.xmin) {
             for (let y = bbox.ymin; y < bbox.ymax; y++) {
                 if (this.inBounds(newBBox.xmax, y)) {
                     if (this.binaryData.has(this.xy2idx(newBBox.xmax, y))) {
@@ -336,11 +363,14 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
                 newBBox.xmax -= 1;
             }
         }
+        if (!hit) {
+            return null;
+        }
 
         // find ymin
         hit = false;
-        while (!hit) {
-            for (let x = newBBox.xmin; x < newBBox.xmax; x++) {
+        while (!hit && newBBox.ymin <= newBBox.ymax) {
+            for (let x = newBBox.xmin; x <= newBBox.xmax; x++) {
                 if (this.inBounds(x, newBBox.ymin)) {
                     if (this.binaryData.has(this.xy2idx(x, newBBox.ymin))) {
                         hit = true;
@@ -352,11 +382,14 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
                 newBBox.ymin += 1;
             }
         }
+        if (!hit) {
+            return null;
+        }
 
         // find ymax
         hit = false;
-        while (!hit) {
-            for (let x = newBBox.xmin; x < newBBox.xmax; x++) {
+        while (!hit && newBBox.ymax >= newBBox.ymin) {
+            for (let x = newBBox.xmin; x <= newBBox.xmax; x++) {
                 if (this.inBounds(x, newBBox.ymax)) {
                     if (this.binaryData.has(this.xy2idx(x, newBBox.ymax))) {
                         hit = true;
@@ -368,6 +401,9 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
                 newBBox.ymax -= 1;
             }
         }
+        if (!hit) {
+            return null;
+        }
         return newBBox;
     }
 
@@ -378,12 +414,15 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
         this._lastTemplate = null;
         let maxBound = 0;
         let foundTemplateBounds = false;
-        let emptyStart = false;
+        let hasInk = false;
+        const maxSearch = Math.min(Math.floor(this.imageWidth / 2), 400);
         // todo: if started empty, then find nearest non-empty pixel
-        for (let searchPx = 3; searchPx < this.imageWidth / 2; searchPx++) {
-            if (this.isEmpty(this._seedPixel, searchPx)) {
-                emptyStart = true;
-                continue;
+        for (let searchPx = 3; searchPx < maxSearch; searchPx++) {
+            if (!hasInk) {
+                hasInk = searchPx === 3 ? !this.isEmpty(this._seedPixel, 3) : this.hasRingInk(this._seedPixel, searchPx);
+                if (!hasInk) {
+                    continue;
+                }
             }
             // todo: if started off empty then relocate _seedPixel to fist detection?
             if (this.hasBoundary(this._seedPixel, searchPx)) {
@@ -401,6 +440,10 @@ wpd.TemplateMatcherAlgo = class extends wpd.ExtractionAlgo {
                 ymax: this._seedPixel.y + maxBound
             };
             let newBbox = this.squeezeTemplate(bbox);
+            if (newBbox == null) {
+                console.log("template bounds not found!")
+                return null;
+            }
             // add some breathing room
             const templBuffer = 2;
             newBbox.xmin -= templBuffer;

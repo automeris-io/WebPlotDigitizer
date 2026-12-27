@@ -290,31 +290,65 @@ wpd.inkCheck = (function() {
         }
         const stroke = res.strokeWidth || 2;
         const near = Math.max(20, 4 * median(steps), 3 * stroke);
-        const distTo = (r, from) => {
-            let best = Infinity;
-            for (const p of from) {
+        const isNear = (r, sortedPts, limit) => {
+            // binary search first point with x >= r[0] - limit
+            let lo = 0,
+                hi = sortedPts.length;
+            const xMin = r[0] - limit,
+                xMax = r[2] + limit;
+            while (lo < hi) {
+                const mid = (lo + hi) >> 1;
+                if (sortedPts[mid][0] < xMin) {
+                    lo = mid + 1;
+                } else {
+                    hi = mid;
+                }
+            }
+            const lim2 = limit * limit;
+            for (let k = lo; k < sortedPts.length && sortedPts[k][0] <= xMax; k++) {
+                const p = sortedPts[k];
                 const dx = Math.max(r[0] - p[0], 0, p[0] - r[2]),
                     dy = Math.max(r[1] - p[1], 0, p[1] - r[3]);
-                best = Math.min(best, Math.hypot(dx, dy));
+                if (dx * dx + dy * dy <= lim2) {
+                    return true;
+                }
             }
-            return best;
+            return false;
         };
         // pieces whose boxes come within `gap` px of each other: one place
+        // (sweep-line passes sorted by x0 instead of O(M^3) restart-on-merge)
         const group = (rects, gap) => {
-            const out = rects.map((r) => r.slice(0, 4));
+            let out = rects.map((r) => r.slice(0, 4));
             let merged = true;
-            while (merged) {
+            while (merged && out.length > 1) {
                 merged = false;
-                for (let i = 0; i < out.length && !merged; i++) {
-                    for (let j = i + 1; j < out.length && !merged; j++) {
-                        const a = out[i],
-                            b = out[j];
-                        if (a[0] - gap <= b[2] && b[0] - gap <= a[2] && a[1] - gap <= b[3] && b[1] - gap <= a[3]) {
-                            out[i] = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
-                            out.splice(j, 1);
+                out.sort((a, b) => a[0] - b[0]);
+                const alive = new Uint8Array(out.length).fill(1);
+                for (let i = 0; i < out.length; i++) {
+                    if (!alive[i]) {
+                        continue;
+                    }
+                    const a = out[i];
+                    for (let j = i + 1; j < out.length; j++) {
+                        if (!alive[j]) {
+                            continue;
+                        }
+                        const b = out[j];
+                        if (b[0] - gap > a[2]) {
+                            break;
+                        }
+                        if (a[1] - gap <= b[3] && b[1] - gap <= a[3]) {
+                            if (b[0] < a[0]) a[0] = b[0];
+                            if (b[1] < a[1]) a[1] = b[1];
+                            if (b[2] > a[2]) a[2] = b[2];
+                            if (b[3] > a[3]) a[3] = b[3];
+                            alive[j] = 0;
                             merged = true;
                         }
                     }
+                }
+                if (merged) {
+                    out = out.filter((r, i) => alive[i]);
                 }
             }
             return out.map((r) => ({
@@ -324,7 +358,24 @@ wpd.inkCheck = (function() {
         const r = res.kind === 'markers' ? (res.markerSize || 8) : 6;
         // the jumps, as steps between neighbors in x order
         const order = pts.map((p, i) => i).sort((a, b) => pts[a][0] - pts[b][0] || pts[a][1] - pts[b][1]);
-        const at = (x, y) => order.findIndex((i) => Math.abs(pts[i][0] - x) < 0.06 && Math.abs(pts[i][1] - y) < 0.06);
+        const at = (x, y) => {
+            let lo = 0,
+                hi = order.length;
+            while (lo < hi) {
+                const mid = (lo + hi) >> 1;
+                if (pts[order[mid]][0] < x - 0.06) {
+                    lo = mid + 1;
+                } else {
+                    hi = mid;
+                }
+            }
+            for (let k = lo; k < order.length && pts[order[k]][0] <= x + 0.06; k++) {
+                if (Math.abs(pts[order[k]][1] - y) < 0.06) {
+                    return k;
+                }
+            }
+            return -1;
+        };
         const tall = Math.max(6, 3 * stroke);
         const offInk = new Set(res.offInk);
         let steps2 = (res.jumpSegments || []).map((s) => ({
@@ -367,7 +418,7 @@ wpd.inkCheck = (function() {
         steps2 = steps2.filter((j) => !strays.has(order[j.a]) && !strays.has(order[j.b]));
         // ink left out next to the points on the curve is a part of it they
         // missed; elsewhere it is something else of the color
-        const good = pts.filter((p, i) => !offInk.has(i));
+        const good = pts.filter((p, i) => !offInk.has(i)).sort((a, b) => a[0] - b[0]);
         let missed = [],
             other = [];
         if (res.kind === 'markers') {
@@ -378,7 +429,7 @@ wpd.inkCheck = (function() {
             const m = [],
                 o = [];
             for (const u of res.unexplained) {
-                (distTo(u, good) <= near ? m : o).push(u);
+                (isNear(u, good, near) ? m : o).push(u);
             }
             missed = group(m, 2 * stroke + 2);
             other = group(o, Math.max(12, 4 * stroke));

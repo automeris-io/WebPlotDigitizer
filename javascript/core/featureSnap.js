@@ -636,24 +636,32 @@ wpd.featureSnap = (function() {
                     cur.push(j);
                 }
             }
-            const on = new Uint8Array(w * h);
-            cur.forEach(j => on[j] = 1);
-            let d = 0;
-            while (cur.length) {
-                d++;
-                const next = [];
-                for (const j of cur) {
-                    depth[j] = d;
-                    const jx = j % w,
-                        jy = (j - jx) / w;
-                    const inside = (kx, ky) => kx < 0 || ky < 0 || kx >= w || ky >= h || on[ky * w + kx] === 1;
-                    if (inside(jx - 1, jy) && inside(jx + 1, jy) && inside(jx, jy - 1) && inside(jx, jy + 1)) {
-                        next.push(j);
+            // if every pixel in the window is covered, the border counts as
+            // inside so erosion would never shrink (avoid an infinite loop)
+            if (cur.length > 0 && cur.length < w * h) {
+                const on = new Uint8Array(w * h);
+                cur.forEach(j => on[j] = 1);
+                let d = 0;
+                const maxDepth = w + h;
+                while (cur.length && d < maxDepth) {
+                    d++;
+                    const next = [];
+                    for (const j of cur) {
+                        depth[j] = d;
+                        const jx = j % w,
+                            jy = (j - jx) / w;
+                        const inside = (kx, ky) => kx < 0 || ky < 0 || kx >= w || ky >= h || on[ky * w + kx] === 1;
+                        if (inside(jx - 1, jy) && inside(jx + 1, jy) && inside(jx, jy - 1) && inside(jx, jy + 1)) {
+                            next.push(j);
+                        }
                     }
+                    if (next.length === cur.length) {
+                        break;
+                    }
+                    on.fill(0);
+                    next.forEach(j => on[j] = 1);
+                    cur = next;
                 }
-                on.fill(0);
-                next.forEach(j => on[j] = 1);
-                cur = next;
             }
             // the strokes' depth where they leave the window
             let edgeDepth = 0;

@@ -201,3 +201,28 @@ QUnit.test("an axes L inside a border around the image", function(assert) {
     assert.equal(f.kind, 'axes', "the axes, not the border");
     assert.ok(Math.abs(f.left.x - 80) <= 1 && Math.abs(f.bottom.y - 340) <= 1, "at the axes lines");
 });
+
+QUnit.test("dense dark grid stays fast in detect and panels (#499)", function(assert) {
+    const W = 600,
+        H = 600;
+    const im = frameImage(W, H, (ctx) => {
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1;
+        for (let k = 0; k <= 24; k++) {
+            const p = Math.round(50 + k * 500 / 24) + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(50, p);
+            ctx.lineTo(550, p);
+            ctx.moveTo(p, 50);
+            ctx.lineTo(p, 550);
+            ctx.stroke();
+        }
+    });
+    const t0 = performance.now();
+    const f = wpd.plotFrame.detect(im);
+    const p = wpd.plotFrame.panels(im);
+    const ms = performance.now() - t0;
+    assert.ok(f != null && f.kind === 'box', "outer box detected");
+    assert.ok(p.length >= 1, "panels returns cleanly");
+    assert.ok(ms < 1500, `25x25 dark grid finished in ${Math.round(ms)} ms`);
+});

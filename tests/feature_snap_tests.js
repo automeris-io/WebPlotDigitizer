@@ -314,3 +314,60 @@ QUnit.test("clickSnap: snapping tools only, off by setting or Alt", function(ass
         stubs.forEach(s => s.restore());
     }
 });
+
+QUnit.test("full-window ink (multi-color junction or solid color) does not hang (#499)", function(assert) {
+    // 3-color junction (cyan, magenta, yellow) whose border per-channel median
+    // is white [255, 255, 255], giving every pixel in the snap window wt = 1
+    const W = 60,
+        H = 60;
+    const data = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            if (x < 25) {
+                data[i] = 0;
+                data[i + 1] = 255;
+                data[i + 2] = 255;
+            } else if (y < 30) {
+                data[i] = 255;
+                data[i + 1] = 0;
+                data[i + 2] = 255;
+            } else {
+                data[i] = 255;
+                data[i + 1] = 255;
+                data[i + 2] = 0;
+            }
+            data[i + 3] = 255;
+        }
+    }
+    const im = {
+        width: W,
+        height: H,
+        data: data
+    };
+    const t0 = performance.now();
+    const s1 = wpd.featureSnap.snap(im, 30, 30, {
+        radius: 10
+    });
+    // Also solid color matching opts.color across the entire window
+    const solid = new Uint8ClampedArray(W * H * 4);
+    for (let i = 0; i < solid.length; i += 4) {
+        solid[i] = 30;
+        solid[i + 1] = 60;
+        solid[i + 2] = 200;
+        solid[i + 3] = 255;
+    }
+    const s2 = wpd.featureSnap.snap({
+        width: W,
+        height: H,
+        data: solid
+    }, 30, 30, {
+        radius: 10,
+        color: [30, 60, 200],
+        distance: 50
+    });
+    const elapsed = performance.now() - t0;
+    assert.ok(elapsed < 500, `terminated quickly (${Math.round(elapsed)} ms)`);
+    assert.ok(s1 === null || typeof s1.x === 'number', "multi-color junction returned cleanly");
+    assert.ok(s2 === null || typeof s2.x === 'number', "solid color window returned cleanly");
+});

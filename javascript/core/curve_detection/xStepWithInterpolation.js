@@ -122,21 +122,34 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
         pdata1 = axes.dataToPixel(this._xmin, this._ymax);
         distYPx = Math.sqrt((pdata0.x - pdata1.x) * (pdata0.x - pdata1.x) +
             (pdata0.y - pdata1.y) * (pdata0.y - pdata1.y));
+        const maxScanPx = Math.max(autoDetector.imageWidth, autoDetector.imageHeight, 1000) * 4;
+        if (!isFinite(distYPx) || distYPx <= 0) {
+            return;
+        }
+        distYPx = Math.min(distYPx, maxScanPx);
         dely = (scaledParamYmax - scaledParamYmin) / distYPx;
 
         // Calculate pixel distance between x_min and x_max:
         pdata1 = axes.dataToPixel(this._xmax, this._ymin);
         distXPx = Math.sqrt((pdata0.x - pdata1.x) * (pdata0.x - pdata1.x) +
             (pdata0.y - pdata1.y) * (pdata0.y - pdata1.y));
+        if (!isFinite(distXPx) || distXPx <= 0) {
+            return;
+        }
+        distXPx = Math.min(distXPx, maxScanPx);
         delx = (scaledParamXmax - scaledParamXmin) / distXPx;
-
-        if (Math.abs(scaledParamWidth / delx) > 0 && Math.abs(scaledParamWidth / delx) < 1) {
-            scaledParamWidth = delx;
+        if (!isFinite(delx) || delx === 0 || !isFinite(dely) || dely === 0) {
+            return;
         }
 
+        if (Math.abs(scaledParamWidth / delx) > 0 && Math.abs(scaledParamWidth / delx) < 1) {
+            scaledParamWidth = Math.abs(delx);
+        }
+
+        const maxScanSteps = maxScanPx + 10;
         xi = delx > 0 ? scaledParamXmin - 2 * delx : scaledParamXmin + 2 * delx;
-        while ((delx > 0 && xi <= scaledParamXmax + 2 * delx) ||
-            (delx < 0 && xi >= scaledParamXmax - 2 * delx)) {
+        for (let step = 0; step < maxScanSteps && ((delx > 0 && xi <= scaledParamXmax + 2 * delx) ||
+                (delx < 0 && xi >= scaledParamXmax - 2 * delx)); step++) {
 
             meanYi = 0;
             yCount = 0;
@@ -162,9 +175,16 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
             xpointsMean = [];
             ypointsMean = [];
 
+            // on a log X axis, step through log space like xpoints are;
+            // never step smaller than one scan pixel
+            const stepWidth = Math.max(Math.abs(delx), isLogX ? Math.abs(scaledParamWidth) : paramWidth);
+            if (!(stepWidth > 0) || !isFinite(stepWidth)) {
+                return;
+            }
+
             xi = xpoints[0];
-            while ((delx > 0 && xi <= xpoints[xpoints.length - 1]) ||
-                (delx < 0 && xi >= xpoints[xpoints.length - 1])) {
+            for (let step = 0; step < maxScanSteps && ((delx > 0 && xi <= xpoints[xpoints.length - 1]) ||
+                    (delx < 0 && xi >= xpoints[xpoints.length - 1])); step++) {
                 meanX = 0;
                 meanY = 0;
                 yCount = 0;
@@ -182,8 +202,6 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
                     ypointsMean[ypointsMean.length] = meanY;
                 }
 
-                // on a log X axis, step through log space like xpoints are
-                const stepWidth = isLogX ? Math.abs(scaledParamWidth) : paramWidth;
                 if (delx > 0) {
                     xi = xi + stepWidth;
                 } else {
@@ -206,13 +224,15 @@ wpd.XStepWithInterpolationAlgo = class extends wpd.ExtractionAlgo {
 
         // the step must move from X_min towards X_max, otherwise the loop
         // below never ends. On a log X axis the step is log10(ΔX), so this
-        // also rejects ΔX <= 1 there.
-        if (!isFinite(scaledParamDelx) || scaledParamDelx === 0 ||
+        // also rejects ΔX <= 1 there. Also reject an unreasonably huge step count.
+        const interpSteps = Math.abs((scaledParamXmax - scaledParamXmin) / scaledParamDelx);
+        if (!isFinite(scaledParamDelx) || scaledParamDelx === 0 || !isFinite(interpSteps) ||
+            interpSteps > 100000 ||
             (delx < 0 && scaledParamDelx > 0) || (delx > 0 && scaledParamDelx < 0)) {
             return;
         }
 
-        while ((delx > 0 && xi <= scaledParamXmax) || (delx < 0 && xi >= scaledParamXmax)) {
+        while (ii <= 100000 && ((delx > 0 && xi <= scaledParamXmax) || (delx < 0 && xi >= scaledParamXmax))) {
             xinterp[ii] = xi;
             ii++;
             xi = xi + scaledParamDelx;

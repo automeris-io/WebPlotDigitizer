@@ -205,3 +205,28 @@ QUnit.test("issues: gaps in the curve, other marks, stray points (not jumps)", f
     assert.equal(pts[is.offInk[0].index][0], 102, "at x 102");
     assert.equal(is.jumps.length, 0, "a stray point is no jump: " + JSON.stringify(res.jumpSegments));
 });
+
+QUnit.test("issues: grouping many unexplained regions stays fast (#499)", function(assert) {
+    // 1200 small unexplained regions in two clusters (previously O(M^3))
+    const unexplained = [];
+    for (let k = 0; k < 600; k++) {
+        unexplained.push([k * 3, 20, k * 3 + 2, 24, 8]);
+        unexplained.push([k * 3, 180, k * 3 + 2, 184, 8]);
+    }
+    const pts = [];
+    for (let x = 0; x < 1800; x += 10) {
+        pts.push([x, 22]);
+    }
+    const t0 = performance.now();
+    const is = wpd.inkCheck.issues({
+        kind: 'line',
+        strokeWidth: 2,
+        unexplained: unexplained,
+        offInk: [],
+        jumpSegments: []
+    }, pts);
+    const ms = performance.now() - t0;
+    assert.equal(is.missed.length, 1, "top row merges into 1 missed region");
+    assert.equal(is.other.length, 1, "bottom row merges into 1 other region");
+    assert.ok(ms < 250, `grouped 1200 rects in ${Math.round(ms)} ms`);
+});

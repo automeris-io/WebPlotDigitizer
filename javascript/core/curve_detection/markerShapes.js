@@ -786,6 +786,10 @@ wpd.markerShapes = (function() {
             explained,
             templates
         } = ctx;
+        // giant filled/background blobs are not markers
+        if (piece.area > Math.min(250000, 0.35 * W * H)) {
+            return [];
+        }
         const L = piece.label;
         const b = piece.bbox;
         // the template goes on the piece's pixels or in its holes (a
