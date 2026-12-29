@@ -263,7 +263,10 @@ wpd.FileManager = class {
     getMetadata() {
         const metadata = {};
 
-        const allMeasurements = wpd.appData.getPlotData().getMeasurementColl();
+        const plotData = wpd.appData.getPlotData();
+        const allAxes = plotData.getAxesColl();
+        const allDatasets = plotData.getDatasets();
+        const allMeasurements = plotData.getMeasurementColl();
 
         // save the latest page manager, in case it hasn't been saved
         this._savePageManager();
@@ -271,26 +274,24 @@ wpd.FileManager = class {
         // only include file metadata if there is more than 1 file
         if (this.fileCount() > 1) {
             metadata.file = {
-                axes: this.getAxesNameMap(),
-                datasets: this.getDatasetNameMap(),
+                axes: allAxes.map(ax => wpd.utils.findKey(this.axesByFile, ax)),
+                datasets: allDatasets.map(ds => wpd.utils.findKey(this.datasetsByFile, ds)),
                 measurements: allMeasurements.map(ms => wpd.utils.findKey(this.measurementsByFile, ms))
             };
         }
 
         // only include page and pageLabel metadata if there are page managers saved in the file manager
         if (Object.keys(this.pageManagers).length > 0) {
-            // setting axes name maps and dataset name maps to start with an empty object
-            // for ease of calling Object.assign later
-            const axesNameMaps = [{}];
-            const datasetNameMaps = [{}];
+            const axesPageMaps = []; // axes may share names across files/pages
+            const datasetPageMaps = []; // datasets may share names across files/pages/panels
             const measurementPageMaps = []; // measurements do not have unique names
             const pageLabelMaps = {};
             const rotationMaps = {};
 
             // collect metadata from all page managers
             for (const index in this.pageManagers) {
-                axesNameMaps.push(this.pageManagers[index].getAxesNameMap());
-                datasetNameMaps.push(this.pageManagers[index].getDatasetNameMap());
+                axesPageMaps.push(this.pageManagers[index].getAxesPageMap());
+                datasetPageMaps.push(this.pageManagers[index].getDatasetPageMap());
                 measurementPageMaps.push(this.pageManagers[index].getMeasurementPageMap());
                 const pageLabelMap = this.pageManagers[index].getPageLabelMap();
                 if (Object.keys(pageLabelMap).length) {
@@ -302,17 +303,19 @@ wpd.FileManager = class {
                 }
             }
 
-            metadata.page = {
-                axes: Object.assign.apply(null, axesNameMaps),
-                datasets: Object.assign.apply(null, datasetNameMaps),
-                measurements: allMeasurements.map(ms => {
-                    for (const measurementPageMap of measurementPageMaps) {
-                        const foundPage = wpd.utils.findKey(measurementPageMap, ms);
-                        if (foundPage) {
-                            return foundPage;
-                        }
+            const findPage = (pageMaps, obj) => {
+                for (const pageMap of pageMaps) {
+                    const foundPage = wpd.utils.findKey(pageMap, obj);
+                    if (foundPage !== undefined) {
+                        return foundPage;
                     }
-                })
+                }
+            };
+
+            metadata.page = {
+                axes: allAxes.map(ax => findPage(axesPageMaps, ax)),
+                datasets: allDatasets.map(ds => findPage(datasetPageMaps, ds)),
+                measurements: allMeasurements.map(ms => findPage(measurementPageMaps, ms))
             };
 
             if (Object.keys(pageLabelMaps).length || Object.keys(rotationMaps).length) {

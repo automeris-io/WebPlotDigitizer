@@ -203,7 +203,10 @@ wpd.PlotData = class {
             documentMetadata[group][type][key].push(object);
         };
 
-        // axes data
+        // axes data (track file/page per axes so datasets/measurements on
+        // multi-file or multi-page projects resolve duplicate axes names to
+        // the axes on their own file/page first)
+        const axesMeta = [];
         if (data.axesColl != null) {
             for (let axIdx = 0; axIdx < data.axesColl.length; axIdx++) {
                 const axData = data.axesColl[axIdx];
@@ -212,6 +215,11 @@ wpd.PlotData = class {
                 const axes = wpd.axesTypes.fromJSON(axData);
                 if (axes != null) {
                     this._axesColl.push(axes);
+                    axesMeta.push({
+                        axes: axes,
+                        file: axData.file,
+                        page: axData.page
+                    });
 
                     // collect document metadata
                     if (axData.file !== undefined) {
@@ -223,6 +231,24 @@ wpd.PlotData = class {
                 }
             }
         }
+
+        const findAxes = (name, file, page) => {
+            if (name == null || name === '') {
+                return null;
+            }
+            const exact = axesMeta.find(m => m.axes.name === name && m.file === file && m.page === page);
+            if (exact != null) {
+                return exact.axes;
+            }
+            if (file !== undefined) {
+                const sameFile = axesMeta.find(m => m.axes.name === name && m.file === file);
+                if (sameFile != null) {
+                    return sameFile.axes;
+                }
+            }
+            const byName = axesMeta.find(m => m.axes.name === name);
+            return byName != null ? byName.axes : null;
+        };
 
         // datasets
         if (data.datasetColl != null) {
@@ -240,9 +266,9 @@ wpd.PlotData = class {
                 }
 
                 // set axes for this dataset
-                const axIdx = this.getAxesNames().indexOf(dsData.axesName);
-                if (axIdx >= 0) {
-                    this.setAxesForDataset(ds, this._axesColl[axIdx]);
+                const dsAxes = findAxes(dsData.axesName, dsData.file, dsData.page);
+                if (dsAxes != null) {
+                    this.setAxesForDataset(ds, dsAxes);
                 }
 
                 // autodetector
@@ -262,9 +288,9 @@ wpd.PlotData = class {
                 if (ms != null) {
                     this._measurementColl.push(ms);
                     if (ms.constructor.usesAxes) {
-                        const axIdx = this.getAxesNames().indexOf(msData.axesName);
-                        if (axIdx >= 0) {
-                            this.setAxesForMeasurement(ms, this._axesColl[axIdx]);
+                        const msAxes = findAxes(msData.axesName, msData.file, msData.page);
+                        if (msAxes != null) {
+                            this.setAxesForMeasurement(ms, msAxes);
                         }
                     }
                     // collect document metadata
@@ -313,13 +339,17 @@ wpd.PlotData = class {
             // name, type, settings, metadata and calibration points (wpd.axesTypes)
             const axData = wpd.axesTypes.toJSON(axes);
 
-            // file and page metadata
+            // file and page metadata (array by index, or legacy name-keyed map)
             if (documentMetadata) {
-                if (documentMetadata.file && documentMetadata.file.axes[axes.name] !== undefined) {
-                    axData.file = documentMetadata.file.axes[axes.name];
+                const fileAxes = documentMetadata.file && documentMetadata.file.axes;
+                const axFile = Array.isArray(fileAxes) ? fileAxes[axIdx] : fileAxes?.[axes.name];
+                if (axFile !== undefined) {
+                    axData.file = axFile;
                 }
-                if (documentMetadata.page && documentMetadata.page.axes[axes.name] !== undefined) {
-                    axData.page = documentMetadata.page.axes[axes.name];
+                const pageAxes = documentMetadata.page && documentMetadata.page.axes;
+                const axPage = Array.isArray(pageAxes) ? pageAxes[axIdx] : pageAxes?.[axes.name];
+                if (axPage !== undefined) {
+                    axData.page = axPage;
                 }
             }
 
@@ -340,13 +370,18 @@ wpd.PlotData = class {
                 colorRGB: json.colorRGB,
                 metadataKeys: json.metadataKeys
             };
-            // include file and page information, if present
+            // include file and page information, if present (array by index,
+            // or legacy name-keyed map)
             if (documentMetadata) {
-                if (documentMetadata.file && documentMetadata.file.datasets[ds.name] !== undefined) {
-                    dsData.file = documentMetadata.file.datasets[ds.name];
+                const fileDatasets = documentMetadata.file && documentMetadata.file.datasets;
+                const dsFile = Array.isArray(fileDatasets) ? fileDatasets[dsIdx] : fileDatasets?.[ds.name];
+                if (dsFile !== undefined) {
+                    dsData.file = dsFile;
                 }
-                if (documentMetadata.page && documentMetadata.page.datasets[ds.name] !== undefined) {
-                    dsData.page = documentMetadata.page.datasets[ds.name];
+                const pageDatasets = documentMetadata.page && documentMetadata.page.datasets;
+                const dsPage = Array.isArray(pageDatasets) ? pageDatasets[dsIdx] : pageDatasets?.[ds.name];
+                if (dsPage !== undefined) {
+                    dsData.page = dsPage;
                 }
             }
             if (json.groupNames !== undefined) {

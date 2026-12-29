@@ -280,6 +280,14 @@ wpd.PageManager = class {
         return wpd.utils.filterCollection(this.measurementsByPage, this.curPage, measurements);
     }
 
+    getAxesPageMap() {
+        return this.axesByPage;
+    }
+
+    getDatasetPageMap() {
+        return this.datasetsByPage;
+    }
+
     getMeasurementPageMap() {
         return this.measurementsByPage;
     }

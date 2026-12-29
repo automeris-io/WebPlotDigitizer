@@ -49,10 +49,9 @@ wpd.alignAxes = (function() {
             imageAxes.calibrate();
             addAxes(imageAxes);
             wpd.tree.refresh();
-            const dsNameColl = getCurrentDatasetNames();
-            if (dsNameColl.length > 0) {
-                const dsName = dsNameColl[dsNameColl.length - 1];
-                wpd.tree.selectDataset(dsName, true);
+            const dsColl = wpd.appData.getCurrentDatasets();
+            if (dsColl.length > 0) {
+                wpd.tree.selectDataset(dsColl[dsColl.length - 1], true);
             }
             wpd.acquireData.load();
             return;
@@ -158,12 +157,6 @@ wpd.alignAxes = (function() {
             return;
         }
         addDatasetForAxes(axes, name);
-    }
-
-    // Names of the datasets shown in the tree: those of the current file and,
-    // for a PDF, the current page (other pages can have e.g. "Default Dataset").
-    function getCurrentDatasetNames() {
-        return wpd.appData.getCurrentDatasets().map(ds => ds.name);
     }
 
     function calibrationCompleted() {
@@ -339,10 +332,9 @@ wpd.alignAxes = (function() {
             wpd.tree.selectPath(path);
             return;
         }
-        const dsNameColl = getCurrentDatasetNames();
-        if (dsNameColl.length > 0) {
-            const dsName = dsNameColl[0];
-            wpd.tree.selectDataset(dsName);
+        const dsColl = wpd.appData.getCurrentDatasets();
+        if (dsColl.length > 0) {
+            wpd.tree.selectDataset(dsColl[0]);
         }
     }
 
@@ -494,7 +486,7 @@ wpd.alignAxes = (function() {
         wpd.annotations.renameAxes(axes.name, name);
         axes.name = name;
         wpd.tree.refresh();
-        wpd.tree.selectAxes(name, true);
+        wpd.tree.selectAxes(axes, true);
     }
 
     function renameKeypress(e) {

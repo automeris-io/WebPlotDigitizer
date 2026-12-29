@@ -77,7 +77,7 @@ wpd.dataSeriesManagement = (function() {
         const ds = wpd.tree.getActiveDataset();
         ds.name = $dsName.value.trim();
         wpd.tree.refresh();
-        wpd.tree.selectDataset(ds.name, true);
+        wpd.tree.selectDataset(ds, true);
     }
 
     function renameKeypress(e) {
@@ -113,7 +113,7 @@ wpd.dataSeriesManagement = (function() {
         ds.name = $singleDatasetName.value.trim();
         wpd.appData.addDataset(ds, getDefaultAxes());
         wpd.tree.refresh();
-        wpd.tree.selectDataset(ds.name);
+        wpd.tree.selectDataset(ds);
     }
 
     function addMultipleDatasets() {
@@ -140,7 +140,7 @@ wpd.dataSeriesManagement = (function() {
             }
             wpd.tree.refresh();
             if (firstNewDataset != null) {
-                wpd.tree.selectDataset(firstNewDataset.name);
+                wpd.tree.selectDataset(firstNewDataset);
             }
         } else {
             wpd.messagePopup(wpd.gettext("add-dataset-error"),

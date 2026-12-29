@@ -35,6 +35,20 @@ wpd.dataExport = (function() {
         return settings;
     }
 
+    function uniqueExportName(ds, axes, nameCounts, usedNames) {
+        let candidate = ds.name;
+        if ((nameCounts.get(ds.name) || 0) > 1 && axes != null && axes.name) {
+            candidate = `${ds.name} (${axes.name})`;
+        }
+        const base = candidate;
+        let suffix = 2;
+        while (usedNames.has(candidate)) {
+            candidate = `${base} (${suffix++})`;
+        }
+        usedNames.add(candidate);
+        return candidate;
+    }
+
     // One table per dataset that has axes: {name, headers, rows}. Uses the
     // same data provider as View Data, so point groups (Tuple/Group columns),
     // metadata and overrides are included. Date columns are formatted using
@@ -45,21 +59,35 @@ wpd.dataExport = (function() {
         const dataProvider = wpd.plotDataProvider;
         const tables = [];
 
-        for (let i = 0; i < dsColl.length; i++) {
-            if (plotData.getAxesForDataset(dsColl[i]) == null) {
-                continue;
+        const exportable = dsColl.filter(ds => plotData.getAxesForDataset(ds) != null);
+        const nameCounts = new Map();
+        for (const ds of exportable) {
+            nameCounts.set(ds.name, (nameCounts.get(ds.name) || 0) + 1);
+        }
+        // reserve unique dataset names first so disambiguated names cannot collide with them
+        const usedNames = new Set();
+        for (const [name, count] of nameCounts) {
+            if (count === 1) {
+                usedNames.add(name);
             }
-            dataProvider.setDataSource(dsColl[i]);
+        }
+
+        for (let i = 0; i < exportable.length; i++) {
+            const ds = exportable[i];
+            const axes = plotData.getAxesForDataset(ds);
+            const exportName = nameCounts.get(ds.name) === 1 ?
+                ds.name : uniqueExportName(ds, axes, nameCounts, usedNames);
+            dataProvider.setDataSource(ds);
             const data = dataProvider.getData();
             const rows = data.rawData.map(row => row.map((value, coli) =>
                 (data.fieldDateFormat[coli] != null && value != null) ?
                 wpd.dateConverter.formatDateNumber(value, data.fieldDateFormat[coli]) : value));
             tables.push({
-                name: dsColl[i].name,
+                name: exportName,
                 headers: data.fields,
                 rows: rows
             });
-            const matrix = heatmapMatrix(dsColl[i].name, data);
+            const matrix = heatmapMatrix(exportName, data);
             if (matrix != null) {
                 tables.push(matrix);
             }

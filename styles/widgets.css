@@ -242,6 +242,11 @@ select {
     margin-right: 3px;
 }
 
+.tree-item-hint {
+    opacity: 0.65;
+    font-size: 0.9em;
+}
+
 .selectable-list {
     list-style: none;
     cursor: pointer;
