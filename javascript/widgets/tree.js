@@ -28,8 +28,10 @@ wpd.TreeWidget = class {
         this.$mainElem.addEventListener("keydown", e => this._onkeydown(e));
         this.$mainElem.addEventListener("dblclick", e => this._ondblclick(e));
         this.idmap = [];
+        this.datamap = [];
         this.itemCount = 0;
         this.selectedPath = null;
+        this.selectedData = null;
     }
 
     _renderFolder(data, basePath, isInnerFolder) {
@@ -47,22 +49,31 @@ wpd.TreeWidget = class {
         for (let i = 0; i < data.length; i++) {
             const item = data[i];
             this.itemCount++;
-            if (typeof(item) === "string") {
-                const itemPath = basePath + "/" + item;
-                htmlStr += "<li title=\"" + wpd.utils.escapeHTML(item) + "\">";
+            const isDescriptor = item != null && typeof(item) === "object" && typeof(item.label) === "string";
+            if (typeof(item) === "string" || isDescriptor) {
+                const label = isDescriptor ? item.label : item;
+                const itemPath = isDescriptor && item.path != null ? item.path : basePath + "/" + label;
+                const title = isDescriptor && item.title != null ? item.title : label;
+                const itemColor = isDescriptor && item.color !== undefined ? item.color : this.itemColors[itemPath];
+                htmlStr += "<li title=\"" + wpd.utils.escapeHTML(title) + "\">";
                 htmlStr += "<span class=\"tree-item\" id=\"tree-item-id-" + this.itemCount + "\">";
-                const itemColor = this.itemColors[itemPath];
-                if (typeof(itemColor) !== 'undefined') {
+                if (itemColor != null) {
                     htmlStr += "<div class=\"tree-item-icon\" style=\"background-color: " + itemColor.toRGBString() + ";\"></div>";
                 }
-                htmlStr += wpd.utils.escapeHTML(item) + "</span>";
+                htmlStr += wpd.utils.escapeHTML(label);
+                if (isDescriptor && item.hint) {
+                    htmlStr += "<span class=\"tree-item-hint\"> (" + wpd.utils.escapeHTML(item.hint) + ")</span>";
+                }
+                htmlStr += "</span>";
                 this.idmap[this.itemCount] = itemPath;
-            } else if (typeof(item) === "object") {
+                this.datamap[this.itemCount] = isDescriptor ? (item.data ?? null) : null;
+            } else if (item != null && typeof(item) === "object") {
                 htmlStr += "<li>";
                 const labelKey = Object.keys(item)[0];
                 htmlStr += "<span class=\"tree-folder\" id=\"tree-item-id-" + this.itemCount +
                     "\">" + wpd.utils.escapeHTML(labelKey) + "</span>";
                 this.idmap[this.itemCount] = basePath + "/" + labelKey;
+                this.datamap[this.itemCount] = null;
                 htmlStr += this._renderFolder(item[labelKey], basePath + "/" + labelKey, true);
             }
             htmlStr += "</li>";
@@ -72,15 +83,17 @@ wpd.TreeWidget = class {
     }
 
     // Expected format:
-    // treeData = ["item0", {"folder0": ["sub-item0", "sub-item1"]}, "item1"]
+    // treeData = ["item0", {"folder0": ["sub-item0", {label: "sub-item1", data: obj, color: wpd.Color, hint: "Panel 2"}]}, "item1"]
     // itemColors = {"path0" : wpd.Color, "path1" : wpd.Color}
     render(treeData, itemColors) {
         this.idmap = [];
+        this.datamap = [];
         this.itemCount = 0;
         this.treeData = treeData;
-        this.itemColors = itemColors;
+        this.itemColors = itemColors || {};
         this.$mainElem.innerHTML = this._renderFolder(this.treeData, "", false);
         this.selectedPath = null;
+        this.selectedData = null;
     }
 
     _unselectAll() {
@@ -93,33 +106,48 @@ wpd.TreeWidget = class {
             $e.classList.remove("tree-selected");
         });
         this.selectedPath = null;
+        this.selectedData = null;
+    }
+
+    _selectItemById(itemId, suppressSecondaryActions) {
+        const $item = document.getElementById("tree-item-id-" + itemId);
+        if (!$item) {
+            return false;
+        }
+        this._unselectAll();
+        this.selectedPath = this.idmap[itemId];
+        this.selectedData = this.datamap[itemId] ?? null;
+        $item.classList.add("tree-selected");
+        if (this.itemSelectionCallback != null) {
+            this.itemSelectionCallback($item, this.selectedPath, suppressSecondaryActions, this.selectedData);
+        }
+        return true;
     }
 
     selectPath(itemPath, suppressSecondaryActions) {
         const itemId = this.idmap.indexOf(itemPath);
         if (itemId >= 0) {
-            this._unselectAll();
-            this.selectedPath = itemPath;
-            const $item = document.getElementById("tree-item-id-" + itemId);
-            $item.classList.add("tree-selected");
-            if (this.itemSelectionCallback != null) {
-                this.itemSelectionCallback($item, itemPath, suppressSecondaryActions);
-            }
+            this._selectItemById(itemId, suppressSecondaryActions);
         }
     }
 
+    selectData(data, suppressSecondaryActions) {
+        if (data == null) {
+            return false;
+        }
+        const itemId = this.datamap.indexOf(data);
+        if (itemId >= 0) {
+            return this._selectItemById(itemId, suppressSecondaryActions);
+        }
+        return false;
+    }
+
     _onclick(e) {
-        const isItem = e.target.classList.contains("tree-item");
-        const isFolder = e.target.classList.contains("tree-folder");
-        if (isItem || isFolder) {
-            this._unselectAll();
-            e.target.classList.add("tree-selected");
-            if (this.itemSelectionCallback != null) {
-                const itemId = parseInt(e.target.id.replace("tree-item-id-", ""), 10);
-                if (!isNaN(itemId)) {
-                    this.selectedPath = this.idmap[itemId];
-                    this.itemSelectionCallback(e.target, this.idmap[itemId], false);
-                }
+        const $target = e.target.closest(".tree-item, .tree-folder");
+        if ($target != null && this.$mainElem.contains($target)) {
+            const itemId = parseInt($target.id.replace("tree-item-id-", ""), 10);
+            if (!isNaN(itemId)) {
+                this._selectItemById(itemId, false);
             }
         }
     }
@@ -152,6 +180,10 @@ wpd.TreeWidget = class {
 
     getSelectedPath() {
         return this.selectedPath;
+    }
+
+    getSelectedData() {
+        return this.selectedData;
     }
 };
 
@@ -197,20 +229,31 @@ wpd.tree = (function() {
         treeData.push(wpd.gettext('image'));
 
         // Axes and datasets of the current image (and page)
+        const currentAxes = wpd.appData.getCurrentAxes();
+        const axesHints = wpd.utils.axesDisambiguationHints(currentAxes);
         const axesFolder = {};
-        axesFolder[wpd.gettext("axes")] = wpd.appData.getCurrentAxes().map(ax => ax.name);
+        axesFolder[wpd.gettext("axes")] = currentAxes.map((ax, i) => ({
+            label: ax.name,
+            data: ax,
+            hint: axesHints[i],
+            title: axesHints[i] != null ? `${ax.name} (${axesHints[i]})` : ax.name
+        }));
         treeData.push(axesFolder);
 
+        const currentDatasets = wpd.appData.getCurrentDatasets();
+        const datasetHints = wpd.utils.disambiguateHints(currentDatasets, ds => ds.name, ds => {
+            const ax = plotData.getAxesForDataset(ds);
+            return ax != null ? ax.name : '';
+        });
         const datasetsFolder = {};
-        datasetsFolder[wpd.gettext("datasets")] = wpd.appData.getCurrentDatasets().map(ds => ds.name);
+        datasetsFolder[wpd.gettext("datasets")] = currentDatasets.map((ds, i) => ({
+            label: ds.name,
+            color: ds.colorRGB,
+            data: ds,
+            hint: datasetHints[i],
+            title: datasetHints[i] != null ? `${ds.name} (${datasetHints[i]})` : ds.name
+        }));
         treeData.push(datasetsFolder);
-
-        // Dataset colors
-        for (const ds of plotData.getDatasets()) {
-            if (ds.colorRGB != null) {
-                itemColors[paths.dataset(ds.name)] = ds.colorRGB;
-            }
-        }
 
         // Measurements folder
         const distMeasures = wpd.appData.getCurrentMeasurements(wpd.DistanceMeasurement);
@@ -272,9 +315,10 @@ wpd.tree = (function() {
         return current.find(o => o.name === name) || all.find(o => o.name === name) || null;
     }
 
-    function onDatasetSelection(path, name, suppressSecondaryActions) {
+    function onDatasetSelection(path, name, suppressSecondaryActions, data) {
         const plotData = wpd.appData.getPlotData();
-        const ds = byName(wpd.appData.getCurrentDatasets(), plotData.getDatasets(), name);
+        const ds = data instanceof wpd.Dataset ?
+            data : byName(wpd.appData.getCurrentDatasets(), plotData.getDatasets(), name);
         if (ds != null) {
             if (!suppressSecondaryActions) {
                 // clean up existing UI
@@ -315,10 +359,13 @@ wpd.tree = (function() {
         const $selection = document.getElementById("dataset-item-axes-select");
 
         // the axes of the current image (and page)
+        const currentAxes = wpd.appData.getCurrentAxes();
+        const hints = wpd.utils.axesDisambiguationHints(currentAxes);
         let innerHTML = "<option value='-1'>None</option>";
-        for (const ax of wpd.appData.getCurrentAxes()) {
-            innerHTML += "<option value='" + axesColl.indexOf(ax) + "'>" + wpd.utils.escapeHTML(ax.name) + "</option>";
-        }
+        currentAxes.forEach((ax, i) => {
+            const label = hints[i] != null ? `${ax.name} (${hints[i]})` : ax.name;
+            innerHTML += "<option value='" + axesColl.indexOf(ax) + "'>" + wpd.utils.escapeHTML(label) + "</option>";
+        });
         $selection.innerHTML = innerHTML;
 
         if (dsaxes == null) {
@@ -352,10 +399,13 @@ wpd.tree = (function() {
         const ms = mode.getData();
 
         // the Image and Map axes of the current image (and page)
+        const choices = wpd.measurementModes.scaleAxesChoices();
+        const hints = wpd.utils.axesDisambiguationHints(choices);
         let innerHTML = "<option value='-1'>None</option>";
-        for (const ax of wpd.measurementModes.scaleAxesChoices()) {
-            innerHTML += "<option value='" + axesColl.indexOf(ax) + "'>" + wpd.utils.escapeHTML(ax.name) + "</option>";
-        }
+        choices.forEach((ax, i) => {
+            const label = hints[i] != null ? `${ax.name} (${hints[i]})` : ax.name;
+            innerHTML += "<option value='" + axesColl.indexOf(ax) + "'>" + wpd.utils.escapeHTML(label) + "</option>";
+        });
 
         const $selection = isDist ? document.getElementById("distance-item-axes-select") :
             document.getElementById("area-item-axes-select");
@@ -370,10 +420,11 @@ wpd.tree = (function() {
         activeAxes = axes;
     }
 
-    function onAxesSelection(path, name) {
+    function onAxesSelection(path, name, suppressSecondaryActions, data) {
         resetGraphics();
         showTreeItemWidget("axes-item-tree-widget");
-        activeAxes = byName(wpd.appData.getCurrentAxes(), wpd.appData.getPlotData().getAxesColl(), name);
+        activeAxes = data instanceof wpd.AxesBase ?
+            data : byName(wpd.appData.getCurrentAxes(), wpd.appData.getPlotData().getAxesColl(), name);
         // a secondary Y axis and axis breaks: XY axes only
         for (const id of ['axes-secondary-y-row', 'axes-break-row']) {
             const $row = document.getElementById(id);
@@ -494,10 +545,10 @@ wpd.tree = (function() {
         return null;
     }
 
-    function onSelection(elem, path, suppressSecondaryActions) {
+    function onSelection(elem, path, suppressSecondaryActions, data) {
         const found = route(path);
         if (found != null) {
-            found.route.select(path, found.name, suppressSecondaryActions);
+            found.route.select(path, found.name, suppressSecondaryActions, data);
         } else {
             resetGraphics();
             showTreeItemWidget(null);
@@ -526,9 +577,12 @@ wpd.tree = (function() {
 
     function refreshPreservingSelection(forceRefresh) {
         if (treeWidget != null) {
+            const selectedData = treeWidget.getSelectedData();
             const selectedPath = treeWidget.getSelectedPath();
             refresh();
-            treeWidget.selectPath(selectedPath, !forceRefresh);
+            if (selectedData == null || !treeWidget.selectData(selectedData, !forceRefresh)) {
+                treeWidget.selectPath(selectedPath, !forceRefresh);
+            }
         } else {
             refresh();
         }
@@ -538,14 +592,26 @@ wpd.tree = (function() {
         treeWidget.selectPath(path, suppressSecondaryActions);
     }
 
-    // select an item; `quiet`: only show it selected (suppress the
-    // secondary actions, e.g. reopening the sidebar)
-    function selectDataset(name, quiet) {
-        wpd.tree.selectPath(paths.dataset(name), quiet);
+    // select an item by object or name; `quiet`: only show it selected
+    // (suppress the secondary actions, e.g. reopening the sidebar)
+    function selectDataset(datasetOrName, quiet) {
+        if (datasetOrName != null && typeof datasetOrName === 'object') {
+            if (treeWidget != null) {
+                treeWidget.selectData(datasetOrName, quiet);
+            }
+            return;
+        }
+        wpd.tree.selectPath(paths.dataset(datasetOrName), quiet);
     }
 
-    function selectAxes(name, quiet) {
-        wpd.tree.selectPath(paths.axesItem(name), quiet);
+    function selectAxes(axesOrName, quiet) {
+        if (axesOrName != null && typeof axesOrName === 'object') {
+            if (treeWidget != null) {
+                treeWidget.selectData(axesOrName, quiet);
+            }
+            return;
+        }
+        wpd.tree.selectPath(paths.axesItem(axesOrName), quiet);
     }
 
     function getActiveDataset() {

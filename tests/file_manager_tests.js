@@ -238,9 +238,9 @@ QUnit.test("Get metadata for JSON", (assert) => {
 
     // stub functions
     sinon.stub(fileManager, "_savePageManager");
+    const getAxesCollStub = sinon.stub(wpd.PlotData.prototype, "getAxesColl").returns([]);
+    const getDatasetsStub = sinon.stub(wpd.PlotData.prototype, "getDatasets").returns([]);
     const getMeasurementCollStub = sinon.stub(wpd.PlotData.prototype, "getMeasurementColl");
-    const getAxesNameMapStub = sinon.stub(fileManager, "getAxesNameMap");
-    const getDatasetNameMapStub = sinon.stub(fileManager, "getDatasetNameMap");
     const fileCountStub = sinon.stub(fileManager, "fileCount");
 
     // no metadata case
@@ -248,6 +248,8 @@ QUnit.test("Get metadata for JSON", (assert) => {
 
     // single file, single page case
     fileManager.pageManagers = {};
+    getAxesCollStub.returns(["a"]);
+    getDatasetsStub.returns(["a"]);
     getMeasurementCollStub.returns(["a"]);
     fileCountStub.returns(1);
     let expected = {};
@@ -256,13 +258,13 @@ QUnit.test("Get metadata for JSON", (assert) => {
     // single file, multiple page case
     fileManager.pageManagers = {
         0: {
-            getAxesNameMap: sinon.stub().returns({
-                a: 1,
-                b: 2
+            getAxesPageMap: sinon.stub().returns({
+                1: ["a"],
+                2: ["b"]
             }),
-            getDatasetNameMap: sinon.stub().returns({
-                a: 1,
-                b: 2
+            getDatasetPageMap: sinon.stub().returns({
+                1: ["a"],
+                2: ["b"]
             }),
             getMeasurementPageMap: sinon.stub().returns({
                 1: ["a"],
@@ -277,18 +279,14 @@ QUnit.test("Get metadata for JSON", (assert) => {
             })
         }
     };
+    getAxesCollStub.returns(["a", "b"]);
+    getDatasetsStub.returns(["a", "b"]);
     getMeasurementCollStub.returns(["a", "b"]);
     fileCountStub.returns(1);
     expected = {
         page: {
-            axes: {
-                a: 1,
-                b: 2
-            },
-            datasets: {
-                a: 1,
-                b: 2
-            },
+            axes: [1, 2],
+            datasets: [1, 2],
             measurements: [1, 2]
         },
         misc: {
@@ -309,30 +307,26 @@ QUnit.test("Get metadata for JSON", (assert) => {
 
     // multiple files, single page case
     fileManager.pageManagers = {};
+    fileManager.axesByFile = {
+        0: ["a"],
+        1: ["b"]
+    };
+    fileManager.datasetsByFile = {
+        0: ["a"],
+        1: ["b"]
+    };
     fileManager.measurementsByFile = {
         0: ["a"],
         1: ["b", "c"]
     };
+    getAxesCollStub.returns(["a", "b"]);
+    getDatasetsStub.returns(["a", "b"]);
     getMeasurementCollStub.returns(["a", "b", "c"]);
-    getAxesNameMapStub.returns({
-        a: 0,
-        b: 1
-    });
-    getDatasetNameMapStub.returns({
-        a: 0,
-        b: 1
-    });
     fileCountStub.returns(2);
     expected = {
         file: {
-            axes: {
-                a: 0,
-                b: 1
-            },
-            datasets: {
-                a: 0,
-                b: 1
-            },
+            axes: [0, 1],
+            datasets: [0, 1],
             measurements: [0, 1, 1]
         }
     };
@@ -341,13 +335,13 @@ QUnit.test("Get metadata for JSON", (assert) => {
     // multiple files, multiple page case
     fileManager.pageManagers = {
         0: {
-            getAxesNameMap: sinon.stub().returns({
-                a: 1,
-                b: 2
+            getAxesPageMap: sinon.stub().returns({
+                1: ["a"],
+                2: ["b"]
             }),
-            getDatasetNameMap: sinon.stub().returns({
-                a: 1,
-                b: 2
+            getDatasetPageMap: sinon.stub().returns({
+                1: ["a"],
+                2: ["b"]
             }),
             getMeasurementPageMap: sinon.stub().returns({
                 1: ["a"],
@@ -361,11 +355,11 @@ QUnit.test("Get metadata for JSON", (assert) => {
             })
         },
         1: {
-            getAxesNameMap: sinon.stub().returns({
-                c: 1
+            getAxesPageMap: sinon.stub().returns({
+                1: ["c"]
             }),
-            getDatasetNameMap: sinon.stub().returns({
-                c: 1
+            getDatasetPageMap: sinon.stub().returns({
+                1: ["c"]
             }),
             getMeasurementPageMap: sinon.stub().returns({
                 1: ["c"]
@@ -378,47 +372,31 @@ QUnit.test("Get metadata for JSON", (assert) => {
             })
         }
     };
+    fileManager.axesByFile = {
+        0: ["a", "b"],
+        1: ["c"]
+    };
+    fileManager.datasetsByFile = {
+        0: ["a", "b"],
+        1: ["c"]
+    };
     fileManager.measurementsByFile = {
         0: ["a", "b"],
         1: ["c"]
     };
+    getAxesCollStub.returns(["a", "b", "c"]);
+    getDatasetsStub.returns(["a", "b", "c"]);
     getMeasurementCollStub.returns(["a", "b", "c"]);
-    getAxesNameMapStub.returns({
-        a: 0,
-        b: 0,
-        c: 1
-    });
-    getDatasetNameMapStub.returns({
-        a: 0,
-        b: 0,
-        c: 1
-    });
     fileCountStub.returns(2);
     expected = {
         file: {
-            axes: {
-                a: 0,
-                b: 0,
-                c: 1
-            },
-            datasets: {
-                a: 0,
-                b: 0,
-                c: 1
-            },
+            axes: [0, 0, 1],
+            datasets: [0, 0, 1],
             measurements: [0, 0, 1]
         },
         page: {
-            axes: {
-                a: 1,
-                b: 2,
-                c: 1
-            },
-            datasets: {
-                a: 1,
-                b: 2,
-                c: 1
-            },
+            axes: [1, 2, 1],
+            datasets: [1, 2, 1],
             measurements: [1, 2, 1]
         },
         misc: {
@@ -445,13 +423,13 @@ QUnit.test("Get metadata for JSON", (assert) => {
     // multiple files, mixed page case
     fileManager.pageManagers = {
         0: {
-            getAxesNameMap: sinon.stub().returns({
-                a: 1,
-                b: 2
+            getAxesPageMap: sinon.stub().returns({
+                1: ["a"],
+                2: ["b"]
             }),
-            getDatasetNameMap: sinon.stub().returns({
-                a: 1,
-                b: 2
+            getDatasetPageMap: sinon.stub().returns({
+                1: ["a"],
+                2: ["b"]
             }),
             getMeasurementPageMap: sinon.stub().returns({
                 1: ["a"],
@@ -465,45 +443,31 @@ QUnit.test("Get metadata for JSON", (assert) => {
             })
         }
     };
+    fileManager.axesByFile = {
+        0: ["a", "b"],
+        1: ["c"]
+    };
+    fileManager.datasetsByFile = {
+        0: ["a", "b"],
+        1: ["c"]
+    };
     fileManager.measurementsByFile = {
         0: ["a", "b"],
         1: ["c"]
     };
+    getAxesCollStub.returns(["a", "b", "c"]);
+    getDatasetsStub.returns(["a", "b", "c"]);
     getMeasurementCollStub.returns(["a", "b", "c"]);
-    getAxesNameMapStub.returns({
-        a: 0,
-        b: 0,
-        c: 1
-    });
-    getDatasetNameMapStub.returns({
-        a: 0,
-        b: 0,
-        c: 1
-    });
     fileCountStub.returns(2);
     expected = {
         file: {
-            axes: {
-                a: 0,
-                b: 0,
-                c: 1
-            },
-            datasets: {
-                a: 0,
-                b: 0,
-                c: 1
-            },
+            axes: [0, 0, 1],
+            datasets: [0, 0, 1],
             measurements: [0, 0, 1]
         },
         page: {
-            axes: {
-                a: 1,
-                b: 2
-            },
-            datasets: {
-                a: 1,
-                b: 2
-            },
+            axes: [1, 2, undefined],
+            datasets: [1, 2, undefined],
             measurements: [1, 2, undefined]
         },
         misc: {

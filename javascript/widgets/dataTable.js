@@ -97,13 +97,21 @@ wpd.dataTable = (function() {
 
         // gather names
         if (showDatasets) {
-            const datasetNames = wpd.appData.getPlotData().getDatasetNames();
-            datasetNames.forEach((name) => {
-                const escapedName = wpd.utils.escapeHTML(name);
-                datasetHTML += "<option value=\"" + escapedName + "\">" + escapedName + "</option>";
+            const plotData = wpd.appData.getPlotData();
+            const datasets = plotData.getDatasets();
+            const hints = wpd.utils.disambiguateHints(datasets, ds => ds.name, ds => {
+                const ax = plotData.getAxesForDataset(ds);
+                return ax != null ? ax.name : '';
+            });
+            datasets.forEach((ds, idx) => {
+                const label = hints[idx] != null ? `${ds.name} (${hints[idx]})` : ds.name;
+                datasetHTML += "<option value=\"" + idx + "\">" + wpd.utils.escapeHTML(label) + "</option>";
             });
             $datasetList.innerHTML = datasetHTML;
-            $datasetList.value = selectedDataset.name;
+            const selectedIdx = datasets.indexOf(selectedDataset);
+            if (selectedIdx >= 0) {
+                $datasetList.value = String(selectedIdx);
+            }
         } else if (showMeasurements) {
             if (wpd.appData.getPlotData().getMeasurementsByType(wpd.AreaMeasurement).length > 0) {
                 datasetHTML +=
@@ -168,7 +176,9 @@ wpd.dataTable = (function() {
     function changeDataset() {
         const $datasetList = document.getElementById('data-table-dataset-list');
         if (selectedDataset != null) {
-            selectedDataset = wpd.appData.getPlotData().getDatasets()[$datasetList.selectedIndex];
+            const idx = parseInt($datasetList.value, 10);
+            const datasets = wpd.appData.getPlotData().getDatasets();
+            selectedDataset = datasets[!isNaN(idx) ? idx : $datasetList.selectedIndex];
             dataProvider.setDataSource(selectedDataset);
         } else if (selectedMeasurement != null) {
             if ($datasetList.value === "angle") {

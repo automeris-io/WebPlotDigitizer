@@ -105,9 +105,68 @@ wpd.utils = (function() {
         return string.charAt(0).toUpperCase() + string.substr(1).toLowerCase();
     }
 
+    // For a list of items that may share names (e.g. datasets or axes),
+    // return an array of short disambiguating hints (null for unique names).
+    // When duplicates have distinct details (such as their axes name or type),
+    // the detail alone is used; otherwise colliding entries are numbered.
+    function disambiguateHints(items, getName, getDetail) {
+        const nameCounts = new Map();
+        for (const item of items) {
+            const name = getName(item);
+            nameCounts.set(name, (nameCounts.get(name) || 0) + 1);
+        }
+
+        const detailsByName = new Map();
+        for (const item of items) {
+            const name = getName(item);
+            if (nameCounts.get(name) <= 1) {
+                continue;
+            }
+            const detail = getDetail ? (getDetail(item) || '') : '';
+            if (!detailsByName.has(name)) {
+                detailsByName.set(name, new Map());
+            }
+            const detailCounts = detailsByName.get(name);
+            detailCounts.set(detail, (detailCounts.get(detail) || 0) + 1);
+        }
+
+        const seen = new Map();
+        return items.map((item) => {
+            const name = getName(item);
+            if (nameCounts.get(name) <= 1) {
+                return null;
+            }
+            const detail = getDetail ? (getDetail(item) || '') : '';
+            const detailCounts = detailsByName.get(name);
+            if (detail && detailCounts.get(detail) === 1) {
+                return detail;
+            }
+            const key = name + '\0' + detail;
+            const k = (seen.get(key) || 0) + 1;
+            seen.set(key, k);
+            return detail ? `${detail} #${k}` : `#${k}`;
+        });
+    }
+
+    // Disambiguating hints for a list of axes (null for unique names, type
+    // name when duplicates have different types, otherwise #1, #2, ...).
+    function axesDisambiguationHints(axesList) {
+        const typesByName = new Map();
+        for (const ax of axesList) {
+            if (!typesByName.has(ax.name)) {
+                typesByName.set(ax.name, new Set());
+            }
+            typesByName.get(ax.name).add(ax.constructor.typeName || '');
+        }
+        return disambiguateHints(axesList, ax => ax.name, ax =>
+            typesByName.get(ax.name).size > 1 ? ax.constructor.typeName : '');
+    }
+
     return {
         addToCollection: addToCollection,
+        axesDisambiguationHints: axesDisambiguationHints,
         createOptionsHTML: createOptionsHTML,
+        disambiguateHints: disambiguateHints,
         escapeHTML: escapeHTML,
         deleteFromCollection: deleteFromCollection,
         filterCollection: filterCollection,

@@ -298,3 +298,226 @@ test('point groups: points added a tuple at a time, a group deleted with its poi
     expect(s.count).toBe(2);
     await expect(page.locator('#point-groups-controls')).toBeHidden();
 });
+
+test('duplicate dataset names: select, preserve selection, view data, and rename', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await makeChart(page));
+    await calibrateXY(page, {
+        name: 'Panel 2'
+    });
+    await calibrateXY(page, {
+        name: 'Panel 3'
+    });
+
+    // Load a project with two datasets sharing the name "'08" on different axes
+    await page.evaluate(async () => {
+        const pd = wpd.appData.getPlotData();
+        const saved = pd.serialize();
+        saved.datasetColl = [{
+            name: 'Unique',
+            axesName: 'Panel 2',
+            colorRGB: [80, 80, 80, 255],
+            metadataKeys: [],
+            data: [{
+                x: 200,
+                y: 300,
+                metadata: {}
+            }],
+            autoDetectionData: null
+        }, {
+            name: "'08",
+            axesName: 'Panel 2',
+            colorRGB: [200, 0, 0, 255],
+            metadataKeys: [],
+            data: [{
+                x: 200,
+                y: 300,
+                metadata: {}
+            }, {
+                x: 250,
+                y: 250,
+                metadata: {}
+            }],
+            autoDetectionData: null
+        }, {
+            name: "'08",
+            axesName: 'Panel 3',
+            colorRGB: [0, 0, 200, 255],
+            metadataKeys: [],
+            data: [{
+                x: 300,
+                y: 200,
+                metadata: {}
+            }, {
+                x: 350,
+                y: 180,
+                metadata: {}
+            }, {
+                x: 400,
+                y: 160,
+                metadata: {}
+            }],
+            autoDetectionData: null
+        }];
+        await wpd.saveResume.readJSONFileOnly(new File([JSON.stringify(saved)], 'dup_datasets.json'), true);
+    });
+
+    const treeItems = page.locator('#tree-container .tree-item');
+    const panel2Item = treeItems.filter({
+        hasText: "'08 (Panel 2)"
+    });
+    const panel3Item = treeItems.filter({
+        hasText: "'08 (Panel 3)"
+    });
+    await expect(panel2Item).toHaveCount(1);
+    await expect(panel3Item).toHaveCount(1);
+    // each duplicate keeps its own swatch color in the tree
+    await expect(panel2Item.locator('.tree-item-icon')).toHaveCSS('background-color', 'rgb(200, 0, 0)');
+    await expect(panel3Item.locator('.tree-item-icon')).toHaveCSS('background-color', 'rgb(0, 0, 200)');
+    // unique dataset shows no axes hint
+    await expect(treeItems.filter({
+        hasText: 'Unique'
+    }).locator('.tree-item-hint')).toHaveCount(0);
+
+    // Clicking the second "'08" selects the Panel 3 dataset (3 points)
+    await panel3Item.click();
+    const activeInfo = () => page.evaluate(() => {
+        const ds = wpd.tree.getActiveDataset();
+        const ax = wpd.appData.getPlotData().getAxesForDataset(ds);
+        return {
+            name: ds && ds.name,
+            count: ds && ds.getCount(),
+            axes: ax && ax.name
+        };
+    });
+    expect(await activeInfo()).toEqual({
+        name: "'08",
+        count: 3,
+        axes: 'Panel 3'
+    });
+    await expect(page.locator('#dataset-item-axes-select option:checked')).toHaveText('Panel 3');
+
+    // Preserving selection across refresh keeps the Panel 3 "'08" active
+    await page.evaluate(() => wpd.tree.refreshPreservingSelection(true));
+    expect(await activeInfo()).toEqual({
+        name: "'08",
+        count: 3,
+        axes: 'Panel 3'
+    });
+
+    // Clicking the first "'08" selects the Panel 2 dataset (2 points)
+    await panel2Item.click();
+    expect(await activeInfo()).toEqual({
+        name: "'08",
+        count: 2,
+        axes: 'Panel 2'
+    });
+
+    // View Data switches cleanly between both "'08" datasets
+    await panel3Item.click();
+    await page.locator('input[value="View Data"]:visible').first().click();
+    await expectPopupVisible(page, 'csv-window');
+    await expect(page.locator('#data-table-dataset-list option:checked')).toHaveText("'08 (Panel 3)");
+    expect((await page.locator('#digitized-data-table').inputValue()).trim().split('\n').length).toBe(3);
+
+    await page.selectOption('#data-table-dataset-list', {
+        label: "'08 (Panel 2)"
+    });
+    await expect(page.locator('#data-table-dataset-list option:checked')).toHaveText("'08 (Panel 2)");
+    expect((await page.locator('#digitized-data-table').inputValue()).trim().split('\n').length).toBe(2);
+
+    await page.selectOption('#data-table-dataset-list', {
+        label: "'08 (Panel 3)"
+    });
+    await expect(page.locator('#data-table-dataset-list option:checked')).toHaveText("'08 (Panel 3)");
+    expect((await page.locator('#digitized-data-table').inputValue()).trim().split('\n').length).toBe(3);
+    await page.locator('#csv-window input[value="Close"]').click();
+
+    // Export All Data disambiguates both "'08" datasets in the CSV header
+    await selectTree(page, 'Datasets');
+    await page.locator('#dataset-group-tree-widget input[value="Export All Data"]').click();
+    await expectPopupVisible(page, 'export-all-data-popup');
+    await page.selectOption('#export-all-data-format', 'csv');
+    const csvFile = await download(page, () =>
+        page.locator('#export-all-data-popup input[value="Download"]').click());
+    const csvLines = csvFile.text().trim().split('\n');
+    expect(csvLines[0]).toBe("Unique, Unique, '08 (Panel 2), '08 (Panel 2), '08 (Panel 3), '08 (Panel 3)");
+    expect(csvLines.length).toBe(5); // 2 header rows + 3 data rows
+
+    // Renaming the Panel 3 "'08" renames only that dataset and clears the duplicate hints
+    await panel3Item.click();
+    await page.locator('input[value="Rename Dataset"]').click();
+    await expectPopupVisible(page, 'rename-dataset-popup');
+    await page.fill('#rename-dataset-name-input', "'08 Panel 3");
+    await page.press('#rename-dataset-name-input', 'Enter');
+    await expectPopupVisible(page, 'rename-dataset-popup', false);
+    expect((await names(page)).datasets).toEqual(['Unique', "'08", "'08 Panel 3"]);
+    expect(await activeInfo()).toEqual({
+        name: "'08 Panel 3",
+        count: 3,
+        axes: 'Panel 3'
+    });
+    await expect(page.locator('#tree-container .tree-item-hint')).toHaveCount(0);
+});
+
+test('duplicate axes names: select, disambiguate in dropdown, and rename', async ({
+    page
+}) => {
+    await openApp(page);
+    await loadImage(page, await makeChart(page));
+    await calibrateXY(page, {
+        name: 'XY'
+    });
+
+    // Load a project with two XY axes sharing the name "XY"
+    await page.evaluate(async () => {
+        const pd = wpd.appData.getPlotData();
+        const saved = pd.serialize();
+        const second = JSON.parse(JSON.stringify(saved.axesColl[0]));
+        second.calibrationPoints[1].dx = '100';
+        saved.axesColl.push(second);
+        await wpd.saveResume.readJSONFileOnly(new File([JSON.stringify(saved)], 'dup_datasets.json'), true);
+    });
+
+    const axesItems = page.locator('#tree-container .tree-item');
+    const firstXY = axesItems.filter({
+        hasText: 'XY (#1)'
+    });
+    const secondXY = axesItems.filter({
+        hasText: 'XY (#2)'
+    });
+    await expect(firstXY).toHaveCount(1);
+    await expect(secondXY).toHaveCount(1);
+
+    // Selecting the second XY axes activates the second axes object (X2 = 100)
+    await secondXY.click();
+    expect(await page.evaluate(() => wpd.tree.getActiveAxes() === wpd.appData.getPlotData().getAxesColl()[1])).toBe(true);
+
+    // Dataset axes dropdown disambiguates both duplicate axes
+    await selectTree(page, 'Default Dataset');
+    const options = await page.locator('#dataset-item-axes-select option').allTextContents();
+    expect(options).toEqual(['None', 'XY (#1)', 'XY (#2)']);
+
+    // Renaming the second XY axes renames only that axes and removes the duplicate hints
+    await secondXY.click();
+    await page.locator('#axes-item-tree-widget input[value="Rename"]').click();
+    await expectPopupVisible(page, 'rename-axes-popup');
+    await page.fill('#rename-axes-name-input', 'XY Right');
+    await page.press('#rename-axes-name-input', 'Enter');
+    expect((await names(page)).axes).toEqual(['XY', 'XY Right']);
+    expect(await page.evaluate(() => wpd.tree.getActiveAxes().name)).toBe('XY Right');
+    await expect(page.locator('#tree-container .tree-item-hint')).toHaveCount(0);
+
+    // Deleting one of two duplicate-named axes removes only the selected one
+    await page.evaluate(() => {
+        wpd.appData.getPlotData().getAxesColl()[1].name = 'XY';
+        wpd.tree.refresh();
+    });
+    await secondXY.click();
+    await page.locator('#axes-item-tree-widget input[value="Delete"]').click();
+    await okCancel(page);
+    expect((await names(page)).axes).toEqual(['XY']);
+    expect(await page.evaluate(() => wpd.appData.getPlotData().getAxesColl()[0].calibration.getPoint(1).dx)).toBe('10');
+});

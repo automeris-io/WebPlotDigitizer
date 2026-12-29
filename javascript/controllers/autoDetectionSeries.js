@@ -102,7 +102,7 @@ wpd.extractionSeries = (function() {
             wpd.BarExtractionAlgo.writeBars(ds, barAxes, s.bars, vertical, s.baseline);
         });
         wpd.tree.refresh();
-        wpd.tree.selectDataset(active.name, true);
+        wpd.tree.selectDataset(active, true);
         wpd.colorPicker.init();
         wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(barAxes, active));
         wpd.graphicsWidget.forceHandlerRepaint();
@@ -176,7 +176,7 @@ wpd.extractionSeries = (function() {
         wpd.extractionAdvice.hideQualityNote();
         wpd.extractionAdvice.hideSuggestion();
         wpd.tree.refresh();
-        wpd.tree.selectDataset(active.name, true);
+        wpd.tree.selectDataset(active, true);
         wpd.colorPicker.init();
         wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(curveAxes, active));
         wpd.graphicsWidget.forceHandlerRepaint();
@@ -287,7 +287,7 @@ wpd.extractionSeries = (function() {
         wpd.extractionAdvice.hideQualityNote();
         wpd.extractionAdvice.hideSuggestion();
         wpd.tree.refresh();
-        wpd.tree.selectDataset(active.name, true);
+        wpd.tree.selectDataset(active, true);
         wpd.colorPicker.init();
         wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(axes, active));
         wpd.graphicsWidget.forceHandlerRepaint();
@@ -373,7 +373,7 @@ wpd.extractionSeries = (function() {
         wpd.extractionAdvice.hideQualityNote();
         wpd.extractionAdvice.hideSuggestion();
         wpd.tree.refresh();
-        wpd.tree.selectDataset(active.name, true);
+        wpd.tree.selectDataset(active, true);
         wpd.colorPicker.init();
         wpd.graphicsWidget.setRepainter(new wpd.DataPointsRepainter(axes, active));
         wpd.graphicsWidget.forceHandlerRepaint();

@@ -87,7 +87,7 @@ wpd.BoxPlotTool = class extends wpd.Tool {
     _outliersDataset(create) {
         const plotData = wpd.appData.getPlotData();
         const name = this._dataset.name + ' ' + wpd.gettext('box-outliers');
-        let ds = plotData.getDatasets().find(d => d.name === name);
+        let ds = plotData.getDatasets().find(d => d.name === name && plotData.getAxesForDataset(d) === this._axes);
         if (ds == null && create) {
             ds = new wpd.Dataset();
             ds.name = name;
@@ -97,7 +97,7 @@ wpd.BoxPlotTool = class extends wpd.Tool {
             }
             wpd.appData.addDataset(ds, this._axes);
             wpd.tree.refresh();
-            wpd.tree.selectDataset(this._dataset.name, true);
+            wpd.tree.selectDataset(this._dataset, true);
         }
         return ds;
     }

@@ -323,12 +323,13 @@ wpd.measurement = (function() {
         none.value = '-1';
         none.textContent = wpd.gettext('measure-pixels');
         $sel.appendChild(none);
-        for (const a of choices) {
+        const hints = wpd.utils.axesDisambiguationHints(choices);
+        choices.forEach((a, i) => {
             const o = document.createElement('option');
             o.value = String(all.indexOf(a));
-            o.textContent = a.name;
+            o.textContent = hints[i] != null ? `${a.name} (${hints[i]})` : a.name;
             $sel.appendChild(o);
-        }
+        });
         $sel.value = now != null && choices.indexOf(now) >= 0 ? String(all.indexOf(now)) : '-1';
     }
 
@@ -350,7 +351,7 @@ wpd.measurement = (function() {
 
     // Set Scale: calibrate map axes; back here, the new axes give the units
     function setScale() {
-        state.axesBeforeScale = wpd.appData.getPlotData().getAxesColl().map(a => a.name);
+        state.axesBeforeScale = wpd.appData.getPlotData().getAxesColl().slice();
         wpd.alignAxes.start('map');
         wpd.alignAxes.returnAfter(wpd.tree.paths.measurements());
     }
@@ -361,7 +362,7 @@ wpd.measurement = (function() {
         }
         const before = state.axesBeforeScale;
         state.axesBeforeScale = null;
-        const added = M().scaleAxesChoices().filter(a => a instanceof wpd.MapAxes && before.indexOf(a.name) < 0);
+        const added = M().scaleAxesChoices().filter(a => a instanceof wpd.MapAxes && before.indexOf(a) < 0);
         if (added.length) {
             const axes = added[added.length - 1];
             state.scaleAxes = axes;
