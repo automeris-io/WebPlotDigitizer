@@ -25,6 +25,7 @@ const {
     openApp,
     makeChart,
     loadImage,
+    openAddDataset,
     calibrateXY,
     addPoints,
     clickImage,
@@ -104,8 +105,7 @@ test('adding a dataset selects it, and new points go to it', async ({
     await calibrateXY(page);
     await addPoints(page, [CHART.toPixel(2, 20)]);
 
-    await page.locator('button[data-tooltip="Add Dataset"]').click();
-    await expectPopupVisible(page, 'add-dataset-popup');
+    await openAddDataset(page);
     await page.fill('#add-single-dataset-name-input', 'Second');
     await page.locator('#add-dataset-popup input[value="Add Single Dataset"]').click();
     await expectPopupVisible(page, 'add-dataset-popup', false);

@@ -26,6 +26,7 @@ const {
     openApp,
     loadFiles,
     selectTree,
+    openAddDataset,
     calibrateXY,
     addPoints,
     datasetValues,
@@ -184,7 +185,7 @@ test('Delete All Datasets deletes the datasets of the image shown, not of other 
     }]);
     await calibrateXY(page);
     await addPoints(page, [CHART.toPixel(1, 10)]);
-    await page.locator('button[data-tooltip="Add Dataset"]').click();
+    await openAddDataset(page);
     await page.fill('#add-single-dataset-name-input', 'Second');
     await page.locator('#add-dataset-popup input[value="Add Single Dataset"]').click();
     await addPoints(page, [CHART.toPixel(3, 30)]);

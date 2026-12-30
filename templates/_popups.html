@@ -565,6 +565,30 @@
 
 <div id="calibrate-axes-options" class="popup" style="width: 600px;">
     <div class="popupheading">{{ _("Select Axes Type") }}</div>
+    <div id="calibrate-axes-ai-bar" class="calibrate-ai-bar">
+        <div id="calibrate-ai-ready" class="calibrate-ai-row" hidden>
+            <div class="calibrate-ai-copy">
+                <i class="bi bi-stars"></i>
+                <span class="calibrate-ai-title">{{ _("AI Assist") }}</span>
+                <span class="ai-badge-soon">{{ _("Coming Soon") }}</span>
+                <span class="calibrate-ai-desc">{{ _("Auto-digitize into a WPD project") }}</span>
+            </div>
+            <button type="button" id="calibrate-ai-assist-btn" onclick="wpd.aiService.runAssistFromDialog();">
+                <i class="bi bi-magic"></i> {{ _("AI Assist") }}
+            </button>
+        </div>
+        <div id="calibrate-ai-setup" class="calibrate-ai-row">
+            <div class="calibrate-ai-copy">
+                <i class="bi bi-stars"></i>
+                <span class="calibrate-ai-title">{{ _("AI Assist") }}</span>
+                <span class="ai-badge-soon">{{ _("Coming Soon") }}</span>
+                <span class="calibrate-ai-desc">{{ _("Auto-digitize charts & PDFs") }}</span>
+            </div>
+            <button type="button" id="calibrate-ai-setup-btn" onclick="wpd.aiService.openFromCalibrateDialog();">
+                <i class="bi bi-key"></i> {{ _("Configure AI") }}
+            </button>
+        </div>
+    </div>
     <div style="display: flex;">
         <div style="flex: 30%; border-right: thin lightgray solid;">
             <ul class="selectable-list">
@@ -681,6 +705,57 @@
     <p>{{ _("Note: You may need to hard-reload this page after saving changes") }} (<a href="https://filecamp.com/support/problem-solving/hard-refresh/" target="_blank">{{ _("see how") }}</a>).</p>
     <p>&nbsp;</p>
     <p align="center"><button onclick="wpd.savePrefs();">{{ _("Save") }}</button> &nbsp; <button onclick="wpd.cancelPrefs();">{{ _("Cancel") }}</button></p>
+</div>
+
+<!-- AI Chart Digitization Service -->
+<div id="ai-service-popup" class="popup ai-service-popup" style="width: 420px;">
+    <div class="popupheading">
+        <i class="bi bi-stars"></i> {{ _("AI Chart Digitization") }}
+        <span class="ai-heading-badge">{{ _("Coming Soon") }}</span>
+    </div>
+    <div class="ai-popup-body">
+        <p class="ai-intro">{{ _("Auto-digitize open images and PDFs into editable WPD projects.") }}</p>
+
+        <div class="ai-section">
+            <div class="ai-section-header">
+                <label for="ai-api-key-input" class="ai-section-label">{{ _("API Key") }}</label>
+                <span id="ai-key-status-pill" class="ai-pill ai-pill-unset">{{ _("Not set") }}</span>
+            </div>
+            <div class="ai-key-input-row">
+                <input type="password" id="ai-api-key-input" class="ai-key-input" placeholder="{{ _('Enter automeris.io API key') }}" autocomplete="off" spellcheck="false" onkeydown="wpd.aiService.handleKeyInputKeydown(event);" />
+                <button type="button" id="ai-api-key-toggle-btn" class="ai-icon-btn" onclick="wpd.aiService.toggleKeyVisibility();" title="{{ _('Show or hide API key') }}">
+                    <i id="ai-api-key-toggle-icon" class="bi bi-eye"></i>
+                </button>
+            </div>
+            <div class="ai-key-actions">
+                <button type="button" id="ai-api-key-save-btn" onclick="wpd.aiService.saveApiKey();">{{ _("Save") }}</button>
+                <button type="button" id="ai-api-key-forget-btn" onclick="wpd.aiService.forgetApiKey();" disabled>{{ _("Forget") }}</button>
+                <span id="ai-key-feedback" class="ai-key-feedback" hidden></span>
+            </div>
+        </div>
+
+        <div id="ai-usage-card" class="ai-usage-card ai-usage-disabled">
+            <div class="ai-usage-header">
+                <span class="ai-usage-label">{{ _("API Token Usage") }}</span>
+                <span id="ai-usage-percent" class="ai-usage-percent">0%</span>
+            </div>
+            <div class="ai-usage-bar-track">
+                <div id="ai-usage-bar-fill" class="ai-usage-bar-fill" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <div class="ai-signup-row">
+            <span>{{ _("Get API tokens:") }}</span>
+            <a id="ai-signup-link" href="https://automeris.io" target="_blank" rel="noopener noreferrer">automeris.io <i class="bi bi-box-arrow-up-right"></i></a>
+        </div>
+
+        <div class="ai-popup-footer">
+            <button type="button" id="ai-popup-assist-btn" onclick="wpd.aiService.runAssist();" hidden>
+                <i class="bi bi-magic"></i> {{ _("AI Assist") }}
+            </button>
+            <button type="button" id="ai-popup-close-btn" onclick="wpd.aiService.closePopup();">{{ _("Close") }}</button>
+        </div>
+    </div>
 </div>
 
 <!-- Unit testing -->

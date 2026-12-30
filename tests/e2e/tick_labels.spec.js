@@ -6,7 +6,7 @@ const {
     makeChart,
     clickImage,
     dragImage,
-    expectPopupVisible,
+    openAddCalibration,
     calibrateAxesDialogButton
 } = require('./helpers');
 
@@ -40,8 +40,7 @@ async function labeledChart(page) {
 }
 
 async function startXY(page) {
-    await page.locator('button[data-tooltip="Add Axes Calibration"]').click();
-    await expectPopupVisible(page, 'calibrate-axes-options');
+    await openAddCalibration(page);
     await page.locator('#calibrate-axes-option-xy').click();
     await calibrateAxesDialogButton(page, 'calibrate').click();
     await expect(page.locator('#xy-axes-sidebar')).toBeVisible();

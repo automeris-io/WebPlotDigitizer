@@ -26,6 +26,7 @@ const {
     clickImage,
     expectPopupVisible,
     calibrateAxesDialogButton,
+    openAddCalibration,
     selectTree,
     menu,
     download,
@@ -242,8 +243,7 @@ test('map projections: save and resume via .tar.gz project file and .json', asyn
     expect(beforeDistText).toMatch(/mi$/);
 
     // Also add a 5-point TPS projected MapAxes on the same image
-    await page.locator('button[data-tooltip="Add Axes Calibration"]').click();
-    await expectPopupVisible(page, 'calibrate-axes-options');
+    await openAddCalibration(page);
     await page.locator('#calibrate-axes-option-map').click();
     await calibrateAxesDialogButton(page, 'calibrate').click();
     await page.selectOption('#map-axes-projection', 'tps');

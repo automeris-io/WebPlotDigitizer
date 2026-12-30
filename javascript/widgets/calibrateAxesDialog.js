@@ -135,6 +135,7 @@ wpd.calibrateAxesDialog = (function() {
         }
         _findPanels();
         _showPanels();
+        wpd.aiService.syncUI();
         wpd.popup.show(dialogId);
     }
 

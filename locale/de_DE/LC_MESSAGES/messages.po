@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:57-0500\n"
+"POT-Creation-Date: 2026-12-29 22:24-0500\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: \n"
 "Language: de_DE\n"
@@ -137,7 +137,7 @@ msgstr "Benutzerhandbuch"
 msgid "Report Issues"
 msgstr "Probleme melden"
 
-#: templates/_menubar.html:56 templates/_popups.html:674
+#: templates/_menubar.html:56 templates/_popups.html:698
 msgid "Language"
 msgstr "Sprache"
 
@@ -149,7 +149,7 @@ msgstr "Ihr Konto"
 msgid "Account"
 msgstr "Konto"
 
-#: templates/_menubar.html:78 templates/_popups.html:672
+#: templates/_menubar.html:78 templates/_popups.html:696
 msgid "Preferences"
 msgstr "Einstellungen"
 
@@ -206,8 +206,8 @@ msgstr "Laden"
 #: templates/_popups.html:397 templates/_popups.html:407
 #: templates/_popups.html:418 templates/_popups.html:430
 #: templates/_popups.html:480 templates/_popups.html:512
-#: templates/_popups.html:562 templates/_popups.html:648
-#: templates/_popups.html:683 templates/_strings.html:234
+#: templates/_popups.html:562 templates/_popups.html:672
+#: templates/_popups.html:707 templates/_strings.html:234
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -305,7 +305,7 @@ msgstr "Aufnahme"
 
 #: templates/_popups.html:123 templates/_popups.html:320
 #: templates/_popups.html:333 templates/_popups.html:492
-#: templates/_popups.html:668 templates/_strings.html:233
+#: templates/_popups.html:692 templates/_strings.html:233
 msgid "OK"
 msgstr "OK"
 
@@ -347,7 +347,8 @@ msgid "Download"
 msgstr "Herunterladen"
 
 #: templates/_popups.html:159 templates/_popups.html:220
-#: templates/_popups.html:310 templates/_popups.html:658
+#: templates/_popups.html:310 templates/_popups.html:682
+#: templates/_popups.html:756
 msgid "Close"
 msgstr "Schließen"
 
@@ -627,8 +628,7 @@ msgstr ""
 "Trennzeichen gelten für CSV-Dateien. Die Einstellungen werden mit „Daten "
 "anzeigen“ geteilt."
 
-#: templates/_popups.html:392 templates/_toolbars.html:31
-#: templates/_tree.html:56
+#: templates/_popups.html:392 templates/_tree.html:56
 msgid "Add Dataset"
 msgstr "Datensatz hinzufügen"
 
@@ -855,7 +855,8 @@ msgstr "Primäre Gruppe"
 msgid "Add New Group"
 msgstr "Neue Gruppe hinzufügen"
 
-#: templates/_popups.html:561 templates/_popups.html:683
+#: templates/_popups.html:561 templates/_popups.html:707
+#: templates/_popups.html:731
 msgid "Save"
 msgstr "Speichern"
 
@@ -863,45 +864,68 @@ msgstr "Speichern"
 msgid "Select Axes Type"
 msgstr "Achsentyp auswählen"
 
-#: templates/_popups.html:571
+#: templates/_popups.html:572 templates/_popups.html:577
+#: templates/_popups.html:583 templates/_popups.html:754
+#: templates/_strings.html:332 templates/_toolbars.html:32
+msgid "AI Assist"
+msgstr "KI-Assistent"
+
+#: templates/_popups.html:573 templates/_popups.html:584
+#: templates/_popups.html:714
+msgid "Coming Soon"
+msgstr "Demnächst"
+
+#: templates/_popups.html:574
+msgid "Auto-digitize into a WPD project"
+msgstr "Automatisch in ein WPD-Projekt digitalisieren"
+
+#: templates/_popups.html:585
+msgid "Auto-digitize charts & PDFs"
+msgstr "Diagramme & PDFs automatisch digitalisieren"
+
+#: templates/_popups.html:588
+msgid "Configure AI"
+msgstr "KI konfigurieren"
+
+#: templates/_popups.html:595
 msgid "2D XY Axes"
 msgstr "2D XY-Achsen"
 
-#: templates/_popups.html:572
+#: templates/_popups.html:596
 msgid "Bar Chart"
 msgstr "Balkendiagramm"
 
-#: templates/_popups.html:573
+#: templates/_popups.html:597
 msgid "Polar Diagram"
 msgstr "Polardiagramm"
 
-#: templates/_popups.html:574
+#: templates/_popups.html:598
 msgid "Pie / Donut Chart"
 msgstr "Kreis- / Ringdiagramm"
 
-#: templates/_popups.html:575
+#: templates/_popups.html:599
 msgid "Radar / Spider Chart"
 msgstr "Radar- / Netzdiagramm"
 
-#: templates/_popups.html:576
+#: templates/_popups.html:600
 msgid "Ternary Diagram"
 msgstr "Dreiecksdiagramm"
 
-#: templates/_popups.html:577
+#: templates/_popups.html:601
 msgid "Map / Geographic"
 msgstr "Karte / Geografisch"
 
-#: templates/_popups.html:578 templates/_strings.html:158
+#: templates/_popups.html:602 templates/_strings.html:158
 #: templates/_strings.html:197 templates/_strings.html:217
 #: templates/_tree.html:27
 msgid "Image"
 msgstr "Bild"
 
-#: templates/_popups.html:579
+#: templates/_popups.html:603
 msgid "Circular Chart Recorder"
 msgstr "Kreisförmiger Diagrammschreiber"
 
-#: templates/_popups.html:587
+#: templates/_popups.html:611
 msgid ""
 "Click four known points on the axes in the <font color=\"red\">order "
 "shown in red</font>. Two on the X axis (X1, X2) and two on the Y axis "
@@ -911,17 +935,17 @@ msgstr ""
 "color=\"red\">in rot angezeigter</font> Reihenfolge an: Zwei Punkte auf "
 "der X-Achse (X1, X2), zwei auf der Y-Achse (Y1, Y2)."
 
-#: templates/_popups.html:592
+#: templates/_popups.html:616
 msgid "Click on two known points (P1, P2) on the continuous axes along the bars"
 msgstr ""
 "Klicke zwei bekannte Punkte (P1, P2) auf den parallel zu den Balken "
 "verlaufenden Achsen an."
 
-#: templates/_popups.html:597
+#: templates/_popups.html:621
 msgid "Click on the center, followed by two known points."
 msgstr "Klicke in die Mitte, anschließend auf zwei bekannte Punkte."
 
-#: templates/_popups.html:602
+#: templates/_popups.html:626
 msgid ""
 "Click the center of the pie (1), then a point on its rim where the angles"
 " start (2), or let Detect Pie find both."
@@ -929,7 +953,7 @@ msgstr ""
 "Klicken Sie auf den Mittelpunkt (1), dann auf einen Punkt am Rand, an dem"
 " die Winkel beginnen (2), oder lassen Sie „Kreis erkennen“ beides finden."
 
-#: templates/_popups.html:607
+#: templates/_popups.html:631
 msgid ""
 "Click the center (1), then the outer end of the first spoke (2). Detect "
 "Spokes counts the spokes."
@@ -937,28 +961,31 @@ msgstr ""
 "Klicken Sie auf den Mittelpunkt (1), dann auf das äußere Ende der ersten "
 "Speiche (2). Speichen erkennen zählt die Speichen."
 
-#: templates/_popups.html:612
+#: templates/_popups.html:636
 msgid ""
 "Use a 2-point scale bar for flat maps, or choose a geographic map "
 "projection (18 projections + Thin-Plate Spline) and click known (Lon, "
 "Lat) control points."
-msgstr "Verwenden Sie einen 2-Punkt-Maßstab für ebene Karten oder wählen Sie eine Kartenprojektion (18 Projektionen + Thin-Plate-Spline) und klicken Sie bekannte (Lon, Lat)-Passpunkte an."
+msgstr ""
+"Verwenden Sie einen 2-Punkt-Maßstab für ebene Karten oder wählen Sie eine"
+" Kartenprojektion (18 Projektionen + Thin-Plate-Spline) und klicken Sie "
+"bekannte (Lon, Lat)-Passpunkte an."
 
-#: templates/_popups.html:617
+#: templates/_popups.html:641
 msgid "Click on the three corners in the order shown above."
 msgstr "Klicke die drei Achsen in der oben gezeigten Reihenfolge an."
 
-#: templates/_popups.html:624
+#: templates/_popups.html:648
 msgid "Click 'Calibrate' to set up a 1:1 mapping from image pixels to data"
 msgstr ""
 "Klicken Sie auf „Kalibrieren“, um eine 1:1-Zuordnung von Bildpixeln zu "
 "Daten einzurichten"
 
-#: templates/_popups.html:629
+#: templates/_popups.html:653
 msgid "Click on five points on the chart axes as shown:"
 msgstr "Klicken Sie wie gezeigt auf fünf Punkte auf den Diagrammachsen:"
 
-#: templates/_popups.html:632
+#: templates/_popups.html:656
 msgid ""
 "First three points at different radial positions but the same known time "
 "(T0)."
@@ -966,7 +993,7 @@ msgstr ""
 "Die ersten drei Punkte an unterschiedlichen radialen Positionen, aber zur"
 " gleichen bekannten Zeit (T0)."
 
-#: templates/_popups.html:633
+#: templates/_popups.html:657
 msgid ""
 "Next two points on any times (T1, T2) but at the same radial position as "
 "R2."
@@ -974,7 +1001,7 @@ msgstr ""
 "Die nächsten zwei Punkte zu beliebigen Zeiten (T1, T2), aber an derselben"
 " radialen Position wie R2."
 
-#: templates/_popups.html:645 templates/_sidebars.html:628
+#: templates/_popups.html:669 templates/_sidebars.html:628
 #: templates/_sidebars.html:692 templates/_sidebars.html:732
 #: templates/_sidebars.html:845 templates/_sidebars.html:872
 #: templates/_sidebars.html:919 templates/_sidebars.html:990
@@ -982,41 +1009,79 @@ msgstr ""
 msgid "Calibrate"
 msgstr "Kalibrieren"
 
-#: templates/_popups.html:654
+#: templates/_popups.html:678
 msgid "Select Map Projection"
 msgstr "Kartenprojektion auswählen"
 
-#: templates/_popups.html:655
+#: templates/_popups.html:679
 msgid ""
 "Match your map's grid shape below. Red markers show recommended control "
 "points."
-msgstr "Wählen Sie unten die passende Gitterform Ihrer Karte. Rote Markierungen zeigen empfohlene Passpunkte."
+msgstr ""
+"Wählen Sie unten die passende Gitterform Ihrer Karte. Rote Markierungen "
+"zeigen empfohlene Passpunkte."
 
-#: templates/_popups.html:663
+#: templates/_popups.html:687
 msgid "Custom X Values"
 msgstr "Benutzerdefinierte X-Werte"
 
-#: templates/_popups.html:664
+#: templates/_popups.html:688
 msgid "Specify X values for data extraction, for example"
 msgstr "X-Werte für die Datenextraktion angeben, zum Beispiel"
 
-#: templates/_popups.html:676
+#: templates/_popups.html:700
 msgid "English"
 msgstr "Englisch"
 
-#: templates/_popups.html:677
+#: templates/_popups.html:701
 msgid "Simplified Chinese"
 msgstr "Vereinfachtes Chinesisch"
 
-#: templates/_popups.html:681
+#: templates/_popups.html:705
 msgid "Note: You may need to hard-reload this page after saving changes"
 msgstr ""
 "Hinweis: Nach dem Speichern der Änderungen müssen Sie diese Seite "
 "möglicherweise vollständig neu laden"
 
-#: templates/_popups.html:681
+#: templates/_popups.html:705
 msgid "see how"
 msgstr "wie das geht"
+
+#: templates/_popups.html:713
+msgid "AI Chart Digitization"
+msgstr "KI-Diagrammdigitalisierung"
+
+#: templates/_popups.html:717
+msgid "Auto-digitize open images and PDFs into editable WPD projects."
+msgstr "Geöffnete Bilder und PDFs automatisch in bearbeitbare WPD-Projekte digitalisieren."
+
+#: templates/_popups.html:721
+msgid "API Key"
+msgstr "API-Schlüssel"
+
+#: templates/_popups.html:722 templates/_strings.html:327
+msgid "Not set"
+msgstr "Nicht festgelegt"
+
+#: templates/_popups.html:725
+msgid "Enter automeris.io API key"
+msgstr "automeris.io-API-Schlüssel eingeben"
+
+#: templates/_popups.html:726
+msgid "Show or hide API key"
+msgstr "API-Schlüssel anzeigen oder verbergen"
+
+#: templates/_popups.html:732
+msgid "Forget"
+msgstr "Vergessen"
+
+#: templates/_popups.html:739
+msgid "API Token Usage"
+msgstr "API-Token-Verbrauch"
+
+#: templates/_popups.html:748
+msgid "Get API tokens:"
+msgstr "API-Tokens erhalten:"
 
 #: templates/_sidebars.html:22
 msgid "Axes Calibration"
@@ -3517,7 +3582,9 @@ msgstr "3D-Globusansicht; Planetenforschung & Atmosphärendarstellungen."
 
 #: templates/_strings.html:308
 msgid "True radial distances from center; polar, seismic & range maps."
-msgstr "Treue Radialentfernungen vom Zentrum; Polar-, Seismik- & Reichweitenkarten."
+msgstr ""
+"Treue Radialentfernungen vom Zentrum; Polar-, Seismik- & "
+"Reichweitenkarten."
 
 #: templates/_strings.html:309
 msgid "Behrmann (30°) / Gall-Peters (45°) / Lambert (0°) equal-area rectangle."
@@ -3581,11 +3648,63 @@ msgstr "Anpassung bereit (RMS: {rms} px)"
 
 #: templates/_strings.html:324
 msgid "High fit error (RMS: {rms} px) — check coords or projection."
-msgstr "Hoher Anpassungsfehler (RMS: {rms} px) — Koordinaten oder Projektion prüfen."
+msgstr ""
+"Hoher Anpassungsfehler (RMS: {rms} px) — Koordinaten oder Projektion "
+"prüfen."
 
 #: templates/_strings.html:325
 msgid "Could not fit projection — check control points and parameters."
-msgstr "Projektion konnte nicht angepasst werden — Passpunkte und Parameter prüfen."
+msgstr ""
+"Projektion konnte nicht angepasst werden — Passpunkte und Parameter "
+"prüfen."
+
+#: templates/_strings.html:326
+msgid "Saved"
+msgstr "Gespeichert"
+
+#: templates/_strings.html:328
+msgid "Enter an API key first."
+msgstr "Zuerst einen API-Schlüssel eingeben."
+
+#: templates/_strings.html:329
+msgid "Saved."
+msgstr "Gespeichert."
+
+#: templates/_strings.html:330
+msgid "Removed."
+msgstr "Entfernt."
+
+#: templates/_strings.html:331
+msgid "Could not access browser storage."
+msgstr "Zugriff auf den Browserspeicher nicht möglich."
+
+#: templates/_strings.html:333
+msgid "Save an API key to use AI Assist."
+msgstr "Speichern Sie einen API-Schlüssel für den KI-Assistenten."
+
+#: templates/_strings.html:334
+msgid "Please load an image or PDF first."
+msgstr "Bitte zuerst ein Bild oder PDF laden."
+
+#: templates/_strings.html:335
+msgid "AI Assist request failed. Please check your API key and try again."
+msgstr ""
+"Anfrage des KI-Assistenten fehlgeschlagen. Bitte prüfen Sie Ihren API-"
+"Schlüssel und versuchen Sie es erneut."
+
+#: templates/_strings.html:336
+msgid "AI Assist — Coming Soon"
+msgstr "KI-Assistent — Demnächst"
+
+#: templates/_strings.html:337
+msgid ""
+"Your API key is saved. Once the automeris.io digitization service "
+"launches, AI Assist will digitize your open image or PDF into a "
+"WebPlotDigitizer project."
+msgstr ""
+"Ihr API-Schlüssel ist gespeichert. Sobald der Digitalisierungsdienst von "
+"automeris.io startet, digitalisiert der KI-Assistent Ihr geöffnetes Bild "
+"oder PDF in ein WebPlotDigitizer-Projekt."
 
 #: templates/_toolbars.html:22
 msgid "Load Image/PDF"
@@ -3596,8 +3715,18 @@ msgid "Save Project"
 msgstr "Projekt speichern"
 
 #: templates/_toolbars.html:28
-msgid "Add Axes Calibration"
-msgstr "Achsenkalibrierung hinzufügen"
+msgid "AI Chart Digitization (Coming Soon)"
+msgstr "KI-Diagrammdigitalisierung (Demnächst)"
+
+#: templates/_toolbars.html:29
+msgid "AI"
+msgstr "KI"
+
+#: templates/_toolbars.html:31
+msgid "AI Assist: Digitize current image or PDF into a WPD project (Coming Soon)"
+msgstr ""
+"KI-Assistent: Aktuelles Bild oder PDF in ein WPD-Projekt digitalisieren "
+"(Demnächst)"
 
 #: templates/_toolbars.html:39
 msgid "View Keyboard Shortcuts"
@@ -4245,4 +4374,83 @@ msgstr "WPD unterstützen"
 
 #~ msgid "Click on the two ends of the scale bar on the map."
 #~ msgstr "Klicke die Endpunkte der Skala auf der Karte an."
+
+#~ msgid "Add Axes Calibration"
+#~ msgstr "Achsenkalibrierung hinzufügen"
+
+#~ msgid "Automatically digitize this chart into a WPD project"
+#~ msgstr "Dieses Diagramm automatisch in ein WPD-Projekt digitalisieren"
+
+#~ msgid "Automeris Chart Digitization Service"
+#~ msgstr "Automeris-Dienst für Diagrammdigitalisierung"
+
+#~ msgid "Service Coming Soon"
+#~ msgstr "Dienst demnächst verfügbar"
+
+#~ msgid ""
+#~ "Send your open chart image or PDF"
+#~ " document and automatically receive an "
+#~ "editable WebPlotDigitizer project with "
+#~ "calibrated axes, extracted datasets, colors,"
+#~ " and masks."
+#~ msgstr ""
+#~ "Senden Sie Ihr geöffnetes Diagrammbild "
+#~ "oder PDF-Dokument und erhalten Sie "
+#~ "automatisch ein bearbeitbares WebPlotDigitizer-"
+#~ "Projekt mit kalibrierten Achsen, extrahierten"
+#~ " Datensätzen, Farben und Masken."
+
+#~ msgid "Images & PDFs"
+#~ msgstr "Bilder & PDFs"
+
+#~ msgid "Auto Calibration & Extraction"
+#~ msgstr "Automatische Kalibrierung & Extraktion"
+
+#~ msgid "Editable WPD Project"
+#~ msgstr "Bearbeitbares WPD-Projekt"
+
+#~ msgid "Not configured"
+#~ msgstr "Nicht konfiguriert"
+
+#~ msgid ""
+#~ "Stored only in your browser's local "
+#~ "storage and used when you run AI"
+#~ " Assist."
+#~ msgstr ""
+#~ "Wird nur im lokalen Speicher Ihres "
+#~ "Browsers gespeichert und bei Verwendung "
+#~ "des KI-Assistenten genutzt."
+
+#~ msgid "API Credit / Token Usage"
+#~ msgstr "API-Guthaben- / Token-Verbrauch"
+
+#~ msgid "Usage meter will activate once the service launches."
+#~ msgstr "Die Verbrauchsanzeige wird aktiviert, sobald der Dienst startet."
+
+#~ msgid "Need an API key?"
+#~ msgstr "Benötigen Sie einen API-Schlüssel?"
+
+#~ msgid ""
+#~ "Sign up and purchase API tokens on"
+#~ " automeris.io once the digitization service"
+#~ " is live."
+#~ msgstr ""
+#~ "Registrieren Sie sich und erwerben Sie"
+#~ " API-Tokens auf automeris.io, sobald "
+#~ "der Digitalisierungsdienst verfügbar ist."
+
+#~ msgid "AI Assist Current Image"
+#~ msgstr "KI-Assistent für aktuelles Bild"
+
+#~ msgid "Saved locally"
+#~ msgstr "Lokal gespeichert"
+
+#~ msgid "Please enter an API key before saving."
+#~ msgstr "Bitte geben Sie vor dem Speichern einen API-Schlüssel ein."
+
+#~ msgid "API key saved in this browser."
+#~ msgstr "API-Schlüssel in diesem Browser gespeichert."
+
+#~ msgid "Current billing period API token usage."
+#~ msgstr "API-Token-Verbrauch im aktuellen Abrechnungszeitraum."
 

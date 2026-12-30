@@ -39,6 +39,7 @@ const {
     download,
     CHART,
     calibrateAxesDialogButton,
+    openAddDataset,
     loadFiles,
 } = require('./helpers');
 const zlib = require('zlib');
@@ -56,7 +57,7 @@ async function buildProject(page) {
         values: [100, 200, 0, 1],
         name: 'Shifted'
     });
-    await page.locator('button[data-tooltip="Add Dataset"]').click();
+    await openAddDataset(page);
     await page.fill('#add-single-dataset-name-input', 'On Shifted');
     await page.locator('#add-dataset-popup input[value="Add Single Dataset"]').click();
     await expect.poll(() => page.evaluate(() => wpd.tree.getActiveDataset()?.name)).toBe('On Shifted');
