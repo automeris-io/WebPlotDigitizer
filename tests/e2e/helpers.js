@@ -225,7 +225,26 @@ function calibrateAxesDialogButton(page, which) {
     return page.locator('#calibrate-axes-options input[type=button]').nth(which === 'calibrate' ? 0 : 1);
 }
 
-// Calibrate 2D XY axes from the "Select Axes Type" popup (or the toolbar).
+// Open the "Select Axes Type" popup from the project tree (works in any language).
+async function openAddCalibration(page) {
+    if (await isPopupVisible(page, 'calibrate-axes-options')) {
+        return;
+    }
+    const axesLabel = await page.evaluate(() => wpd.gettext('axes'));
+    await selectTree(page, axesLabel);
+    await page.locator('#axes-group-tree-widget input[type=button]').first().click();
+    await expectPopupVisible(page, 'calibrate-axes-options');
+}
+
+// Open the "Add Dataset" popup from the project tree (works in any language).
+async function openAddDataset(page) {
+    const datasetsLabel = await page.evaluate(() => wpd.gettext('datasets'));
+    await selectTree(page, datasetsLabel);
+    await page.locator('#dataset-group-tree-widget input[type=button]').first().click();
+    await expectPopupVisible(page, 'add-dataset-popup');
+}
+
+// Calibrate 2D XY axes from the "Select Axes Type" popup (or the project tree).
 async function calibrateXY(page, {
     pixels = CHART.calPixels,
     values = [0, 10, 0, 100],
@@ -233,10 +252,7 @@ async function calibrateXY(page, {
     yLog = false,
     name = null,
 } = {}) {
-    if (!(await isPopupVisible(page, 'calibrate-axes-options'))) {
-        await page.locator('button[data-tooltip="Add Axes Calibration"]').click();
-        await expectPopupVisible(page, 'calibrate-axes-options');
-    }
+    await openAddCalibration(page);
     await page.locator('#calibrate-axes-option-xy').click();
     await calibrateAxesDialogButton(page, 'calibrate').click();
     await expect(page.locator('#xy-axes-sidebar')).toBeVisible();
@@ -381,6 +397,8 @@ module.exports = {
     clickImage,
     dragImage,
     calibrateAxesDialogButton,
+    openAddCalibration,
+    openAddDataset,
     calibrateXY,
     addPoints,
     selectTree,

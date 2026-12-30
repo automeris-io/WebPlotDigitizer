@@ -27,6 +27,7 @@ const {
     openApp,
     makeChart,
     loadImage,
+    openAddDataset,
     calibrateXY,
     menu,
     download,
@@ -116,8 +117,7 @@ test('stacked areas: suggestion, values, lower and height columns, save and load
     }
 
     // the base layer: on the x axis, values only (legend swatch left out)
-    await page.locator('button[data-tooltip="Add Dataset"]').click();
-    await expectPopupVisible(page, 'add-dataset-popup');
+    await openAddDataset(page);
     await page.fill('#add-single-dataset-name-input', 'Base');
     await page.locator('#add-dataset-popup input[value="Add Single Dataset"]').click();
     await expect.poll(() => page.evaluate(() => wpd.tree.getActiveDataset()?.name)).toBe('Base');

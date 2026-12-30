@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  WebPlotDigitizer\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:57-0500\n"
+"POT-Creation-Date: 2026-12-29 22:24-0500\n"
 "PO-Revision-Date: 2026-07-26 23:59-0700\n"
 "Last-Translator: nkh0472 <nkh0472@hotmail.com>\n"
 "Language: zh_CN\n"
@@ -131,7 +131,7 @@ msgstr "用户手册"
 msgid "Report Issues"
 msgstr "反馈问题"
 
-#: templates/_menubar.html:56 templates/_popups.html:674
+#: templates/_menubar.html:56 templates/_popups.html:698
 msgid "Language"
 msgstr "语言"
 
@@ -143,7 +143,7 @@ msgstr "您的账户"
 msgid "Account"
 msgstr "账户"
 
-#: templates/_menubar.html:78 templates/_popups.html:672
+#: templates/_menubar.html:78 templates/_popups.html:696
 msgid "Preferences"
 msgstr "首选项"
 
@@ -200,8 +200,8 @@ msgstr "加载"
 #: templates/_popups.html:397 templates/_popups.html:407
 #: templates/_popups.html:418 templates/_popups.html:430
 #: templates/_popups.html:480 templates/_popups.html:512
-#: templates/_popups.html:562 templates/_popups.html:648
-#: templates/_popups.html:683 templates/_strings.html:234
+#: templates/_popups.html:562 templates/_popups.html:672
+#: templates/_popups.html:707 templates/_strings.html:234
 msgid "Cancel"
 msgstr "取消"
 
@@ -294,7 +294,7 @@ msgstr "摄像头拍照"
 
 #: templates/_popups.html:123 templates/_popups.html:320
 #: templates/_popups.html:333 templates/_popups.html:492
-#: templates/_popups.html:668 templates/_strings.html:233
+#: templates/_popups.html:692 templates/_strings.html:233
 msgid "OK"
 msgstr "确认"
 
@@ -336,7 +336,8 @@ msgid "Download"
 msgstr "下载"
 
 #: templates/_popups.html:159 templates/_popups.html:220
-#: templates/_popups.html:310 templates/_popups.html:658
+#: templates/_popups.html:310 templates/_popups.html:682
+#: templates/_popups.html:756
 msgid "Close"
 msgstr "关闭"
 
@@ -604,8 +605,7 @@ msgstr "导出所有数据集"
 msgid "Separators apply to CSV files. Settings are shared with View Data."
 msgstr "分隔符仅适用于 CSV 文件。这些设置与“查看数据”共用。"
 
-#: templates/_popups.html:392 templates/_toolbars.html:31
-#: templates/_tree.html:56
+#: templates/_popups.html:392 templates/_tree.html:56
 msgid "Add Dataset"
 msgstr "添加数据集"
 
@@ -819,7 +819,8 @@ msgstr "主要组"
 msgid "Add New Group"
 msgstr "添加新组"
 
-#: templates/_popups.html:561 templates/_popups.html:683
+#: templates/_popups.html:561 templates/_popups.html:707
+#: templates/_popups.html:731
 msgid "Save"
 msgstr "保存"
 
@@ -827,45 +828,68 @@ msgstr "保存"
 msgid "Select Axes Type"
 msgstr "选择坐标轴类型"
 
-#: templates/_popups.html:571
+#: templates/_popups.html:572 templates/_popups.html:577
+#: templates/_popups.html:583 templates/_popups.html:754
+#: templates/_strings.html:332 templates/_toolbars.html:32
+msgid "AI Assist"
+msgstr "AI 辅助"
+
+#: templates/_popups.html:573 templates/_popups.html:584
+#: templates/_popups.html:714
+msgid "Coming Soon"
+msgstr "即将推出"
+
+#: templates/_popups.html:574
+msgid "Auto-digitize into a WPD project"
+msgstr "自动数字化为 WPD 项目"
+
+#: templates/_popups.html:585
+msgid "Auto-digitize charts & PDFs"
+msgstr "自动数字化图表和 PDF"
+
+#: templates/_popups.html:588
+msgid "Configure AI"
+msgstr "配置 AI"
+
+#: templates/_popups.html:595
 msgid "2D XY Axes"
 msgstr "2D XY 坐标轴"
 
-#: templates/_popups.html:572
+#: templates/_popups.html:596
 msgid "Bar Chart"
 msgstr "条形图"
 
-#: templates/_popups.html:573
+#: templates/_popups.html:597
 msgid "Polar Diagram"
 msgstr "极坐标图"
 
-#: templates/_popups.html:574
+#: templates/_popups.html:598
 msgid "Pie / Donut Chart"
 msgstr "饼图 / 环形图"
 
-#: templates/_popups.html:575
+#: templates/_popups.html:599
 msgid "Radar / Spider Chart"
 msgstr "雷达图 / 蛛网图"
 
-#: templates/_popups.html:576
+#: templates/_popups.html:600
 msgid "Ternary Diagram"
 msgstr "三元相图"
 
-#: templates/_popups.html:577
+#: templates/_popups.html:601
 msgid "Map / Geographic"
 msgstr "地图 / 地理坐标"
 
-#: templates/_popups.html:578 templates/_strings.html:158
+#: templates/_popups.html:602 templates/_strings.html:158
 #: templates/_strings.html:197 templates/_strings.html:217
 #: templates/_tree.html:27
 msgid "Image"
 msgstr "像素图"
 
-#: templates/_popups.html:579
+#: templates/_popups.html:603
 msgid "Circular Chart Recorder"
 msgstr "循环制图"
 
-#: templates/_popups.html:587
+#: templates/_popups.html:611
 msgid ""
 "Click four known points on the axes in the <font color=\"red\">order "
 "shown in red</font>. Two on the X axis (X1, X2) and two on the Y axis "
@@ -874,58 +898,58 @@ msgstr ""
 "在坐标轴上 <font color=\"red\">按红色所示顺序</font> 放置4个已知点。两个位于 X 轴 (X1, X2)，两个位于 Y"
 " 轴 (Y1, Y2)。"
 
-#: templates/_popups.html:592
+#: templates/_popups.html:616
 msgid "Click on two known points (P1, P2) on the continuous axes along the bars"
 msgstr "沿着条形图方向在连续轴上放置两个已知点 (P1, P2)"
 
-#: templates/_popups.html:597
+#: templates/_popups.html:621
 msgid "Click on the center, followed by two known points."
 msgstr "点击中心点，然后是两个已知点。"
 
-#: templates/_popups.html:602
+#: templates/_popups.html:626
 msgid ""
 "Click the center of the pie (1), then a point on its rim where the angles"
 " start (2), or let Detect Pie find both."
 msgstr "单击饼图的中心 (1)，然后单击边缘上角度起始的点 (2)，或让“检测饼图”自动找到两者。"
 
-#: templates/_popups.html:607
+#: templates/_popups.html:631
 msgid ""
 "Click the center (1), then the outer end of the first spoke (2). Detect "
 "Spokes counts the spokes."
 msgstr "单击中心 (1)，然后单击第一条辐条的外端 (2)。“检测辐条”会数出辐条数。"
 
-#: templates/_popups.html:612
+#: templates/_popups.html:636
 msgid ""
 "Use a 2-point scale bar for flat maps, or choose a geographic map "
 "projection (18 projections + Thin-Plate Spline) and click known (Lon, "
 "Lat) control points."
 msgstr "平面地图可使用两点比例尺，或选择地理地图投影（18 种投影 + 薄板样条）并点击已知的（经度，纬度）控制点。"
 
-#: templates/_popups.html:617
+#: templates/_popups.html:641
 msgid "Click on the three corners in the order shown above."
 msgstr "按照如上所示顺序，依次点击三个角。"
 
-#: templates/_popups.html:624
+#: templates/_popups.html:648
 msgid "Click 'Calibrate' to set up a 1:1 mapping from image pixels to data"
 msgstr "点击“标定”以建立图像像素与数据之间的一对一映射"
 
-#: templates/_popups.html:629
+#: templates/_popups.html:653
 msgid "Click on five points on the chart axes as shown:"
 msgstr "单击图表轴上的5个点，如图所示："
 
-#: templates/_popups.html:632
+#: templates/_popups.html:656
 msgid ""
 "First three points at different radial positions but the same known time "
 "(T0)."
 msgstr "前3个点有不同的大小但相同的已知时间（T0）。"
 
-#: templates/_popups.html:633
+#: templates/_popups.html:657
 msgid ""
 "Next two points on any times (T1, T2) but at the same radial position as "
 "R2."
 msgstr "下2个点应在任意时间（T1，T2）上，但与R2大小相同。"
 
-#: templates/_popups.html:645 templates/_sidebars.html:628
+#: templates/_popups.html:669 templates/_sidebars.html:628
 #: templates/_sidebars.html:692 templates/_sidebars.html:732
 #: templates/_sidebars.html:845 templates/_sidebars.html:872
 #: templates/_sidebars.html:919 templates/_sidebars.html:990
@@ -933,39 +957,75 @@ msgstr "下2个点应在任意时间（T1，T2）上，但与R2大小相同。"
 msgid "Calibrate"
 msgstr "标定"
 
-#: templates/_popups.html:654
+#: templates/_popups.html:678
 msgid "Select Map Projection"
 msgstr "选择地图投影"
 
-#: templates/_popups.html:655
+#: templates/_popups.html:679
 msgid ""
 "Match your map's grid shape below. Red markers show recommended control "
 "points."
 msgstr "在下方选择与地图经纬网形状匹配的投影。红色标记为建议的控制点位置。"
 
-#: templates/_popups.html:663
+#: templates/_popups.html:687
 msgid "Custom X Values"
 msgstr "自定义 X 值"
 
-#: templates/_popups.html:664
+#: templates/_popups.html:688
 msgid "Specify X values for data extraction, for example"
 msgstr "指定用于数据提取的 X 值，例如"
 
-#: templates/_popups.html:676
+#: templates/_popups.html:700
 msgid "English"
 msgstr "英语"
 
-#: templates/_popups.html:677
+#: templates/_popups.html:701
 msgid "Simplified Chinese"
 msgstr "简体中文"
 
-#: templates/_popups.html:681
+#: templates/_popups.html:705
 msgid "Note: You may need to hard-reload this page after saving changes"
 msgstr "注意：保存更改后，您可能需要强制刷新此页面"
 
-#: templates/_popups.html:681
+#: templates/_popups.html:705
 msgid "see how"
 msgstr "查看方法"
+
+#: templates/_popups.html:713
+msgid "AI Chart Digitization"
+msgstr "AI 图表数字化"
+
+#: templates/_popups.html:717
+msgid "Auto-digitize open images and PDFs into editable WPD projects."
+msgstr "将打开的图像和 PDF 自动数字化为可编辑的 WPD 项目。"
+
+#: templates/_popups.html:721
+msgid "API Key"
+msgstr "API 密钥"
+
+#: templates/_popups.html:722 templates/_strings.html:327
+msgid "Not set"
+msgstr "未设置"
+
+#: templates/_popups.html:725
+msgid "Enter automeris.io API key"
+msgstr "输入 automeris.io API 密钥"
+
+#: templates/_popups.html:726
+msgid "Show or hide API key"
+msgstr "显示或隐藏 API 密钥"
+
+#: templates/_popups.html:732
+msgid "Forget"
+msgstr "清除"
+
+#: templates/_popups.html:739
+msgid "API Token Usage"
+msgstr "API 令牌用量"
+
+#: templates/_popups.html:748
+msgid "Get API tokens:"
+msgstr "获取 API 令牌："
 
 #: templates/_sidebars.html:22
 msgid "Axes Calibration"
@@ -3381,6 +3441,51 @@ msgstr "拟合误差较大（RMS：{rms} px）— 请检查坐标或投影。"
 msgid "Could not fit projection — check control points and parameters."
 msgstr "无法拟合投影 — 请检查控制点和参数。"
 
+#: templates/_strings.html:326
+msgid "Saved"
+msgstr "已保存"
+
+#: templates/_strings.html:328
+msgid "Enter an API key first."
+msgstr "请先输入 API 密钥。"
+
+#: templates/_strings.html:329
+msgid "Saved."
+msgstr "已保存。"
+
+#: templates/_strings.html:330
+msgid "Removed."
+msgstr "已清除。"
+
+#: templates/_strings.html:331
+msgid "Could not access browser storage."
+msgstr "无法访问浏览器存储。"
+
+#: templates/_strings.html:333
+msgid "Save an API key to use AI Assist."
+msgstr "保存 API 密钥以使用 AI 辅助。"
+
+#: templates/_strings.html:334
+msgid "Please load an image or PDF first."
+msgstr "请先加载图像或 PDF。"
+
+#: templates/_strings.html:335
+msgid "AI Assist request failed. Please check your API key and try again."
+msgstr "AI 辅助请求失败，请检查您的 API 密钥后重试。"
+
+#: templates/_strings.html:336
+msgid "AI Assist — Coming Soon"
+msgstr "AI 辅助 — 即将推出"
+
+#: templates/_strings.html:337
+msgid ""
+"Your API key is saved. Once the automeris.io digitization service "
+"launches, AI Assist will digitize your open image or PDF into a "
+"WebPlotDigitizer project."
+msgstr ""
+"您的 API 密钥已保存。automeris.io 数字化服务上线后，AI 辅助会将当前打开的图像或 PDF 数字化为 "
+"WebPlotDigitizer 项目。"
+
 #: templates/_toolbars.html:22
 msgid "Load Image/PDF"
 msgstr "加载图像/PDF"
@@ -3390,8 +3495,16 @@ msgid "Save Project"
 msgstr "保存项目"
 
 #: templates/_toolbars.html:28
-msgid "Add Axes Calibration"
-msgstr "添加坐标轴标定"
+msgid "AI Chart Digitization (Coming Soon)"
+msgstr "AI 图表数字化（即将推出）"
+
+#: templates/_toolbars.html:29
+msgid "AI"
+msgstr "AI"
+
+#: templates/_toolbars.html:31
+msgid "AI Assist: Digitize current image or PDF into a WPD project (Coming Soon)"
+msgstr "AI 辅助：将当前图像或 PDF 数字化为 WPD 项目（即将推出）"
 
 #: templates/_toolbars.html:39
 msgid "View Keyboard Shortcuts"
@@ -3987,4 +4100,72 @@ msgstr "支持 WPD"
 
 #~ msgid "Click on the two ends of the scale bar on the map."
 #~ msgstr "点击地图上比例尺的两端。"
+
+#~ msgid "Add Axes Calibration"
+#~ msgstr "添加坐标轴标定"
+
+#~ msgid "Automatically digitize this chart into a WPD project"
+#~ msgstr "自动将此图表数字化为 WPD 项目"
+
+#~ msgid "Automeris Chart Digitization Service"
+#~ msgstr "Automeris 图表数字化服务"
+
+#~ msgid "Service Coming Soon"
+#~ msgstr "服务即将推出"
+
+#~ msgid ""
+#~ "Send your open chart image or PDF"
+#~ " document and automatically receive an "
+#~ "editable WebPlotDigitizer project with "
+#~ "calibrated axes, extracted datasets, colors,"
+#~ " and masks."
+#~ msgstr "发送当前打开的图表图像或 PDF 文档，自动获取包含已校准坐标轴、已提取数据集、颜色和遮罩的可编辑 WebPlotDigitizer 项目。"
+
+#~ msgid "Images & PDFs"
+#~ msgstr "图像与 PDF"
+
+#~ msgid "Auto Calibration & Extraction"
+#~ msgstr "自动校准与提取"
+
+#~ msgid "Editable WPD Project"
+#~ msgstr "可编辑 WPD 项目"
+
+#~ msgid "Not configured"
+#~ msgstr "未配置"
+
+#~ msgid ""
+#~ "Stored only in your browser's local "
+#~ "storage and used when you run AI"
+#~ " Assist."
+#~ msgstr "仅保存在浏览器的本地存储中，且仅在运行 AI 辅助时使用。"
+
+#~ msgid "API Credit / Token Usage"
+#~ msgstr "API 额度 / 令牌使用量"
+
+#~ msgid "Usage meter will activate once the service launches."
+#~ msgstr "服务上线后将启用用量统计。"
+
+#~ msgid "Need an API key?"
+#~ msgstr "需要 API 密钥？"
+
+#~ msgid ""
+#~ "Sign up and purchase API tokens on"
+#~ " automeris.io once the digitization service"
+#~ " is live."
+#~ msgstr "数字化服务上线后，可在 automeris.io 注册并购买 API 令牌。"
+
+#~ msgid "AI Assist Current Image"
+#~ msgstr "对当前图像使用 AI 辅助"
+
+#~ msgid "Saved locally"
+#~ msgstr "已本地保存"
+
+#~ msgid "Please enter an API key before saving."
+#~ msgstr "保存前请输入 API 密钥。"
+
+#~ msgid "API key saved in this browser."
+#~ msgstr "API 密钥已保存至此浏览器。"
+
+#~ msgid "Current billing period API token usage."
+#~ msgstr "当前计费周期的 API 令牌使用量。"
 

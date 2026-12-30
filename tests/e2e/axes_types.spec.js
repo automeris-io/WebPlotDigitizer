@@ -28,8 +28,8 @@ const {
     makeChart,
     loadImage,
     calibrateXY,
+    openAddCalibration,
     calibrateAxesDialogButton,
-    isPopupVisible,
     expectPopupVisible,
     clickImage,
     selectTree,
@@ -39,10 +39,10 @@ const {
 } = require('./helpers');
 
 async function startCalibration(page, type) {
-    if (!(await isPopupVisible(page, 'calibrate-axes-options'))) {
-        await page.locator('button[data-tooltip="Add Axes Calibration"]').click();
-        await expectPopupVisible(page, 'calibrate-axes-options');
-    }
+    await openAddCalibration(page);
+    await page.locator('#calibrate-axes-option-xy').waitFor({
+        state: 'visible'
+    });
     await page.locator('#calibrate-axes-option-' + type).click();
     await calibrateAxesDialogButton(page, 'calibrate').click();
 }

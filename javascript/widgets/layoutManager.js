@@ -60,6 +60,7 @@ wpd.layoutManager = (function() {
         $treeContainer = document.getElementById('left-side-container');
         wpd.zoomView.applyShown();
         wpd.clickSnap.syncButton();
+        wpd.aiService.init();
         adjustLayout();
 
         window.addEventListener('resize', adjustLayoutOnResize, false);

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:57-0500\n"
+"POT-Creation-Date: 2026-12-29 22:24-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -134,7 +134,7 @@ msgstr ""
 msgid "Report Issues"
 msgstr ""
 
-#: templates/_menubar.html:56 templates/_popups.html:674
+#: templates/_menubar.html:56 templates/_popups.html:698
 msgid "Language"
 msgstr ""
 
@@ -146,7 +146,7 @@ msgstr ""
 msgid "Account"
 msgstr ""
 
-#: templates/_menubar.html:78 templates/_popups.html:672
+#: templates/_menubar.html:78 templates/_popups.html:696
 msgid "Preferences"
 msgstr ""
 
@@ -203,8 +203,8 @@ msgstr ""
 #: templates/_popups.html:397 templates/_popups.html:407
 #: templates/_popups.html:418 templates/_popups.html:430
 #: templates/_popups.html:480 templates/_popups.html:512
-#: templates/_popups.html:562 templates/_popups.html:648
-#: templates/_popups.html:683 templates/_strings.html:234
+#: templates/_popups.html:562 templates/_popups.html:672
+#: templates/_popups.html:707 templates/_strings.html:234
 msgid "Cancel"
 msgstr ""
 
@@ -297,7 +297,7 @@ msgstr ""
 
 #: templates/_popups.html:123 templates/_popups.html:320
 #: templates/_popups.html:333 templates/_popups.html:492
-#: templates/_popups.html:668 templates/_strings.html:233
+#: templates/_popups.html:692 templates/_strings.html:233
 msgid "OK"
 msgstr ""
 
@@ -339,7 +339,8 @@ msgid "Download"
 msgstr ""
 
 #: templates/_popups.html:159 templates/_popups.html:220
-#: templates/_popups.html:310 templates/_popups.html:658
+#: templates/_popups.html:310 templates/_popups.html:682
+#: templates/_popups.html:756
 msgid "Close"
 msgstr ""
 
@@ -602,8 +603,7 @@ msgstr ""
 msgid "Separators apply to CSV files. Settings are shared with View Data."
 msgstr ""
 
-#: templates/_popups.html:392 templates/_toolbars.html:31
-#: templates/_tree.html:56
+#: templates/_popups.html:392 templates/_tree.html:56
 msgid "Add Dataset"
 msgstr ""
 
@@ -817,7 +817,8 @@ msgstr ""
 msgid "Add New Group"
 msgstr ""
 
-#: templates/_popups.html:561 templates/_popups.html:683
+#: templates/_popups.html:561 templates/_popups.html:707
+#: templates/_popups.html:731
 msgid "Save"
 msgstr ""
 
@@ -825,103 +826,126 @@ msgstr ""
 msgid "Select Axes Type"
 msgstr ""
 
-#: templates/_popups.html:571
-msgid "2D XY Axes"
+#: templates/_popups.html:572 templates/_popups.html:577
+#: templates/_popups.html:583 templates/_popups.html:754
+#: templates/_strings.html:332 templates/_toolbars.html:32
+msgid "AI Assist"
 msgstr ""
 
-#: templates/_popups.html:572
-msgid "Bar Chart"
-msgstr ""
-
-#: templates/_popups.html:573
-msgid "Polar Diagram"
+#: templates/_popups.html:573 templates/_popups.html:584
+#: templates/_popups.html:714
+msgid "Coming Soon"
 msgstr ""
 
 #: templates/_popups.html:574
+msgid "Auto-digitize into a WPD project"
+msgstr ""
+
+#: templates/_popups.html:585
+msgid "Auto-digitize charts & PDFs"
+msgstr ""
+
+#: templates/_popups.html:588
+msgid "Configure AI"
+msgstr ""
+
+#: templates/_popups.html:595
+msgid "2D XY Axes"
+msgstr ""
+
+#: templates/_popups.html:596
+msgid "Bar Chart"
+msgstr ""
+
+#: templates/_popups.html:597
+msgid "Polar Diagram"
+msgstr ""
+
+#: templates/_popups.html:598
 msgid "Pie / Donut Chart"
 msgstr ""
 
-#: templates/_popups.html:575
+#: templates/_popups.html:599
 msgid "Radar / Spider Chart"
 msgstr ""
 
-#: templates/_popups.html:576
+#: templates/_popups.html:600
 msgid "Ternary Diagram"
 msgstr ""
 
-#: templates/_popups.html:577
+#: templates/_popups.html:601
 msgid "Map / Geographic"
 msgstr ""
 
-#: templates/_popups.html:578 templates/_strings.html:158
+#: templates/_popups.html:602 templates/_strings.html:158
 #: templates/_strings.html:197 templates/_strings.html:217
 #: templates/_tree.html:27
 msgid "Image"
 msgstr ""
 
-#: templates/_popups.html:579
+#: templates/_popups.html:603
 msgid "Circular Chart Recorder"
 msgstr ""
 
-#: templates/_popups.html:587
+#: templates/_popups.html:611
 msgid ""
 "Click four known points on the axes in the <font color=\"red\">order "
 "shown in red</font>. Two on the X axis (X1, X2) and two on the Y axis "
 "(Y1, Y2)"
 msgstr ""
 
-#: templates/_popups.html:592
+#: templates/_popups.html:616
 msgid "Click on two known points (P1, P2) on the continuous axes along the bars"
 msgstr ""
 
-#: templates/_popups.html:597
+#: templates/_popups.html:621
 msgid "Click on the center, followed by two known points."
 msgstr ""
 
-#: templates/_popups.html:602
+#: templates/_popups.html:626
 msgid ""
 "Click the center of the pie (1), then a point on its rim where the angles"
 " start (2), or let Detect Pie find both."
 msgstr ""
 
-#: templates/_popups.html:607
+#: templates/_popups.html:631
 msgid ""
 "Click the center (1), then the outer end of the first spoke (2). Detect "
 "Spokes counts the spokes."
 msgstr ""
 
-#: templates/_popups.html:612
+#: templates/_popups.html:636
 msgid ""
 "Use a 2-point scale bar for flat maps, or choose a geographic map "
 "projection (18 projections + Thin-Plate Spline) and click known (Lon, "
 "Lat) control points."
 msgstr ""
 
-#: templates/_popups.html:617
+#: templates/_popups.html:641
 msgid "Click on the three corners in the order shown above."
 msgstr ""
 
-#: templates/_popups.html:624
+#: templates/_popups.html:648
 msgid "Click 'Calibrate' to set up a 1:1 mapping from image pixels to data"
 msgstr ""
 
-#: templates/_popups.html:629
+#: templates/_popups.html:653
 msgid "Click on five points on the chart axes as shown:"
 msgstr ""
 
-#: templates/_popups.html:632
+#: templates/_popups.html:656
 msgid ""
 "First three points at different radial positions but the same known time "
 "(T0)."
 msgstr ""
 
-#: templates/_popups.html:633
+#: templates/_popups.html:657
 msgid ""
 "Next two points on any times (T1, T2) but at the same radial position as "
 "R2."
 msgstr ""
 
-#: templates/_popups.html:645 templates/_sidebars.html:628
+#: templates/_popups.html:669 templates/_sidebars.html:628
 #: templates/_sidebars.html:692 templates/_sidebars.html:732
 #: templates/_sidebars.html:845 templates/_sidebars.html:872
 #: templates/_sidebars.html:919 templates/_sidebars.html:990
@@ -929,38 +953,74 @@ msgstr ""
 msgid "Calibrate"
 msgstr ""
 
-#: templates/_popups.html:654
+#: templates/_popups.html:678
 msgid "Select Map Projection"
 msgstr ""
 
-#: templates/_popups.html:655
+#: templates/_popups.html:679
 msgid ""
 "Match your map's grid shape below. Red markers show recommended control "
 "points."
 msgstr ""
 
-#: templates/_popups.html:663
+#: templates/_popups.html:687
 msgid "Custom X Values"
 msgstr ""
 
-#: templates/_popups.html:664
+#: templates/_popups.html:688
 msgid "Specify X values for data extraction, for example"
 msgstr ""
 
-#: templates/_popups.html:676
+#: templates/_popups.html:700
 msgid "English"
 msgstr ""
 
-#: templates/_popups.html:677
+#: templates/_popups.html:701
 msgid "Simplified Chinese"
 msgstr ""
 
-#: templates/_popups.html:681
+#: templates/_popups.html:705
 msgid "Note: You may need to hard-reload this page after saving changes"
 msgstr ""
 
-#: templates/_popups.html:681
+#: templates/_popups.html:705
 msgid "see how"
+msgstr ""
+
+#: templates/_popups.html:713
+msgid "AI Chart Digitization"
+msgstr ""
+
+#: templates/_popups.html:717
+msgid "Auto-digitize open images and PDFs into editable WPD projects."
+msgstr ""
+
+#: templates/_popups.html:721
+msgid "API Key"
+msgstr ""
+
+#: templates/_popups.html:722 templates/_strings.html:327
+msgid "Not set"
+msgstr ""
+
+#: templates/_popups.html:725
+msgid "Enter automeris.io API key"
+msgstr ""
+
+#: templates/_popups.html:726
+msgid "Show or hide API key"
+msgstr ""
+
+#: templates/_popups.html:732
+msgid "Forget"
+msgstr ""
+
+#: templates/_popups.html:739
+msgid "API Token Usage"
+msgstr ""
+
+#: templates/_popups.html:748
+msgid "Get API tokens:"
 msgstr ""
 
 #: templates/_sidebars.html:22
@@ -3373,6 +3433,49 @@ msgstr ""
 msgid "Could not fit projection — check control points and parameters."
 msgstr ""
 
+#: templates/_strings.html:326
+msgid "Saved"
+msgstr ""
+
+#: templates/_strings.html:328
+msgid "Enter an API key first."
+msgstr ""
+
+#: templates/_strings.html:329
+msgid "Saved."
+msgstr ""
+
+#: templates/_strings.html:330
+msgid "Removed."
+msgstr ""
+
+#: templates/_strings.html:331
+msgid "Could not access browser storage."
+msgstr ""
+
+#: templates/_strings.html:333
+msgid "Save an API key to use AI Assist."
+msgstr ""
+
+#: templates/_strings.html:334
+msgid "Please load an image or PDF first."
+msgstr ""
+
+#: templates/_strings.html:335
+msgid "AI Assist request failed. Please check your API key and try again."
+msgstr ""
+
+#: templates/_strings.html:336
+msgid "AI Assist — Coming Soon"
+msgstr ""
+
+#: templates/_strings.html:337
+msgid ""
+"Your API key is saved. Once the automeris.io digitization service "
+"launches, AI Assist will digitize your open image or PDF into a "
+"WebPlotDigitizer project."
+msgstr ""
+
 #: templates/_toolbars.html:22
 msgid "Load Image/PDF"
 msgstr ""
@@ -3382,7 +3485,15 @@ msgid "Save Project"
 msgstr ""
 
 #: templates/_toolbars.html:28
-msgid "Add Axes Calibration"
+msgid "AI Chart Digitization (Coming Soon)"
+msgstr ""
+
+#: templates/_toolbars.html:29
+msgid "AI"
+msgstr ""
+
+#: templates/_toolbars.html:31
+msgid "AI Assist: Digitize current image or PDF into a WPD project (Coming Soon)"
 msgstr ""
 
 #: templates/_toolbars.html:39

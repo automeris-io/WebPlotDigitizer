@@ -19,17 +19,17 @@
 
 <div id="quick-actions-toolbar" class="toolbar permanent-toolbar">
     <p>
-        <button onclick="wpd.popup.show('load-new-image');" class="toolbar-button has-tooltip" data-tooltip="{{ _('Load Image/PDF') }}">
+        <button type="button" onclick="wpd.popup.show('load-new-image');" class="toolbar-button has-tooltip" data-tooltip="{{ _('Load Image/PDF') }}">
             <i class="bi-image"></i> <span class="toolbar-button-label"></span>
         </button>
-        <button onclick="wpd.saveResume.save();" class="toolbar-button has-tooltip" data-tooltip="{{ _('Save Project') }}">
+        <button type="button" onclick="wpd.saveResume.save();" class="toolbar-button has-tooltip" data-tooltip="{{ _('Save Project') }}">
             <i class="bi-save"></i> <span class="toolbar-button-label"></span>
         </button>
-        <button onclick="wpd.calibrateAxesDialog.open();" class="toolbar-button has-tooltip" data-tooltip="{{ _('Add Axes Calibration') }}">
-            <i class="bi-plus-square"></i> <span class="toolbar-button-label"></span>
+        <button type="button" id="ai-settings-toolbar-btn" onclick="wpd.aiService.openPopup();" class="toolbar-button ai-toolbar-btn has-tooltip" data-tooltip="{{ _('AI Chart Digitization (Coming Soon)') }}">
+            <i class="bi bi-stars"></i> <span class="toolbar-button-label">{{ _("AI") }}</span><span id="ai-toolbar-key-dot" class="ai-key-dot" hidden></span>
         </button>
-        <button onclick="wpd.dataSeriesManagement.showAddDataset();" class="toolbar-button has-tooltip" data-tooltip="{{ _('Add Dataset') }}">
-            <i class="bi-database-add"></i> <span class="toolbar-button-label"></span>
+        <button type="button" id="ai-assist-toolbar-btn" onclick="wpd.aiService.runAssist();" class="toolbar-button ai-assist-toolbar-btn has-tooltip" data-tooltip="{{ _('AI Assist: Digitize current image or PDF into a WPD project (Coming Soon)') }}" hidden>
+            <i class="bi bi-magic"></i> <span class="toolbar-button-label">{{ _("AI Assist") }}</span>
         </button>
     </p>
 </div>
